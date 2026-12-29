@@ -1,10 +1,11 @@
 # Started by hand only. Builds the app for phones, signs it, checks it, and keeps it as a download of this run. It publishes nothing.
 # Beside it, the same shrunken app is built for a virtual phone and walked through, with real downloads, because the other tests only see the test build.
 name: Release build
-on: { workflow_dispatch: }
+on: { workflow_dispatch: { inputs: { walk_only: { type: boolean, default: false, description: Only walk through the finished app } } } }
 permissions: { contents: read }
 jobs:
   release:
+    if: ${{ !inputs.walk_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

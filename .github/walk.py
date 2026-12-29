@@ -24,6 +24,8 @@ def wait(w, part=False, s=30, scroll=False, last=False):
     while time.time() < end:
         n = find(w, part, last)
         if n is not None: return n
+        x = next((n for n in tree() if n.get('text') in ('Wait', 'Close app')), None)   # somebody else's app hangs on this slow phone
+        if x is not None: tap(x); continue
         dead()
         if scroll: sh(f'input swipe 540 1500 540 {900 if i < 12 else 2100} 300'); i += 1
         time.sleep(.6)
@@ -46,9 +48,9 @@ def fetch(name, s=420):
         time.sleep(2)
     shot('no-download'); sys.exit('download failed: ' + name)
 
-sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); touch('Begin', s=60); write('Meena'); back(); touch('Next'); touch('Vegetarian'); touch('Next', scroll=True); touch('Start with a bare leaf', scroll=True); wait('What was the first thing you ate?', scroll=True); shot('begin')
+sh(f'am start -W -n {PKG}/tellyum.app.Main'); touch('Begin', s=60); write('Meena'); back(); touch('Next'); touch('Vegetarian'); touch('Next', scroll=True); touch('Start with a bare leaf', scroll=True); wait('What was the first thing you ate?', scroll=True); shot('begin')
 touch('Tell what you ate'); wait('What did you eat?'); write('2 idli and 1 cup sambar'); touch('Send'); wait('Log it'); shot('card'); touch('Log it'); time.sleep(2); shot('logged')
-sh(f'am force-stop {PKG}'); sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); wait('kcal so far', part=True, s=40); shot('after-a-restart')
+sh(f'am force-stop {PKG}'); sh(f'am start -W -n {PKG}/tellyum.app.Main'); wait('kcal so far', part=True, s=40); shot('after-a-restart')
 touch('You'); touch('Keep a copy', scroll=True); touch('Sign in or sign up', scroll=True); time.sleep(1); shot('account'); back(); back()
 touch('You'); touch('About', scroll=True); touch('Licences', scroll=True); time.sleep(2); shot('licences'); dead(); back(); back()
 touch('You'); touch('AI and voice', scroll=True); wait('These run on your phone', part=True); shot('downloads')
