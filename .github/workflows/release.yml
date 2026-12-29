@@ -1,0 +1,31 @@
+# Started by hand only. Builds the app for phones, signs it, checks it, and keeps it as a download of this run. It publishes nothing.
+name: Release build
+on: { workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+      - name: Build and sign
+        env: { KEY: "${{ secrets.SIGNING_KEY }}", SIGNING_PASSWORD: "${{ secrets.SIGNING_PASSWORD }}", CLOUD_PROJECT: "${{ vars.CLOUD_PROJECT }}", CLOUD_KEY: "${{ vars.CLOUD_KEY }}" }
+        run: |
+          [ -n "$KEY" ] || { echo "::error::The signing key is not set up"; exit 1; }
+          umask 077; echo "$KEY" | base64 -d > "$RUNNER_TEMP/key.p12"; export SIGNING_FILE="$RUNNER_TEMP/key.p12"
+          gradle :app:assembleRelease :app:bundleRelease -Pabis=arm64-v8a -PcloudProject="$CLOUD_PROJECT" -PcloudKey="$CLOUD_KEY"; rm -f "$RUNNER_TEMP/key.p12"
+      - name: Check what was built
+        run: |
+          mkdir out; cp app/build/outputs/apk/release/app-release.apk out/tellyum.apk; cp app/build/outputs/bundle/release/app-release.aab out/tellyum.aab; cp app/build/outputs/mapping/release/mapping.txt out/
+          T=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); $T/apksigner verify --print-certs out/tellyum.apk | grep -i "SHA-256"; $T/zipalign -c -P 16 4 out/tellyum.apk
+          $T/aapt2 dump badging out/tellyum.apk | grep -E "^package|sdkVersion|uses-permission|native-code"
+          ! $T/aapt2 dump badging out/tellyum.apk | grep -q debuggable
+          mkdir x; unzip -q out/tellyum.apk -d x; ! grep -rlaE "firebase-adminsdk|BEGIN (RSA |EC )?PRIVATE KEY|/home/[a-z]+/\.ssh" x
+          cd out; sha256sum tellyum.* | tee checksums.txt; ls -l
+      - uses: actions/upload-artifact@v7.0.2
+        with: { name: tellyum-release, path: out, retention-days: 30 }
