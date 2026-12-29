@@ -12,3 +12,5 @@
 **2026-12-29, voices** The owner chose two voices by ear: Tamil and Indian English, both women. They are the defaults; the others can be heard and chosen in Settings. The two share their largest file, so the second download is 37 MB. Some dish names are respelled for the Indian English voice because a speech recogniser misheard them.
 
 **2026-12-29, diet plans** Reader for diet plan PDFs with a generator of invented plans to test it; plan pages, first page, reminders, warnings, history. The weigh-in day can be chosen. Model comparison finished: photos are experimental, the Tamil hearing model proved right. Landing page built.
+
+**2026-12-30, hearing Tamil** New listener that knows food words: 17–18 % wrong words on sealed sentences, before 26–31 % on similar ones. Spoken numbers ("எழுபத்தி ரெண்டு") and speech without commas are understood. Food list 1,503 entries. The search now shows the best match first; it used to keep its old place in the list. Found why photos did so badly in the new test: the published 8-bit file of the picture model is damaged (only 74 % like the original); the 4-bit one is 96 % like it and smaller.

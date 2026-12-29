@@ -18,7 +18,7 @@ class Companion(private val store: Store, private val models: Models, private va
     /** Every finished answer, for the voice. */ val said = MutableSharedFlow<String>(extraBufferCapacity = 4)
     private var job: Job? = null; private val chat = "main"
     val aiOn get() = models.has(Pack.Kind.BRAIN)
-    fun files(): ModelFiles? = models.of(Pack.Kind.BRAIN)?.takeIf { models.has(it.kind) }?.let { ModelFiles(it.id, models.file(it, "text.gguf"), models.file(it, "eyes.gguf"), memory = 1_500_000_000) }
+    fun files(): ModelFiles? = models.of(Pack.Kind.BRAIN)?.takeIf { models.has(it.kind) }?.let { ModelFiles(it.id, models.file(it, "text.gguf"), null, memory = 1_500_000_000) }
     fun parser() = Parser(foods.value, Memories.usual(store.memories.value), store.prefs.value.glassMl, store.prefs.value.pounds)
 
     /** While one sentence is worked on, its answers are gathered here and given together. */ private var lines: ArrayList<String>? = null; private val fresh = ArrayList<Card>()
@@ -106,14 +106,6 @@ class Companion(private val store: Store, private val models: Models, private va
     /** The part of the reply that has been written so far, out of unfinished JSON. */
     private fun reply(b: StringBuilder): String? { val i = b.indexOf("\"reply\""); if (i < 0) return null; val q = b.indexOf("\"", b.indexOf(":", i) + 1); return if (q < 0) null else b.substring(q + 1).substringBefore("\"").replace("\\n", "\n") }
     fun trouble(w: Trouble) = when (w) { Trouble.NO_MEMORY -> tr("The phone has too little free memory for the AI right now. Close other apps and try again. Logging works without it.", "AI-க்குப் போதுமான நினைவகம் இப்போது இல்லை. மற்ற செயலிகளை மூடிவிட்டு முயலவும். பதிவு செய்வது AI இல்லாமலும் நடக்கும்."); Trouble.OLD_PROCESSOR -> tr("This phone's processor is too old for the AI. Everything else works.", "இந்த மொபைலின் செயலி AI-க்குப் பழையது. மற்ற அனைத்தும் வேலை செய்யும்."); Trouble.NO_MODEL, Trouble.BROKEN_MODEL -> tr("The AI file is missing or damaged. Please download it again under You, AI and voice.", "AI கோப்பு இல்லை அல்லது சேதமடைந்துள்ளது. மீண்டும் பதிவிறக்கவும்."); Trouble.RESTING -> tr("The AI stopped the whole app twice, so I leave it alone for now. You can test it again under You, AI and voice. Everything else works.", "AI இரண்டு முறை செயலியையே நிறுத்தியது; அதனால் இப்போது அதைப் பயன்படுத்தவில்லை. நீங்கள் > AI மற்றும் குரல் பக்கத்தில் மீண்டும் சோதிக்கலாம்."); Trouble.TOO_LONG -> tr("That was too long for the AI. Please say it shorter.", "அது மிக நீளம். சுருக்கமாகச் சொல்லுங்கள்."); Trouble.BAD_PICTURE -> tr("This picture cannot be read. Please try another one.", "இந்தப் படத்தைப் படிக்க முடியவில்லை. வேறொன்றை முயலவும்."); else -> tr("The AI stopped unexpectedly. Please try again.", "AI எதிர்பாராமல் நின்றது. மீண்டும் முயலவும்.") }
-
-    /** Looks at a picture. The result is always a guess, and is shown as one. Null: nothing recognised. */
-    suspend fun look(b: Bitmap, note: String, photo: String?): Draft? {
-        val m = files() ?: throw AssistantError(Trouble.NO_MODEL); brain.load(m); val g = Gate(foods.value, parser()); val hint = if (note.isBlank()) "" else " The person says about it: ${note.take(200)}"
-        val sys = "You see a photo of food, most likely South Indian. Answer only with one JSON object with intent log_meal. List each food you can really see, with a simple English name (for example idli, dosa, sambar, rice, chutney), how many or how much, and how sure you are. Do not list things you cannot see. If the photo shows no food, use intent answer and say so. If one thing would change the result a lot, ask one short question."
-        repeat(2) { n -> val r = g.check(brain.generate(sys, listOf(Turn(true, "What food is this?$hint")), b, Gate.GRAMMAR, 400, if (n == 0) 0f else 0.4f), photo = true) ?: return@repeat; val e = r.acts.filterIsInstance<Act.Eat>().firstOrNull(); if (e == null && r.unknown.isEmpty()) return null; return Draft(e?.items.orEmpty().map(::item), MealType.at(hour()), today(), Origin.PHOTO, r.unknown.map { it.name }, r.question, photo) }
-        return null
-    }
 
     // ---------- the person decides
     /** One of the waiting things, or all of them. */

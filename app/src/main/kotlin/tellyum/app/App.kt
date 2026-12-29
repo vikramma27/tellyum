@@ -15,9 +15,10 @@ class App : Application() {
     /** Something could not be written, most likely because the phone is full. The screens say so. */ val unsaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> if (e is android.database.sqlite.SQLiteException) unsaved.tryEmit(Unit) else Thread.currentThread().let { t -> (t.uncaughtExceptionHandler ?: Thread.getDefaultUncaughtExceptionHandler())?.uncaughtException(t, e) } })
     val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { Ears(this) { foods.value } }
-    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val desk by lazy { PlanDesk(this, foods, scope) }
+    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val sight by lazy { Sight(this, models, store, foods, scope) }; val desk by lazy { PlanDesk(this, foods, scope) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
     /** A picture on its way to the page that looks at it. */ var shot: android.net.Uri? = null
+    /** A photo the app could not name; the dish the person logs for it is learnt. */ var toLearn: Seen? = null
     /** The recipe being written. */ val recipeDraft = tellyum.app.ui.RecipeDraft()
     /** The diet plan that was read and waits for a yes. */ var planDraft by androidx.compose.runtime.mutableStateOf<DietPlan?>(null); /** Which of several whole days was taken, and when. */ var dietOption by androidx.compose.runtime.mutableStateOf(0 to 0)
     /** The leaf unrolls once a day. */ var leafSeen = 0
@@ -34,5 +35,5 @@ class App : Application() {
     }
     /** A recipe can be found and logged like any food. */
     private fun asFood(id: String, r: Recipe): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); return Food("recipe:$id", r.name, look = r.look, n = Kitchen.per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }
-    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload(); speaker.unload() } }
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload(); speaker.unload(); sight.unload() } }
 }

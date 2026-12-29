@@ -79,6 +79,12 @@ internal fun OrtSession.Result.floats(i: Int): FloatArray {
     return FloatArray(buffer.remaining()).also { buffer.get(it) }
 }
 
+/** The output for the whole picture, not the one for each of its parts. */
+internal fun OrtSession.Result.pooled(): FloatArray {
+    val buffer = (get("pooler_output").get() as OnnxTensor).floatBuffer
+    return FloatArray(buffer.remaining()).also { buffer.get(it) }
+}
+
 internal fun OrtSession.Result.longs(i: Int): LongArray {
     val buffer = (get(i) as OnnxTensor).longBuffer
     return LongArray(buffer.remaining()).also { buffer.get(it) }
