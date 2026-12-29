@@ -4,6 +4,7 @@ on:
   push:
     paths: ["bench/**", ".github/workflows/bench.yml"]
 permissions: { contents: read }
+concurrency: { group: "bench-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   photos:
     runs-on: ubuntu-24.04
@@ -27,10 +28,18 @@ jobs:
             text: unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf
             textsum: bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517
             eyes: ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/mmproj-Qwen3.5-0.8B-Q8_0.gguf
-          - name: visionpsy-460m-flash
-            text: qvac/VisionPsy-Nano-460M-Flash-GGUFs/resolve/a24fb9cdd1119406b15ff60b06a51f8438a931c1/visionpsy-nano-460m-flash-q4_k_m-imat.gguf
-            textsum: 90b0abe16180f1fe5918bc5d89c3b6eeaf40520a50f906d6303a59a32b699fbc
-            eyes: qvac/VisionPsy-Nano-460M-Flash-GGUFs/resolve/a24fb9cdd1119406b15ff60b06a51f8438a931c1/mmproj-visionpsy-nano-460m-flash-q8.gguf
+          - name: qwen3.5-2b
+            text: unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf
+            textsum: aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
+            eyes: unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/mmproj-F16.gguf
+          - name: minicpm-v-4.6
+            text: openbmb/MiniCPM-V-4.6-gguf/resolve/ac0c3e0252360919973176bf63a2dbffdc67d6bd/MiniCPM-V-4_6-Q4_K_M.gguf
+            textsum: 6b0c74962c44bc6bf4b655b9b02c13eda9d5a0491543ae976d1ac18e4b7892e2
+            eyes: openbmb/MiniCPM-V-4.6-gguf/resolve/ac0c3e0252360919973176bf63a2dbffdc67d6bd/mmproj-model-f16.gguf
+          - name: minicpm-v-4.7-1b
+            text: openbmb/MiniCPM-V-4.7-1B-gguf/resolve/e81247fa2eac0d99e43aeac55da199221959af15/MiniCPM-V-4_7-1B-Q4_K_M.gguf
+            textsum: f18f594747e5317ab490cff9c06339c9cfb89acbe2f02ebc48a4e167bc23576d
+            eyes: openbmb/MiniCPM-V-4.7-1B-gguf/resolve/e81247fa2eac0d99e43aeac55da199221959af15/mmproj-model-f16-4x.gguf
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
