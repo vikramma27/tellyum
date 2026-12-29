@@ -21,7 +21,7 @@ android {
 }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
-    implementation(project(":core")); implementation(project(":runtime")); if (findProject(":voice") != null) implementation(project(":voice"))
+    implementation(project(":core")); implementation(project(":runtime")); implementation(project(":voice")); implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.compose.foundation); implementation(libs.compose.material3); implementation(libs.activity.compose)
     implementation(libs.core.ktx); implementation(libs.lifecycle.compose); implementation(libs.lifecycle.process); implementation(libs.room.runtime); implementation(libs.room.ktx); ksp(libs.room.compiler)
     implementation(libs.work); implementation(libs.biometric); implementation(libs.serialization); implementation(libs.coroutines); implementation(libs.tink.android); implementation(libs.zxing)

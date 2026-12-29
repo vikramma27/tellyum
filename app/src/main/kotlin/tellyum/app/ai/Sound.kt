@@ -33,19 +33,20 @@ class Mic(private val c: Context) {
 }
 
 /** Something that turns one sentence into sound. */
-interface Mouth { val rate: Int; /** Null: it cannot say this. */ suspend fun make(text: String, tamil: Boolean): FloatArray? }
+interface Mouth { /** Null: it cannot say this. */ suspend fun make(text: String, tamil: Boolean): Wave? }
+class Wave(val sound: FloatArray, val rate: Int)
 
 /** Speaks answers sentence by sentence, so the first words come quickly. The natural voices do the speaking; the phone's own voice only steps in without them. */
 class Speaker(private val c: Context, private val models: Models, private val store: Store, private val scope: CoroutineScope) {
     val speaking = MutableStateFlow(false); private var job: Job? = null; private var tts: TextToSpeech? = null; @Volatile private var ready = false
-    /** Set by the voice engine once its model is on the phone. */ var mouth: Mouth? = null
+    private val mouth: Mouth = Voices(models, scope)
+    suspend fun unload() = (mouth as Voices).unload()
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
     private val attributes get() = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-    companion object { fun sentences(s: String) = s.split(Regex("(?<=[.!?।])\\s+|\\n+")).map { it.trim() }.filter { x -> x.any { it.isLetterOrDigit() } };
-        fun isTamil(s: String) = s.count { it in '\u0B80'..'\u0BFF' } * 3 > s.count { it.isLetter() } }
+    companion object { fun isTamil(s: String) = s.count { it in '\u0B80'..'\u0BFF' } * 3 > s.count { it.isLetter() } }
     fun stop() { job?.cancel(); tts?.stop(); speaking.value = false }
-    fun say(text: String) { stop(); job = scope.launch { speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); try { val l = sentences(text); val m = mouth
-        if (m == null || !natural(isTamil(text))) phone(text) else coroutineScope { val q = Channel<Pair<FloatArray?, String>>(2); launch(Dispatchers.Default) { for (s in l) q.send(m.make(s, isTamil(s)) to s); q.close() }; for ((x, s) in q) if (x != null) play(x, m.rate) else phone(s) } }
+    fun say(text: String) { stop(); job = scope.launch { speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); try { val l = tellyum.voice.Speech.sentences(text)
+        if (!natural(isTamil(text))) phone(text) else coroutineScope { val q = Channel<Pair<Wave?, String>>(2); launch(Dispatchers.Default) { for (s in l) q.send(mouth.make(s, isTamil(text)) to s); q.close() }; for ((x, s) in q) if (x != null) play(x.sound, x.rate) else phone(s) } }
         finally { am.abandonAudioFocusRequest(focus); speaking.value = false } } }
     fun natural(ta: Boolean) = models.has(if (ta) Pack.Kind.VOICE_TA else Pack.Kind.VOICE_EN)
     private suspend fun play(x: FloatArray, rate: Int) = withContext(Dispatchers.IO) { val t = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()).setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), rate)).build()

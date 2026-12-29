@@ -26,38 +26,35 @@ internal class Graph(file: File, threads: Int) : AutoCloseable {
     }
 
     /** Runs the graph and hands its outputs to [read]; null when [stop] ended it early. */
-    fun <T> run(inputs: Map<String, Any>, stop: () -> Boolean, read: (OrtSession.Result) -> T): T? {
+    fun <T : Any> run(inputs: Map<String, Any>, stop: () -> Boolean, read: (OrtSession.Result) -> T): T? {
         val tensors = LinkedHashMap<String, OnnxTensor>()
+        val options = OrtSession.RunOptions()
         val done = CountDownLatch(1)
-        try {
-            for ((name, value) in inputs) tensors[name] = tensor(value)
-            OrtSession.RunOptions().use { options ->
-                val stopped = AtomicBoolean(false)
-                val watcher = Thread({
-                    while (!done.await(WATCH_MS, TimeUnit.MILLISECONDS)) {
-                        if (stop()) {
-                            stopped.set(true)
-                            options.setTerminate(true)
-                            break
-                        }
-                    }
-                }, "voice-stop")
-                watcher.isDaemon = true
-                watcher.start()
-                try {
-                    return session.run(tensors, options).use { result -> if (stopped.get()) null else read(result) }
-                } catch (e: OrtException) {
-                    if (stopped.get()) return null
-                    throw e
-                } finally {
-                    // The watcher must be gone before the options are closed.
-                    done.countDown()
-                    watcher.join()
+        val stopped = AtomicBoolean(false)
+        val watcher = Thread {
+            while (!stopped.get() && !done.await(WATCH_MS, TimeUnit.MILLISECONDS)) {
+                if (stop()) {
+                    stopped.set(true)
+                    options.setTerminate(true)
                 }
             }
-        } finally {
-            tensors.values.forEach { it.close() }
         }
+        watcher.isDaemon = true
+        watcher.start()
+        var out: T? = null
+        try {
+            for ((name, value) in inputs) tensors[name] = tensor(value)
+            session.run(tensors, options).use { result -> if (!stopped.get()) out = read(result) }
+        } catch (e: OrtException) {
+            if (!stopped.get()) throw e
+        } finally {
+            // The watcher must be gone before the options are closed.
+            done.countDown()
+            watcher.join()
+            options.close()
+            for (tensor in tensors.values) tensor.close()
+        }
+        return out
     }
 
     private fun tensor(value: Any): OnnxTensor = when (value) {
