@@ -1,0 +1,195 @@
+# Extra names for foods that already exist. id|alias;alias
+water|hot water;sudu thanni;vennir;garam pani;warm water;cold water;mineral water;வெந்நீர்;சுடுதண்ணீர்;சுடு தண்ணீர்;drinking water
+onion|raw onion;cut onion;onion slices;pachai vengayam;பச்சை வெங்காயம்
+raw_mango|manga with chilli powder;uppu milagai manga;மாங்காய் மிளகாய்த்தூள்
+pepper_chicken|chinthamani chicken;chintamani chicken;சிந்தாமணி சிக்கன்;மிளகுக் கோழி வறுவல்
+maggi|yippee noodles;sunfeast yippee;yippee;இப்பி நூடுல்ஸ்
+yelakki_banana|karpooravalli banana;karpooravalli pazham;kadali pazham;கற்பூரவல்லி பழம்;ஏலக்கி வாழை
+podi_idli|ghee podi idli;nei podi idly;nei podi idli;நெய் பொடி இட்லி
+veg_meals|kerala sadya;onam sadhya;ona sadya;sadhya;சத்யா
+kavuni_arisi|kavuni arisi sweet;kavanarisi;chettinad black rice pudding;கவுனி அரிசி இனிப்பு
+veechu_parotta|nool parotta;noolu barotta;thread parotta;nool barotta;நூல் பரோட்டா
+sambar_idli|மினி சாம்பார் இட்லி;button idli;idli dipped in sambar
+chilli_idli|வறுத்த இட்லி
+idli|குஷ்பு இட்லி
+egg_dosa|anda dosa
+kal_dosa|sponge dosa
+moong_dosa|பெசரட்டு;pasi payaru dosai
+paniyaram|paddu;gunta ponganalu
+wheat_rava_upma|samba godhumai upma
+potato_masala|puri masal
+puttu|pittu
+egg_veechu|முட்டை வீச்சு;egg lappa
+poricha_parotta|virudhunagar ennai parotta;விருதுநகர் எண்ணெய் பரோட்டா
+aloo_paratha|aloo parantha;potato stuffed chapati
+paneer_paratha|paneer parantha
+keerai_chapati|gujarati methi roti
+ragi_adai|கேழ்வரகு ரொட்டி;kelvaragu roti
+akki_roti|அக்கி ரொட்டி
+rice_cooked|chawal;பாசுமதி சாதம்;basmati chawal
+rasam_rice|rasa soru
+paruppu_sadam|dal chawal;kongu arisim paruppu
+egg_fried_rice|எக் ஃப்ரைட் ரைஸ்
+pazhaya_sadam|pazhayadhu;neer aagaram
+rice_brown_cooked|unpolished rice;matta choru;rose matta rice
+nonveg_meals|non veg full meals
+quinoa_cooked|cooked quinoa
+chicken_biryani|ஹைதராபாத் பிரியாணி;மலபார் பிரியாணி;kozhikode biryani
+mutton_biryani|muslim wedding biryani
+chicken_mandi|chicken majboos;chicken machboos
+nombu_kanji_mutton|iftar kanji
+potato_sambar|kadambam sambar;கதம்ப சாம்பார்;kadamba sambar
+gosthu|kothsu;chidambaram gosthu
+paruppu_urundai_kuzhambu|dal ball curry
+paruppu|mashed dal
+andhra_pappu|mudda pappu
+veg_kurma|வெஜ் குருமா
+chole|சென்னா மசாலா
+mushroom_fry|kaalan milagu varuval
+cauliflower_poriyal|கோபி மசாலா
+mutton_soup|goat trotter soup
+keerai_soup|moringa leaf soup
+kovakkai_poriyal|tindora
+mixed_veg_poriyal|kai poriyal
+palakkai_poriyal|pala pinju poriyal
+mixed_veg_boiled|வேகவைத்த காய்கறி;boiled veggies
+keerai_masiyal|mashed spinach;kadanja keerai
+manathakkali_keerai|black nightshade greens
+peanut_chutney|palli chutney
+paruppu_podi|kandi podi
+karuveppilai_podi|curry leaf powder
+angaya_podi|angaya powder
+sundakkai_vathal|dried turkey berry
+raita|வெங்காய தயிர் பச்சடி
+boondi_raita|பூந்தி ராய்தா
+puli_inji|இஞ்சிப்புளி
+ketchup|kissan ketchup
+egg_boiled|அவித்த முட்டை;vega vaitha muttai
+kalakki|half cooked omelette
+egg_fry_masala|முட்டை மிளகு வறுவல்;muttai milagu fry
+nattu_kozhi_varuval|pallipalayam chicken fry
+chicken_roast|half grill;full grill
+barbecue_chicken|peri peri alfaham
+nuggets|frozen nuggets
+chicken_lollipop|bbq wings;hot wings
+gizzard_fry|கோழி மாங்காய்
+chicken_grilled|pan grilled chicken breast;grilled breast
+kerala_chicken_curry|nadan kozhi roast
+andhra_chilli_chicken|guntur chicken
+mutton_chukka|chukka varuval;மட்டன் மிளகு வறுவல்;aattu kari milagu varuval
+mutton_keema|kaima
+jilebi_fish_fry|gilebi kendai
+kendai_kuzhambu|dam fish curry
+ayira_meen_kuzhambu|loach fish curry
+fish_tawa|karimeen pollichathu;banana leaf fish
+fish_fry|தவா மீன்;tava fish fry;beach fish fry
+karuvadu_fry|unakka meen fry
+dry_prawn_thokku|chennakunni;dry tiny shrimp
+egg_noodles_cooked|எக் நூடுல்ஸ்
+chilli_gobi|gobi chilly dry;சில்லி மஷ்ரூம்;மஷ்ரூம் 65
+chicken_roll|shawarma roll
+white_sauce_pasta|ஒயிட் சாஸ் பாஸ்தா
+onion_pakoda|kanda bhaji
+onion_samosa|cinema samosa
+veg_cutlet|train cutlet
+thattu_vadai_set|murukku set
+kachori|raj kachori
+omapodi|காராச்சேவு;sattur sevu
+mixture|mixchar
+sarkara_varatti|சர்க்கரை உப்பேரி
+moong_fry|வறுத்த பாசிப்பருப்பு
+peanut_roasted|வறுத்த கடலை;salted peanuts
+chana_sundal|kondakadalai sundal
+pattani_sundal|marina sundal
+mochai_sundal|mochai avichathu
+corn_chaat|மசாலா கார்ன்
+cucumber|kakdi
+carrot|raw carrot;gajar
+tomato|raw tomato
+veg_salad|kosumalli
+fruit_salad|pazha kalavai
+coconut|raw coconut
+nungu|taati munjalu
+ragi_koozh|ragi ambali;கேழ்வரகுக் கஞ்சி
+sathu_maavu|multigrain porridge
+sweet_aval|inippu aval
+baby_cereal|nestle cerelac
+milk|doodh
+buttermilk|மசாலா மோர்;aavin mor
+paneer|raw paneer
+ghee|cow ghee
+cheese_slice|cheese cube
+rose_milk|aavin rose milk
+flavoured_milk|flavoured milk bottle;cavins milkshake;hersheys milkshake
+palkova|ஆவின் பால்கோவா;aavin peda;milk khoa
+tea_black|கட்டன் டீ
+green_tea|lipton green tea;tulsi green tea
+black_tea_sugar|சுலைமானி
+filter_coffee|kumbakonam degree coffee
+coffee_instant|இன்ஸ்டன்ட் காபி
+coffee_black|கருப்பு காபி;americano
+sukku_coffee|chukku malli coffee
+cappuccino|கப்புச்சினோ
+malt_powder|காம்ப்ளான்
+milk_sugar|haldi doodh
+detox_water|zeera pani
+ors|oral rehydration salt
+tender_coconut_water|nariyal pani
+lemon_juice_drink|naruneendi
+pathaneer|neerabaanam
+sugarcane_juice|ganne ka ras
+mango_drink|மாம்பழ ஜூஸ்
+carrot_juice|gajar juice
+lemon_soda|ஸ்ப்ரைட்;sprite bottle
+cola|தம்ஸ் அப்
+orange_squash|டேங்;orange powder drink
+toddy|கள்ளு
+steamed_nendran|puzhungiya ethapazham
+malgova|அல்போன்சா;hapus
+apple|seb;kashmir apple
+orange|santra
+guava|koyyakkai;amrood
+papaya|papita
+watermelon|tarbooz;kosa pazham
+muskmelon|kharbuja
+pineapple|ananas
+jackfruit|palachulai
+avocado|அவகேடோ
+strawberry|ooty strawberry
+pear|naspati
+passion_fruit|kodai thodi pazham
+dates|lion dates
+figs_dried|dried anjeer;athipazham dry
+raisins|black raisins soaked
+almond|soaked almonds;oora vaitha badam
+cashew|andiparuppu
+mixed_nuts|உலர் பழங்கள்;dry fruits and nuts
+paal_payasam|ambalapuzha payasam
+kara_kozhukattai|vella pidi kozhukattai
+sweet_kozhukattai|ila ada;elayappam
+maa_laddu|மாலாடு;pottukadalai urundai
+ellu_mittai|sesame ball
+ulundhu_laddu|sunnundalu
+wheat_halwa|iruttu kadai halwa
+karupatti_halwa|kozhikodan halwa;கோழிக்கோடு அல்வா;calicut halwa
+ashoka_halwa|ashoka sweet
+nei_appam|உன்னியப்பம்;appam prasadam;kovil appam
+kalkandu_pongal|kalkandu bath
+ice_cream|cup ice
+kulfi|pot kulfi
+ice_candy|paal ice
+wafer_chocolate|nestle kitkat
+dark_chocolate|amul dark chocolate;bournville
+bread_jam|பிரெட் பட்டர் ஜாம்
+butter_biscuit|குட் டே பிஸ்கட்;britannia good day
+glucose_biscuit|britannia milk bikis
+cream_biscuit|போர்பன் பிஸ்கட்
+plum_cake|rich plum cake
+cream_roll|கிரீம் ரோல்
+peanut_butter|pintola peanut butter
+sugar|chakkarai
+jaggery|achu vellam;panai vellam;chillu karupatti
+honey|dabur honey
+gainer_shake|mass gainer
+mutton_soup|mutton leg soup;attukaal soup
+potato_chips|urulai chips;urulaikilangu chips;urulai kizhangu chips

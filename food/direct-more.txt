@@ -1,0 +1,6 @@
+# Foods that a second, independent list of names showed were missing. Same fields as direct.txt.
+ensure|167727|Ensure nutrition drink|என்சூர்|ensure;ensure powder;ensure milk;ensure drink;nutrition drink ensure|drink|ready|mixed|milk|veg|milk,soy|glass 250,cup 205,tumbler 155|glass 1|E|USDA entry is the ready-to-drink Plus kind. Powder mixed at home may be weaker; use the tin's label if you can.
+fish_oil|173577|Fish oil capsule|மீன் எண்ணெய் மாத்திரை|fish oil;fish oil capsule;fish oil tablet;cod liver oil;omega 3;omega 3 capsule;seacod;மீன் எண்ணெய்|oil|ready|pressed|oil|fish|fish|piece 1,tsp 4.5|piece 1||One piece means one 1 g capsule.
+spirulina|170495|Spirulina|ஸ்பைருலினா|spirulina;spirulina tablet;spirulina powder;spirulina capsule|drink|ready|dried|powder|vegan||piece 0.5,tsp 2.5,tbsp 7|tsp 1||
+aloe_juice|174131|Aloe vera juice, sweetened|கற்றாழை ஜூஸ்|aloe vera juice;sothu katrazhai juice;katrazhai juice;katralai juice;aloe juice;சோற்றுக்கற்றாழை ஜூஸ்|drink|ready|mixed|juice|vegan||glass 250,cup 205,tumbler 155|glass 1||
+jackfruit_seed_raw|170552|Jackfruit seed, uncooked|பலாக்கொட்டை|palakottai;pala kottai;palakkottai;jackfruit seed;jackfruit seeds;chakka kuru;பலாக்கொட்டைகள்|legume|raw|raw|nuts|vegan||piece 6,cup 150,handful 40|piece 5|E|USDA has no jackfruit seed; the seed of breadnut, a close relative, is used.
