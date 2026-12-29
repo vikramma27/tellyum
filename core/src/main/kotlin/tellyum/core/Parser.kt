@@ -32,13 +32,15 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
     fun daysAgo(text: String) = ago(Words.split(text.take(600)))
 
     fun read(text: String): List<Act> {
+        // "Biryani? No way, I had koozh": only what follows the question counts.
+        val q = text.lastIndexOf('?'); if (q > 0 && Words.split(text.substring(q + 1).take(600)).any { it in EATEN }) return read(text.substring(q + 1))
         val clean = Foods.norm(text); if (clean in Words.YES) return listOf(Act.Yes); if (clean in Words.NO) return listOf(Act.No)
         val w = Words.split(text.take(600)); if (w.isEmpty()) return listOf(Act.Open(text)); val set = w.toSet()
-        val ago = ago(w); val meal = mealOf(w); val asks = "?" in set || w[0] in Words.ASK || w.any { it in ASKING }
+        val ago = ago(w); val meal = mealOf(w); val asks = "?" in set || w[0] in Words.ASK || asking(text)
         val nutrient = w.firstNotNullOfOrNull { Words.PROTEINISH[it] }
 
-        if (!asks && w.any { it in Words.REPEAT } && (ago == 1 || meal != null || "last" in set)) return listOf(Act.Again(meal, if (ago == 0 && set.none { it in Words.TODAY }) 1 else ago))
-        likes(w)?.let { return listOf(it) }
+        if (!asks && w.any { it in Words.REPEAT } && (ago == 1 || meal != null || "last" in set) && tokens(w).none { it is Fo }) return listOf(Act.Again(meal, if (ago == 0 && set.none { it in Words.TODAY }) 1 else ago))
+        if (w.none { it in EATEN || it == "drank" } && CLAUSE.split(text.take(600)).count { x -> tokens(Words.split(x)).any { it is Fo } } < 2) likes(w)?.let { return listOf(it) }
         if (!asks && w.any { it in Words.WEIGH }) { val i = w.indexOfFirst { Words.number(it)?.let { n -> n in 20.0..700.0 } == true }; if (i >= 0) { val n = Words.number(w[i])!!; val u = w.getOrNull(i + 1); val lb = u in setOf("lb", "lbs", "pound", "pounds") || pounds && u !in setOf("kg", "kgs", "kilo", "kilos", "kilogram", "kilograms", "கிலோ"); val kg = if (lb) n * 0.45359237 else n; if (kg in 20.0..350.0) return listOf(Act.Weigh(kg)) } }
 
         val t = tokens(w); val found = t.filterIsInstance<Fo>().filter { !(it.f.id == "sugar" && nutrient == Nutrient.SUGAR) && !(it.f.id == "salt" && nutrient == Nutrient.SODIUM) }
@@ -69,30 +71,47 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         return tokens(w).filterIsInstance<Fo>().firstOrNull()?.let { Act.Like(it.f, yes) }
     }
 
+    /** "enna life idhu" at the end of a report is a sigh, not a question about food. */
+    private fun asking(text: String): Boolean { val l = CLAUSE.split(ELSE.replace(text.take(600), " ")).map { Words.split(it) }.filter { it.isNotEmpty() }; val q = l.filter { c -> c.withIndex().any { (i, x) -> x in ASKING && c.getOrNull(i + 1) !in KAMMI } }; if (q.isEmpty()) return false; return l.size == q.size || q.any { c -> c.any { it in Words.PROTEINISH } } || (l - q.toSet()).none { c -> tokens(c).any { it is Fo } } }
+
     /** The words about what this person really ate: without what was refused, given away, or eaten by somebody else. */
     private fun eaten(text: String): List<String> {
-        val out = ArrayList<List<String>>(); var gone = false; var but = false
-        var from = 0; val s = text.take(600); val cuts = CLAUSE.findAll(s).map { it.range to it.value }.toList() + (s.length until s.length to ".")
+        val out = ArrayList<List<String>>(); var gone = false; var but = false; var kept = false
+        var from = 0; val s = NO_FOOD.replace(DID_NOT.replace(VENAM_NU.replace(text.take(600), "$1, "), "$1, "), " "); val whole = Words.split(s); val ate = whole.any { it in EATEN }
+        // Where the sentence sets my food against somebody else's, theirs is not mine, whatever they did with it.
+        val mine = CLAUSE.split(s).any { x -> val c = Words.split(x); c.any { it in ME } && tokens(c).any { it is Fo } }
+        val now = CLAUSE.split(s).any { x -> val c = Words.split(x); c.any { it in Words.TODAY } && tokens(c).any { it is Fo } }
+        val cuts = CLAUSE.findAll(s).map { it.range to it.value }.toList() + (s.length until s.length to ".")
         for ((r, mark) in cuts) { val c = Words.split(s.substring(from, r.first)); from = r.last + 1
-            if (c.isNotEmpty()) { val left = refused(c)
+            if (c.isNotEmpty()) { val left = refused(c) || only(c, ate) || now && c.any { it in Words.YESTERDAY } || kept && c[0] == "the" && "was" in c && c.none { it in EATEN } || mine && c.none { it in ME || it == "my" && c.indexOf(it) > 2 } && c.take(3).any { it in OTHERS } || ASKED.any { it in c } && CAME.any { it in Words.split(s.substring(from.coerceAtMost(s.length))) }
                 // "I did not have idli, dosa or vada": the list goes on, and so does the "not".
-                val on = gone && c.none { it in EATEN || it in ONLY || it in setOf("i", "me", "naan", "நான்", "எனக்கு", "enaku", "enakku") || Words.number(it) != null }
-                if (!left && !on) out += c
+                val on = gone && c.none { it in EATEN || it in ONLY || it in CAME || it in GOT || it in setOf("i", "me", "naan", "நான்", "எனக்கு", "enaku", "enakku") || Words.number(it) != null }
+                val pre = kept; kept = !left && !on; if (kept) out += c
                 // "I bought a samosa but did not eat it": that takes back what was just said.
-                else if (left && but && out.isNotEmpty() && tokens(c).none { it is Fo } && (c.any { it in REFUSED || it in TAKEN_BACK || REFUSED_TA.any { x -> it.startsWith(x) } } || c.windowed(2).any { (a, b) -> a == "not" && b in setOf("eat", "have", "take", "touch", "get", "drink") })) out.removeAt(out.lastIndex)
+                else if (left && (but || pre && ("it" in c || "said" in c)) && out.isNotEmpty() && tokens(c).none { it is Fo } && (c.any { it in REFUSED || it in TAKEN_BACK || it == "threw" || it == "said" || REFUSED_TA.any { x -> it.startsWith(x) } } || c.windowed(2).any { (a, b) -> a == "not" && b in setOf("eat", "have", "take", "touch", "get", "drink") })) out.removeAt(out.lastIndex)
                 gone = (left || on) && mark.trim() == "," && (on || tokens(c).any { it is Fo }) }
             else if (mark.trim() != ",") gone = false
             but = mark.trim().lowercase() in setOf("but", "aana", "aanaa", "ஆனா", "ஆனால்") || but && c.isEmpty() }
         return out.reduceOrNull { a, b -> a + "," + b }.orEmpty()
     }
+    /** Bought, cooked for others, planned: near food, but not eaten. */
+    private fun only(c: List<String>, ate: Boolean): Boolean {
+        if (c.any { it in TOMORROW }) return true; val me = c.any { it in EATEN }; if (me) return false
+        val i = c.indexOf("for"); if (i > 0 && GAVE_ME.none { it in c.joinToString(" ", " ", " ") } && c.drop(i + 1).take(3).any { it in OTHERS || it == "family" }) return true
+        if (c.any { it in BOUGHT } && c.any { it in STORE }) return true
+        return !ate && c.any { it in SOON } }
     private fun refused(c: List<String>): Boolean {
-        if (c.any { it in Words.NOT || it in REFUSED || REFUSED_TA.any { x -> it.startsWith(x) } } || GOING.any { it in c.joinToString(" ", " ", " ") }) return true
+        val say = c.joinToString(" ", " ", " "); if (HATE.any { it in say } || SPOILT.any { it in say } || " said no " in say) return true
+        if (c.last() in ILLA || c.size > 1 && c[c.size - 2] in ILLA && c.last() in setOf("pa", "da", "bro", "ma", "di")) return true
+        if (c[0] == "no" && c.size > 1 && tokens(c.drop(1)).firstOrNull().let { it is Fo && !spice(it.f) }) return true
+        if (c.any { it in Words.NOT || it in TAKEN_BACK || it in REFUSED && !(it.startsWith("g") && GAVE_ME.any { g -> g in say }) || REFUSED_TA.any { x -> it.startsWith(x) } } || GOING.any { it in c.joinToString(" ", " ", " ") }) return true
         // "My son had the noodles", but not "my son and I had" and not "my mother made".
-        val i = c.indexOfFirst { it in OTHERS }; return i >= 0 && c.drop(i + 1).take(3).any { it in HAD } && c.none { it == "i" || it == "we" || it == "me" || it == "naan" || it == "நான்" }
+        val i = c.indexOfFirst { it in OTHERS }; return (c.any { THEY.matches(it) } || i >= 0 && c.drop(i + 1).take(3).any { it in HAD }) && c.none { it == "i" || it == "we" || it == "me" || it == "naan" || it == "நான்" }
     }
 
+    private fun spice(f: Food) = f.id in SEASONING || f.cat == "fat" || f.cat == "oil" || f.id.endsWith("_oil") || f.id in setOf("ghee", "butter", "milk", "jaggery")
     private fun tokens(w: List<String>): List<T> {
-        val out = ArrayList<T>(); var i = 0
+        val out = ArrayList<T>(); var i = 0; var plain = false
         outer@ while (i < w.size) {
             val x = w[i]
             if (x == "," || x == "+" || x == "&" || x in Words.JOIN) {
@@ -100,21 +119,32 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
                 val a = out.lastOrNull(); if (x == "and" && a is Num) { val j = if (w.getOrNull(i + 1) == "a") i + 2 else i + 1; val h = w.getOrNull(j)?.let { Words.number(it) }; if (h != null && h < 1) { out[out.lastIndex] = Num(a.v + h); i = j + 1; continue } }
                 out += Sep; i++; continue
             }
-            if (x == "?") { i++; continue }
-            if (x in Words.WITHOUT) { i++; for (n in minOf(foods.longest, w.size - i) downTo 1) if (foods.exact(w.subList(i, i + n).joinToString(" ")) != null) { i += n; continue@outer }; continue }
+            if (x == "?" || x in ASKING) { i++; continue }
+            // "mutton biryani illa chicken biryani"
+            if (x in ILLA && out.lastOrNull() is Fo && w.getOrNull(i + 1)?.let { Words.number(it) } == null) { out.removeAt(out.lastIndex); i++; continue }
+            // "no oil", "less sugar"
+            if (x in LESS && w.getOrNull(i + 1)?.let { foods.exact(it) }?.let { spice(it) } == true) { if (w[i + 1] in SWEET) plain = true; i += 2; continue }
+            // "the bread", not "I": "naan rendu"
+            if (x == "naan" && (w.getOrNull(i - 1)?.let { Words.number(it) } != null || w.getOrNull(i + 1)?.let { Words.number(it) } != null && w.getOrNull(i + 2).let { it == null || it == "," || it in EATEN })) { out += Fo(foods["naan"] ?: continue, .9); i++; continue }
+            if (x in Words.WITHOUT) { i++; if (w.getOrNull(i) in SWEET) plain = true; for (n in minOf(foods.longest, w.size - i) downTo 1) if (foods.exact(w.subList(i, i + n).joinToString(" ")) != null) { i += n; continue@outer }; continue }
             // Tamil puts it behind: "sugar illama coffee"
             for (n in minOf(foods.longest, w.size - i) downTo 1) {
                 val words = w.subList(i, i + n); if (words.any { it == "," || it == "?" || it == "+" }) continue
                 if (n == 1 && (x in Words.WATER || Words.stems(x).any { it in Words.WATER })) { out += Aqua; i++; continue@outer }
                 if (n == 1 && (Words.number(x) != null || x in Words.UNITS || x in Words.STOP || x in Words.MEALS)) break
                 val name = words.joinToString(" "); val known = foods.exact(name); val f = known ?: (if (n > 1 && words.none { Words.number(it) != null && it != "65" || it in Words.UNITS || it in Words.MEALS || it in Words.JOIN }) foods.made(name) else null) ?: continue
-                if (w.getOrNull(i + n) in Words.WITHOUT) { i += n + 1; continue@outer }
+                val next = w.getOrNull(i + n); if (next in Words.WITHOUT && next != "without" && next != "except" || next in KAMMI && spice(f)) { if (words.any { it in SWEET }) plain = true; i += n + 1; continue@outer }
                 out += Fo(f, if (known != null) 0.95 else 0.75); i += n; continue@outer
             }
             // "4 idlis, no wait, two": the later number counts.
             if (x in NO_WAIT && out.any { it is Num }) { var j = i + 1; while (j < w.size && (w[j] in NO_WAIT || w[j] in setOf(",", "wait", "it", "was", "make", "only", "just", "i", "had", "mean", "think"))) j++
-                val v = w.getOrNull(j)?.let { Words.number(it) }; val then = w.getOrNull(j + 1); if (v != null && (then == null || then == "," || then in Words.STOP || then in Words.JOIN || then in Words.UNITS)) { val k = out.indexOfLast { it is Num }; out[k] = Num(v); i = j + 1; continue } }
+                val v = w.getOrNull(j)?.let { Words.number(it) }; val then = w.getOrNull(j + 1); if (v != null && (out.last() is Num || then == null || then == "," || then in Words.STOP || then in Words.JOIN || then in Words.UNITS)) { val k = out.indexOfLast { it is Num }; out[k] = Num(v); i = j + 1; continue } }
             val n = Words.number(x)
+            if (n != null && (w.getOrNull(i + 1) in RUPEES || w.getOrNull(i - 1) in setOf("rs", "₹"))) { i += if (w.getOrNull(i + 1) in RUPEES) 2 else 1; continue }
+            if (n == 1.0 && x in setOf("one", "ஒரு", "oru") && w.getOrNull(i + 1)?.let { Words.number(it) }.let { it != null && it < 1 }) { i++; continue }
+            if (n == 3.0 && w.getOrNull(i + 1) in setOf("quarter", "quarters")) { out += Num(.75); i += 2; continue }
+            // "oru aaru": six or so
+            if (n == 1.0 && (x == "oru" || x == "ஒரு") && w.getOrNull(i + 1)?.let { Words.number(it) }.let { it != null && it >= 2 }) { i++; continue }
             // "at 9", "8 pm", "9 mani": a time, not an amount.
             if (n != null && (w.getOrNull(i + 1) in CLOCK || w.getOrNull(i - 1) in setOf("at", "till", "until", "by") && w.getOrNull(i + 1).let { it == null || it == "," })) { i += if (w.getOrNull(i + 1) in CLOCK) 2 else 1; continue }
             if (n != null) { val a = out.lastOrNull(); val next = w.getOrNull(i + 1)?.let { Words.number(it) }
@@ -125,12 +155,12 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             if (x == "a" || x == "an") { if (w.getOrNull(i + 1)?.let { Words.number(it) } == null) out += Num(1.0); i++; continue }
             if (x !in Words.STOP && x !in Words.MEALS && x !in Words.MOVES && x !in Words.MINUTES && x !in Words.HOURS && x !in Words.TODAY && x !in Words.YESTERDAY && x !in Words.ASK && x !in Words.PROTEINISH) {
                 if (x in Common.WORDS) { out += Wo(x); i++; continue }
-                if (i + 1 < w.size && w[i + 1].let { it != "," && it !in Common.WORDS && it !in Words.STOP && it !in Words.JOIN && it !in Words.MEALS && Words.number(it) == null }) foods.near(x + " " + w[i + 1])?.let { out += Fo(it, 0.7); i += 2; continue@outer }
-                foods.near(x)?.let { out += Fo(it, 0.7); i++; continue@outer }
+                if (i + 1 < w.size && w[i + 1].let { it != "," && it !in Common.WORDS && it !in Words.STOP && it !in Words.JOIN && it !in Words.MEALS && Words.number(it) == null }) foods.near(x + " " + w[i + 1], 1)?.let { out += Fo(it, 0.7); i += 2; continue@outer }
+                if (x.length > if (x[0] in '஀'..'௿') 7 else 5) foods.near(x)?.let { out += Fo(it, 0.7); i++; continue@outer }
             }
             out += Wo(x); i++
         }
-        return out
+        return if (plain) out.map { x -> if (x is Fo) foods[UNSWEET[x.f.id]]?.let { Fo(it, x.sure) } ?: x else x } else out
     }
 
     /** Gives every food its amount. People write "3 idli" and "idli 3"; within each part of the sentence the first sign of a number tells which. */
@@ -184,18 +214,31 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
     }
 
     private companion object {
-        val CLAUSE = Regex("[,;!\\n]+|\\.(?!\\d)[. ]*|…|(?i)(?<![\\p{L}\\p{M}])(but|instead|then|so|aana|aanaa|ஆனா|ஆனால்)(?![\\p{L}\\p{M}])")
+        /** Where one thing somebody did ends and the next begins. */
+        val CLAUSE = Regex("(?i)[,;!\\n]+|\\.(?!\\d)[. ]*|…|\\s(?:and|while)\\s+(?=(?:i |we |my \\w+ |he |she |they |then |just |only )*(?:ate|had|took|finished|drank|gave|left|threw|made|cooked|bought|shared|skipped|kept|got|did)\\b)|\\s+(?=(?:நான்|எனக்கு|enakku|enaku|i (?:had|ate|took|drank|only|just|did))(?![\\p{L}\\p{M}]))|(?<![\\p{L}\\p{M}])(but|instead|then|so|aana|aanaa|ஆனா|ஆனால்)(?![\\p{L}\\p{M}])")
         val SEASONING = setOf("salt", "sugar", "ginger", "garlic", "pepper", "turmeric", "cumin", "chilli_powder", "coriander_leaves", "mint_leaves", "lemon", "green_chilli", "cinnamon", "cardamom", "mustard_seed", "sambar_powder", "garam_masala", "egg_raw", "tamarind")
+        val VENAM_NU = Regex("(?i)(v[ae]+n(?:d|dh)?aa?m|வேண்டாம்|வேணாம்)\\s*-?(?:nn?u|ன்னு|னு)(?![\\p{L}\\p{M}])")
+        /** Food words that speak of something else: a street, a festival, a blood test. */
+        val NO_FOOD = Regex("(?i)couch potato|traffic jam|apple (?:phone|watch|store|laptop)|(?:orange|ஆரஞ்சு) (?:colou?r|கலர்|நிற\\S*)|instead of [\\p{L}\\p{M}]+|piece of cake|cake ?walk|spill the beans|(?<![\\p{L}\\p{M}])(?:sugar|சுகர்|சர்க்கரை) (?:levels?|test|patient|went|is high|check|நோய்|அளவு|நோயாளி)|pongal (?:festival|leave|holidays?|bonus|vacation|wishes|celebration)|பொங்கல் (?:பண்டிகை|லீவு|வாழ்த்து\\S*)|(?:dosai?|idl[iy]|தோசை|இட்லி) ?(?:batter|maavu|mavu|மாவு)|[\\p{L}\\p{M}]+ (?:restaurant|cafe|bhavan|nagar|street|theru|தெரு\\S*|நகர்|பவன்)(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])(?:tea|milk|juice|coffee|paal|டீ|பால்|ஜூஸ்|காபி) ?(?:shop|stall|kadai(?:la)?|கடை\\S*)(?![\\p{L}\\p{M}])")
+        val DID_NOT = Regex("(?i)(?<![\\p{L}\\p{M}])(குடிக்கல|சாப்பிடல|சாப்டல|குடிக்கவில்லை|சாப்பிடவில்லை|kudikk?ala|saapp?idala|sapdala)\\s+(?=\\p{L})")
+        val ELSE = Regex("(?i)(?:vera|vere|வேற|வேறு) (?:enna|என்ன)"); val ILLA = setOf("illa", "illai", "இல்ல", "இல்லை"); val GAVE_ME = listOf(" gave me ", " gave us ", " given me ", " they gave ", " he gave ", " she gave ")
+        val SPOILT = listOf(" kettu ", " spoilt ", " spoiled ", " கெட்டு ", " burnt so ", " theenjadhu ")
+        val ME = setOf("i", "me", "naan", "nan", "நான்", "எனக்கு", "enaku", "enakku", "myself"); val TOMORROW = setOf("tomorrow", "naalaikku", "nalaiku", "nalaikku", "naalaiku", "நாளைக்கு", "நாளை"); val SOON = setOf("poren", "poran", "porom", "போறேன்", "போறோம்", "will", "need", "remind", "vaanganum", "வாங்கணும்", "வாங்கனும்", "fasting", "viradham", "விரதம்", "planning")
+        val BOUGHT = setOf("bought", "buy", "purchased", "vaanginen", "vanginen", "vaangitu", "vaangittu", "vaangi", "வாங்கினேன்", "வாங்கிட்டு", "வாங்கி", "peeled"); val STORE = setOf("kilo", "kg", "கிலோ", "market", "shop", "week", "month", "stock", "kadai", "kadaila", "கடை", "கடையில", "கடைல", "மார்க்கெட்", "மார்க்கெட்ல", "santhai", "சந்தை", "supermarket", "groceries")
+        val ASKED = setOf("கேட்டேன்", "ketten", "keten", "asked", "ordered"); val CAME = setOf("வந்துச்சு", "வந்தது", "vandhuchu", "vanthuchu", "came", "brought", "instead")
+        val GOT = setOf("was", "made", "got", "took", "ordered", "cooked"); val LESS = setOf("no", "less", "low", "zero", "minus"); val KAMMI = setOf("kammi", "kammiya", "கம்மி", "கம்மியா", "கம்மியாக", "குறைவா", "illa", "இல்ல"); val SWEET = setOf("sugar", "sakkarai", "sakkara", "chakkarai", "sarkarai", "சர்க்கரை", "சக்கரை", "சீனி", "seeni", "jeeni")
+        val RUPEES = setOf("rs", "rupees", "rupee", "ரூபா", "ரூபாய்", "rooba", "ruba", "roobai", "rubai", "/-"); val UNSWEET = mapOf("tea" to "tea_no_sugar", "filter_coffee" to "coffee_no_sugar")
+        val THEY = Regex("(?:சாப்பிட்டா|சாப்டா|குடிச்சா|குடித்தா)(?:ன்|ள்|ர்|ங்க|ர்கள்)|(?:saa?pp?i?tt?aa?|kudi(?:ch|th)aa?)(?:n|l|r|nga|ng)")
         val EATEN = setOf("ate", "had", "took", "eat", "have", "drank", "finished", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "சாப்பிட்டேன்", "சாப்டேன்", "குடித்தேன்", "குடிச்சேன்"); val ONLY = setOf("only", "just", "mattum", "மட்டும்", "dhan", "dhaan", "தான்")
-        val HAD = setOf("had", "ate", "took", "drank", "has", "eats", "wanted", "finished", "got", "saptan", "saptaan", "sapta", "saptanga", "saapitaanga", "சாப்பிட்டான்", "சாப்பிட்டாள்", "சாப்பிட்டார்", "சாப்பிட்டாங்க"); val OTHERS = setOf("son", "daughter", "kid", "kids", "child", "children", "baby", "husband", "wife", "mom", "mother", "amma", "dad", "father", "appa", "brother", "sister", "friend", "friends", "thambi", "thangachi", "anna", "akka", "grandmother", "grandma", "paati", "thatha", "he", "she", "they", "avan", "ava", "avanga", "colleague", "neighbour", "guest", "guests", "அவன்", "அவள்", "அவர்", "தம்பி", "அம்மா", "அப்பா", "தங்கச்சி", "அண்ணன்", "அக்கா", "பையன்", "பொண்ணு")
-        val REFUSED = setOf("vendam", "vendaam", "venam", "venaam", "venda", "varala", "kidaikala", "kidaikkala", "kedaikala", "refused", "removed", "gave", "given", "avanuku", "avaluku", "avangaluku", "avanukku", "avalukku", "koduthuten", "koduthutten", "koduthen", "kuduthen", "kuduthuten", "oottinen", "ootinen", "skipping", "avoided", "returned"); val REFUSED_TA = listOf("வேண்டாம்", "வேணாம்", "கிடைக்கல", "வரல", "கொடுத்து", "கொடுத்தேன்", "குடுத்து", "குடுத்தேன்", "ஊட்டி", "ஊட்டின", "அவனுக்கு", "அவளுக்கு", "சாப்பிடல", "சாப்பிடவில்லை", "தவிர்த்")
-        val TAKEN_BACK = setOf("saapidala", "sapdala", "sapidala", "skipped", "skip", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை")
+        val HAD = setOf("had", "ate", "took", "drank", "has", "eats", "wanted", "finished", "got", "saptan", "saptaan", "sapta", "saptanga", "saapitaanga", "சாப்பிட்டான்", "சாப்பிட்டாள்", "சாப்பிட்டார்", "சாப்பிட்டாங்க"); val OTHERS = setOf("son", "daughter", "kid", "kids", "child", "children", "baby", "husband", "wife", "mom", "mother", "amma", "dad", "father", "appa", "brother", "sister", "friend", "friends", "thambi", "thangachi", "anna", "akka", "grandmother", "grandma", "paati", "thatha", "he", "she", "they", "avan", "ava", "avanga", "colleague", "neighbour", "guest", "guests", "driver", "boss", "grandson", "granddaughter", "nephew", "niece", "uncle", "aunt", "aunty", "roommate", "maid", "teacher", "cousin", "patient", "boy", "girl", "dog", "cat", "paappa", "pappa", "paiyan", "ponnu", "magan", "magal", "manaivi", "kanavar", "maama", "mama", "athai", "chithi", "machan", "பேரன்", "பேத்தி", "மகன்", "மகள்", "மனைவி", "கணவர்", "குழந்தை", "பாப்பா", "தாத்தா", "பாட்டி", "மாமா", "அத்தை", "சித்தி", "நண்பன்", "பசங்க", "டிரைவர்", "மருமகள்", "மருமகன்", "அவன்", "அவள்", "அவர்", "தம்பி", "அம்மா", "அப்பா", "தங்கச்சி", "அண்ணன்", "அக்கா", "பையன்", "பொண்ணு")
+        val REFUSED = setOf("vendam", "vendaam", "venam", "venaam", "venda", "varala", "kidaikala", "kidaikkala", "kedaikala", "refused", "removed", "gave", "given", "avanuku", "avaluku", "avangaluku", "avanukku", "avalukku", "koduthuten", "koduthutten", "koduthen", "kuduthen", "kuduthuten", "oottinen", "ootinen", "skipping", "avoided", "returned", "kudikala", "kudikkala", "kudikale", "saapidale", "saapdala", "sapdale", "vechuten", "threw"); val REFUSED_TA = listOf("வேண்டாம்", "வேணாம்", "கிடைக்கல", "வரல", "கொடுத்து", "கொடுத்தேன்", "குடுத்து", "குடுத்தேன்", "ஊட்டி", "ஊட்டின", "அவனுக்கு", "அவளுக்கு", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்டல", "குடிக்கல", "குடிக்கவில்லை", "எடுக்கல", "தவிர்த்")
+        val TAKEN_BACK = setOf("saapidala", "sapdala", "sapidala", "skipped", "skip", "vitten", "vittuten", "விட்டுட்டேன்", "விட்டேன்", "maaten", "maatten", "maten", "மாட்டேன்", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை")
         val BOILED = listOf("boiled", "steamed", "vega", "avicha", "avitha", "வேகவை", "வேகவச்", "வேக", "அவிச்ச", "அவித்த")
         /** Nobody eats these raw: who says "egg" or "chicken" means a dish. */
         val COOKED = mapOf("egg_raw" to "egg_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")
-        val GOING = listOf(" was going to ", " am going to ", " going to have ", " going to eat ", " planned to ", " planning to ", " wanted to ", " will have ", " will eat ", " plan to ", " plate of his ", " threw ")
+        val GOING = listOf(" was going to ", " am going to ", " going to have ", " going to eat ", " planned to ", " i wanted ", " planning to ", " wanted to ", " will have ", " will eat ", " plan to ", " plate of his ", " to stop ", " to avoid ", " stopped eating ", " stopped drinking ", " to the dog ")
         val NO_WAIT = setOf("no", "actually", "sorry", "illa", "illai", "இல்ல", "இல்லை", "oops", "wait"); val CLOCK = setOf("mani", "manikku", "maniku", "மணி", "மணிக்கு", "pm", "am", "oclock", "o'clock")
         val ASKING = setOf("evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val IDEAS = setOf("should", "suggest", "cook", "make", "recipe", "idea", "ideas", "samaikka")
-        val HATE = listOf(" do not like ", " dont like ", " don t like ", " hate ", " dislike ", " pidikkathu ", " pidikadhu ", " பிடிக்காது ", " allergic to "); val LOVE = listOf(" i like ", " i love ", " pidikkum ", " பிடிக்கும் ", " my favourite ", " my favorite ")
+        val HATE = listOf(" do not like ", " dont like ", " don t like ", " hate ", " dislike ", " pidikkathu ", " pidikadhu ", " பிடிக்காது ", " பிடிக்காதுன்னு ", " பிடிக்கல ", " பிடிக்கலை ", " pidikala ", " pidikkala ", " pudikala ", " pudikadhu ", " pudikathu ", " pudikkadhu ", " allergic to "); val LOVE = listOf(" i like ", " i love ", " pidikkum ", " பிடிக்கும் ", " my favourite ", " my favorite ")
     }
 }

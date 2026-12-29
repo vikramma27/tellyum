@@ -57,6 +57,11 @@ class ParserTest {
         is_("kaju katli, 2 pieces", "kaju_katli 2 piece"); is_("chicken curry, 3 chapati".substringAfter(", "), "chapati 3 piece"); assertEquals(3.0, eat("chicken curry, 3 chapati").items[1].amount, 0.0); assertEquals(4.0, eat("rasam with 4 idly").items[1].amount, 0.0)
         assertEquals("a time is no amount", true, eat("dosa at 9").items[0].guessed)
     }
+    /** Food in a sentence that the speaker did not eat. */
+    @Test fun nearFoodButNotEaten() { fun ids(s: String) = p.read(s).filterIsInstance<Act.Eat>().flatMap { it.items }.map { it.food.id }.toSet()
+        for ((s, want) in listOf("The baby had banana and I had 2 dosas" to setOf("dosa"), "Bought two kilos of tomato at the market" to emptySet(), "milk without sugar, one glass" to setOf("milk"), "Biryani? No, I had curd rice" to setOf("curd_rice"), "coffee venam nu tea kudichen" to setOf("tea"),
+            "yesterday was pizza, today 2 idli" to setOf("idli"), "tomorrow I will have vada" to emptySet(), "my aunt gave me one laddu" to setOf("laddu"), "I gave my vada to the dog and ate 2 idli" to setOf("idli"), "sugar level went up to 180" to emptySet(), "பேரன் பீட்சா சாப்பிட்டான், எனக்கு இட்லி" to setOf("idli"), "டீ குடிக்கல பால் குடிச்சேன்" to setOf("milk"), "chapati illa, dosa moonu" to setOf("dosa"), "no dosa today, had upma instead" to setOf("upma"))) assertEquals(s, want, ids(s))
+        assertEquals("tea_no_sugar", ids("sakkarai illama oru tea").single()) }
     @Test fun othersAndRefused() {
         for (s in listOf("I did not have idli, dosa or vada", "my son had the noodles", "gave the laddu to my friend", "dosa vendam", "was going to have a gulab jamun", "I skipped the vada and the dosa", "தம்பிக்கு லட்டு கொடுத்துட்டேன்")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
         is_("bought a samosa but did not eat it, 2 idlis", "idli 2 piece"); is_("2 dosas but not very tasty", "dosa 2 piece"); is_("2 eggs", "egg_boiled 2 piece"); is_("my son had 2 dosas, I had 3 idlis", "idli 3 piece"); is_("I did not eat the vada but had 2 dosas", "dosa 2 piece"); is_("skipped breakfast, 2 idlis for lunch", "idli 2 piece")

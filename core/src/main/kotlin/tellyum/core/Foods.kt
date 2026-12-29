@@ -60,12 +60,14 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
     fun with(own: List<Food>) = Foods(builtIn, own)
 
     /** The food with exactly this name, plural and case endings aside. */
-    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; for (v in Words.stems(k)) keys[v]?.let { return it }
+    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; if (k in Common.WORDS) return null; for (v in Words.stems(k)) keys[v]?.let { return it }
         if (k.length < 5 || k in Common.WORDS || k in Words.STOP) return null; val s = sound(k); return if (s.length < 4) null else sounds[s] }
 
+    /** Only a name exactly as it stands in the list. */
+    internal fun named(text: String): Food? = keys[norm(text)]
     /** The food somebody probably meant, with a typing mistake or two. Null when several are equally near. */
-    fun near(text: String): Food? {
-        val k = norm(text); if (k.length < 4) return null; val most = if (k.length >= 8) 2 else 1
+    fun near(text: String, atMost: Int = 2): Food? {
+        val k = norm(text); if (k.length < 4) return null; val most = minOf(atMost, if (k.length >= 8) 2 else 1)
         var best = most + 1; var hit: Food? = null; var tie = false
         for (e in entries) { if (e.key[0] != k[0] || kotlin.math.abs(e.key.length - k.length) > most) continue; val d = distance(k, e.key, most); if (d < best) { best = d; hit = e.food; tie = false } else if (d == best && d <= most && hit !== e.food) tie = true }
         return hit.takeIf { !tie }

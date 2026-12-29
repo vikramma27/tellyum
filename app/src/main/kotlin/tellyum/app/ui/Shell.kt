@@ -104,6 +104,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
     Column(if (top != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.weight(1f).fillMaxWidth()) { Column(Modifier.fillMaxSize().verticalScroll(sc), horizontalAlignment = Alignment.CenterHorizontally) { top?.invoke()
                 Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp).padding(top = if (top != null) 20.dp else 0.dp, bottom = 28.dp), Arrangement.spacedBy(gap)) { if (top == null) Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { if (back) Round(Icon.BACK, tr("Back", "பின்"), Modifier.offset(x = (-12).dp)) { n.back() }; Title(title, Modifier.weight(1f)); actions() }; content() } }
+            if (top != null) ClockGround(sc, topHeight - 40.dp)
             if (foot != null) { val g = ink.ground; Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp).background(Brush.verticalGradient(listOf(g.copy(alpha = 0f), g)))) } }
         if (foot != null) Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp), content = foot) } }
 

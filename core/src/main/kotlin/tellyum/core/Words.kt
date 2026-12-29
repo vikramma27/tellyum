@@ -12,7 +12,7 @@ object Words {
     val UNITS: Map<String, String> = HashMap<String, String>().apply {
         fun p(u: String, s: String) = s.split(' ').forEach { put(it, u) }
         p("g", "g gm gms gram grams கிராம் kiraam"); p("kg", "kg kgs kilo kilos kilogram kilograms கிலோ"); p("ml", "ml mls millilitre millilitres milliliter milliliters மில்லி milli மிலி"); p("l", "l litre litres liter liters லிட்டர் லிட்டரு littar")
-        p("piece", "piece pieces pc pcs nos துண்டு thundu"); p("cup", "cup cups கப் kap"); p("bowl", "bowl bowls கிண்ணம் kinnam"); p("katori", "katori katoris கிண்ணி"); p("plate", "plate plates தட்டு thattu பிளேட்"); p("ladle", "ladle ladles scoop scoops கரண்டி karandi")
+        p("piece", "piece pieces pc pcs nos துண்டு thundu"); p("cup", "cup cups கப் kap"); p("bowl", "sombu chombu சொம்பு bowl bowls கிண்ணம் kinnam"); p("katori", "katori katoris கிண்ணி"); p("plate", "plate plates தட்டு thattu பிளேட்"); p("ladle", "ladle ladles scoop scoops கரண்டி karandi")
         p("tbsp", "tbsp tablespoon tablespoons"); p("tsp", "tsp teaspoon teaspoons spoon spoons ஸ்பூன் spoonu"); p("glass", "glass glasses கிளாஸ் கண்ணாடி glassu"); p("tumbler", "tumbler tumblers டம்ளர் tamlar thambler"); p("slice", "slice slices"); p("handful", "handful கைப்பிடி kaipidi")
         p("small", "small சின்ன chinna சிறிய"); p("medium", "medium"); p("large", "large big பெரிய periya")
     }
@@ -21,11 +21,11 @@ object Words {
         p(MealType.BREAKFAST, "breakfast காலை காலையில் காலைல kaalai kaalaila kalaila kaalayil tiffin டிபன் morning"); p(MealType.LUNCH, "lunch மதியம் மதியத்துக்கு madhiyam mathiyam madhyanam afternoon noon"); p(MealType.DINNER, "dinner supper இரவு ராத்திரி iravu raathiri rathiri night tonight nightu"); p(MealType.EVENING_SNACK, "evening சாயங்காலம் மாலை saayangalam sayangalam maalai")
     }
     val BEFORE_YESTERDAY = setOf("முந்தாநாள்", "முந்தாநேத்து", "mundhanaal", "munthanal", "mundhaneththu"); val YESTERDAY = setOf("yesterday", "nethu", "nethiku", "netru", "நேற்று", "நேத்து", "yesterdays"); val TODAY = setOf("today", "innaiku", "inniku", "indru", "இன்று", "இன்னைக்கு", "இன்னிக்கு", "todays")
-    val WATER = setOf("water", "thanni", "thani", "thaneer", "thanneer", "தண்ணி", "தண்ணீர்", "தண்ணீ")
+    val WATER = setOf("water", "thanni", "thani", "thaneer", "thanneer", "தண்ணி", "தண்ணீர்", "தண்ணீ", "வெந்நீர்", "venneer", "vennir", "சுடுதண்ணி", "சுடுதண்ணீர்", "sudhuthanni")
     val YES = setOf("yes", "yeah", "yep", "ok", "okay", "sure", "correct", "right", "aama", "aamaa", "ama", "seri", "sari", "ஆமா", "ஆம்", "ஆமாம்", "சரி", "log it", "yes please", "save", "save it", "podu", "ok log it", "yes log it"); val NO = setOf("no", "nope", "cancel", "wrong", "illa", "illai", "vendam", "venam", "இல்லை", "இல்ல", "வேண்டாம்", "வேணாம்", "dont", "don t", "no thanks")
     val NOT = setOf("not", "didn", "didnt", "never", "skipped", "skip", "saapidala", "sapdala", "sapidala", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை", "missed")
-    val WITHOUT = setOf("without", "illama", "illaama", "இல்லாம", "இல்லாமல்")
-    val JOIN = setOf("and", "with", "plus", "then", "also", "மற்றும்", "கூட", "kooda", "appuram", "அப்புறம்", "&")
+    val WITHOUT = setOf("without", "illama", "illaama", "இல்லாம", "இல்லாமல்", "thavira", "தவிர", "except")
+    val JOIN = setOf("and", "with", "plus", "then", "also", "மற்றும்", "கூட", "kooda", "appuram", "apparam", "aprom", "apram", "அப்பறம்", "அப்புறம்", "&")
     val PROTEINISH: Map<String, Nutrient> = HashMap<String, Nutrient>().apply {
         fun p(n: Nutrient, s: String) = s.split(' ').forEach { put(it, n) }
         p(Nutrient.KCAL, "calorie calories kcal cal cals energy கலோரி கலோரிகள் kalori"); p(Nutrient.PROTEIN, "protein proteins புரதம் புரோட்டீன் puradham purotham"); p(Nutrient.CARBS, "carb carbs carbohydrate carbohydrates மாவுச்சத்து கார்ப்ஸ்"); p(Nutrient.FAT, "fat fats கொழுப்பு kozhuppu"); p(Nutrient.FIBRE, "fibre fiber நார்ச்சத்து naarchathu"); p(Nutrient.SUGAR, "sugar sugars சர்க்கரை sakkarai"); p(Nutrient.SODIUM, "sodium salt உப்பு uppu சோடியம்")
@@ -39,20 +39,21 @@ object Words {
     val ASK = setOf("how", "what", "which", "can", "should", "could", "is", "are", "does", "do", "why", "show", "tell", "evlo", "evvalavu", "enna", "எவ்வளவு", "எவ்ளோ", "என்ன", "will", "suggest")
     val REPEAT = setOf("repeat", "same", "again", "மறுபடியும்", "அதே", "athe", "adhe", "marubadiyum", "copy")
     val STOP = setOf("i", "had", "have", "has", "ate", "eat", "eaten", "drank", "drink", "drunk", "took", "take", "of", "for", "the", "a", "an", "my", "me", "in", "at", "to", "some", "just", "log", "add", "about", "around", "approximately", "approx", "nearly", "please", "was", "were", "it", "on", "this", "that", "from", "consumed", "finished", "home", "made", "homemade", "hot", "cold", "fresh", "s", "ve", "also", "only", "more", "so", "far", "minute", "after", "before", "by", "is", "today", "meal", "snack", "snacks", "food", "am", "pm", "extra", "full", "each",
-        "நான்", "naan", "nan", "சாப்பிட்டேன்", "சாப்டேன்", "சாப்பிட்டோம்", "குடித்தேன்", "குடிச்சேன்", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "kudithen", "kuduchen", "la", "ku", "ல", "எனக்கு", "enaku", "enakku", "சாப்பாடு", "மட்டும்", "mattum", "konjam", "கொஞ்சம்", "தான்", "dhaan", "thaan")
+        "நான்", "naan", "nan", "சாப்பிட்டேன்", "சாப்டேன்", "சாப்பிட்டோம்", "குடித்தேன்", "குடிச்சேன்", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "kudithen", "kuduchen", "la", "ku", "ல", "எனக்கு", "enaku", "enakku", "சாப்பாடு", "மட்டும்", "mattum", "konjam", "கொஞ்சம்", "தான்", "நானே", "naane", "dhaan", "thaan")
 
     private val cut = Regex("(?<=[0-9½¼¾])(?=\\p{L})|[^\\p{L}\\p{M}\\p{N}./½¼¾&?+,]+"); private val mark = Regex("([,?+&])")
     /** Splits a sentence into words; "200g" becomes two, a comma stays as a sign of its own. */
     fun split(s: String): List<String> = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace('’', '\'').replace("n't", " not").replace("'s", " ").map { if (it in '௦'..'௯') '0' + (it - '௦') else it }.joinToString("").replace(Regex("(?<=[0-9]),(?=[0-9]{3})"), "").replace(mark, " $1 ").split(cut).map { it.trim('.').trim('/') }.filter { it.isNotEmpty() }
 
-    fun number(w: String): Double? = NUMBERS[w] ?: when (w) { "½" -> 0.5; "¼" -> 0.25; "¾" -> 0.75; else -> null } ?: run {
+    private val drawn = Regex("(?<=[a-z]{3})([aeiou])\\1+$")
+    fun number(w: String): Double? = NUMBERS[w] ?: NUMBERS[drawn.replace(w, "$1")] ?: when (w) { "½" -> 0.5; "¼" -> 0.25; "¾" -> 0.75; else -> null } ?: run {
         val f = w.split('/'); if (f.size == 2) { val a = f[0].toDoubleOrNull(); val b = f[1].toDoubleOrNull(); if (a != null && b != null && b > 0) return@run a / b }
         val t = w.last(); if (t in "½¼¾" && w.length > 1) return@run w.dropLast(1).toDoubleOrNull()?.plus(number(t.toString())!!)
         w.takeIf { it[0].isDigit() }?.toDoubleOrNull()
     }
 
     private val latin = listOf("ies" to "y", "es" to "", "s" to "", "yum" to "", "vum" to "", "um" to "", "um" to "u", "gal" to "", "ngal" to "m", "la" to "", "oda" to "", "yoda" to "", "ai" to "", "yai" to "")
-    private val tamil = listOf("களும்" to "", "கள்" to "", "களை" to "", "ங்கள்" to "ம்", "ங்களும்" to "ம்", "யும்" to "", "வும்" to "", "ும்" to "்", "மும்" to "ம்", "யை" to "", "வை" to "", "ை" to "்", "த்தை" to "ம்", "த்தோட" to "ம்", "யோட" to "", "வோட" to "", "ோட" to "்", "யுடன்" to "", "வுடன்" to "", "ுடன்" to "்", "ோடு" to "்", "ுல" to "்", "யில்" to "", "ில்" to "்", "ும்" to "ு", "ை" to "ு")
+    private val tamil = listOf("ல" to "", "க்கு" to "", "களும்" to "", "கள்" to "", "களை" to "", "ங்கள்" to "ம்", "ங்களும்" to "ம்", "யும்" to "", "வும்" to "", "ும்" to "்", "மும்" to "ம்", "யை" to "", "வை" to "", "ை" to "்", "த்தை" to "ம்", "த்தோட" to "ம்", "யோட" to "", "வோட" to "", "ோட" to "்", "யுடன்" to "", "வுடன்" to "", "ுடன்" to "்", "ோடு" to "்", "ுல" to "்", "யில்" to "", "ில்" to "்", "ும்" to "ு", "ை" to "ு")
     /** Other forms a name can have: "idlis", "sambarum", "சாம்பாரும்". Only useful when one of them is a known name. */
     fun stems(k: String): List<String> = (latin + tamil).mapNotNull { (e, r) -> if (k.length > e.length + 1 && k.endsWith(e)) k.dropLast(e.length) + r else null }
 }

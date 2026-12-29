@@ -55,7 +55,7 @@ internal class Blend(private val foods: Foods) {
         m("65;manchurian;மஞ்சூரியன்", "veg paneer" to way("gobi_65", "cauliflower"), "meat fish" to way("chicken_65", "chicken_lean_raw")),
         m("omelette;omelet;omlet;omlette;ஆம்லெட்", "veg paneer meat" to way("omelette", "", 40)),
         m("sandwich;sandwitch;சாண்ட்விச்", "veg paneer egg" to way("veg_sandwich", "cucumber tomato"), "meat fish" to way("chicken_sandwich", "chicken_grilled")),
-        m("roll;wrap;ரோல்", "meat paneer egg veg" to way("chicken_roll", "chicken_grilled")), m("puff;puffs;பஃப்ஸ்", "veg paneer meat" to way("veg_puff", "potato_boiled")),
+        m("roll;wrap;ரோல்", "meat paneer egg veg" to way("chicken_roll", "chicken_grilled")), m("samosa;samoosa;சமோசா", "veg meat paneer" to way("samosa", "potato_boiled")), m("puff;puffs;பஃப்ஸ்;பப்ஸ்", "veg paneer meat" to way("veg_puff", "potato_boiled")),
         m("pizza;பீட்சா", "veg paneer" to way("pizza_cheese"), "meat" to way("pizza_chicken")), m("burger;பர்கர்", "veg paneer egg" to way("veg_burger"), "meat fish" to way("burger_chicken")),
         m("ice cream;icecream;ஐஸ்கிரீம்", "fruit nut" to way("ice_cream")), m("cake;pastry;கேக்", "fruit nut veg" to way("sponge_cake")),
         m("fried;varutha;வறுத்த", "fish" to way("fish_fry", "fish_vanjaram_raw"), "meat" to way("chicken_65", "chicken_lean_raw"), "veg" to way("potato_fry", "potato"), before = true),
@@ -74,7 +74,7 @@ internal class Blend(private val foods: Foods) {
     private fun make(k: String): Food? {
         val w = k.split(' '); if (w.size > 5) return null
         if (w.size > 1 && w[0] in style) foods.exact(w.drop(1).joinToString(" "))?.takeIf { group(it) == null }?.let { return named(it, k, it.n, it.allergens, it.diet) }
-        for (n in 2 downTo 1) { if (w.size <= n) continue; val tail = w.takeLast(n).joinToString(" "); val m = after[tail] ?: Words.stems(tail).firstNotNullOfOrNull { after[it] } ?: continue; cook(m, w.dropLast(n), k)?.let { return it } }
+        for (n in 2 downTo 1) { if (w.size <= n) continue; val tail = w.takeLast(n).joinToString(" "); val m = after[tail] ?: Words.stems(tail).firstNotNullOfOrNull { after[it] } ?: continue; w.dropLast(n).let { v -> things(v)?.singleOrNull() }?.let { x -> (listOf(x.en) + x.alias).firstNotNullOfOrNull { a -> foods.named("$a $tail") ?: foods.named("$a ${m.words.substringBefore(';')}") } }?.let { return it }; cook(m, w.dropLast(n), k)?.let { return it } }
         ahead[w[0]]?.let { m -> cook(m, w.drop(1), k)?.let { return it } }
         // "Chettinad chicken curry", "ghee pongal"
         if (w[0] in style) return (foods.exact(k.substringAfter(' ')) ?: of(k.substringAfter(' ')))?.let { named(it, k, it.n, it.allergens, it.diet) }

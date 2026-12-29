@@ -169,7 +169,7 @@ cardamom|170919|Cardamom|ஏலக்காய்|elakkai;elakai;yelakkai;cardam
 cloves|171321|Cloves|கிராம்பு|kirambu;krambu;cloves;lavangam;laung;லவங்கம்|condiment|raw|raw|powder|vegan||piece 0.1,tsp 2.1|piece 3||
 poppy_seed|171330|Poppy seeds|கசகசா|kasakasa;gasagasa;kasa kasa;poppy seeds;khus khus|condiment|raw|raw|powder|vegan||tsp 2.8,tbsp 9|tsp 1||
 soy_sauce|174277|Soy sauce|சோயா சாஸ்|soya sauce;soy sauce|condiment|ready|fermented|oil|vegan|soy,gluten|tsp 5.5,tbsp 16|tsp 1||
-ketchup|168556|Tomato ketchup|தக்காளி சாஸ்|tomato sauce;ketchup;catsup;tomato ketchup;sauce;கெட்சப்|condiment|ready|bottled|chutney_red|vegan||tsp 6,tbsp 17|tbsp 1||
+ketchup|168556|Tomato ketchup|தக்காளி சாஸ்|tomato sauce;ketchup;catsup;tomato ketchup;sauce;கெட்சப்;sauce;சாஸ்|condiment|ready|bottled|chutney_red|vegan||tsp 6,tbsp 17|tbsp 1||
 mayonnaise|171009|Mayonnaise|மயோனைஸ்|mayo;mayonnaise;mayonise|condiment|ready|bottled|chutney_white|egg|egg,soy,mustard|tsp 4.6,tbsp 14|tbsp 1||
 jam|169641|Jam|ஜாம்|jam;mixed fruit jam;kissan jam;preserves|condiment|ready|cooked|chutney_red|vegan||tsp 7,tbsp 20|tbsp 1||
 vinegar|172237|Vinegar|வினிகர்|vinegar;vinigar;kaadi|condiment|ready|fermented|oil|vegan||tsp 5,tbsp 15|tsp 1||
