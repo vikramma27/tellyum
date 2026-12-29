@@ -41,7 +41,7 @@ class JourneyTest {
 
     @Test fun g_backupFile() = runBlocking { fresh(); seed(); val all = app.store.everything(true); val o = java.io.ByteArrayOutputStream(); Backup.write(o, "correct horse", all, emptyList(), 1, 1000); app.store.clear(); assertEquals(0, meals().size); val x = Backup.read(o.toByteArray().inputStream(), "correct horse"); app.store.bring(x.records); assertEquals(all.map { it.id }.toSet(), app.store.everything(true).map { it.id }.toSet()) }
 
-    @Test fun h_questions() { fresh(); seed(); tell("how much protein did I have today"); wait("Protein so far", true); shot("60-question"); r.onNode(hasSetTextAction()).performTextInput("I walked 30 minutes"); icon("Send"); touch("Yes"); r.waitUntil(8000) { runBlocking { app.store.list(today(), today(), "activity").any { (it.body as Activity).minutes == 30 } } } }
+    @Test fun h_questions() { fresh(); seed(); tell("how much protein did I have today"); wait("Protein so far", true); shot("60-question"); r.onNode(hasSetTextAction()).performTextInput("I walked 30 minutes"); Thread.sleep(1500); shot("60-typing"); wait("Protein so far", true); icon("Send"); touch("Yes"); r.waitUntil(8000) { runBlocking { app.store.list(today(), today(), "activity").any { (it.body as Activity).minutes == 30 } } } }
 
     @Test fun i_severalThingsInOneSentence() { fresh(); tell("2 idlis and a glass of water"); r.waitUntil(15_000) { app.companion.cards.value.size == 2 }; shot("61-two-cards"); r.onNode(hasSetTextAction()).performTextInput("yes"); icon("Send"); r.waitUntil(10_000) { meals().size == 1 && runBlocking { app.store.list(today(), today(), "water") }.size == 1 } }
 

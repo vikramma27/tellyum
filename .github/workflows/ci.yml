@@ -100,7 +100,7 @@ jobs:
           - { name: first, class: "tellyum.app.JourneyTest#a_welcome,tellyum.app.JourneyTest#b_tellAndLog,tellyum.app.JourneyTest#c_searchChangeUndo,tellyum.app.JourneyTest#j_aReturningPersonKeepsTheirProfile,tellyum.app.JourneyTest#k_aDamagedDiaryIsNeverDeleted,tellyum.app.JourneyTest#l_correctionsAreLearnt,tellyum.app.JourneyTest#o_anUnknownWordIsAskedAndLearnt", api: 34 }
           - { name: pages, class: "tellyum.app.JourneyTest#d_filledDay,tellyum.app.JourneyTest#e_everyPageOpens", api: 34 }
           - { name: tamil, class: "tellyum.app.JourneyTest#f_tamil,tellyum.app.JourneyTest#g_backupFile,tellyum.app.JourneyTest#h_questions,tellyum.app.JourneyTest#i_severalThingsInOneSentence,tellyum.app.JourneyTest#m_aFullPhoneLosesNoMeal,tellyum.app.JourneyTest#n_theFuseBlows", api: 34 }
-          - { name: big-text-dark, class: "tellyum.app.JourneyTest#b_tellAndLog,tellyum.app.JourneyTest#d_filledDay,tellyum.app.JourneyTest#e_everyPageOpens", api: 34, font: "2.0", night: "1" }
+          - { name: big-text-dark, class: "tellyum.app.JourneyTest#b_tellAndLog,tellyum.app.JourneyTest#d_filledDay,tellyum.app.JourneyTest#e_everyPageOpens,tellyum.app.JourneyTest#h_questions", api: 34, font: "2.0", night: "1" }
           - { name: small-old, class: "tellyum.app.JourneyTest", api: 29, size: "640x1136", density: "320" }
           - { name: plan, class: "tellyum.app.PlanTest", api: 34 }
           - { name: plan-small-old, class: "tellyum.app.PlanTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
