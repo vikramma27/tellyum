@@ -52,6 +52,9 @@ chickpeas_boiled|173757|Chickpeas, boiled|வேகவைத்த கொண்�
 moong_boiled|174257|Green gram, boiled|வேகவைத்த பச்சைப் பயறு|boiled moong;boiled green gram;pachai payaru boiled|legume|cooked|boiled|sundal|vegan||cup 170,katori 130|cup 1||
 moong_sprouts|169957|Moong sprouts|முளைகட்டிய பயறு|mulai kattiya payaru;sprouts;mung sprouts;green gram sprouts;mulaikattiya payaru;bean sprouts|legume|raw|sprouted|sundal|vegan||cup 85,handful 25,bowl 100|cup 1||
 tofu|172475|Tofu, firm|டோஃபு|tofu;soya paneer;bean curd;சோயா பனீர்|legume|ready|set|cheese|vegan|soy|piece 25,slice 30,cup 210|piece 4||
+soya_chunks_raw|174275|Soya chunks, dry|சோயா துண்டுகள் (உலர்ந்தது)|soya chunks raw;dry soya chunks;soy flour defatted|legume|raw|dried|snack_fried|vegan|soy|cup 50,piece 1.5,handful 20|cup 0.5|E|Values of defatted soya flour, which they are pressed from.
+butter_beans_boiled|174253|Butter beans, boiled|வேகவைத்த பட்டர் பீன்ஸ்|butter beans;butterbeans;double beans;lima beans;பட்டர் பீன்ஸ்|legume|cooked|boiled|sundal|vegan||cup 188,katori 120,tbsp 12|katori 1||
+peas_boiled|170420|Green peas, boiled|வேகவைத்த பட்டாணி|boiled peas;green peas boiled;cooked peas;பட்டாணி வேகவைத்தது|legume|cooked|boiled|sundal|vegan||cup 160,katori 110,tbsp 10|katori 1||
 # --- oils, fats
 gingelly_oil|171016|Gingelly oil (sesame)|நல்லெண்ணெய்|nallennai;nalla ennai;nallenai;gingelly oil;sesame oil;til oil;idhayam oil;எள் எண்ணெய்|oil|ready|pressed|oil|vegan|sesame|tbsp 13.8,tsp 4.6,cup 184|tsp 1||
 sunflower_oil|171025|Sunflower oil|சூரியகாந்தி எண்ணெய்|cooking oil;refined oil;oil;ennai;suriyakanthi ennai;enna;எண்ணெய்;சமையல் எண்ணெய்|oil|ready|refined|oil|vegan||tbsp 13.8,tsp 4.6,cup 184|tsp 1||
@@ -132,6 +135,7 @@ sweet_potato|168484|Sweet potato, boiled|வேகவைத்த சர்க�
 corn|169998|Sweet corn, raw|சோளம்|sweet corn raw;makka cholam;corn;maize;மக்காச்சோளம்|vegetable|raw|raw|vegetable|vegan||piece 100,cup 125|piece 1||
 corn_boiled|169999|Sweet corn, boiled|வேகவைத்த சோளம்|sweet corn;boiled corn;corn on the cob;bhutta;ஸ்வீட் கார்ன்|vegetable|cooked|boiled|vegetable|vegan||piece 100,cup 125,katori 100|piece 1||
 mushroom|169251|Mushroom|காளான்|kaalan;kalan;mushroom;button mushroom|vegetable|raw|raw|vegetable|vegan||piece 15,cup 65|cup 1||
+mixed_veg_boiled|170472|Vegetables, boiled|வேகவைத்த காய்கறிகள்|vegetables;mixed vegetables;boiled vegetables;steamed vegetables;veggies;vegetable;காய்கறிகள்;காய்கறி|vegetable|cooked|boiled|poriyal|vegan||cup 160,katori 110,bowl 200,ladle 60|katori 1||Without oil. A poriyal has more.
 broccoli|170379|Broccoli|ப்ரோக்கோலி|broccoli;brocoli|vegetable|raw|raw|vegetable|vegan||cup 80,piece 15|cup 1||
 lettuce|169248|Lettuce|லெட்டூஸ்|lettuce;salad leaves|vegetable|raw|raw|vegetable|vegan||cup 60,piece 8|cup 1||
 spring_onion|170005|Spring onion|வெங்காயத்தாள்|vengaya thaal;vengayathal;spring onion;scallion|vegetable|raw|raw|vegetable|vegan||piece 15,tbsp 5,cup 85|piece 1||
@@ -184,6 +188,8 @@ flax|169414|Flax seeds|ஆளி விதை|aali vidhai;flax;flaxseed;flax see
 chia|170554|Chia seeds|சியா விதை|chia;chia seeds;chia vidhai|nut|raw|raw|nuts|vegan||tsp 4,tbsp 12|tbsp 1||
 sunflower_seed|170562|Sunflower seeds|சூரியகாந்தி விதை|sunflower seeds;suriyakanthi vidhai|nut|raw|raw|nuts|vegan||tbsp 9,handful 28|tbsp 1||
 pumpkin_seed|170556|Pumpkin seeds|பூசணி விதை|poosani vidhai;pumpkin seeds|nut|raw|raw|nuts|vegan||tbsp 8,handful 28|tbsp 1||
+makhana|170149|Makhana (lotus seeds), roasted|தாமரை விதை (மக்கானா)|makhana;makkhana;fox nuts;foxnuts;phool makhana;roasted makhana;lotus seeds;மக்கானா|nut|ready|roasted|nuts|vegan||cup 15,handful 8,piece 0.8,bowl 25|cup 1|E|Values of dried lotus seeds. Roasted without oil.
+mixed_nuts|170585|Mixed nuts|கலந்த பருப்புகள்|mixed nuts;nuts;dry nuts;nuts mix;mixed dry fruits;soaked nuts|nut|ready|roasted|nuts|vegan|nuts,peanut|handful 28,piece 1.3,tbsp 9,cup 137|handful 1||
 raisins|168165|Raisins|உலர் திராட்சை|ular dhratchai;ular thiratchai;raisins;kismis;kishmish;dry grapes;காய்ந்த திராட்சை|nut|ready|dried|fruit_berries|vegan||piece 0.5,tbsp 9,handful 30|tbsp 2||
 dates|171726|Dates|பேரீச்சம்பழம்|pericham pazham;perichampazham;peritchai;dates;khajur;date;பேரீச்சை|fruit|ready|dried|fruit_berries|vegan||piece 7,handful 40|piece 3||
 figs_dried|174665|Figs, dried|உலர் அத்திப்பழம்|athi pazham dry;dry fig;dried figs;anjeer|fruit|ready|dried|fruit_round|vegan||piece 8.4|piece 2||

@@ -10,6 +10,7 @@ Tellyum is built with the work of others. Thank you.
 - ONNX Runtime, Copyright Microsoft Corporation. MIT.
 - Parts of llama.cpp: Wuffs, Copyright the Wuffs authors (Apache License 2.0 or MIT); miniaudio, by David Reid (public domain or MIT No Attribution); JSON for Modern C++, Copyright Niels Lohmann (MIT); SHA-1 by Steve Reid (public domain), SHA-256, xxHash and rotate-bits (see the full texts).
 - Tink, Copyright Google LLC. Apache License 2.0. It brings Gson, Copyright Google LLC (Apache License 2.0), and Protocol Buffers, Copyright Google LLC (BSD-style licence).
+- PdfBox-Android by Tom Roush, a port of Apache PDFBox, Copyright The Apache Software Foundation. Apache License 2.0. It brings Bouncy Castle, Copyright The Legion of the Bouncy Castle Inc. (MIT-style licence), and the Adobe core font metrics and glyph list, Copyright Adobe (their own free licences).
 - ZXing, Copyright the ZXing authors. Apache License 2.0.
 - AndroidX, Jetpack Compose and Material 3, Copyright The Android Open Source Project. Apache License 2.0.
 - Kotlin, kotlinx.coroutines and kotlinx.serialization, Copyright JetBrains s.r.o. and contributors. Apache License 2.0.

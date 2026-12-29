@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import tellyum.app.ui.Root
 
 class Main : FragmentActivity() {
-    val locked = MutableStateFlow(false); /** A reminder was touched. */ val wish = MutableStateFlow<String?>(null); private var left = 0L
+    val locked = MutableStateFlow(false); /** A reminder was touched. */ val wish = MutableStateFlow<String?>(null); /** A PDF somebody shared to the app. */ val gift = MutableStateFlow<android.net.Uri?>(null); private var left = 0L
     private val app get() = application as App
-    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); locked.value = getSharedPreferences("phone", 0).getBoolean("lock", false); secure(); wish.value = intent.getStringExtra("tell").takeIf { b == null }; setContent { Root(app, this) } }
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("tell")?.let { wish.value = it } }
+    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); locked.value = getSharedPreferences("phone", 0).getBoolean("lock", false); secure(); wish.value = intent.getStringExtra("tell").takeIf { b == null }; if (b == null) gift.value = pdf(intent); setContent { Root(app, this) } }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); i.getStringExtra("tell")?.let { wish.value = it }; pdf(i)?.let { gift.value = it } }
+    /** Only what another app hands over by a content address; a path into this app's own files is not a gift. */
+    private fun pdf(i: Intent): android.net.Uri? = (when (i.action) { Intent.ACTION_SEND -> androidx.core.content.IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, android.net.Uri::class.java); Intent.ACTION_VIEW -> i.data; else -> null })?.takeIf { it.scheme == "content" && it.authority?.startsWith(packageName) != true }
     /** With the lock on, the app is also hidden in the list of recent apps. */
     fun secure() { val on = getSharedPreferences("phone", 0).getBoolean("lock", false); if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     override fun onStop() { super.onStop(); left = System.currentTimeMillis(); app.speaker.stop() }

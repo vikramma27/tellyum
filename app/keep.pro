@@ -2,3 +2,5 @@
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn org.joda.time.**
 -keep class ai.onnxruntime.** { *; }
+-dontwarn com.gemalto.jp2.**
+-dontwarn javax.naming.**

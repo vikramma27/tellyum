@@ -6,6 +6,8 @@ Tellyum is a food diary that works on your phone. This text says what happens to
 
 Everything you write, say or photograph is kept or handled on your phone. Voice is turned into text on the phone and is not stored. Answers are read aloud by a voice you downloaded or, without one, by the speech engine of your phone, and only with voices that work without internet. Photos have their place and time details removed and are never sent anywhere. There are no ads, no trackers and no usage statistics.
 
+A diet plan you add is read on the phone. The original PDF stays there and is not part of the backup or the sync; what was read from it belongs to your diary like a meal does.
+
 ## If you create an account
 
 An account is optional. It needs a mail address and a password, which are handled by Google Firebase Authentication. Google processes them, together with technical data such as your internet address, to run the service. Your diary is encrypted on your phone before it is sent to Google Cloud Firestore. The key comes from twelve words that only you have. The operator of the app and Google can see how many entries exist, how large they are and when they changed, but not what is in them, nor the name of your phone.

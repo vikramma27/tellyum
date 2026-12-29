@@ -24,7 +24,7 @@ dependencies {
     implementation(project(":core")); implementation(project(":runtime")); implementation(project(":voice")); implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.compose.foundation); implementation(libs.compose.material3); implementation(libs.activity.compose)
     implementation(libs.core.ktx); implementation(libs.lifecycle.compose); implementation(libs.lifecycle.process); implementation(libs.room.runtime); implementation(libs.room.ktx); ksp(libs.room.compiler)
-    implementation(libs.work); implementation(libs.biometric); implementation(libs.serialization); implementation(libs.coroutines); implementation(libs.tink.android); implementation(libs.zxing)
+    implementation(libs.work); implementation(libs.biometric); implementation(libs.serialization); implementation(libs.coroutines); implementation(libs.tink.android); implementation(libs.zxing); implementation(libs.pdfbox.android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom)); androidTestImplementation(libs.compose.ui.test); androidTestImplementation(libs.test.runner); androidTestImplementation(libs.test.ext); androidTestImplementation(libs.test.core); androidTestImplementation(libs.uiautomator); debugImplementation(libs.compose.ui.test.manifest)
 }

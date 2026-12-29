@@ -40,6 +40,8 @@ coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", ve
 tink-java = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
 tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
+pdfbox-java = { module = "org.apache.pdfbox:pdfbox", version = "2.0.27" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version = "2.0.27.0" }
 junit = { module = "junit:junit", version.ref = "junit" }
 test-runner = { module = "androidx.test:runner", version.ref = "testRunner" }
 test-ext = { module = "androidx.test.ext:junit", version.ref = "testExt" }

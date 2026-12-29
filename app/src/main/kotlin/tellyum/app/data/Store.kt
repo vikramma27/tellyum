@@ -24,7 +24,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     fun setAside() { runCatching { db.close() }; val t = clock(); listOf("", "-wal", "-shm").forEach { s -> val f = c.getDatabasePath("$name$s"); if (f.exists()) f.renameTo(c.getDatabasePath("old-$t-$name$s")) } }
 
     // ---------- writing: the record and its place in the queue are one step
-    private fun type(b: Body) = when (b) { is Meal -> "meal"; is Water -> "water"; is Weight -> "weight"; is Activity -> "activity"; is Profile -> "profile"; is Target -> "target"; is OwnFood -> "food"; is Recipe -> "recipe"; is Plan -> "plan"; is Grocery -> "grocery"; is Memory -> "memory"; is Message -> "message"; is Prefs -> "prefs" }
+    private fun type(b: Body) = when (b) { is Meal -> "meal"; is Water -> "water"; is Weight -> "weight"; is Activity -> "activity"; is Profile -> "profile"; is Target -> "target"; is OwnFood -> "food"; is Recipe -> "recipe"; is Plan -> "plan"; is Grocery -> "grocery"; is Memory -> "memory"; is Message -> "message"; is Prefs -> "prefs"; is DietPlan -> "diet" }
     private fun row(r: Record, version: Long, dirty: Boolean) = Row(r.id, type(r.body), r.body.day, r.deleted, r.updated, version, dirty, json.encodeToString(Record.serializer(), r))
     fun record(r: Row): Record? = runCatching { json.decodeFromString(Record.serializer(), r.body) }.getOrNull()
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1); /** Something wants to be synced. */ val changed: SharedFlow<Unit> = changes
@@ -48,7 +48,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     private val loading = java.util.Collections.synchronizedList(ArrayList<CompletableDeferred<Unit>>())
     private fun <T> keep(f: Flow<T>, first: T): StateFlow<T> { val d = CompletableDeferred<Unit>(); loading += d; val s = MutableStateFlow(first); scope.launch { f.catch { broken.value = true; d.complete(Unit) }.collect { s.value = it; d.complete(Unit) } }; return s }
     /** Returns once everything below holds what is really in the database, so that no page can mistake "not read yet" for "empty". */
-    suspend fun warm() { listOf(profile, prefs, targets, ownFoods, recipes, memories, weights, grocery); loading.toList().awaitAll() }
+    suspend fun warm() { listOf(profile, prefs, targets, ownFoods, recipes, memories, weights, grocery, diets); loading.toList().awaitAll() }
     val profile by lazy { keep(all<Profile>("profile").map { it.firstOrNull()?.second ?: Profile() }, Profile()) }
     val prefs by lazy { keep(combine(all<Prefs>("prefs"), watch("lang")) { l, g -> l.firstOrNull()?.second ?: Prefs(tamil = g == "ta") }, Prefs()) }
     val targets by lazy { keep(all<Target>("target").map { l -> l.map { it.second }.sortedBy { it.day } }, emptyList()) }
@@ -57,6 +57,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     val memories by lazy { keep(all<Memory>("memory"), emptyList()) }
     val weights by lazy { keep(all<Weight>("weight").map { l -> l.sortedBy { it.second.time } }, emptyList()) }
     val grocery by lazy { keep(all<Grocery>("grocery"), emptyList()) }
+    /** Every diet plan there ever was, the oldest first. */ val diets by lazy { keep(all<DietPlan>("diet").map { l -> l.sortedBy { it.second.day } }, emptyList()) }
     fun targetOn(day: Int) = targets.value.lastOrNull { it.day <= day } ?: targets.value.firstOrNull()
 
     // ---------- for sync

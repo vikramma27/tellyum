@@ -9,7 +9,7 @@ import tellyum.core.*
 import tellyum.runtime.*
 
 /** A meal the app proposes. Nothing is saved before the person says so. */
-data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items) { val total get() = Nutrition.of(items) }
+data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items, /** "plan/slot", when a diet plan asked for it. */ val plan: String? = null) { val total get() = Nutrition.of(items) }
 sealed interface Card { class MealCard(val draft: Draft) : Card; class WaterCard(val ml: Int, val day: Int) : Card; class MoveCard(val a: Activity) : Card; class WeightCard(val kg: Double) : Card; class LikeCard(val food: Food, val likes: Boolean) : Card }
 
 /** Talks with the person. Written rules answer first; the local model helps with what they cannot. */
@@ -26,7 +26,15 @@ class Companion(private val store: Store, private val models: Models, private va
     fun stop() { job?.cancel() }
     fun ask(text: String, origin: Origin = Origin.TEXT) { val t = text.trim(); if (t.isEmpty()) return; job?.cancel(); job = scope.launch { busy.value = true; try { say(t, mine = true); answer(t, origin) } finally { busy.value = false; writing.value = null } } }
 
+    /** Questions about the diet plan are answered from the plan, word for word. False: there is none, or it was not about it. */
+    private fun plan(text: String): Pair<String, Draft?>? { val w = PlanWish.of(text) ?: return null; val t = today(); val f = foods.value; val ahead = (w as? PlanWish.Say)?.ahead ?: 0; val (id, p) = Plans.on(store.diets.value, t + ahead)?.takeIf { (_, p) -> p.to == null || t + ahead <= p.to!! } ?: return null; val l = p.on(t + ahead).firstOrNull()?.meals.orEmpty().sortedBy { it.start }; val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }; fun name(m: PlanMeal) = tellyum.app.ui.slotName(m.slot);
+        fun line(m: PlanMeal) = "${name(m)}, ${tellyum.app.ui.clockOf(m.start)}: ${m.text}"
+        return when (w) { is PlanWish.Say -> { val m = if (w.slot != null) l.firstOrNull { it.slot == w.slot } else if (ahead > 0) null else Plans.next(l, now, emptySet(), 45); if (m != null) line(m) to null else if (l.isEmpty() || w.slot != null) tr("The plan says nothing about that.", "திட்டத்தில் அது இல்லை.") to null else l.joinToString("\n", transform = ::line) to null }
+            is PlanWish.May -> { val name = w.food; when (val a = Plans.may(p, name, f)) { is PlanRule -> tr("Your plan advises against it: \"${a.text}\".", "திட்டம் வேண்டாம் என்கிறது: \"${a.text}\".") to null; true -> tr("Yes, $name is part of your plan.", "ஆம், $name உங்கள் திட்டத்தில் உள்ளது.") to null; else -> tr("Your plan does not mention $name. Whoever wrote it can tell you.", "$name பற்றி திட்டத்தில் இல்லை. எழுதியவரிடம் கேளுங்கள்.") to null } }
+            is PlanWish.Ate -> { val m = l.firstOrNull { it.slot == w.slot } ?: l.lastOrNull { it.start <= now + 60 && w.slot == null } ?: return null; val (i, u) = Plans.items(m, f); if (i.isEmpty()) return null; val d = Draft(i, m.slot.meal, t, Origin.PLAN, u, plan = "$id/${m.slot.name}"); propose(d) to d } } }
+
     private suspend fun answer(text: String, origin: Origin) {
+        plan(text)?.let { (s, d) -> if (d != null) { fresh.clear(); fresh += Card.MealCard(d); offer() }; say(s); return }
         val acts = withContext(Dispatchers.Default) { parser().read(text) }
         when (acts[0]) { Act.Yes -> { if (cards.value.isNotEmpty()) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { cards.value = emptyList(); say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }
         val eat = acts.filterIsInstance<Act.Eat>().firstOrNull()
@@ -121,7 +129,7 @@ class Companion(private val store: Store, private val models: Models, private va
 
     suspend fun save(d: Draft): String { val now = System.currentTimeMillis(); val old = d.editing?.let { store.one(it) }; val prev = old?.body as? Meal
         val time = prev?.takeIf { it.day == d.day }?.time ?: if (d.day == today()) now else date(d.day).atTime(when (d.type) { MealType.BREAKFAST -> 8; MealType.MORNING_SNACK -> 11; MealType.LUNCH -> 13; MealType.EVENING_SNACK -> 17; MealType.DINNER -> 20; else -> 12 }, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val id = store.put(Meal(d.day, time, d.type, d.items, d.name, prev?.note.orEmpty(), prev?.favourite == true, d.origin, d.photo), d.editing ?: newId())
+        val id = store.put(Meal(d.day, time, d.type, d.items, d.name, prev?.note.orEmpty(), prev?.favourite == true, d.origin, d.photo, plan = prev?.plan ?: d.plan), d.editing ?: newId())
         // Learn from what was changed, but only ever ask.
         try { if (d.editing == null) for (p in d.proposed) { val n = d.items.firstOrNull { it.id == p.id } ?: continue; if (n.foodId != p.foodId) { val key = "correction:${p.foodId}>${n.foodId}"; val o = store.memories.value.firstOrNull { it.second.key == key }; if (o == null || o.second.state == MemoryState.SUGGESTED) Memories.corrected(o?.second, Memories.Change(now, id, p, n))?.let { store.put(it, o?.first ?: newId()) } } }
         notice() } catch (_: android.database.sqlite.SQLiteException) { /* the meal itself is safe, and that is what counts */ }; return id }

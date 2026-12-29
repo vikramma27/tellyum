@@ -74,8 +74,8 @@ class SyncTest {
     /** Every kind of record can be written and read; the brief's whole diary depends on it. */
     @Test fun everyKindOfRecordCanBeKept() {
         val i = MealItem(foodId = "idli", name = "Idli", amount = 3.0, unit = "piece", grams = 120.0, per100 = List(8) { 1.0 }, source = "x", conf = "measured"); val f = Food("own:1", "Bar", n = List(8) { 1.0 }, units = emptyList(), def = Portion("g", 100.0), src = "you", conf = "you")
-        val l = listOf(Meal(1, 2, MealType.LUNCH, listOf(i)), w(3), Weight(1, 2, 60.0), Activity(1, 2, "walk", 30), Profile("M"), Target(1, 1900, 60, 260, 60, 28, 2200), OwnFood(f), Recipe("R", 2.0, listOf(i)), Plan(1, MealType.DINNER, listOf(i)), Grocery("Rice"), Memory(MemoryKind.LIKE, "like:idli", "idli", state = MemoryState.CONFIRMED), Message("main", 1, true, "hi"), Prefs(reminders = listOf(Reminder("lunch", 795))))
-        assertEquals("a new kind belongs into this list", 13, l.map { it.javaClass }.distinct().size)
+        val l = listOf(Meal(1, 2, MealType.LUNCH, listOf(i)), w(3), Weight(1, 2, 60.0), Activity(1, 2, "walk", 30), Profile("M"), Target(1, 1900, 60, 260, 60, 28, 2200), OwnFood(f), Recipe("R", 2.0, listOf(i)), Plan(1, MealType.DINNER, listOf(i)), Grocery("Rice"), Memory(MemoryKind.LIKE, "like:idli", "idli", state = MemoryState.CONFIRMED), Message("main", 1, true, "hi"), Prefs(reminders = listOf(Reminder("lunch", 795))), DietPlan(1, 28, "P", kcal = 1500, week = listOf(PlanDay(meals = listOf(PlanMeal(Slot.LUNCH, text = "rice", parts = listOf(PlanPart(listOf(PlanChoice("rice", "rice_cooked", 100.0, "g")))))))), rules = listOf(PlanRule(RuleKind.AVOID, "Pickle"))))
+        assertEquals("a new kind belongs into this list", 14, l.map { it.javaClass }.distinct().size)
         for (b in l) { val r = Record("x", b, 1, 2, "A"); assertTrue("$b", r.sane()); assertTrue(b.emptied().javaClass == b.javaClass && r.copy(body = b.emptied()).sane()); assertEquals(r, json.decodeFromString(Record.serializer(), json.encodeToString(Record.serializer(), r))); val (k, c) = Seal.record(ring, "u", r, 1); assertEquals(r, Seal.open(ring, "u", "x", 1, k, c)) }
     }
     @Test fun backupFile() {

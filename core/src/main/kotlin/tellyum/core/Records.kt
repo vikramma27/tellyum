@@ -21,7 +21,7 @@ enum class Sex { MALE, FEMALE, AVERAGE }
     val source: String, val conf: String, val look: String = "plate", /** How the app came to it, 0 to 1; null when a person chose it. */ val sure: Double? = null, /** Changed ingredients in grams, for this meal only. */ val changed: List<Portion>? = null,
 ) { val total get() = Nutrition.of(per100, grams) }
 
-@Serializable @SerialName("meal") data class Meal(override val day: Int, val time: Long, val type: MealType, val items: List<MealItem>, val name: String = "", val note: String = "", val favourite: Boolean = false, val origin: Origin = Origin.MANUAL, /** A file on this phone only. */ val photo: String? = null) : Body { val total get() = Nutrition.of(items) }
+@Serializable @SerialName("meal") data class Meal(override val day: Int, val time: Long, val type: MealType, val items: List<MealItem>, val name: String = "", val note: String = "", val favourite: Boolean = false, val origin: Origin = Origin.MANUAL, /** A file on this phone only. */ val photo: String? = null, /** The planned meal it was: id of the diet plan / moment of the day. */ val plan: String? = null) : Body { val total get() = Nutrition.of(items) }
 @Serializable @SerialName("water") data class Water(override val day: Int, val time: Long, val ml: Int) : Body
 @Serializable @SerialName("weight") data class Weight(override val day: Int, val time: Long, val kg: Double, val note: String = "") : Body
 @Serializable @SerialName("activity") data class Activity(override val day: Int, val time: Long, val kind: String, val minutes: Int, val km: Double? = null, /** 1 easy, 2 medium, 3 hard */ val effort: Int = 2, val kcal: Int? = null, val estimated: Boolean = true, val name: String = "") : Body
@@ -49,7 +49,7 @@ const val PROFILE = "profile"; const val PREFS = "prefs"
 /** What is left of a removed record: its kind, and nothing a person wrote or did. */
 fun Body.emptied(): Body = when (this) {
     is Meal -> Meal(0, 0, MealType.OTHER, emptyList()); is Water -> Water(0, 0, 0); is Weight -> Weight(0, 0, 0.0); is Activity -> Activity(0, 0, "", 0); is Profile -> Profile(); is Target -> Target(0, 0, 0, 0, 0, 0, 0)
-    is OwnFood -> OwnFood(Food("", "", n = List(8) { null })); is Recipe -> Recipe("", 1.0, emptyList()); is Plan -> Plan(0, MealType.OTHER, emptyList()); is Grocery -> Grocery(""); is Memory -> Memory(MemoryKind.CONTEXT, "", state = MemoryState.DISMISSED); is Message -> Message("", 0, true, ""); is Prefs -> Prefs()
+    is OwnFood -> OwnFood(Food("", "", n = List(8) { null })); is Recipe -> Recipe("", 1.0, emptyList()); is Plan -> Plan(0, MealType.OTHER, emptyList()); is Grocery -> Grocery(""); is Memory -> Memory(MemoryKind.CONTEXT, "", state = MemoryState.DISMISSED); is Message -> Message("", 0, true, ""); is Prefs -> Prefs(); is DietPlan -> DietPlan(0)
 }
 
 private val ID = Regex("[A-Za-z0-9:_.-]{1,80}")
@@ -66,9 +66,12 @@ fun Record.sane(): Boolean {
         is Activity -> day(b.day) && time(b.time) && b.minutes in 0..10_000 && n(b.km) && s(b.kind, b.name); is Profile -> s(b.name) && n(b.heightCm, b.startKg, b.targetKg) && b.birthYear.let { it == null || it in 1900..2100 } && b.avoid.size <= 200 && s(*b.avoid.toTypedArray())
         is Target -> day(b.day) && listOf(b.kcal, b.protein, b.carbs, b.fat, b.fibre, b.waterMl).all { it in 0..100_000 }
         is OwnFood -> b.food.let { f -> f.n.size == 8 && n(*f.n.toTypedArray()) && n(f.def.value) && f.units.size <= 100 && f.units.all { n(it.value) && s(it.name) } && f.alias.size <= 200 && s(f.id, f.en, f.ta, f.note, b.barcode, b.brand) }
-        is Recipe -> b.servings.isFinite() && b.servings > 0 && n(b.servings, b.yieldGrams) && items(b.items) && s(b.name, b.steps); is Plan -> day(b.day) && items(b.items) && s(b.name); is Grocery -> n(b.grams) && s(b.name, b.ta, b.amount, b.cat); is Memory -> n(b.amount) && b.evidence.size <= 1000 && s(b.key, b.text)
+        is Recipe -> b.servings.isFinite() && b.servings > 0 && n(b.servings, b.yieldGrams) && items(b.items) && s(b.name, b.steps); is Plan -> day(b.day) && items(b.items) && s(b.name); is Grocery -> n(b.grams) && s(b.name, b.ta, b.amount, b.cat); is DietPlan -> b.sane() && s(b.title, b.by, b.person, b.note) && n(b.saltG, b.sleepH, b.heightCm, b.weightKg) && (b.file?.matches(Regex("[A-Za-z0-9-]{1,60}\\.pdf")) ?: true); is Memory -> n(b.amount) && b.evidence.size <= 1000 && s(b.key, b.text)
         is Message -> time(b.time) && s(b.text) && b.recordIds.size <= 200; is Prefs -> b.glassMl in 1..5000 && b.reminders.size <= 50 && b.reminders.all { it.minute in 0..1439 && s(it.kind) }
     }
 }
+
+private fun DietPlan.sane() = day in 0..100_000 && (to == null || to in day..100_000) && listOf(kcal, kcalGiven, protein, carbs, fat, fibre, waterMl, moveMin, moveMax, daysMin, daysMax).all { it == null || it in 0..100_000 } && week.size <= 100 && rules.size <= 1000 && rules.all { it.text.length <= 5000 && it.group.length <= 500 } &&
+    week.all { d -> d.days in 0..127 && d.nth in 0..366 && d.name.length <= 200 && d.meals.size <= 30 && d.meals.all { m -> m.text.length <= 5000 && (m.from == null || m.from in 0..1439) && (m.to == null || m.to in 0..2879) && m.parts.size <= 100 && m.parts.all { p -> p.options.size in 1..50 && p.options.all { it.text.length <= 1000 && (it.amount == null || it.amount.isFinite() && it.amount in 0.0..1e6) } } } }
 
 fun newId(): String = UUID.randomUUID().toString()

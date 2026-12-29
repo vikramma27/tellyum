@@ -50,7 +50,9 @@ class JourneyTest {
 
     @Test fun k_aDamagedDiaryIsNeverDeleted() = runBlocking { val f = app.getDatabasePath("damaged.db"); f.parentFile!!.mkdirs(); val junk = ByteArray(8192) { (it * 31 % 251).toByte() }; f.writeBytes(junk); val s = tellyum.app.data.Store(app, app.scope, "damaged.db"); assertFalse(s.open()); assertTrue(s.broken.value); assertArrayEquals(junk, f.readBytes()); s.setAside(); assertFalse(f.exists()); assertTrue(f.parentFile!!.listFiles()!!.any { it.name.endsWith("damaged.db") && it.name.startsWith("old-") }) }
 
-    @Test fun m_aFullPhoneLosesNoMeal() { fresh(); tell("2 idlis"); wait("Log it"); runBlocking { withContext(Dispatchers.IO) { app.store.limit(1); try { repeat(5000) { app.store.dao.set(tellyum.app.data.Kv("fill-$it", "x".repeat(60))) }; fail("never full") } catch (_: android.database.sqlite.SQLiteFullException) {} } }
+    @Test fun m_aFullPhoneLosesNoMeal() { fresh(); tell("2 idlis"); wait("Log it"); runBlocking { withContext(Dispatchers.IO) { app.store.limit(1); fun fill(f: (Int) -> Unit) = try { repeat(5000, f); fail("never full") } catch (_: android.database.sqlite.SQLiteFullException) {}
+        // Both tables have to be full: a half-empty page of the diary's own table would still take the meal.
+        fill { app.store.dao.set(tellyum.app.data.Kv("fill-$it", "x".repeat(60))) }; fill { app.store.dao.put(tellyum.app.data.Row("fill-$it", "none", 0, false, 0, 0, false, "x".repeat(60))) } } }
         try { touch("Log it"); wait("This could not be saved", true); shot("63-full"); assertEquals(0, meals().size); assertEquals("the meal waits", 1, app.companion.cards.value.size) } finally { runBlocking { withContext(Dispatchers.IO) { app.store.limit(null) } } }
         touch("Log it"); r.waitUntil(10_000) { meals().size == 1 } }
 
