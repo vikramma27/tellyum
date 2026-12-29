@@ -1,0 +1,39 @@
+package tellyum.app
+
+import android.content.ContentValues
+import android.content.Intent
+import android.graphics.*
+import android.provider.MediaStore
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import org.junit.*
+import org.junit.Assert.*
+import tellyum.app.ai.*
+import tellyum.core.*
+import java.io.File
+
+/** The whole way of a photo: the recogniser is downloaded and checked, a picture is shared to the app, a dish is touched, logged and learnt. The pictures are this app's own drawings, so this proves the way and not how well real photos are recognised. */
+class PhotoTest {
+    @get:Rule val r = createEmptyComposeRule(); private val ui = InstrumentationRegistry.getInstrumentation(); private val app get() = ui.targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
+    @After fun close() { if (::a.isInitialized) a.close() }
+    private fun shot(n: String) { r.waitForIdle(); Thread.sleep(500); val b = ui.uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
+    private fun wait(t: String, part: Boolean = false, ms: Long = 30_000) = r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() }
+    private fun touch(t: String) { wait(t); val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    private fun drawn(dish: String): Bitmap { val b = Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.FILTER_BITMAP_FLAG); fun art(n: String) = app.assets.open("dishes/$n.webp").use { BitmapFactory.decodeStream(it) };
+        c.drawBitmap(art("table"), null, Rect(0, 0, 900, 700), p); c.drawBitmap(art(dish), null, Rect(150, 50, 750, 650), p); return b }
+
+    @Test fun fromThePhotoToTheDiary() {
+        runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
+        val pack = app.models.of(Pack.Kind.EYES)!!; app.models.fetch(pack, true); runBlocking { withTimeout(240_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
+        val seen = runBlocking { app.sight.look(drawn("idli")) }; val t = System.nanoTime(); runBlocking { app.sight.look(drawn("idli")) }; android.util.Log.i("Photo", "looked in ${(System.nanoTime() - t) / 1_000_000} ms"); assertEquals(768, seen.picture.size); val six = seen.dishes.take(Seen.SHOWN).map { it.first.id }; assertTrue("$six", "idli" in six)
+        val u = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "meal.jpg"); put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg") })!!; app.contentResolver.openOutputStream(u)!!.use { drawn("idli").compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        a = ActivityScenario.launch(Intent(app, Main::class.java).setAction(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u)); r.waitUntil(60_000) { listOf("Something else is on it too", "None of these, let me search").any { r.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }; shot("80-photo")
+        if (seen.sure) wait("Yes, this one") else touch("Idli"); shot("81-photo-chosen"); touch("Yes, this one"); wait("Is this right?"); shot("82-photo-confirm"); touch("Log it"); r.waitUntil(10_000) { runBlocking { app.store.list(0, 99_999, "meal") }.size == 1 }
+        val m = runBlocking { app.store.list(0, 99_999, "meal") }.single().body as Meal; assertEquals(Origin.PHOTO, m.origin); assertEquals("idli", m.items.single().foodId); assertNotNull(app.photos.file(m.photo!!).takeIf { it.exists() })
+        // What was learnt makes the same picture surer.
+        val again = runBlocking { app.sight.look(drawn("idli")) }.dishes.first { it.first.id == "idli" }.second; assertTrue("$again", again > seen.dishes.first { it.first.id == "idli" }.second); app.contentResolver.delete(u, null, null) }
+}

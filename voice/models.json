@@ -142,5 +142,19 @@
         "attribution": "IndicConformer for Tamil by AI4Bharat (MIT), ONNX file by OpenVoiceOS"
       }
     ]
+  },
+  "eyes": {
+    "folder": "eyes",
+    "bytes": 63267466,
+    "files": [
+      {
+        "path": "eyes.onnx",
+        "url": "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/dedd1e35000301332db9d8d769b3c0f9d5af72ad/onnx/vision_model_q4.onnx",
+        "bytes": 63267466,
+        "sha256": "03e61be280fb24114facd87a1e1e6b2b654aad49845686da2f930c72740914aa",
+        "licence": "Apache-2.0",
+        "attribution": "SigLIP 2 base by Google (Apache-2.0), ONNX file by onnx-community"
+      }
+    ]
   }
 }

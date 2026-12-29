@@ -65,6 +65,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
     var welcome by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { welcome = withContext(Dispatchers.IO) { app.store.get("welcomed") == null && app.store.one(PROFILE) == null } }
     val wish by main.wish.collectAsState(); LaunchedEffect(wish, welcome) { if (wish != null && welcome == false) { main.wish.value = null; if (wish == "weight") n.go(Page.Weight) else if (wish == "water") n.go(Page.Water) else if (wish == "diet") n.home() else n.tell = true } }
     // A plan that was shared to the app, or opened with it.
+    val photo by main.photo.collectAsState(); LaunchedEffect(photo, welcome) { val u = photo; if (u != null && welcome == false) { main.photo.value = null; app.shot = u; n.tell = false; n.stack = listOf(Page.Today, Page.Look) } }
     val gift by main.gift.collectAsState(); LaunchedEffect(gift, welcome) { val u = gift; if (u != null && welcome == false) { main.gift.value = null; app.planDraft = null; app.desk.take(u); n.tell = false; n.stack = listOf(Page.Today, Page.DietAdd) } }
     CompositionLocalProvider(LocalNav provides n) { when (welcome) { null -> {}; true -> Welcome { welcome = false }; false -> Shell() } } }
 

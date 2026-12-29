@@ -79,4 +79,20 @@ class SpeechTest {
         assertEquals("சாம்பார்", read { _, w -> if (w == "சாம்பார்") 2.0 else 0.0 })
         assertEquals(listOf(" சா", "ம்"), Letters.pieces("\u2581சா 0\nம் 1\n"))
     }
+
+    @Test fun aMenuIsRead() {
+        val bytes = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bytes).run {
+            writeInt(0x4d454e55); writeInt(2); writeInt(2)
+            writeUTF("idli"); writeFloat(0f); writeFloat(0.02f); write(byteArrayOf(100, 0))
+            writeUTF("dosa"); writeFloat(0f); writeFloat(0.02f); write(byteArrayOf(0, 100))
+        }
+        val menu = Menu(bytes.toByteArray().inputStream())
+        val (first, second) = menu.read(floatArrayOf(1f, 0f))
+        assertEquals("idli", first.first)
+        assertEquals(0.881, first.second, 0.001)
+        assertEquals(1.0, first.second + second.second, 1e-9)
+        // What this person often eats can turn the balance.
+        assertEquals("dosa", menu.read(floatArrayOf(1f, 0f)) { if (it == "dosa") 3.0 else 0.0 }.first().first)
+    }
 }

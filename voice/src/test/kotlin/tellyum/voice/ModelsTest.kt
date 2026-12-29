@@ -57,6 +57,21 @@ class ModelsTest {
         }
     }
 
+    /** The numbers come from the same file run by Python on the same drawn picture. */
+    @Test fun eyesMatchTheOriginal() = Eyes(File(models("eyes"), "eyes.onnx"), 2).use { eyes ->
+        val picture = IntArray(224 * 224) { i ->
+            val x = i % 224
+            val y = i / 224
+            if ((x - 112) * (x - 112) + (y - 112) * (y - 112) < 3600) 0xF0EBDC else (x * 255 / 223 shl 16) or (y * 255 / 223 shl 8) or ((x + y) % 256)
+        }
+        val start = System.nanoTime()
+        val seen = checkNotNull(eyes.see(listOf(picture)))
+        println("seen in ${(System.nanoTime() - start) / 1_000_000} ms")
+        val should = floatArrayOf(-0.002f, -0.013f, 0.0027f, -0.017f, -0.0319f, -0.0312f, -0.0144f, -0.0005f, -0.0478f, 0.0154f, -0.0076f, -0.01f, 0.0284f, -0.0091f, 0.0074f, -0.0191f)
+        assertArrayEquals(should, FloatArray(16) { seen[it * 48] }, 0.004f)
+        assertEquals(null, eyes.see(listOf(picture)) { true })
+    }
+
     @Test fun englishMatchesTheOriginal() = EnglishVoice(models("en"), 2).use { voice ->
         for (case in golden.cases("english")) {
             assertEquals(case.text("spoken"), EnglishText.normalize(case.text("text")))
