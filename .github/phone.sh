@@ -1,6 +1,10 @@
 #!/bin/bash
 # Runs a part of the journeys on the virtual phone and brings the pictures home.
 set -x; PKG=io.github.vikramma27.tellyum; mkdir -p shots
+# The old Android comes up with 16 MB for each process, its own system included, and dies of that. Real phones have 192 MB and more.
+G=$(adb shell getprop dalvik.vm.heapgrowthlimit); echo "memory limit: '$G'"
+case "$G" in ""|?m|??m) adb root; adb wait-for-device; adb shell "setprop dalvik.vm.heapgrowthlimit 192m; setprop dalvik.vm.heapsize 512m; setprop sys.boot_completed 0; stop; sleep 3; start"
+  for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell input keyevent 82;; esac
 adb install -r -g $(ls app/build/outputs/apk/debug/*.apk) && adb install -r $(ls app/build/outputs/apk/androidTest/debug/*.apk)
 adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
 # A slow launcher's "isn't responding" box would stand in every picture.
