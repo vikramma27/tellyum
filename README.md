@@ -15,7 +15,7 @@ Tell it what you ate, and the leaf fills. A food diary for Android with South In
 ## What it knows
 
 - 1,503 foods and dishes with their Tamil, English and Tanglish names. A word it does not know is asked about once and then remembered.
-- Photos of dishes: it shows the likeliest names, you touch the right one, and it learns your plate.
+- Photos of dishes: it shows the six likeliest names, you touch the right one, and it learns your plate. In tests the right one was among the six for 99 of 100 photos of common dishes.
 - How often each part is right, measured on things it had never seen: [docs/06-ai.md](docs/06-ai.md).
 
 ## Build it

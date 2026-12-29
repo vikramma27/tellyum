@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 /** What a picture may show, likeliest first, each with a chance between 0 and 1. [picture]: its numbers, to learn from the answer. */
 class Seen(val picture: FloatArray, val dishes: List<Pair<Food, Double>>) {
     /** Sure enough to be chosen already; the person still says yes. */ val sure get() = (dishes.firstOrNull()?.second ?: 0.0) >= SURE
-    companion object { const val SURE = 0.8; const val SHOWN = 6 }
+    companion object { const val SURE = 0.7; const val SHOWN = 6 }
 }
 
 /** Recognises dishes in photos, on the phone. It knows what this person often eats, what the diet plan has for today, and which dishes they named on earlier photos. */

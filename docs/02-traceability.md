@@ -11,7 +11,7 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | B Devices, export, restore | core/Sync.kt, app/ui/Account.kt | SyncTest `backupFile`; journey g | proven |
 | C Today | app/ui/Today.kt | journey b, d | proven |
 | D Conversation, confirm, several turns | core/Parser.kt, app/ai/Companion.kt | ParserTest; journey b, h, i | proven for the written rules; the model's part is measured in 06 |
-| E Photo flow, corrections | app/ui/Tell.kt, runtime | journey l (corrections); benchmark (photos) | limited: photo recognition is weak, see 06 |
+| E Photo flow, corrections | app/ai/Sight.kt, app/ui/Tell.kt, eyes/ | PhotoTest (download, share, choose, log, learn); journeys l, o | proven; limited to what 06 measured: 85 % first answer, 99 % among six |
 | F Food list, names, sources | food/, core/Foods.kt | food/check.mjs; ParserTest `everyNameIsFound`, `theBriefsFoodsAreThere` | proven |
 | G Calculator | core/Nutrition.kt | CoreTest `proportion`, `recipeWaterAndGaps`, `labels`, `badAmounts` | proven |
 | H Diary, day, week, month | app/ui/Diary.kt | journey c, d, e | built |
@@ -30,7 +30,7 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | U Settings, privacy | app/ui/You.kt | journey e, f | built |
 | 6.2 One interface for the model | runtime/Assistant.kt | benchmark | proven |
 | 6.3 Checked proposals | core/Proposal.kt (Gate) | CoreTest `gate` | proven |
-| 6.5 Downloads, checksums | app/ai/Models.kt | none on a phone yet | built |
+| 6.5 Downloads, checksums | app/ai/Models.kt | PhotoTest; the walk through the finished app downloads three models | proven |
 | 8 Entities | core/Records.kt, app/data/Db.kt | SyncTest `everyKindOfRecordCanBeKept` | proven |
 | 9 Sync, sealing, restore | core/Sync.kt, core/Seal.kt | SyncTest, 15 tests, against the Firebase emulator | proven |
 | 10 Screens and states | app/ui | screenshots from each run, two reviews | built |
