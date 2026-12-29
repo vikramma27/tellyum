@@ -4,7 +4,7 @@ import android.content.Intent
 import android.graphics.*
 import android.graphics.pdf.PdfDocument
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.*
@@ -44,8 +44,8 @@ class PlanTest {
         val (id, p) = diets().single(); assertEquals(today(), p.day); assertEquals(today() + 27, p.to); assertEquals(1500, app.store.targetOn(today())!!.kcal); assertNotNull(app.desk.file(p.file)); shot("72-plan"); icon("Back"); wait("Your plan"); shot("73-today-plan")
         // Any meal of the day can be taken, whatever the clock says.
         r.onAllNodesWithContentDescription("Breakfast, 8:30 am", substring = true).onFirst().performScrollTo().performClick(); touch("I ate this"); r.waitUntil(10_000) { runBlocking { app.store.list(today(), today(), "meal") }.size == 1 }; val m = runBlocking { app.store.list(today(), today(), "meal") }.single().body as Meal; assertEquals("$id/BREAKFAST", m.plan); assertEquals(Origin.PLAN, m.origin); assertEquals(MealType.BREAKFAST, m.type); r.onAllNodes(isRoot()).onFirst(); shot("74-eaten")
-        // The next plan: the old one ends the day before and stays.
-        runBlocking { app.store.put(p.copy(day = today() - 21, to = today() + 6), id) }; touch("Kitchen"); touch("Diet plan"); touch("Add a new plan"); bring(table("Second plan")); wait("Is this your plan?"); touch("Yes, start with it"); r.waitUntil(10_000) { diets().size == 2 }; val old = diets().first { it.first == id }.second; assertEquals(today() - 1, old.to); assertEquals("Second plan", Plans.on(diets(), today())!!.second.title); wait("Other plans"); touch("First plan"); wait("How it went", ms = 10_000); shot("75-old-plan") }
+        // The next plan: the old one ends the day before and stays, and can tell how it went.
+        runBlocking { app.store.put(p.copy(day = today() - 21, to = today() + 6), id); app.store.put(m.copy(day = today() - 2)) }; touch("Kitchen"); touch("Diet plan"); touch("Add a new plan"); bring(table("Second plan")); wait("Is this your plan?"); touch("Yes, start with it"); r.waitUntil(10_000) { diets().size == 2 }; val old = diets().first { it.first == id }.second; assertEquals(today() - 1, old.to); assertEquals("Second plan", Plans.on(diets(), today())!!.second.title); wait("Other plans"); touch("First plan"); wait("How it went", ms = 10_000); shot("75-old-plan") }
 
     @Test fun c_questionsAndWarnings() { fresh(); val f = app.foods.value; runBlocking { app.store.put(DietPlan(today() - 2, today() + 20, "Plan", kcal = 1500, week = listOf(PlanDay(meals = listOf(Plans.meal(Slot.LUNCH, 780, null, "rice 100 g + rasam", f)))), rules = listOf(PlanRule(RuleKind.AVOID, "Pickle")))) }; r.waitUntil(8000) { diets().size == 1 }
         icon("Tell what you ate"); wait("What did you eat?"); r.onNode(hasSetTextAction()).performTextInput("What's for lunch?"); icon("Send"); wait("rice 100 g + rasam", true); r.onNode(hasSetTextAction()).performTextInput("can I eat pickle"); icon("Send"); wait("Your plan advises against it", true); shot("76-plan-questions") }
