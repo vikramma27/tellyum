@@ -33,7 +33,7 @@ internal class TamilText(private val letters: Set<Char>, lexicon: Map<String, St
         val fitted = StringBuilder(s.length)
         for (c in s) fitted.append(if (c in letters) c else ' ')
         s = fitted.toString().replace(BLANKS, " ").replace(GAP, "$1").replace(COMMAS, ",").replace(WEAK, "$1").replace(DOTS, ".")
-        return s.trim(' ', ',', '-')
+        return finish(s.trim(' ', ',', '-'), text)
     }
 
     private fun numbers(s: String): String = s.replace(PLAIN) { m ->

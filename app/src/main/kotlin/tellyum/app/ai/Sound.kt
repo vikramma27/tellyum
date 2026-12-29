@@ -41,7 +41,8 @@ class Speaker(private val c: Context, private val models: Models, private val st
     /** Set by the voice engine once its model is on the phone. */ var mouth: Mouth? = null
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
     private val attributes get() = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-    companion object { fun sentences(s: String) = s.split(Regex("(?<=[.!?।])\\s+|\\n+")).map { it.trim() }.filter { x -> x.any { it.isLetterOrDigit() } }; fun isTamil(s: String) = s.count { it in '\u0B80'..'\u0BFF' } * 3 > s.count { it.isLetter() } }
+    companion object { fun sentences(s: String) = s.split(Regex("(?<=[.!?।])\\s+|\\n+")).map { it.trim() }.filter { x -> x.any { it.isLetterOrDigit() } };
+        fun isTamil(s: String) = s.count { it in '\u0B80'..'\u0BFF' } * 3 > s.count { it.isLetter() } }
     fun stop() { job?.cancel(); tts?.stop(); speaking.value = false }
     fun say(text: String) { stop(); job = scope.launch { speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); try { val l = sentences(text); val m = mouth
         if (m == null || !natural(isTamil(text))) phone(text) else coroutineScope { val q = Channel<Pair<FloatArray?, String>>(2); launch(Dispatchers.Default) { for (s in l) q.send(m.make(s, isTamil(s)) to s); q.close() }; for ((x, s) in q) if (x != null) play(x, m.rate) else phone(s) } }

@@ -15,7 +15,9 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     val dao: Records get() = db.records()
     val device: String by lazy { get("device") ?: newId().also { set("device", it) } }
 
-    fun get(k: String) = dao.get(k); fun set(k: String, v: String?) = if (v == null) dao.unset(k) else dao.set(Kv(k, v)); fun watch(k: String) = dao.watch(k)
+    fun get(k: String) = dao.get(k);
+        fun set(k: String, v: String?) = if (v == null) dao.unset(k) else dao.set(Kv(k, v));
+        fun watch(k: String) = dao.watch(k)
     suspend fun open(): Boolean = withContext(Dispatchers.IO) { runCatching { dao.get("device"); dao.count(); dao.forget(clock() - 30L * 86_400_000) }.onFailure { broken.value = true }.isSuccess }
     /** Puts the unreadable file aside and begins with an empty one; a backup or the online copy can then be brought in. */
     fun setAside() { runCatching { db.close() }; val t = clock(); listOf("", "-wal", "-shm").forEach { s -> val f = c.getDatabasePath("tellyum.db$s"); if (f.exists()) f.renameTo(c.getDatabasePath("tellyum-old-$t.db$s")) } }

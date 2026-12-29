@@ -68,7 +68,7 @@ internal object EnglishText {
         s = numbers(s)
         for ((from, to) in SIGNS) s = s.replace(from, to)
         s = s.replace(STRANGE, " ").replace(BLANKS, " ").replace(GAP, "$1").replace(COMMAS, ",").replace(WEAK, "$1").replace(DOTS, ".")
-        return s.trim(' ', ',', '—')
+        return finish(s.trim(' ', ',', '—'), text)
     }
 
     private fun units(s: String): String = s.replace(UNIT) { m ->

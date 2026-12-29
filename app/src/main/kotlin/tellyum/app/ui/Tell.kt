@@ -42,7 +42,8 @@ class Hearing(private val app: App) { enum class At { REST, LISTENING, WRITING }
     fun start(ta: Boolean, done: (String) -> Unit) { app.speaker.stop(); trouble = null; val p = pack(ta) ?: return; job = app.scope.launch { try { at = At.LISTENING; val x = mic.record(); if (x == null) { trouble = tr("The microphone is in use by another app.", "மைக் வேறு செயலியில் பயன்பாட்டில் உள்ளது."); return@launch }; if (x.isEmpty()) { trouble = tr("I did not hear anything. Hold the phone a little closer.", "எதுவும் கேட்கவில்லை. சற்று அருகில் பேசுங்கள்."); return@launch }
         at = At.WRITING; val hint = if (ta) "இட்லி, தோசை, சாம்பார், சாதம், காபி" else "idli, dosa, sambar, rasam, poriyal, chapati, curd rice, filter coffee"; val s = app.ears.hear(app.models.file(p, "model.bin"), app.models.file(p, "vad.bin"), x, if (ta) "ta" else "en", hint); if (s.isBlank()) trouble = tr("I could not make out any words. Please try again.", "சொற்கள் புரியவில்லை. மீண்டும் முயலவும்.") else done(s) }
         catch (e: AssistantError) { trouble = app.companion.trouble(e.why) } finally { at = At.REST } } }
-    fun finish() = mic.finish(); fun cancel() { job?.cancel(); mic.finish(); at = At.REST } }
+    fun finish() = mic.finish();
+        fun cancel() { job?.cancel(); mic.finish(); at = At.REST } }
 @Composable fun rememberHearing(): Hearing { val a = nav.app; val h = remember { Hearing(a) }; DisposableEffect(Unit) { onDispose { h.cancel() } }; return h }
 
 /** Text, voice, picture, search and barcode: every way to say what was eaten. */

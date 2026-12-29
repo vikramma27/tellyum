@@ -25,7 +25,7 @@ const DROPS = [[-17, -6, .62], [-15.6, -5.2, .3], [-18.3, -7.6, .22], [9, 16, .7
 DISHES.leaf = {
   w: 1440, h: 1000, half: 34.95, target: [0, .6, .9], bound: [39.5, 3.2, 27], tile: 360, spp: 420, step: .8, bounces: 5, floor: 'vec3(.035,.016,.008)',
   lib: LEAFLIB, scene: `U(leafD(p),F(0));float l=liquid(p);if(gWat)U(l,WATER);`,
-  liquid: `float d=9.;vec3 q;` + DROPS.map(([x, z, r0]) => [x, z, r0 * 1.25]).map(([x, z, r]) => `q=vec3(${f(x)},0.,${f(z)});if(abs(p.x-q.x)+abs(p.z-q.z)<3.)d=min(d,ell(p-vec3(q.x,lh(q.xz)+${f(r * .12)},q.z),vec3(${f(r)},${f(r * .52)},${f(r * .92)})));`).join('') + 'return d;',
+  liquid: `float d=9.;vec3 q;` + DROPS.map(([x, z, r0]) => [x, z, r0 * 1.45]).map(([x, z, r]) => `q=vec3(${f(x)},0.,${f(z)});if(abs(p.x-q.x)+abs(p.z-q.z)<3.)d=min(d,ell(p-vec3(q.x,lh(q.xz)+${f(r * .16)},q.z),vec3(${f(r)},${f(r * .66)},${f(r * .92)})));`).join('') + 'return d;',
   mat: LEAFMAT, bump: LEAFBUMP,
 };
 DISHES.table = {

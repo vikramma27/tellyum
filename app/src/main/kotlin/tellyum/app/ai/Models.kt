@@ -31,12 +31,16 @@ class Models(private val c: Context, private val store: Store, private val scope
         listOfNotNull(voices["english"]?.let { Pack("voice-en", Pack.Kind.VOICE_EN, "KittenTTS 2 Mini", "Apache-2.0", it, 2_500_000_000) }, voices["tamil"]?.let { Pack("voice-ta", Pack.Kind.VOICE_TA, "Indic Tiny TTS", "CC-BY-4.0", it, 2_500_000_000) }) }
     val state = MutableStateFlow<Map<String, Progress>>(emptyMap())
     private val dm by lazy { c.getSystemService(DownloadManager::class.java) }; private val root: File? by lazy { c.getExternalFilesDir("models") }; private var eye: Job? = null
-    fun of(k: Pack.Kind) = all.firstOrNull { it.kind == k }; fun folder(p: Pack) = File(root, p.id); fun file(p: Pack, name: String) = File(folder(p), name)
+    fun of(k: Pack.Kind) = all.firstOrNull { it.kind == k };
+        fun folder(p: Pack) = File(root, p.id);
+        fun file(p: Pack, name: String) = File(folder(p), name)
     fun has(k: Pack.Kind) = of(k)?.let { state.value[it.id]?.got == Got.YES } == true
-    fun used() = all.filter { state.value[it.id]?.got == Got.YES }.sumOf { it.size }; fun free() = root?.usableSpace ?: 0
+    fun used() = all.filter { state.value[it.id]?.got == Got.YES }.sumOf { it.size };
+        fun free() = root?.usableSpace ?: 0
     fun roomy(p: Pack) = tellyum.runtime.Phone.memory(c).totalMem >= p.memory
     private fun put(p: Pack, s: Progress) { state.value = state.value + (p.id to s) }
-    private fun marker(p: Pack) = File(folder(p), "complete"); private fun stamp(p: Pack) = p.parts.joinToString { it.sha256 }
+    private fun marker(p: Pack) = File(folder(p), "complete");
+        private fun stamp(p: Pack) = p.parts.joinToString { it.sha256 }
 
     suspend fun start() = withContext(Dispatchers.IO) { for (p in all) { val f = marker(p); if (f.exists() && f.readText() == stamp(p) && p.parts.all { file(p, it.path).length() == it.size }) put(p, Progress(Got.YES)) else if (store.get("get-${p.id}") != null) put(p, Progress(Got.COMING)) else put(p, Progress(Got.NO)) }; follow() }
 

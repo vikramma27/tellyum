@@ -17,5 +17,6 @@ class Photos(private val c: Context) {
     suspend fun keep(b: Bitmap): String = withContext(Dispatchers.IO) { val n = tellyum.core.newId() + ".jpg"; File(dir, n).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 84, it) }; n }
     fun file(name: String) = File(dir, File(name).name)
     suspend fun load(name: String): Bitmap? = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(file(name).path) }.getOrNull() }
-    fun all(): List<File> = dir.listFiles()?.toList().orEmpty(); fun drop(name: String) { file(name).delete() }; fun clear() { all().forEach { it.delete() } }
+    fun all(): List<File> = dir.listFiles()?.toList().orEmpty();
+        fun drop(name: String) { file(name).delete() }; fun clear() { all().forEach { it.delete() } }
 }

@@ -11,6 +11,14 @@ internal fun table(s: String): Map<String, String> = s.split(';').associate { it
 /** The keys as one regex alternative, longest first. */
 internal fun choice(keys: Collection<String>): String = keys.sortedByDescending { it.length }.joinToString("|")
 
+/** Keeps a comma at the end of a piece, so that the voice stays up, and gives open ends a full stop. */
+internal fun finish(spoken: String, written: String): String = when {
+    spoken.isEmpty() -> ""
+    written.trimEnd().last() in ",;:—–" -> "$spoken,"
+    spoken.last() in ".!?" -> spoken
+    else -> "$spoken."
+}
+
 private val HALVES = listOf("1/2" to "½", "1/4" to "¼", "3/4" to "¾").map { (written, sign) ->
     Triple(Regex("(?<![0-9/.,])([0-9]+)[ \u00A0]+$written(?![0-9/])"), Regex("(?<![0-9/.,])$written(?![0-9/])"), sign)
 }
