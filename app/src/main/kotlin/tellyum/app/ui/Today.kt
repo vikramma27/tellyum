@@ -46,7 +46,7 @@ private val PLACES = listOf(Triple(.46f, .70f, .40f), Triple(.44f, .27f, .31f), 
 private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "water", "soda"); private val BIG = setOf("rice", "biryani", "colourrice", "curdrice", "dosa", "idli", "pongal", "upma", "chapati", "parotta", "poori", "noodles", "pizza", "uttapam", "idiyappam", "puttu", "appam", "kali", "burger", "sandwich")
 
 /** The day, drawn: a banana leaf from above with everything on it that was written down. */
-/** On a small screen the picture leaves room for the words. */ @Composable fun sceneHeight(most: Dp): Dp = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * .42f).toDp() }.coerceIn(200.dp, most)
+/** On a small screen the picture leaves room for the words. */ @Composable fun sceneHeight(most: Dp, share: Float = .42f): Dp = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * share).toDp() }.coerceIn(200.dp, most)
 
 @Composable fun LeafScene(meals: List<Pair<String, Meal>>, m: Modifier = Modifier, open: (String) -> Unit) { val n = nav; val still = LocalStill.current; val leaf = Art.get("leaf"); val table = Art.get("table")
     val all = remember(meals) { meals.flatMap { (id, x) -> x.items.map { id to it } } }

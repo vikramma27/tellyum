@@ -10,7 +10,7 @@ if [ -n "$LOST" ]; then # the phone is lost: the app and all its data are gone, 
   adb uninstall $PKG; adb shell ls /sdcard/Android/data/$PKG && exit 1; rm result.txt
   adb install -r -g $(ls app/build/outputs/apk/debug/*.apk); run "$CLASS#after"
 else run "$CLASS"; fi
-adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
+adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -60; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
 grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^OK|FAILURES|shortMsg" result.txt | sort | uniq -c | head -40
 # The app may never write what somebody ate, or who they are, into the phone's log.
 P=$(adb shell pm list packages -U $PKG | sed -n 's/.*uid://p' | head -1); adb logcat -d --uid=$P 2>/dev/null | grep -iE "meena|sambar|idli|a long password" | grep -v TestRunner | head -5 > leak.txt; [ -s leak.txt ] && { echo "::error::private words in the log"; cat leak.txt; exit 1; }
