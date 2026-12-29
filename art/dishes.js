@@ -13,13 +13,13 @@ function obj(expr, pos, r, mat, aux = 0) {
 function pile(name, o) {
   const L = o.layers || 3;
   return `void ${name}(vec3 p){float h=${o.H}(p.xz);float dv=(p.y-h-${f(o.top || .35)});if(dv>.35){U(dv*${f(o.slope || .55)},${o.mat});return;}
-  float best=9.,id=0.;
+  float best=9.,id=0.;float e=.15;vec2 gr=vec2(${o.H}(p.xz+vec2(e,0))-h,${o.H}(p.xz+vec2(0,e))-h)/e;gr=clamp(gr,-3.,3.);
+  vec3 up=normalize(vec3(-gr.x,1.,-gr.y));vec3 tx=normalize(cross(vec3(0,0,1),up));vec3 tz=cross(up,tx);
   for(int l=0;l<${L};l++){vec2 off=vec2(float(l)*.37,float(l)*.61);vec2 g=p.xz/${f(o.cell)}+off;ivec2 c0=ivec2(floor(g));
    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ivec2 c=c0+ivec2(i,j);vec4 r=h4(ivec3(c,l*31+${o.seed || 3}));vec4 s=h4(ivec3(c,l*31+${(o.seed || 3) + 500}));
     if(s.w>${f(o.prob || 1)})continue;vec2 k=(vec2(c)+.5+(r.xy-.5)*${f(o.jit ?? .8)}-off)*${f(o.cell)};float hc=${o.H}(k);if(hc<${f(o.min ?? 0)})continue;
-    float e=.15;vec2 gr=vec2(${o.H}(k+vec2(e,0))-hc,${o.H}(k+vec2(0,e))-hc)/e;
-    vec3 q=p-vec3(k.x,hc+${f(o.lift ?? .02)}+(float(l)-${f((L - 1) / 2)})*${f(o.dy ?? .13)}+(s.x-.5)*${f(o.jy ?? .12)},k.y);q.y-=0.;
-    vec3 up=normalize(vec3(-gr.x,1.,-gr.y));vec3 tx=normalize(cross(vec3(0,0,1),up));vec3 tz=cross(up,tx);q=vec3(dot(q,tx),dot(q,up),dot(q,tz));
+    vec3 q=p-vec3(k.x,hc+${f(o.lift ?? .02)}+(float(l)-${f((L - 1) / 2)})*${f(o.dy ?? .13)}+(s.x-.5)*${f(o.jy ?? .12)},k.y);if(length(q)>best+${f(o.rad||o.cell*1.7)})continue;
+    q=vec3(dot(q,tx),dot(q,up),dot(q,tz));
     q.xz=rot(r.z*6.283)*q.xz;q.xy=rot((s.y-.5)*${f(o.tilt ?? .9)})*q.xy;
     float d=${o.shape};if(d<best){best=d;id=r.w;}}}
   U(min(best,${f(o.cell * .55)}),${o.mat},id);
@@ -219,7 +219,7 @@ DISHES.porridge = bowl({
 
 // ================= rice family and other piles =================
 const moundH = (R, H, pw = 1.08, lump = 1) => `float H(vec2 q){float r=length(q*vec2(1.,1.08));float a=atan(q.y,q.x);r+=${f(R * .055 * lump)}*sin(a*3.+1.)+${f(R * .035 * lump)}*sin(a*5.+3.)+${f(.18 * lump)}*sin(q.x*2.1)*sin(q.y*1.8);float t=r/${f(R)};return ${f(H)}*(1.-smoothstep(-.35,${f(pw)},t))-.22+.10*sin(q.x*1.7+q.y)*sin(q.y*2.1);}\n`;
-const domeH = (R, H) => `float H(vec2 q){float a=atan(q.y,q.x);float r=length(q*vec2(1.,1.06))+${f(R * .035)}*sin(a*2.+1.)+${f(R * .022)}*sin(a*3.+3.)+.22*(ns2(q*.8)-.5);float t=r/${f(R)};return ${f(H)}*(t<1.?pow(1.-pow(t,2.6),.62):-(t-1.)*3.)-.02+(t<1.?.16*sin(q.x*1.3+q.y)*sin(q.y*1.5)*(1.-t):0.);}\n`;
+const domeH = (R, H) => `float H(vec2 q){float a=atan(q.y,q.x);float r=length(q*vec2(1.,1.06))+${f(R * .040)}*sin(a*2.+1.)+${f(R * .034)}*sin(a*3.+3.)+${f(R * .014)}*sin(a*7.)+.12*sin(q.x*.9+2.)*sin(q.y*1.1);float t=r/${f(R)};return ${f(H)}*(t<1.?pow(1.-pow(t,2.6),.62):-(t-1.)*3.)-.02+(t<1.?(.30*sin(q.x*1.15+q.y*.8+1.)*sin(q.y*1.25-q.x*.4)+.12*sin(q.x*2.9)*sin(q.y*2.5+1.))*(1.-t*t):0.);}\n`;
 const onH = (list, fn) => list.map(fn).join(''); // items ride on H: y given as offset
 const at = (expr, x, z, dy, r, mat, aux) => `{float hy=H(vec2(${f(x)},${f(z)}));vec3 o_=vec3(${f(x)},hy+${f(dy)},${f(z)});vec3 q=p-o_;if(length(q)<gD+4.){${r[0] ? `q.xz=rot(${f(r[0])})*q.xz;` : ''}${r[1] ? `q.xy=rot(${f(r[1])})*q.xy;` : ''}${r[2] ? `q.yz=rot(${f(r[2])})*q.yz;` : ''}U(${expr},${mat},${f(aux || 0)});}}\n`;
 const GR = 'ell(q,vec3(.35+.06*s.z,.098,.104))';
@@ -369,10 +369,10 @@ DISHES.parotta = {
 DISHES.poori = {
   target: [0, 1.4, 0], bound: [8.9, 5, 7], step: .72,
   lib: `float po(vec3 q,float s,float R){float a=atan(q.z,q.x);float r=length(q.xz)/(R+.10*sin(a*3.+s)+.08*sin(a*5.+s*2.));float t=q.y>0.?2.35:.95;float e=pow(pow(r,2.7)+pow(abs(q.y)/t,2.1),1./2.35);float d=(e-1.)*min(t,1.7)*.62;
-     d+=.16*(fbm(q*.55+s*3.)-.5);vec3 v=vor(q*.9+s);d-=.07*smoothstep(.42,.1,v.x)*step(.55,v.z)*smoothstep(1.,.75,r);return d*.85;}`,
+     d+=.09*(fbm(q*.5+s*3.)-.5);vec3 v=vor(q*.9+s);d-=.07*smoothstep(.42,.1,v.x)*step(.55,v.z)*smoothstep(1.,.75,r);return d*.85;}`,
   scene: `U(po(p-vec3(-3.6,.95,-1.0),.6,4.75),F(0),.2);{vec3 q=p-vec3(3.4,1.45,1.0);q.xy=rot(-.17)*q.xy;q.yz=rot(.08)*q.yz;U(po(q,2.7,4.7),F(0),.8);}`,
-  mat: `float w=fbm(p*.8+a*4.),w2=fbm(p*2.8);vec3 v=vor(p*.9+(a<.5?.6:2.7));float br=.75*(w-.4)+.4*(w2-.5)+.25;M.c=mix(vec3(.80,.50,.135),vec3(.66,.31,.050),smoothstep(.1,.5,br));M.c=mix(M.c,vec3(.40,.14,.02),smoothstep(.5,.85,br));M.ro=.22;M.f0=.05;M.ss=.12;`,
-  bump: `return .035*fbm(p*3.)+.022*smoothstep(.35,.1,vor(p*4.).x);`,
+  mat: `float w=fbm(p*.8+a*4.),w2=fbm(p*2.8);vec3 v=vor(p*.9+(a<.5?.6:2.7));float br=.75*(w-.4)+.4*(w2-.5)+.25;M.c=mix(vec3(.82,.47,.105),vec3(.66,.28,.038),smoothstep(.05,.5,br));M.c=mix(M.c,vec3(.40,.14,.02),smoothstep(.5,.85,br));M.ro=.16;M.f0=.055;M.ss=.12;`,
+  bump: `return .02*fbm(p*3.)+.022*smoothstep(.35,.1,vor(p*4.).x);`,
 };
 // strands pressed or tossed: arcs about far centres, several layers
 const strands = (name, o) => `void ${name}(vec3 p,float H,float sd){if(p.y-H>.5){U((p.y-H-.3)*.7,${o.mat});return;}float best=9.,id=0.;
@@ -423,8 +423,8 @@ DISHES.paniyaram = {
 DISHES.kali = {
   target: [0, 1.6, 0], bound: [6, 5.4, 6], step: .75,
   lib: `float G(vec2 q){return 0.;}`,
-  scene: `float d=ell(p-vec3(0,1.75,0),vec3(4.6,3.0,4.5))+.22*(fbm(p*.65)-.5)+.03*fbm(p*3.);d=smax(d,-(ell(p-vec3(-.1,4.95,.35),vec3(1.7,1.05,1.6))),.5);U(d*.85,F(0));U(max(ell(p-vec3(-.1,4.95,.35),vec3(1.75,1.10,1.65)),p.y-4.32),F(1));`,
-  mat: `if(m<.5){float w=fbm(p*1.4);M.c=mix(vec3(.095,.036,.020),vec3(.155,.065,.036),w);M.c=mix(M.c,vec3(.30,.16,.10),step(.86,vor(p*4.).z)*.4);M.ro=.24;M.f0=.045;M.ss=.08;}else{M.c=vec3(.46,.20,.012);M.ro=.03;M.f0=.05;M.ss=.2;}`,
+  scene: `float d=ell(p-vec3(0,1.75,0),vec3(4.6,3.0,4.5))+.22*(fbm(p*.65)-.5)+.03*fbm(p*3.);d=smax(d,-(ell(p-vec3(-.1,4.95,.35),vec3(1.7,1.05,1.6))),.5);U(d*.85,F(0));U(max(ell(p-vec3(-.1,4.95,.35),vec3(1.75,1.10,1.65)),p.y-4.28-.10*smoothstep(1.0,1.55,length(p.xz-vec2(-.1,.35)))-.05*sin(p.x*2.+1.)*sin(p.z*1.7)),F(1));`,
+  mat: `if(m<.5){float w=fbm(p*1.4);M.c=mix(vec3(.095,.036,.020),vec3(.155,.065,.036),w);M.c=mix(M.c,vec3(.30,.16,.10),step(.86,vor(p*4.).z)*.4);M.ro=.24;M.f0=.045;M.ss=.08;}else{M.c=mix(vec3(.50,.235,.016),vec3(.30,.10,.006),smoothstep(.7,1.6,length(p.xz-vec2(-.1,.35))));M.ro=.03;M.f0=.05;M.ss=.2;}`,
   bump: `if(m<.5)return .05*fbm(p*2.4)+.02*ns(p*9.);return .004*ns(p*2.);`,
 };
 DISHES.bread = {
@@ -654,9 +654,9 @@ DISHES.juice = glassDrink({ level: 7.7, mat: `if(m<.5){float w=fbm(p*1.8);M.c=mi
   items: `{vec3 q=p-vec3(2.75,8.75,.6);q.xz=rot(-.5)*q.xz;q.xy=rot(1.25)*q.xy;U(cyl(q,1.98,.16,.06),F(1));}` + obj('box(q,vec3(.85,.85,.85),.22)', [-.9, 7.55, .5], [.5, .3, .2], 'F(2)') + obj('box(q,vec3(.8,.8,.8),.22)', [.6, 7.5, -1.2], [1.2, -.2, .3], 'F(2)') });
 DISHES.juice.mat = DISHES.juice.mat.replace('}else{', '}else if(m>1.5){M.c=vec3(.93,.66,.34);M.ro=.05;M.f0=.05;M.ss=.5;}else{');
 DISHES.water = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.040,.014,.008)', spp: 700, bga: .5, under: 'vec3(.12,.21,.09)' });
-DISHES.soda = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.75,1.9,3.4)', spp: 700, bga: .1, under: 'vec3(.20,.12,.06)', mat: `if(m<.5){M.c=vec3(.80,.86,.88);M.ro=.05;M.f0=.05;M.ss=.5;}else{M.c=vec3(.62,.38,.20);M.ro=.2;M.ss=.1;}`,
+DISHES.soda = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.75,1.9,3.4)', spp: 700, bga: .1, under: 'vec3(.20,.12,.06)', mat: `if(m<.5){M.c=vec3(.80,.86,.88);M.ro=.05;M.f0=.05;M.ss=.5;}else{vec3 v=vor(vec3(p.x*3.6,1.,p.z*3.6));M.c=mix(vec3(.70,.47,.27),vec3(.42,.21,.09),smoothstep(.2,.6,v.x));M.ro=.16;M.ss=.2;}`,
   items: obj('box(q,vec3(.95,.95,.95),.22)', [-.95, 7.5, .6], [.5, .3, .2], 'F(0)') + obj('box(q,vec3(.9,.9,.9),.22)', [.95, 7.45, -.6], [1.2, -.25, .3], 'F(0)') + obj('box(q,vec3(.75,.75,.75),.2)', [.9, 7.35, 1.35], [.2, .4, .1], 'F(0)')
-    + `if(abs(p.y-7.68)<.4){vec3 v=vor(vec3(p.x*3.6,1.,p.z*3.6));float rr=length(p.xz);U(max(max(length(vec2(v.x/3.6,p.y-7.70))-.15,1.9+.5*ns2(p.xz*1.5)-rr),rr-2.92),F(1));}` });
+    + `if(abs(p.y-7.68)<.4){vec3 v=vor(vec3(p.x*3.6,1.,p.z*3.6));float rr=length(p.xz);U(max(max(abs(p.y-7.70)-.07-.09*sqrt(max(0.,.36-v.x*v.x)),2.15+.75*ns2(p.xz*1.3)-rr),rr-2.92)*.7,F(1));}` });
 DISHES.milk = {
   target: [0, 3.3, 0], bound: [4.2, 9.2, 4.2], step: .85, lib: `const vec3 TX=vec3(0);`,
   scene: `${tumbler('STEEL', 8.2, 2.5, 3.2)}{float r=length(p.xz);float s=7.35+.10*smoothstep(2.6,3.0,r);U(max(max(p.y-s,s-.4-p.y),r-3.03)*.85,F(0));}`,
@@ -677,3 +677,4 @@ DISHES.plate = {
 
 // pale foods get a touch more light
 for (const k of ['idli', 'rice', 'curd', 'curdrice', 'idiyappam', 'puttu', 'milk', 'buttermilk', 'egg_boiled', 'chutney_white']) DISHES[k].expo = .49;
+for (const [k, n] of [['curdrice', 190], ['pongal', 200], ['upma', 200], ['halwa', 200], ['biryani', 260], ['colourrice', 260], ['noodles', 300]]) DISHES[k].spp = n;

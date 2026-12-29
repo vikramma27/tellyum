@@ -1,0 +1,27 @@
+# Privacy policy
+
+Tellyum is a food diary that works on your phone. This text says what happens to your data. It applies from 29 December 2026.
+
+## What stays on the phone
+
+Everything you write, say or photograph is kept or handled on your phone. Voice is turned into text on the phone and is not stored. Photos have their place and time details removed and are never sent anywhere. There are no ads, no trackers and no usage statistics.
+
+## If you create an account
+
+An account is optional. It needs a mail address and a password, which are handled by Google Firebase Authentication. Google processes them, together with technical data such as your internet address, to run the service. Your diary is encrypted on your phone before it is sent to Google Cloud Firestore. The key comes from twelve words that only you have. The operator of the app and Google can see how many entries exist, how large they are and when they changed, but not what is in them.
+
+## Downloads
+
+If you choose to download the AI or a voice, your phone fetches the files from huggingface.co, which then sees your internet address, as any website does.
+
+## Your control
+
+You can export everything as a table or as an encrypted file. You can delete single entries, all data on the phone, and your account with its online copy, from inside the app. Deleting the account removes the online copy at once; copies in the provider's own backups expire on the provider's schedule.
+
+## Health information
+
+What you eat and weigh is sensitive. The app never shares it. A table you export is readable by anyone who gets the file, so choose where you keep it.
+
+## Contact
+
+Questions can be asked at github.com/vikramma27/tellyum. Issues there are public, so please do not post personal details.

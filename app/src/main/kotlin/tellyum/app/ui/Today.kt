@@ -1,0 +1,89 @@
+package tellyum.app.ui
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.*
+import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.*
+import androidx.compose.ui.unit.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import tellyum.app.*
+import tellyum.app.ai.*
+import tellyum.app.data.*
+import tellyum.core.*
+
+/** Pictures of dishes, kept while the app is open. */
+object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
+    @Composable fun get(name: String): ImageBitmap? { val c = LocalContext.current; return produceState(have[name], name) { if (value == null) value = withContext(Dispatchers.IO) { load(c, name) ?: load(c, "plate") } }.value }
+    private fun load(c: android.content.Context, n: String): ImageBitmap? = have[n] ?: runCatching { c.assets.open("dishes/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()?.also { have.put(n, it) } }
+@Composable fun Dish(look: String, size: Dp, m: Modifier = Modifier) { val b = Art.get(look); Box(m.size(size)) { if (b != null) Image(b, null, Modifier.fillMaxSize()) } }
+
+/** Where the dishes stand on the leaf, best places first: x and y from 0 to 1, and a size. The big thing lies near the diner, small bowls along the top, drinks beside the leaf. */
+private val PLACES = listOf(Triple(.46f, .70f, .40f), Triple(.44f, .27f, .31f), Triple(.68f, .28f, .30f), Triple(.74f, .68f, .33f), Triple(.24f, .44f, .27f), Triple(.24f, .73f, .25f), Triple(.60f, .48f, .25f), Triple(.87f, .45f, .25f))
+private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "water", "soda"); private val BIG = setOf("rice", "biryani", "colourrice", "curdrice", "dosa", "idli", "pongal", "upma", "chapati", "parotta", "poori", "noodles", "pizza", "uttapam", "idiyappam", "puttu", "appam", "kali", "burger", "sandwich")
+
+/** The day, drawn: a banana leaf from above with everything on it that was written down. */
+@Composable fun LeafScene(meals: List<Pair<String, Meal>>, m: Modifier = Modifier, open: (String) -> Unit) { val n = nav; val still = LocalStill.current; val leaf = Art.get("leaf"); val table = Art.get("table")
+    val all = remember(meals) { meals.flatMap { (id, x) -> x.items.map { id to it } } }
+    // The newest things are the ones to see; the same dish twice is drawn once.
+    val shown = remember(all) { val l = all.asReversed().distinctBy { it.second.look }.take(10); val drinks = l.filter { it.second.look in DRINKS }.take(2); val food = l.filter { it !in drinks }.take(PLACES.size).asReversed().sortedByDescending { it.second.look in BIG }; food to drinks }
+    val h = remember { hour() }; val light = when (h) { in 5..9 -> Color(0x26FFD08A); in 10..15 -> Color(0x00000000); in 16..18 -> Color(0x33FF9A4D); else -> Color(0x4D0B1C3A) }
+    val unroll = remember { Animatable(if (still || n.app.leafSeen == today()) 1f else 0f) }; LaunchedEffect(leaf) { if (leaf != null) { unroll.animateTo(1f, tween(700, easing = FastOutSlowInEasing)); n.app.leafSeen = today() } }
+    val words = if (all.isEmpty()) tr("A bare leaf. Nothing logged yet.", "வெறும் இலை. இன்னும் எதுவும் பதிவாகவில்லை.") else tr("On the leaf: ", "இலையில்: ") + all.joinToString { it.second.title() }
+    BoxWithConstraints(m.fillMaxWidth().height(320.dp).clipToBounds().semantics { contentDescription = words }) { val w = maxWidth; val lw = minOf(w * 1.02f, 470.dp); val lh = lw / 1.44f; val x0 = (w - lw) / 2; val y0 = 62.dp + (258.dp - lh) / 2
+        if (table != null) Image(table, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Box(Modifier.fillMaxSize().background(Color(0xFF33201A)))
+        if (leaf != null) Image(leaf, null, Modifier.offset(x0, y0).size(lw, lh).drawWithContent { val r = unroll.value; clipRect(right = size.width * r) { this@drawWithContent.drawContent() }; if (r < 1f) { val c = size.width * r; drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFF2E6B1F), Color(0xFF8CC765), Color(0xFF24551A)), c - 16.dp.toPx(), c + 16.dp.toPx()), Offset(c - 16.dp.toPx(), size.height * .06f), Size(32.dp.toPx(), size.height * .88f), androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) } })
+        shown.first.forEachIndexed { i, (id, it) -> val (px, py, s) = PLACES[i]; key(it.id) { Served(it, lw * s, x0 + lw * px, y0 + lh * py, it.id in n.landed, i, unroll.value > .95f) { open(id) } } }
+        shown.second.forEachIndexed { i, (id, it) -> key(it.id) { Served(it, lw * .24f, x0 + lw * (if (i == 0) .92f else .08f), y0 + lh * (if (i == 0) .10f else .13f), it.id in n.landed, 8 + i, true) { open(id) } } }
+        Box(Modifier.fillMaxSize().background(light)); Box(Modifier.fillMaxWidth().height(110.dp).background(Brush.verticalGradient(listOf(Color(0x99120A06), Color.Transparent)))) }
+    LaunchedEffect(n.landed) { if (n.landed.isNotEmpty()) { delay(2500); n.landed = emptySet() } } }
+
+/** A dish drops onto the leaf, settles, and is felt. */
+@Composable private fun Served(i: MealItem, size: Dp, cx: Dp, cy: Dp, lands: Boolean, order: Int, ready: Boolean, click: () -> Unit) { val still = LocalStill.current; val y = remember { Animatable(if (lands && !still) 1f else 0f) }; val h = LocalHapticFeedback.current; val view = LocalView.current
+    LaunchedEffect(Unit) { if (y.value > 0) { delay(120L + order * 90); launch { delay(190); h.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick) }; y.animateTo(0f, spring(0.55f, 380f)) } }
+    val hot = lands && !still && i.look in setOf("idli", "rice", "sambar", "rasam", "coffee", "tea", "pongal", "upma", "biryani", "dosa", "porridge"); val steam = remember { Animatable(0f) }; if (hot) LaunchedEffect(Unit) { delay(700); steam.animateTo(1f, tween(2600, easing = LinearEasing)) }
+    if (ready || lands) Dish(i.look, size, Modifier.offset(cx - size / 2, cy - size / 2).graphicsLayer { val v = y.value; translationY = -v * 190.dp.toPx(); scaleX = 1 + v * .45f; scaleY = 1 + v * .45f; alpha = (1.2f - v).coerceIn(0f, 1f) }.clip(CircleShape).clickable(onClickLabel = i.title(), onClick = click).drawWithContent { drawContent(); val s = steam.value; if (s > 0f && s < 1f) for (k in -1..1) { val p = Path(); val x = this.size.width * (.5f + k * .13f); val b = this.size.height * (.42f - s * .22f); p.moveTo(x, b); p.cubicTo(x + 9f * k + 8, b - 18, x - 12, b - 34, x + 5, b - 58); drawPath(p, Color.White.copy(alpha = .32f * Math.sin(s * Math.PI).toFloat()), style = Stroke(5f, cap = StrokeCap.Round)) } }) }
+
+@Composable fun TodayPage() { val n = nav; val day = rememberToday(); val s = n.store; val rec by remember(day) { s.days(day, day) }.collectAsState(null); val profile by s.profile.collectAsState(); val targets by s.targets.collectAsState(); val prefs by s.prefs.collectAsState(); val mem by s.memories.collectAsState()
+    val list = rec; val meals = remember(list) { list.orEmpty().mapNotNull { r -> (r.body as? Meal)?.let { r.id to it } } }; val total = remember(meals) { Nutrition.of(meals.flatMap { it.second.items }) }; val goal = remember(targets, day) { s.targetOn(day) }; val water = list.orEmpty().sumOf { (it.body as? Water)?.ml ?: 0 }; val moves = list.orEmpty().mapNotNull { it.body as? Activity }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box { LeafScene(meals) { n.go(Page.MealInfo(it)) }; Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) { val h = hour(); val hi = when (h) { in 4..11 -> tr("Good morning", "காலை வணக்கம்"); in 12..16 -> tr("Good afternoon", "மதிய வணக்கம்"); else -> tr("Good evening", "மாலை வணக்கம்") }; Text(if (profile.name.isBlank()) hi else "$hi, ${profile.name}", Modifier.semantics { heading() }, color = Color.White, style = Type.heading) } }
+        Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 28.dp), Arrangement.spacedBy(22.dp)) {
+            if (list != null && meals.isEmpty()) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Heading(tr("What was the first thing you ate?", "முதலில் என்ன சாப்பிட்டீர்கள்?")); Quiet(tr("Say it the way you would tell a friend, like \"3 idlis with sambar\".", "நண்பரிடம் சொல்வது போலச் சொல்லுங்கள்: \"3 இட்லி, சாம்பார்\".")); Main(tr("Tell", "சொல்லுங்கள்")) { n.tell = true } }
+            else Energy(total, goal)
+            if (goal == null && list != null) Entry(tr("Set your goals", "இலக்குகளை அமைக்கவும்"), tr("Takes a minute. You can also go without.", "ஒரு நிமிடம் போதும். இல்லாமலும் பயன்படுத்தலாம்."), Icon.GOAL) { n.go(Page.Goals) }
+            val ripe = mem.firstOrNull { Memories.ripe(it.second) }; if (ripe != null) Suggestion(ripe.first, ripe.second)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
+                Column(Modifier.weight(1f).fillMaxHeight().tap(shape = RoundedCornerShape(22.dp)) { n.go(Page.Water) }.background(ink.raised).padding(16.dp), Arrangement.spacedBy(8.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Text(tr("Water", "தண்ணீர்"), Modifier.weight(1f), style = Type.small, color = ink.quiet); Round(Icon.PLUS, tr("Add a glass", "ஒரு கிளாஸ் சேர்"), fill = ink.lake.copy(alpha = .16f), c = ink.lake) { n.run { val id = s.put(Water(day, System.currentTimeMillis(), prefs.glassMl)); n.say(tr("${prefs.glassMl} ml of water", "${prefs.glassMl} மி.லி தண்ணீர்"), tr("Undo", "திரும்பப் பெறு")) { s.delete(id) } } } }; Text(tr("${num(water / 1000.0, 2)} l", "${num(water / 1000.0, 2)} லி"), style = Type.title); Bar(if (goal != null) water / goal.waterMl.toFloat() else 0f, ink.lake); if (goal != null) Quiet(tr("of ${num(goal.waterMl / 1000.0, 2)} l", "இலக்கு ${num(goal.waterMl / 1000.0, 2)} லி")) }
+                Column(Modifier.weight(1f).fillMaxHeight().tap(shape = RoundedCornerShape(22.dp)) { n.go(Page.Moves) }.background(ink.raised).padding(16.dp), Arrangement.spacedBy(8.dp)) { Row(Modifier.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically) { Text(tr("Movement", "உடல் இயக்கம்"), Modifier.weight(1f), style = Type.small, color = ink.quiet); Sign(Icon.WALK, ink.turmeric) }; Text(tr("${moves.sumOf { it.minutes }} min", "${moves.sumOf { it.minutes }} நிமி"), style = Type.title); Quiet(moves.lastOrNull()?.let { moveName(it.kind) } ?: tr("Add a walk", "நடையைச் சேர்")) } }
+            if (meals.isNotEmpty()) Column { Heading(tr("Meals", "உணவுகள்"), Modifier.padding(bottom = 6.dp)); meals.sortedBy { it.second.type.ordinal * 100_000_000_000_000 + it.second.time }.forEach { (id, m) -> MealRow(m) { n.go(Page.MealInfo(id)) } } }
+        } } }
+@Composable fun rememberToday(): Int { var d by remember { mutableIntStateOf(today()) }; val o = androidx.lifecycle.compose.LocalLifecycleOwner.current; androidx.lifecycle.compose.LifecycleResumeEffect(o) { d = today(); onPauseOrDispose { } }; LaunchedEffect(Unit) { while (true) { delay(60_000); d = today() } }; return d }
+
+/** The number of the day and the four bars. */
+@Composable fun Energy(t: Total, g: Target?) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.semantics(true) { }) { Text(num(t[Nutrient.KCAL]), style = Type.number); val left = g?.let { it.kcal - t[Nutrient.KCAL] }; Quiet((if (t.atLeast(Nutrient.KCAL)) tr("at least, ", "குறைந்தது, ") else "") + when { left == null -> tr("kcal so far", "கலோரி இதுவரை"); left >= 0 -> tr("kcal so far, ${num(left)} left of ${num(g!!.kcal)}", "கலோரி, ${num(g.kcal)}-ல் ${num(left)} மீதம்"); else -> tr("kcal so far, ${num(-left)} over your ${num(g!!.kcal)}", "கலோரி, ${num(g.kcal)}-ஐ விட ${num(-left)} அதிகம்") }) }
+    Macros(t, g) } }
+@Composable fun Macros(t: Total, g: Target?) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { listOf(Triple(Nutrient.PROTEIN, g?.protein, ink.chilli), Triple(Nutrient.CARBS, g?.carbs, ink.gold), Triple(Nutrient.FAT, g?.fat, ink.lake), Triple(Nutrient.FIBRE, g?.fibre, ink.fibre)).forEach { (n, goal, c) -> Column(Modifier.semantics(true) { }, Arrangement.spacedBy(5.dp)) { Row(Modifier.fillMaxWidth()) { Text(nutrientName(n), Modifier.weight(1f), style = Type.small); Text(value(t, n) + if (goal != null) " / ${num(goal)}" else "", style = Type.small, color = ink.quiet) }; Bar(if (goal != null && goal > 0) (t[n] / goal).toFloat() else if (t[n] > 0) .5f else 0f, c) } } }
+@Composable fun MealRow(m: Meal, click: () -> Unit) = Row(Modifier.fillMaxWidth().tap(onClick = click).padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Dish(m.items.firstOrNull()?.look ?: "plate", 64.dp); Column(Modifier.weight(1f)) { Text(m.name.ifEmpty { m.items.joinToString { it.title() } }, style = Type.heading.copy(fontSize = 18.sp, lineHeight = 25.sp), maxLines = 2, overflow = TextOverflow.Ellipsis); Quiet("${mealName(m.type)}, ${clock(m.time)}") }; Column(horizontalAlignment = Alignment.End) { Text(num(m.total[Nutrient.KCAL]), style = Type.heading); Quiet("kcal") } }
+
+/** The app noticed something and asks whether it is true. */
+@Composable fun Suggestion(id: String, m: Memory) { val n = nav; val f by n.app.foods.collectAsState(); fun answer(s: MemoryState) = n.run { n.store.put(m.copy(state = s), id); n.say(if (s == MemoryState.CONFIRMED) tr("Remembered", "நினைவில் வைத்தேன்") else tr("All right, I will not ask again", "சரி, மீண்டும் கேட்க மாட்டேன்")) }
+    Column(Modifier.fillMaxWidth().background(ink.raised, RoundedCornerShape(22.dp)).padding(18.dp), Arrangement.spacedBy(12.dp)) { Text(memoryWords(m, f, true)); Quiet(tr("Noticed ${m.evidence.size} times", "${m.evidence.size} முறை கவனித்தேன்")); Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Main(tr("Yes", "ஆம்")) { answer(MemoryState.CONFIRMED) }; Soft(tr("No", "இல்லை")) { answer(MemoryState.DISMISSED) } } } }
+fun memoryWords(m: Memory, f: Foods, ask: Boolean = false): String { val a = f[m.foodId]?.title() ?: m.foodId.orEmpty().replace('_', ' '); val b = f[m.toFoodId]?.title().orEmpty(); val s = when (m.kind) { MemoryKind.LIKE -> tr("You like $a", "$a பிடிக்கும்"); MemoryKind.DISLIKE -> tr("You do not like $a", "$a பிடிக்காது"); MemoryKind.HABIT -> tr("You often have $a for ${mealName(m.meal ?: MealType.OTHER).lowercase()}", "${mealName(m.meal ?: MealType.OTHER)}: அடிக்கடி $a"); MemoryKind.PORTION -> tr("Your usual $a is ${portion(m.amount ?: 1.0, m.unit ?: "g")}", "வழக்கமான $a: ${portion(m.amount ?: 1.0, m.unit ?: "g")}"); MemoryKind.CORRECTION -> tr("When the app says $a, you mean $b", "$a என்றால் நீங்கள் சொல்வது $b"); MemoryKind.CONTEXT -> m.text }; return if (ask) "$s. " + tr("Shall I remember that?", "நினைவில் வைக்கட்டுமா?") else s }

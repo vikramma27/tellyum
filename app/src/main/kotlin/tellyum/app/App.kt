@@ -14,6 +14,9 @@ class App : Application() {
     val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { WhisperEars(this) }
     val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
+    /** A picture on its way to the page that looks at it. */ var shot: android.net.Uri? = null
+    /** The recipe being written. */ val recipeDraft = tellyum.app.ui.RecipeDraft()
+    /** The leaf unrolls once a day. */ var leafSeen = 0
     override fun onCreate() { super.onCreate(); scope.launch { start() } }
     suspend fun start() {
         if (!store.open()) return

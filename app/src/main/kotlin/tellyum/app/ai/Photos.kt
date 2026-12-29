@@ -1,0 +1,21 @@
+package tellyum.app.ai
+
+import android.content.Context
+import android.graphics.*
+import android.net.Uri
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.*
+import java.io.File
+import kotlin.math.roundToInt
+
+/** Pictures stay on the phone, small, and without the place and time the camera wrote into them. */
+class Photos(private val c: Context) {
+    private val dir get() = File(c.filesDir, "photos").apply { mkdirs() }
+    fun camera(): Pair<File, Uri> { val d = File(c.cacheDir, "camera").apply { mkdirs() }; d.listFiles()?.forEach { it.delete() }; val f = File(d, "shot.jpg"); return f to FileProvider.getUriForFile(c, c.packageName + ".files", f) }
+    /** Null: not a picture this phone can read. */
+    suspend fun read(u: Uri, most: Int = 1024): Bitmap? = withContext(Dispatchers.IO) { runCatching { ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, u)) { d, i, _ -> val s = i.size; val k = minOf(1f, most.toFloat() / maxOf(s.width, s.height)); d.setTargetSize((s.width * k).roundToInt().coerceAtLeast(1), (s.height * k).roundToInt().coerceAtLeast(1)); d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }.copy(Bitmap.Config.ARGB_8888, false) }.getOrNull() }
+    suspend fun keep(b: Bitmap): String = withContext(Dispatchers.IO) { val n = tellyum.core.newId() + ".jpg"; File(dir, n).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 84, it) }; n }
+    fun file(name: String) = File(dir, File(name).name)
+    suspend fun load(name: String): Bitmap? = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(file(name).path) }.getOrNull() }
+    fun all(): List<File> = dir.listFiles()?.toList().orEmpty(); fun drop(name: String) { file(name).delete() }; fun clear() { all().forEach { it.delete() } }
+}

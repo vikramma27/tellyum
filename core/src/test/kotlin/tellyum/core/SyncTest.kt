@@ -54,7 +54,8 @@ class SyncTest {
     @Test fun backupFile() {
         val l = (1..1203).map { Record("$it", w(it), 1, 1, "A") }; val o = ByteArrayOutputStream(); Backup.write(o, "correct horse", l, listOf("p.jpg" to { ByteArray(5) { 7 } }), 5, 1000); val f = o.toByteArray(); var got = 0
         assertEquals(l, Backup.read(ByteArrayInputStream(f), "correct horse") { n, b -> assertEquals("p.jpg", n); got = b.size }.records); assertEquals(5, got)
-        fun why(b: ByteArray, p: String) = try { Backup.read(ByteArrayInputStream(b), p); "fine" } catch (e: Broken) { e.message }; assertEquals("password", why(f, "wrong")); assertEquals("cut off", why(f.copyOf(f.size - 9), "correct horse")); assertEquals("damaged", why(f.copyOf().also { it[f.size - 40] = (it[f.size - 40] + 1).toByte() }, "correct horse")); assertEquals("not a backup", why(ByteArray(100), "x")); assertNotEquals("fine", why(ByteArray(0), "x"))
+        fun why(b: ByteArray, p: String) = try { Backup.read(ByteArrayInputStream(b), p); "fine" } catch (e: Broken) { e.message }
+        assertEquals("password", why(f, "wrong")); assertEquals("cut off", why(f.copyOf(f.size - 9), "correct horse")); assertEquals("damaged", why(f.copyOf().also { it[f.size - 40] = (it[f.size - 40] + 1).toByte() }, "correct horse")); assertEquals("not a backup", why(ByteArray(100), "x")); assertNotEquals("fine", why(ByteArray(0), "x"))
     }
 
     // ---------- the real thing: Google's own emulator of sign-in and database, with the rules that will be used

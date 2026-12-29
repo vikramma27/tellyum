@@ -220,7 +220,7 @@ void main(){vec2 v=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(v,0
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('link '+gl.getProgramInfoLog(p));return p;}
 async function render(id,o={}){
  if(!gl)init();const D=DISHES[id];if(!D)throw Error('unknown '+id);
- const W=o.w||D.w||384,H=o.h||D.h||384,N=o.spp||D.spp||400;cv.width=W;cv.height=H;
+ const W=o.w||D.w||384,H=o.h||D.h||384,N=o.spp||D.spp||320;cv.width=W;cv.height=H;
  const t0=performance.now();const p=prog(D.raw||buildShader(D)),q=prog(TONE);const tc=performance.now()-t0;
  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,W,H);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);

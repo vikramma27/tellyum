@@ -41,7 +41,7 @@ DISHES.table = {
 };
 // ---------- app icon: a puffed golden round on a leaf whose veins fan out like rays ----------
 const ICON = (leaf, sun) => ({
-  w: leaf && sun ? 1024 : 432, h: leaf && sun ? 1024 : 432, half: 10, el: 74, target: [0, .8, .1], bound: [13, 4.6, 13], tile: 256, spp: 400, step: .62, expo: .50, floor: 'vec3(.04,.11,.02)',
+  w: leaf && sun ? 1024 : 432, h: leaf && sun ? 1024 : 432, half: 10, el: 74, target: [0, .8, .1], bound: [13, 4.6, 13], tile: 256, spp: 320, step: .62, expo: .56, floor: 'vec3(.04,.11,.02)',
   lib: `float H(vec2 q){float r=length(q-vec2(0,-.15))/(4.75+.06*sin(atan(q.y,q.x)*3.+1.));return .25+(r<1.?2.5*pow(1.-pow(r,2.5),.60):-(r-1.)*6.)+(r<1.?.07*sin(q.x*1.9+q.y)*sin(q.y*1.7):0.);}
   ` + pile('gr', { H: 'H', min: .2, cell: .50, layers: 3, shape: 'ell(q,vec3(.47+.08*s.z,.150,.160))', mat: 'F(1)', dy: .15, tilt: 1.0, jy: .16, sink: .2 }) + `
   float fan(vec2 q){return atan(q.x,abs(q.y)+3.2)*9.;}`,
@@ -49,6 +49,6 @@ const ICON = (leaf, sun) => ({
   mat: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);float w=fbm(vec3(s*.9,z*.05,q.y>0.?3.:9.));float mj=pow(.5+.5*sin(s*6.2831853*.5),6.);float R=length(q);
      vec3 c=mix(vec3(.018,.085,.012),vec3(.050,.170,.022),w);c=mix(c,vec3(.12,.30,.04),mj*.55);c*=mix(1.25,.42,smoothstep(3.,12.5,R));float rm=smoothstep(.42,.26,z);c=mix(c,vec3(.34,.44,.12)*mix(1.,.55,smoothstep(3.,12.,R)),rm);M.c=c;M.ro=.40;M.f0=.04;}
     else{float r=length(p.xz);M.c=mix(vec3(.92,.56,.040),vec3(.86,.40,.018),a);M.c=mix(M.c,vec3(.80,.26,.010),smoothstep(3.2,4.9,r)*.8);M.ro=.22;M.f0=.045;M.ss=.22;}`,
-  bump: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);return smoothstep(.4,.9,z)*(.05*pow(.5+.5*sin(s*6.2831853*.5),4.)+.006*sin(s*40.));}return .02*fbm(p*3.);`,
+  bump: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);return smoothstep(.4,.9,z)*(.05*pow(.5+.5*sin(s*6.2831853*.5),4.));}return .02*fbm(p*3.);`,
 });
 DISHES.icon = ICON(true, true); DISHES.icon_foreground = ICON(false, true); DISHES.icon_background = ICON(true, false);
