@@ -52,6 +52,10 @@ class ParserTest {
         for (s in listOf("I did not eat dosa", "I didn't have idli today", "naan idli saapidala", "Can I eat biryani?", "Is dosa healthy?", "should i have parotta tonight", "இட்லி சாப்பிடலை", "")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
         assertEquals(Nutrient.KCAL, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).nutrient); assertEquals(2.0, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).item.amount, 0.0)
     }
+    @Test fun openQuestionsAreNotTotals() {
+        for (s in listOf("Why is fibre good for me", "why is protein important?", "what are the benefits of iron", "which foods are rich in protein", "what should I eat for more protein", "suggest something with more fibre", "is sugar bad for the heart?", "what does saturated fat mean", "புரதம் ஏன் முக்கியம்?", "how can I reduce sugar?".replace(" I", ""))) assertTrue("$s -> ${p.read(s)}", p.read(s).single() is Act.Open)
+        for ((s, n) in listOf("how much protein did I have today" to Nutrient.PROTEIN, "how much protein should I eat" to Nutrient.PROTEIN, "what is my fibre today" to Nutrient.FIBRE, "is my sugar good today" to Nutrient.SUGAR, "how many calories are left" to Nutrient.KCAL, "protein evlo innaiku?" to Nutrient.PROTEIN, "how much fat this week" to Nutrient.FAT)) assertEquals(s, n, (p.read(s).single() as Act.Ask).nutrient)
+    }
     @Test fun changesOfMind() {
         is_("4 idlis, no wait, two", "idli 2 piece"); is_("ragi dosai 2, no 3", "ragi_dosa 3 piece"); is_("நாலு சப்பாத்தி, இல்ல இல்ல மூணு", "chapati 3 piece")
         is_("kaju katli, 2 pieces", "kaju_katli 2 piece"); is_("chicken curry, 3 chapati".substringAfter(", "), "chapati 3 piece"); assertEquals(3.0, eat("chicken curry, 3 chapati").items[1].amount, 0.0); assertEquals(4.0, eat("rasam with 4 idly").items[1].amount, 0.0)

@@ -57,8 +57,10 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val t = tokens(w); val found = t.filterIsInstance<Fo>().filter { !(it.f.id == "sugar" && nutrient == Nutrient.SUGAR) && !(it.f.id == "salt" && nutrient == Nutrient.SODIUM) }
         if (asks) {
             val span = when { "week" in set || "weekly" in set || "வாரம்" in set || "vaaram" in set -> Span.WEEK; "month" in set || "monthly" in set || "மாதம்" in set || "maadham" in set -> Span.MONTH; ago == 1 -> Span.YESTERDAY; else -> Span.TODAY }
-            val idea = w.any { it in IDEAS } && nutrient == null
-            if (found.isNotEmpty() && nutrient != null) return found(t).take(1).map { Act.AskFood(it, nutrient) }
+            // "Why is fibre good for me?" and "what should I eat for more protein?" want an answer, not a total.
+            val wonder = w.any { it in WONDER } && w.none { it in MINE } || nutrient != null && "how" !in set && (w.any { it in IDEAS && it != "should" } || "should" in set && "eat" in set)
+            val idea = wonder || w.any { it in IDEAS } && nutrient == null
+            if (found.isNotEmpty() && nutrient != null && !wonder) return found(t).take(1).map { Act.AskFood(it, nutrient) }
             if (found.isEmpty() && !idea && (nutrient != null || "summary" in set || "eaten" in set)) return listOf(Act.Ask(nutrient, span, set.any { it in LEFT }))
             return listOf(Act.Open(text))
         }
@@ -270,7 +272,9 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val COOKED = mapOf("egg_raw" to "egg_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")
         val GOING = listOf(" was going to ", " am going to ", " going to have ", " going to eat ", " planned to ", " i wanted ", " planning to ", " wanted to ", " will have ", " will eat ", " plan to ", " plate of his ", " to stop ", " to avoid ", " stopped eating ", " stopped drinking ", " to the dog ")
         val NO_WAIT = setOf("no", "actually", "sorry", "illa", "illai", "இல்ல", "இல்லை", "oops", "wait"); val CLOCK = setOf("mani", "manikku", "maniku", "மணி", "மணிக்கு", "pm", "am", "oclock", "o'clock")
-        val ASKING = setOf("எந்த", "எது", "evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val IDEAS = setOf("should", "suggest", "cook", "make", "recipe", "idea", "ideas", "samaikka")
+        val ASKING = setOf("எந்த", "எது", "evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val WONDER = setOf("why", "good", "bad", "healthy", "unhealthy", "health", "benefit", "benefits", "important", "mean", "means", "rich", "source", "sources", "foods", "best", "reduce", "increase", "lower", "without", "ஏன்", "yen", "எதற்கு", "எதுக்கு", "edhukku", "நல்லது", "nalladhu", "nallatha", "நல்லதா", "கெட்டது", "நன்மை", "நன்மைகள்", "முக்கியம்", "குறைக்க", "அதிகரிக்க")
+        val MINE = setOf("i", "my", "today", "yesterday", "week", "month", "far", "இன்று", "இன்னைக்கு", "innaiku", "inniku", "நேற்று", "nethu", "நான்", "naan", "என்")
+        val IDEAS = setOf("should", "suggest", "cook", "make", "recipe", "idea", "ideas", "samaikka")
         val HATE = listOf(" do not like ", " dont like ", " don t like ", " hate ", " dislike ", " pidikkathu ", " pidikadhu ", " பிடிக்காது ", " பிடிக்காதுன்னு ", " பிடிக்கல ", " பிடிக்கலை ", " pidikala ", " pidikkala ", " pudikala ", " pudikadhu ", " pudikathu ", " pudikkadhu ", " allergic to "); val LOVE = listOf(" i like ", " i love ", " pidikkum ", " பிடிக்கும் ", " my favourite ", " my favorite ")
     }
 }
