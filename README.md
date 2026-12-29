@@ -5,6 +5,7 @@ Tell it what you ate, and the leaf fills. A food diary for Android with South In
 - **Yours:** the diary lives on the phone. No ads, no trackers, no statistics.
 - **Honest numbers:** nutrition is calculated from public tables, never invented by the AI. Unknown values are called unknown.
 - **You decide:** what the AI understands is shown first and saved only after your yes.
+- **Your diet plan inside:** give it the PDF from your dietitian; it becomes the day, and older plans stay to look back on.
 - **Safe to lose the phone:** optional sync is encrypted on the phone with a key made from twelve words, or keep an encrypted backup file.
 
 ## Build it
@@ -39,6 +40,7 @@ The workflow *Release build* needs two repository secrets: `SIGNING_KEY`, a PKCS
 | `food` | How the food list is made and checked |
 | `art` | How the dishes are drawn |
 | `bench` | How the AI and hearing models are measured |
+| `site` | The landing page |
 | `cloud` | Access rules of the online database |
 | `docs` | Product, design, security, decisions |
 

@@ -14,7 +14,13 @@ Some tables lack a value, such as sugar in some dals. The app then says "not kno
 
 ## Photos
 
-A photo is a starting point. The app sees which dishes are there better than how much. Oil and ghee are invisible, so set them on the confirmation page.
+Photos are experimental. A photo is only a starting point. The app sees which dishes are there better than how much. Oil and ghee are invisible, so set them on the confirmation page.
+
+## Diet plan
+
+Under Kitchen, Diet plan, choose the PDF from your dietitian, or share it to Tellyum from another app. Check what was read before you start; the pencil corrects a meal. From then on the first page shows what comes next. A new plan takes over on the day you choose, and the old one stays.
+
+The app only repeats the plan. Questions about your health belong to the person who wrote it.
 
 ## Voice
 

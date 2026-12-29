@@ -10,3 +10,5 @@
 **2026-12-29, edge cases** A full phone no longer loses an accepted meal; an engine that crashes twice rests until asked. Both have a journey of their own.
 
 **2026-12-29, voices** The owner chose two voices by ear: Tamil and Indian English, both women. They are the defaults; the others can be heard and chosen in Settings. The two share their largest file, so the second download is 37 MB. Some dish names are respelled for the Indian English voice because a speech recogniser misheard them.
+
+**2026-12-29, diet plans** Reader for diet plan PDFs with a generator of invented plans to test it; plan pages, first page, reminders, warnings, history. The weigh-in day can be chosen. Model comparison finished: photos are experimental, the Tamil hearing model proved right. Landing page built.

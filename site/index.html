@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'none'">
+<title>Tellyum: tell it what you ate, and the leaf fills</title>
+<meta name="description" content="Tellyum is a private food diary for Android with South Indian food at its heart, in English and Tamil. It works on the phone, without internet. Coming soon.">
+<meta name="theme-color" content="#140b07">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://vikramma27.github.io/tellyum/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tellyum">
+<meta property="og:description" content="Tell it what you ate, and the leaf fills. A private food diary for Android, in English and Tamil.">
+<meta property="og:url" content="https://vikramma27.github.io/tellyum/">
+<!-- Social sites need the full address of the picture. -->
+<meta property="og:image" content="https://vikramma27.github.io/tellyum/assets/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A banana leaf on dark wood by lamplight, filled with the dishes of a day, and the name Tellyum.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/arima.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/start.js"></script>
+<script src="js/scene.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<canvas id="table" aria-hidden="true"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#top"><img src="assets/icon-64.png" alt="" width="34" height="34">Tellyum</a>
+  <p class="clock" aria-hidden="true"><b></b><span lang="ta"></span></p>
+  <a class="soon" href="#get">Coming soon</a>
+</header>
+
+<main id="main">
+
+<section id="top" class="s0 mid" aria-labelledby="h0">
+  <img class="still" src="assets/still-0.webp" width="1200" height="720" loading="lazy" alt="">
+  <div class="hold"><div class="say">
+    <h1 id="h0">Tellyum</h1>
+    <p class="big">Tell it what you ate, and the leaf fills.</p>
+    <p>A private food diary for Android, with South Indian food at its heart. In English and <span lang="ta">தமிழ்</span>.</p>
+    <p class="go"><a class="btn" href="#get">Coming soon</a></p>
+  </div></div>
+</section>
+
+<section class="s1 low" aria-labelledby="h1">
+  <img class="still" src="assets/still-1.webp" width="1200" height="720" loading="lazy" alt="A bare banana leaf on dark wood in the first sunlight.">
+  <div class="hold"><div class="say">
+    <h2 id="h1">The leaf is your day.</h2>
+    <p>It starts bare each morning. What you eat is served onto it, dish by dish.</p>
+  </div></div>
+</section>
+
+<section class="s2 left" aria-labelledby="h2">
+  <img class="still" src="assets/still-2.webp" width="1200" height="720" loading="lazy" alt="Three idlis and a small steel bowl of sambar on the leaf.">
+  <div class="hold"><div class="say">
+    <p class="told" data-type>“3 idlis with sambar”</p>
+    <h2 id="h2">Say it like you would to a friend.</h2>
+    <p>Type it or speak it. The app reads the sentence and serves the dishes.</p>
+  </div></div>
+</section>
+
+<section class="s3 right" aria-labelledby="h3">
+  <img class="still" src="assets/still-3.webp" width="1200" height="720" loading="lazy" alt="A brass tumbler of filter coffee, steaming beside the leaf.">
+  <div class="hold"><div class="say">
+    <p class="told" data-type lang="ta-Latn">“oru filter coffee kudichen”</p>
+    <h2 id="h3">Tamil works too. So does the mix.</h2>
+    <p>Write in English, in <span lang="ta">தமிழ்</span>, or in Tamil with English letters, the way messages really look.</p>
+  </div></div>
+</section>
+
+<section class="s4 left" aria-labelledby="h4">
+  <img class="still" src="assets/still-4.webp" width="1200" height="720" loading="lazy" alt="Lunch on the leaf: rice, rasam, beans poriyal, curd and payasam.">
+  <div class="hold"><div class="say">
+    <h2 id="h4">The AI proposes. You decide.</h2>
+    <p>Whatever it understood waits above the leaf. Change an amount, take something off, or say yes. Before your yes, nothing is written down.</p>
+    <p class="act live-only"><button class="btn" id="yes" type="button"><span class="ask">Log it</span><span class="done" hidden>Logged</span></button></p>
+    <p class="fine">Everyday sentences are understood without the AI. It is an optional download. It can also look at a photo of your plate, but that part is still experimental.</p>
+  </div></div>
+</section>
+
+<section class="s5 right" aria-labelledby="h5">
+  <img class="still" src="assets/still-5.webp" width="1200" height="720" loading="lazy" alt="A close look across the dishes at lunch.">
+  <div class="hold"><div class="say">
+    <h2 id="h5">Every number says where it comes from.</h2>
+    <p>Nutrition is calculated from public food tables. The AI never makes up a number.</p>
+    <p>And when a value is not known, the app says “not known”.</p>
+    <p class="fine">General information, no medical advice.</p>
+  </div></div>
+</section>
+
+<section class="s6 left" aria-labelledby="h6">
+  <img class="still" src="assets/still-6.webp" width="1200" height="720" loading="lazy" alt="A printed diet plan beside the leaf. The evening dishes it names wait on the leaf as pale outlines.">
+  <div class="hold"><div class="say">
+    <h2 id="h6">Your diet plan, laid out on the leaf.</h2>
+    <p>Give the app the PDF from your dietitian. It becomes your day: each meal waits on the leaf until its hour comes.</p>
+    <p>When you get a new plan, the older ones are kept.</p>
+    <p class="fine">The plan in this picture is made up.</p>
+  </div></div>
+</section>
+
+<section class="s7 right" aria-labelledby="h7">
+  <img class="still" src="assets/still-7.webp" width="1200" height="720" loading="lazy" alt="The room is dark. A brass oil lamp lights the leaf.">
+  <div class="hold"><div class="say">
+    <h2 id="h7">Power cut. No internet either.</h2>
+    <p>Your diary does not mind. It lives on your phone, and your sentences, photos and speech are understood there too.</p>
+  </div></div>
+</section>
+
+<section class="s8 left" aria-labelledby="h8">
+  <img class="still" src="assets/still-8.webp" width="1200" height="720" loading="lazy" alt="Two dosas and a vada on the leaf in lamplight.">
+  <div class="hold"><div class="say">
+    <p class="told ta" data-type lang="ta">“இரண்டு தோசையும் ஒரு வடையும்”</p>
+    <p class="reply"><span class="wave" aria-hidden="true"></span><span lang="ta">பதிவு செய்யட்டுமா?</span> <span class="gloss">Shall I log it?</span></p>
+    <h2 id="h8">It answers in a natural voice.</h2>
+    <p>Tamil or Indian English. Download a voice once, and it speaks without internet from then on.</p>
+  </div></div>
+</section>
+
+<section class="s9 low" aria-labelledby="h9">
+  <img class="still" src="assets/still-9.webp" width="1200" height="720" loading="lazy" alt="The whole leaf by moonlight with everything eaten that day, from idlis to dosa.">
+  <div class="hold"><div class="say">
+    <h2 id="h9">By night the leaf tells the day.</h2>
+    <p>One look and you know what it was. Forgot a meal? Add it later. A gap is just a gap.</p>
+  </div></div>
+</section>
+
+<section class="s10 left" aria-labelledby="h10">
+  <img class="still" src="assets/still-10.webp" width="1200" height="720" loading="lazy" alt="The leaf is folded shut over the day.">
+  <div class="hold"><div class="say">
+    <h2 id="h10">Lose the phone, keep the diary.</h2>
+    <p>If you choose to sync, the day is sealed on your phone before it leaves. Only your twelve words open it.</p>
+    <ol class="words" aria-label="Twelve example words"><li>lamp</li><li>river</li><li>mango</li><li>copper</li><li>quiet</li><li>garden</li><li>seven</li><li>cotton</li><li>rain</li><li>window</li><li>pepper</li><li>moon</li></ol>
+    <p class="fine">These words are only an example. You can also keep a locked backup file, with no account at all.</p>
+  </div></div>
+</section>
+
+<section class="s11 mid" aria-labelledby="h11">
+  <img class="still" src="assets/still-11.webp" width="1200" height="720" loading="lazy" alt="">
+  <div class="hold"><div class="say">
+    <h2 id="h11">No ads. No trackers. Nobody watching.</h2>
+    <p>What you ate is your business. The app sends no statistics, and this page sets no cookies.</p>
+    <p><a href="privacy.html">Read the privacy policy</a></p>
+  </div></div>
+</section>
+
+<section class="s12 low" aria-labelledby="h12">
+  <img class="still" src="assets/still-12.webp" width="1200" height="720" loading="lazy" alt="A new bare leaf in the light of the next morning.">
+  <div class="hold"><div class="say">
+    <h2 id="h12">Tomorrow the leaf is bare again.</h2>
+    <form class="live-only" id="try" autocomplete="off">
+      <label for="ate">What was the first thing you ate?</label>
+      <div class="field"><input id="ate" type="text" maxlength="80" placeholder="2 vada and a coffee" enterkeyhint="done"><button class="btn" type="submit">Tell</button></div>
+      <p class="chips"><button type="button">2 idli and sambar</button><button type="button" lang="ta">ஒரு தோசை, காபி</button><button type="button">rendu parotta</button></p>
+      <p class="fine" id="heard" role="status">This page knows a few dishes. The app knows many more.</p>
+    </form>
+  </div></div>
+</section>
+
+<section id="get" class="s13 low" aria-labelledby="h13">
+  <img class="still" src="assets/still-13.webp" width="1200" height="720" loading="lazy" alt="">
+  <div class="hold"><div class="say">
+    <h2 id="h13">Coming soon to Android.</h2>
+    <p>Tellyum is not released yet. You can follow the work on GitHub. No ads, no subscription.</p>
+    <!-- ============ THE ONE DOWNLOAD LINK ============
+         When the app is released, change href and text here. Every other button on the page only leads to this one. -->
+    <p class="go"><a class="btn" id="download" href="https://github.com/vikramma27/tellyum">Coming soon: see it on GitHub</a></p>
+    <!-- ============================================== -->
+    <footer>
+      <p><a href="privacy.html">Privacy</a><a href="licences.txt">Licences</a></p>
+      <p class="fine">Tellyum gives general information and is no medical advice.</p>
+    </footer>
+  </div></div>
+</section>
+
+</main>
+</body>
+</html>

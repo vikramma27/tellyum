@@ -50,3 +50,7 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **17. Tamil interface.** *Evidence:* the brief ranks Tamil second. *Against:* needs native review. → **Included, switchable in the app**
 
 **Voices, chosen by ear by the owner:** Tamil "female" and Indian English "female" of Indic Tiny TTS are the defaults. The male ones and eleven American voices (Kitten TTS 2 Mini) can be chosen under Settings, Choose a voice, where each can be heard before any download. Both default voices are CC BY 4.0 like the recordings they learned from; the source of the English recordings does not document the speakers' consent to a voice model.
+
+**Diet plans are read by rules, not by the AI.** *For the model:* no code per layout. *Against:* the measured model invents foods, and a plan for somebody unwell must come out word for word. → **A reader that looks at the geometry of the page; the person checks before it counts** (document 10)
+
+**The original PDF stays on the phone.** *For syncing it:* there after a lost phone. *Against:* large, and more private than anything else. → **Only what was read is synced, sealed like the rest**

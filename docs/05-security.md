@@ -33,6 +33,7 @@ The words are shown once when sync is turned on, in plain language: "These words
 | Logs | Release builds log no contents; a test searches the log for planted words | n/a |
 | A damaged database file | Android would delete it; the app keeps it, says so, and offers the way back through sync or a backup file | Entries that were never backed up may need an expert |
 | Android cloud backup leaking the database | Turned off; our own sealed backup replaces it | n/a |
+| A PDF made to do harm, shared to the app | Only content addresses, 40 MB, 80 pages and a limit on what a page may paint; read without running scripts or opening links; nothing kept before a yes | A flaw in the PDF library itself |
 
 Deletion: an account deletion removes records, wrapped keys, devices and the account itself. Without the keys any copy left in the host's own backups is unreadable. Flash storage cannot promise physical erasure; destroying the key is the practical equivalent.
 

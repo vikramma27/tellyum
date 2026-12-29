@@ -34,6 +34,8 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | 8 Entities | core/Records.kt, app/data/Db.kt | SyncTest `everyKindOfRecordCanBeKept` | proven |
 | 9 Sync, sealing, restore | core/Sync.kt, core/Seal.kt | SyncTest, 15 tests, against the Firebase emulator | proven |
 | 10 Screens and states | app/ui | screenshots from each run, two reviews | built |
+| Owner: diet plan PDFs, new and old | core/Plan*.kt, core/DietPlan.kt, app/data/PlanDesk.kt, app/ui/Diet.kt | PlanReaderTest, 13 tests with 858 invented plans; PlanTest a to d | built |
+| Owner: weigh-in day chosen, Wednesday at first | app/Reminders.kt, app/ui/You.kt | PlanTest `e_weightDay` | built |
 | 12 Licences | NOTICES.md, licences/ | licence audit | proven |
 | 13 Performance | AI and voice page, *Test this phone* | none on a real phone | not measured |
 
