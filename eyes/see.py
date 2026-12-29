@@ -13,10 +13,11 @@ def numbers(im, m, side):
 rows, spent, thumbs = [], {'p224': [], 'p384': []}, 'thumbs'; os.makedirs(thumbs, exist_ok=True); start = time.time()
 for i, dish in enumerate(json.load(open('eyes/dishes.json'))):
     if i % shares != share: continue
+    if time.time() - start > 1500: print('out of time before', dish, flush=True); break    # what is there is kept
     q = {'action': 'query', 'format': 'json', 'generator': 'categorymembers', 'gcmtype': 'file', 'gcmlimit': 200, 'gcmtitle': 'Category:' + dish, 'prop': 'imageinfo', 'iiprop': 'url|mime|extmetadata', 'iiurlwidth': 640, 'iiextmetadatafilter': 'LicenseShortName|Artist'}
     b = get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(q)); l = [p for p in (json.loads(b).get('query', {}).get('pages', {}) if b else {}).values() if p.get('imageinfo') and p['imageinfo'][0].get('mime') == 'image/jpeg']; random.shuffle(l); n = 0; per = {}
     for p in l:
-        if n >= 45: break
+        if n >= 45 or time.time() - start > 1500: break
         x = p['imageinfo'][0]; who = x.get('extmetadata', {}).get('Artist', {}).get('value', '?')[:200]
         if per.get(who, 0) >= 6: continue    # one busy photographer must not decide a dish
         d = get(x.get('thumburl') or x['url'])

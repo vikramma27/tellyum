@@ -10,7 +10,7 @@ X = {k: np.concatenate(v) for k, v in X.items()}; X['both'] = X['p224'] + X['cro
 fold = np.array([int(hashlib.md5(m[1].encode()).hexdigest(), 16) % 5 for m in meta]); print(len(meta), 'photos,', len({m[1] for m in meta}), 'photographers')
 # Things nobody photographs as a meal: raw stores, spices, oils.
 seen = [f['id'] for f in foods if not (f['cat'] in ('oil', 'grain') or f['id'].endswith('_raw') or f.get('state') == 'raw' and f['cat'] in ('meat', 'fish', 'legume') or f['cat'] == 'condiment' and 'chutney' not in f['id'] and f['id'] not in ('lemon_pickle', 'tomato_thokku'))]
-WAYS = ['a photo of {}.', 'a photo of {}, a type of food.', '{} served on a plate.', 'homemade {}, indian food.']
+WAYS = ['a photo of {}, a type of food.', 'homemade {}, indian food.']
 def texts(m):
     t = Tokenizer.from_file(f'{m}.json'); t.enable_truncation(64); n = ort.InferenceSession(f'{m}_text.onnx', providers=['CPUExecutionProvider']); out = []
     for i in seen:

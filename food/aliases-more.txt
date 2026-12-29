@@ -3,12 +3,12 @@ water|hot water;sudu thanni;vennir;garam pani;warm water;cold water;mineral wate
 onion|raw onion;cut onion;onion slices;pachai vengayam;பச்சை வெங்காயம்
 raw_mango|manga with chilli powder;uppu milagai manga;மாங்காய் மிளகாய்த்தூள்
 pepper_chicken|chinthamani chicken;chintamani chicken;சிந்தாமணி சிக்கன்;மிளகுக் கோழி வறுவல்
-maggi|yippee noodles;sunfeast yippee;yippee;இப்பி நூடுல்ஸ்
+maggi|yippee noodles;sunfeast yippee;yippee;இப்பி நூடுல்ஸ்;யிப்பீ
 yelakki_banana|karpooravalli banana;karpooravalli pazham;kadali pazham;கற்பூரவல்லி பழம்;ஏலக்கி வாழை
 podi_idli|ghee podi idli;nei podi idly;nei podi idli;நெய் பொடி இட்லி
 veg_meals|kerala sadya;onam sadhya;ona sadya;sadhya;சத்யா
 kavuni_arisi|kavuni arisi sweet;kavanarisi;chettinad black rice pudding;கவுனி அரிசி இனிப்பு
-veechu_parotta|nool parotta;noolu barotta;thread parotta;nool barotta;நூல் பரோட்டா
+veechu_parotta|nool parotta;noolu barotta;thread parotta;nool barotta;நூல் பரோட்டா;veesu barotta
 sambar_idli|மினி சாம்பார் இட்லி;button idli;idli dipped in sambar
 chilli_idli|வறுத்த இட்லி
 idli|குஷ்பு இட்லி
@@ -27,11 +27,11 @@ keerai_chapati|gujarati methi roti
 ragi_adai|கேழ்வரகு ரொட்டி;kelvaragu roti
 akki_roti|அக்கி ரொட்டி
 rice_cooked|chawal;பாசுமதி சாதம்;basmati chawal
-rasam_rice|rasa soru
+rasam_rice|rasa soru;ரச சாதம்
 paruppu_sadam|dal chawal;kongu arisim paruppu
 egg_fried_rice|எக் ஃப்ரைட் ரைஸ்
 pazhaya_sadam|pazhayadhu;neer aagaram
-rice_brown_cooked|unpolished rice;matta choru;rose matta rice
+rice_brown_cooked|unpolished rice;matta choru;rose matta rice;sivappu arisi sadam;red rice
 nonveg_meals|non veg full meals
 quinoa_cooked|cooked quinoa
 chicken_biryani|ஹைதராபாத் பிரியாணி;மலபார் பிரியாணி;kozhikode biryani
@@ -83,7 +83,7 @@ kendai_kuzhambu|dam fish curry
 ayira_meen_kuzhambu|loach fish curry
 fish_tawa|karimeen pollichathu;banana leaf fish
 fish_fry|தவா மீன்;tava fish fry;beach fish fry
-karuvadu_fry|unakka meen fry
+karuvadu_fry|unakka meen fry;dried fish fry
 dry_prawn_thokku|chennakunni;dry tiny shrimp
 egg_noodles_cooked|எக் நூடுல்ஸ்
 chilli_gobi|gobi chilly dry;சில்லி மஷ்ரூம்;மஷ்ரூம் 65
@@ -114,7 +114,7 @@ ragi_koozh|ragi ambali;கேழ்வரகுக் கஞ்சி
 sathu_maavu|multigrain porridge
 sweet_aval|inippu aval
 baby_cereal|nestle cerelac
-milk|doodh
+milk|doodh;ஆவின் பால்;aavin green magic
 buttermilk|மசாலா மோர்;aavin mor
 paneer|raw paneer
 ghee|cow ghee
@@ -136,9 +136,9 @@ detox_water|zeera pani
 ors|oral rehydration salt
 tender_coconut_water|nariyal pani
 lemon_juice_drink|naruneendi
-pathaneer|neerabaanam
+pathaneer|neerabaanam;palm nectar
 sugarcane_juice|ganne ka ras
-mango_drink|மாம்பழ ஜூஸ்
+mango_drink|மாம்பழ ஜூஸ்;மாஸா
 carrot_juice|gajar juice
 lemon_soda|ஸ்ப்ரைட்;sprite bottle
 cola|தம்ஸ் அப்
@@ -158,13 +158,13 @@ avocado|அவகேடோ
 strawberry|ooty strawberry
 pear|naspati
 passion_fruit|kodai thodi pazham
-dates|lion dates
+dates|lion dates;kharjoor
 figs_dried|dried anjeer;athipazham dry
 raisins|black raisins soaked
 almond|soaked almonds;oora vaitha badam
 cashew|andiparuppu
 mixed_nuts|உலர் பழங்கள்;dry fruits and nuts
-paal_payasam|ambalapuzha payasam
+paal_payasam|ambalapuzha payasam;பால் பாயாசம்
 kara_kozhukattai|vella pidi kozhukattai
 sweet_kozhukattai|ila ada;elayappam
 maa_laddu|மாலாடு;pottukadalai urundai
@@ -181,15 +181,47 @@ ice_candy|paal ice
 wafer_chocolate|nestle kitkat
 dark_chocolate|amul dark chocolate;bournville
 bread_jam|பிரெட் பட்டர் ஜாம்
-butter_biscuit|குட் டே பிஸ்கட்;britannia good day
-glucose_biscuit|britannia milk bikis
-cream_biscuit|போர்பன் பிஸ்கட்
+butter_biscuit|குட் டே பிஸ்கட்;britannia good day;குட் டே
+glucose_biscuit|britannia milk bikis;parle glucose biscuit
+cream_biscuit|போர்பன் பிஸ்கட்;போர்பன்
 plum_cake|rich plum cake
 cream_roll|கிரீம் ரோல்
-peanut_butter|pintola peanut butter
+peanut_butter|pintola peanut butter;pintola
 sugar|chakkarai
 jaggery|achu vellam;panai vellam;chillu karupatti
 honey|dabur honey
 gainer_shake|mass gainer
 mutton_soup|mutton leg soup;attukaal soup
-potato_chips|urulai chips;urulaikilangu chips;urulai kizhangu chips
+potato_chips|urulai chips;urulaikilangu chips;urulai kizhangu chips;லேஸ்;lay's
+rice_parboiled_cooked|ponni boiled rice
+parangikai_poriyal|பூசணிக்காய் பொரியல்
+spinach|பசலைக் கீரை
+pulicha_keerai_kadayal|புளிச்ச கீரை
+boti_fry|intestine fry
+vavval_fry|வாவல் மீன்
+viral_fry|murrel;snakehead
+sutta_cholam|roasted corn cob
+tapioca|மரவள்ளிக் கிழங்கு
+masala_pori|bhel
+bread_wheat|பிரவுன் பிரெட்
+coconut_bun|தில்பசந்த்
+salt_biscuit|bakery biscuit
+paruppu_payasam|பருப்பு பாயாசம்
+coconut_burfi|தேங்காய் பர்ஃபி
+nendran_ripe|nendran banana;nendhiram
+tender_coconut_flesh|elaneer pulp;tender coconut meat
+spirits|mc brandy
+butter|அமுல் பட்டர்
+milk_chocolate|டெய்ரி மில்க்
+cornflakes|kellogg's corn flakes
+energy_drink|ஸ்டிங்;redbull energy
+chickpeas_boiled|boiled chickpeas;வேகவைத்த கொண்டைக்கடலை
+soya_chunks|சோயா சங்க்ஸ்
+moong_dal_raw|பாசிப்பயறு
+rice_kanji|rice gruel
+banana|மசித்த வாழைப்பழம்
+apple_puree|boiled apple
+chyawanprash|deepavali legiyam
+elandha_vadai|ilantha vadai
+moong_boiled|boiled green gram
+parotta|ready parotta;id parotta;frozen parotta
