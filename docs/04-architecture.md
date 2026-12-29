@@ -1,0 +1,65 @@
+# 4. System and data architecture
+
+```mermaid
+flowchart TB
+  subgraph Phone
+    UI[":app Compose screens"] --> VM[View models] --> REPO[Repositories]
+    REPO --> ROOM[(Room: the only working copy)]
+    VM --> ASSIST[Assistant: rules first, then model]
+    ASSIST --> CORE[":core food list, parser, calculator, targets, memory, insights, sync, crypto"]
+    REPO --> CORE
+    ASSIST --> RT[":runtime MultimodalAssistant, SpeechToText"] --> CPP["C++: llama.cpp + mtmd, whisper.cpp + VAD, one shared ggml"]
+    WM[WorkManager] --> SYNC[Sync in :core] --> ROOM
+    KS[Android Keystore] --- SYNC
+  end
+  SYNC -- "sealed records only" --> FB[("Firebase Auth + Firestore")]
+  RT -- "download, SHA-256 checked" --> HF[(Hugging Face files)]
+```
+
+## Modules
+- **`:core`**: plain Kotlin, no Android. Everything that must be right is here and is tested in seconds on any computer, including sync and restore against Google's Firebase emulator.
+- **`:runtime`**: Android library with the C++ engines behind two interfaces. No screen knows which model runs.
+- **`:app`**: Room, screens, reminders, camera, downloads. One hand-written container instead of Hilt: about twenty objects, no code generation, faster builds.
+
+The brief's suggested 25-module tree is kept as packages. Separate Gradle modules would add build time without adding a boundary the compiler does not already enforce through these three.
+
+## Entities
+```mermaid
+erDiagram
+  UserProfile ||--o{ UserDevice : uses
+  UserProfile ||--o{ NutritionTarget : "has, by start date"
+  UserProfile ||--o{ Meal : logs
+  Meal ||--|{ MealItem : contains
+  MealItem }o--|| Food : "snapshot of"
+  Food ||--|| NutrientProfile : has
+  Food ||--o{ FoodAlias : "also called"
+  Food ||--o{ ServingUnit : "measured in"
+  Recipe ||--|{ RecipeIngredient : needs
+  RecipeIngredient }o--|| Food : is
+  UserProfile ||--o{ WaterEntry : drinks
+  UserProfile ||--o{ WeightEntry : weighs
+  UserProfile ||--o{ ActivityEntry : moves
+  UserProfile ||--o{ PersonalMemory : remembers
+  PersonalMemory ||--|{ MemoryEvidence : "because of"
+  Conversation ||--|{ ConversationMessage : has
+  AIModel ||--o{ ConversationMessage : wrote
+  SyncOperation }o--|| Meal : "waits to send"
+  BackupMetadata ||--o{ DataDeletionRecord : "remembers deletions"
+```
+Every record a person owns carries: `id` (UUID), `userId`, `createdAt`, `updatedAt`, `schema`, `deleted`, `device`, and where relevant `source` and `confidence`. Parts that only make sense together (meal + items, recipe + ingredients, memory + evidence) form one record and travel together, so a half-synced meal cannot exist.
+
+A logged item stores a **snapshot** of its nutrients per 100 g and its source. Improving the food list later never rewrites history.
+
+## Sync
+1. Every change is written to Room **and** to the outbox in one transaction. The person never waits.
+2. **Pull** everything newer than the checkpoint (with a two-minute overlap), check the seal, decrypt, merge.
+3. **Merge**: later `updatedAt` wins; equal times are decided by device id, so all phones decide alike. A deletion is a record too (tombstone). The losing version of a conflict is kept in a local list for 30 days and can be brought back.
+4. **Push** the outbox with a precondition on the version last seen. If the server has a newer one: pull, merge, try again.
+5. An outbox row disappears only after the server confirmed it. Failures wait 30 s, then double, up to 6 h. WorkManager may run late; opening the app also syncs.
+
+Clock trouble: a record dated more than 10 minutes ahead of the server's time is treated as written at the server's time.
+
+## Failure rules
+- A saved meal is never lost silently: the database is written before the screen says "saved".
+- A failed database migration keeps the old file, and offers export and restore.
+- A damaged remote record is skipped, counted and shown; it never overwrites a good local one.

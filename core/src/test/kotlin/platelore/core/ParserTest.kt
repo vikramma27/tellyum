@@ -1,0 +1,63 @@
+package platelore.core
+
+import org.junit.Assert.*
+import org.junit.Test
+
+val FOODS: Foods by lazy { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.bufferedReader().readText()) }
+
+class ParserTest {
+    private val p = Parser(FOODS)
+    private fun eat(s: String) = p.read(s).filterIsInstance<Act.Eat>().firstOrNull() ?: throw AssertionError("no food in \"$s\": ${p.read(s)}")
+    /** "idli 3 piece, sambar 1 cup" */
+    private fun is_(s: String, want: String) = assertEquals(s, want, eat(s).items.joinToString(", ") { "${it.food.id} ${if (it.amount % 1 == 0.0) it.amount.toInt() else it.amount} ${it.unit}" })
+
+    @Test fun theBriefsOwnSentences() {
+        is_("I had three idlis and one cup of sambar for breakfast.", "idli 3 piece, sambar 1 cup"); assertEquals(MealType.BREAKFAST, eat("I had three idlis and one cup of sambar for breakfast").meal)
+        assertEquals(listOf(2.0, 4.0), eat("I had two eggs and four slices of bread.").items.map { it.amount })
+        assertEquals(Act.Ask(Nutrient.PROTEIN, Span.TODAY, false), p.read("How much protein have I consumed today?")[0])
+        assertTrue(p.read("What should I eat for dinner?")[0] is Act.Open)
+        assertEquals(Act.Ask(null, Span.WEEK, false), p.read("Show me my weekly nutrition summary.")[0])
+        assertEquals(Act.Again(MealType.BREAKFAST, 1), p.read("Repeat yesterday's breakfast.")[0])
+        assertEquals(listOf(Act.Drink(500, 0)), p.read("I drank 500 ml of water."))
+        assertEquals(listOf(Act.Move("walk", 30, null, 0)), p.read("I walked for 30 minutes."))
+        assertEquals(Act.OpenMeal(MealType.LUNCH), p.read("Log my lunch.")[0])
+    }
+    @Test fun tamil() {
+        is_("காலையில் மூணு இட்லி ஒரு கப் சாம்பார் சாப்பிட்டேன்", "idli 3 piece, sambar 1 cup"); assertEquals(MealType.BREAKFAST, eat("காலையில் மூணு இட்லி சாப்பிட்டேன்").meal)
+        is_("இரண்டு தோசையும் ஒரு வடையும்", "dosa 2 piece, medu_vada 1 piece")
+        is_("இட்லி 3", "idli 3 piece")
+        assertEquals(Act.Ask(Nutrient.PROTEIN, Span.TODAY, false), p.read("இன்று எவ்வளவு புரதம்?")[0])
+        assertEquals(listOf(Act.Drink(500, 0)), p.read("500 மில்லி தண்ணீர் குடித்தேன்"))
+        assertEquals(listOf(Act.Move("walk", 30, null, 0)), p.read("30 நிமிடம் நடந்தேன்"))
+    }
+    @Test fun tanglish() {
+        is_("kaalaila moonu idli oru cup sambar saapten", "idli 3 piece, sambar 1 cup"); is_("rendu dosai saapten", "dosa 2 piece"); is_("idli moonu saapten", "idli 3 piece"); is_("oru filter coffee kudichen", "filter_coffee 1 tumbler")
+        assertEquals(1, eat("nethu nightu rendu chapati").daysAgo); assertEquals(MealType.DINNER, eat("nethu nightu rendu chapati").meal)
+        assertEquals(Act.Ask(Nutrient.PROTEIN, Span.TODAY, false), p.read("innaiku evlo protein saapten")[0])
+    }
+    @Test fun amounts() {
+        is_("200g curd rice", "curd_rice 200 g"); is_("half cup rasam", "rasam 0.5 cup"); is_("two and a half dosas", "dosa 2.5 piece"); is_("2 1/2 chapati", "chapati 2.5 piece"); is_("1½ dosa", "dosa 1.5 piece")
+        is_("a dosa", "dosa 1 piece"); is_("2 idli, 1 vada", "idli 2 piece, medu_vada 1 piece"); is_("2 idli and 1 idli", "idli 3 piece")
+        assertTrue(eat("idli").items[0].guessed); assertFalse(eat("3 idli").items[0].guessed)
+        assertEquals(listOf(Act.Drink(500, 0)), p.read("2 glasses of water")); assertEquals(listOf(Act.Drink(1500, 0)), p.read("1.5 litres water"))
+        assertEquals(Act.Weigh(72.4), p.read("my weight is 72.4 kg")[0]); assertEquals(68.04, (p.read("I weigh 150 lbs")[0] as Act.Weigh).kg, 0.01)
+        assertEquals(Act.Move("run", null, 5.0, 0), p.read("ran 5 km")[0]); assertEquals(Act.Move("cycle", 60, null, 1), p.read("cycled for an hour yesterday")[0])
+    }
+    @Test fun mixed() {
+        val a = p.read("2 idli and 500 ml water"); assertEquals(1, a.filterIsInstance<Act.Eat>().single().items.size); assertEquals(500, a.filterIsInstance<Act.Drink>().single().ml)
+        assertTrue(p.read("tea without sugar").filterIsInstance<Act.Eat>().single().items.none { it.food.id == "sugar" })
+        assertEquals("the unknown word is kept for a question", listOf("zorblax"), eat("2 idli and zorblax").rest)
+    }
+    @Test fun neverLogsWhatWasNotEaten() {
+        for (s in listOf("I did not eat dosa", "I didn't have idli today", "naan idli saapidala", "Can I eat biryani?", "Is dosa healthy?", "should i have parotta tonight", "இட்லி சாப்பிடலை", "")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
+        assertEquals(Nutrient.KCAL, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).nutrient); assertEquals(2.0, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).item.amount, 0.0)
+    }
+    @Test fun slips() { is_("2 idly", "idli 2 piece"); is_("3 chapathi", "chapati 3 piece"); assertEquals("sambar", eat("1 cup sambhar").items[0].food.id); assertEquals("parotta", eat("2 parota").items[0].food.id) }
+    @Test fun likes() { assertEquals(false, (p.read("I don't like upma")[0] as Act.Like).likes); assertEquals(true, (p.read("I love dosa")[0] as Act.Like).likes) }
+    @Test fun yesNo() { assertEquals(Act.Yes, p.read("Yes.")[0]); assertEquals(Act.Yes, p.read("சரி")[0]); assertEquals(Act.No, p.read("வேண்டாம்")[0]) }
+    @Test fun usualAmount() { val q = Parser(FOODS, { if (it == "idli") Portion("piece", 4.0) else null }); assertEquals(4.0, (q.read("idli")[0] as Act.Eat).items[0].amount, 0.0); assertEquals(2.0, (q.read("2 idli")[0] as Act.Eat).items[0].amount, 0.0) }
+    @Test fun survivesAnything() { val r = java.util.Random(7); val bits = listOf("idli", "3", "½", "1/0", "/", ".", "and", "without", "of", "water", "ml", ",", "?", "🍛", "இட்லி", "ும்", "NaN", "1e999", "-5", "\u0000", "a", "cup"); repeat(20000) { p.read((0..r.nextInt(9)).joinToString(if (r.nextInt(5) == 0) "" else " ") { bits[r.nextInt(bits.size)] }).filterIsInstance<Act.Eat>().forEach { e -> e.items.forEach { assertTrue(it.grams > 0 && it.grams <= Nutrition.MAX_GRAMS) } } } }
+    @Test fun fast() { val s = "kaalaila moonu idli oru cup sambar oru vada appuram oru filter coffee saapten"; repeat(200) { p.read(s) }; val t = System.nanoTime(); repeat(200) { p.read(s) }; val ms = (System.nanoTime() - t) / 2e8; println("parser: %.2f ms a sentence".format(ms)); assertTrue(ms < 20) }
+    @Test fun everyNameIsFound() { for (f in FOODS.all) { assertNotNull(f.id, FOODS.exact(f.en)); assertEquals(f.id, FOODS.exact(f.ta)?.id ?: f.id); assertNotNull(f.id, Nutrition.grams(f, f.def.value, f.def.name)); assertEquals(f.id, FOODS.search(f.en, 3).firstOrNull { it.id == f.id }?.id) } }
+    @Test fun theBriefsFoodsAreThere() { for (n in listOf("idli", "dosa", "kal dosa", "podi dosa", "rava dosa", "pongal", "ven pongal", "sweet pongal", "upma", "paniyaram", "adai", "appam", "idiyappam", "puttu", "sambar", "rasam", "kootu", "sundal", "curd rice", "lemon rice", "tamarind rice", "chicken biryani", "chapati", "parotta", "ragi kali", "kambu koozh", "filter coffee", "buttermilk")) assertNotNull(n, FOODS.exact(n)) }
+}

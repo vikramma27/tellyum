@@ -1,0 +1,15 @@
+.gradle/
+build/
+.idea/
+local.properties
+*.iml
+*.jks
+*.p12
+*.keystore
+node_modules/
+.cxx/
+google-services.json
+*firebase-adminsdk*
+.env
+/Writing_*.pdf
+shots/

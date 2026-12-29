@@ -1,0 +1,49 @@
+# 8. Decisions on the brief's 17 open points
+
+Each: options, evidence, for, against, licence, performance, cost, **choice**. Looked up on 29 December 2026.
+
+**1. Name.** Platelore, Mealeaf, Tamil names. *Evidence:* a web search showed no app called Platelore; nearest are Platelab, Platello, Plately. *For:* says plate and memory. *Against:* similar neighbours. *Licence:* this was not a trademark search; one is needed before selling under the name. *Performance/cost:* none. → **Platelore**
+
+**2. Identity and icon.** Ring dashboard, mascot, banana leaf. *Evidence:* rings are what nearly every tracker shows. *For the leaf:* it shows real data and belongs to the food. *Against:* needs about 60 dish pictures. *Licence:* all rendered by this project's own code. *Performance:* finished pictures, about 1–2 MB. *Cost:* none. → **The leaf**
+
+**3. Theme and navigation.** Chat-first, dashboard-first, five places. *Evidence:* the brief forbids a chat-only app. *Against five:* the middle button must earn its place. → **Today, Diary, Tell, Kitchen, You; light and dark**
+
+**4. Model and engine.** LiteRT-LM, MediaPipe, ONNX Runtime, llama.cpp; Qwen3.5-0.8B, VisionPsy-Nano-460M-Flash. *Evidence:* the official LiteRT-LM conversion of Qwen3.5-0.8B lists no picture support; llama.cpp runs text and pictures from published GGUF files and can force a JSON grammar. *Against:* C++ to build; processor only. *Licence:* MIT engine, Apache-2.0 models. *Performance:* about 0.7 GB storage, measured by the benchmark. *Cost:* none; the files come from Hugging Face. → **llama.cpp + Qwen3.5-0.8B, confirmed or changed by the benchmark**
+
+**5. Speech to text.** Android's recogniser, sherpa-onnx, whisper.cpp, Vosk, TinyASR, IndicConformer. *Evidence:* Android's may go online; TinyASR is GPL-3.0; IndicConformer Tamil is MIT, 138 MB, Tamil only; whisper.cpp also runs a Whisper-small trained further on Tamil (Apache-2.0, 190 MB). *For whisper.cpp:* MIT, shares its engine with the main AI, has voice detection built in, one engine for both languages. *Against:* small models are weak in mixed speech. *Performance:* base 60 MB for English, Tamil-trained small 190 MB. *Cost:* none. → **whisper.cpp; base for English, the Tamil-trained small for Tamil; the benchmark compares it with the plain small**
+
+**6. Spoken replies.** *Changed on 29 December after the owner's objection: the phone's own voices would sound flat, and the brief puts natural voice first.*
+| Candidate | Tamil | Size | Licence | Verdict |
+|---|---|---|---|---|
+| Maya2 Native | yes, 20 voices | 2.5 billion parameters, over 2 GB even compressed | Apache-2.0 | Three times the main AI; not for a phone. Best if ever a tablet or home server version is made |
+| Supertonic-3 | no | 398 MB | OpenRAIL-M | Good English, no Tamil, large |
+| Kokoro | no | 327 MB | Apache-2.0 | Good English, needs GPL phonemes in the usual setup |
+| **KittenTTS 2 Mini** | no | 48–83 MB | Apache-2.0 | **English** |
+| **Indic Tiny TTS Tamil** | yes, woman and man | 91 MB | CC-BY-4.0 | **Tamil**; fewest recognition errors of the small open Tamil voices in its publisher's test |
+| Kuyil 5M | yes | 20 MB | CC-BY-4.0 | Reserve for small phones |
+| ADA-TTS 28M | yes | 114 MB per language | CC-BY-4.0 | Reserve; simplest to run |
+| Phone's own voices | mostly | 0 | n/a | Fallback only, when no voice is downloaded |
+
+*Against:* one more engine in the app (ONNX Runtime, MIT). Replies are spoken sentence by sentence while the AI is still writing. How natural they sound is for ears to judge: samples are given to the owner. → **Indic Tiny TTS + KittenTTS 2 Mini, optional downloads**
+
+**7. Food data.** ICMR-NIN tables, Open Food Facts, USDA. *Evidence:* the NIN book forbids electronic reproduction in a product without written permission; Open Food Facts is ODbL (share-alike). *USDA:* public domain. *Against:* no Indian dishes, so they are calculated from written recipes. → **USDA + own recipes**
+
+**8. Backend.** Supabase, Cloudflare, self-hosted, Firebase. *Evidence:* Supabase pauses free projects after a week without use and its built-in mail reaches only team members; Cloudflare needs a domain for mail and a card for R2; self-hosting needs a machine that never sleeps. Firebase's free plan includes sign-in, verification and reset mails and a database. *Against:* Google sees mail addresses and traffic; not in the brief's list, so named here openly. *Licence:* Google's terms; plain web requests, no Google library in the app. → **Firebase, behind a `Remote` interface**
+
+**9. Storage and real cost.** *Evidence:* free plan about 1 GiB stored, 50,000 reads and 20,000 writes a day (Google's pages disagree on the newest write figure). *Estimate:* 15 records a day of about 1 KB is about 5 MB per person and year, so storage fits roughly 200 person-years and writes about 1,000 active people. *Cost:* 0 until then; afterwards either a paid plan or closed sign-ups. File backup stays free for ever. → **Free plan, limit stated**
+
+**10. Recovery words.** Password-derived key, 64-digit key, 12 words, key with Google. *For words:* people can write them down; 128 bits. *Against:* can be lost, hence repeated reminders and new words from any working phone. → **12 words, three checked back**
+
+**11. Conversations in the backup.** *For:* continuity. *Against:* most private, least useful once memory exists. → **Off by default, one switch**
+
+**12. Photos in the backup.** *Against:* 200 KB each would fill the free plan. → **Never online; optional in the backup file**
+
+**13. Size of the first food list.** 100, 330, 8,000 (all of USDA). *Evidence:* thousands of American entries bury the right answer. → **About 330 chosen foods, plus own foods, recipes and scanned labels**
+
+**14. First release.** → **Everything in the brief except the items marked "planned" in document 1**
+
+**15. Oldest Android.** 24, 26, 28, 31. *For 28:* modern Keystore, image decoding and 64-bit are normal. *Against:* leaves out a few percent. AI additionally needs 64-bit and about 4 GB. → **Android 9 (API 28)**
+
+**16. Targets.** *Reference:* 6 GB mid-range phone. Cold start < 1.2 s, Today < 300 ms, food search < 50 ms, saving < 100 ms, first model word < 4 s, photo < 25 s, peak memory with model < 1.6 GB. These are goals; nothing is claimed until measured on phones. → **As listed**
+
+**17. Tamil interface.** *Evidence:* the brief ranks Tamil second. *Against:* needs native review. → **Included, switchable in the app**

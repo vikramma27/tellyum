@@ -1,0 +1,2 @@
+-keep class platelore.runtime.Native { *; }
+-keep interface platelore.runtime.Native$Sink { *; }

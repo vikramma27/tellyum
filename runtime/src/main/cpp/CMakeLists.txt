@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.22)
+project(platelore C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+include(FetchContent)
+
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+foreach(o LLAMA_BUILD_TESTS LLAMA_BUILD_EXAMPLES LLAMA_BUILD_SERVER LLAMA_BUILD_APP LLAMA_BUILD_UI LLAMA_CURL LLAMA_OPENSSL LLAMA_BUILD_TOOLS LLAMA_BUILD_COMMON LLAMA_SUBPROCESS GGML_OPENMP GGML_NATIVE GGML_LLAMAFILE WHISPER_BUILD_TESTS WHISPER_BUILD_EXAMPLES WHISPER_BUILD_SERVER)
+  set(${o} OFF CACHE BOOL "" FORCE)
+endforeach()
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+  # Every 64-bit phone since about 2018 has these. The app checks before it loads a model.
+  set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
+else()
+  foreach(o GGML_SSE42 GGML_AVX GGML_AVX2 GGML_FMA GGML_F16C GGML_BMI2)
+    set(${o} ON CACHE BOOL "" FORCE)
+  endforeach()
+endif()
+
+set(LLAMA_BUILD_MTMD ON CACHE BOOL "" FORCE)
+FetchContent_Declare(llama URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13801.tar.gz)
+FetchContent_MakeAvailable(llama)
+# whisper.cpp takes the ggml that is already there, so the calculating part exists once.
+FetchContent_Declare(whisper URL https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz)
+FetchContent_MakeAvailable(whisper)
+
+add_library(platelore SHARED native.cpp)
+target_include_directories(platelore PRIVATE ${llama_SOURCE_DIR}/tools/mtmd ${llama_SOURCE_DIR}/include ${whisper_SOURCE_DIR}/include)
+target_link_libraries(platelore PRIVATE mtmd llama whisper ggml log android)
+target_link_options(platelore PRIVATE -Wl,--gc-sections -Wl,-z,max-page-size=16384 -Wl,--exclude-libs,ALL)
