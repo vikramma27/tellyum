@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
-          pip install -q --break-system-packages "${{ matrix.pip }}" numpy; mkdir model speech
+          pip install -q --break-system-packages "${{ matrix.pip }}" numpy soundfile; mkdir model speech
           for f in ${{ matrix.files }}; do curl -fsSL --retry 5 -o model/$f "https://huggingface.co/${{ matrix.repo }}/$f"; done; (cd model && echo "${{ matrix.sum }}" | sha256sum -c)
           B=https://huggingface.co/datasets/google/fleurs/resolve/main/data/ta_in; curl -fsSL --retry 5 -o speech/test.tsv $B/test.tsv; curl -fsSL --retry 5 $B/audio/test.tar.gz | tar xz -C speech
           python3 bench/tamil.py speech ${{ matrix.name }} 200
