@@ -15,7 +15,7 @@ export const LOOKS = set(`idli dosa uttapam vada pongal rice biryani colourrice 
  murukku biscuit coffee tea milk buttermilk juice water soda pizza burger noodles sandwich cheese powder oil plate`);
 
 // Same rule as Foods.norm in the app, so names that differ only in punctuation also count as the same.
-export const norm = s => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}. ]+/gu, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '');
+export const norm = s => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}. ]+/gu, ' ').replace(/\s+/g, ' ').replace(/([கசதப])் \1/g, ' $1').trim().replace(/^\.+|\.+$/g, '');
 
 const dec = (x, d) => Number(x.toFixed(d));
 export function round(v, i) {

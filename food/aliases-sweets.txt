@@ -1,0 +1,68 @@
+# More aliases for foods already in direct.txt and recipes.txt. Format: id|alias;alias
+pori|pori;plain pori
+masala_pori|masala pori;பேல் பூரி;bel poori;bhel poori;bel puri
+omapodi|omapodi;om podi;pepper sev;milagu sev;poondu sev
+milk|milk;plain milk
+ber|elantha pazham;elandha pazham;இலந்தைப்பழம்
+peanut_boiled|avitha verkadalai;avitha kadalai;வேகவைத்த வேர்க்கடலை
+butter_biscuit|benne biscuit;vennai biscuit;வெண்ணெய் பிஸ்கட்
+rusk|toast rusk;milk rusk
+cola|பெப்சி;கோக்;thumbs up;fizzy drink
+chana_sundal|karuppu kondakadalai sundal;கருப்பு கொண்டைக்கடலை சுண்டல்;black channa sundal;black chana sundal;karuppu kadalai sundal;kala chana sundal
+sweet_kozhukattai|ilai adai;elai adai;ela ada;thengai poorana kozhukattai;இலை அடை
+laddu|மோத்திசூர் லட்டு;motichur laddu;inippu boondi;sweet boondi;இனிப்பு பூந்தி
+boli|paruppu poli
+moong_sundal|பச்சைப்பயறு சுண்டல்
+energy_drink|ரெட் புல்;ரெட்புல்
+avocado|வெண்ணெய் பழம்
+ribbon_pakoda|nada pakoda;naada pakoda
+veg_puff|வெஜ் பப்ஸ்
+egg_puff|முட்டை பப்ஸ்
+ellu_mittai|எள்ளு மிட்டாய்;sesame chikki;எள்ளு உருண்டை
+maggi|ராமென்;korean noodles;korean ramen;buldak
+tomato_pasta|ரெட் சாஸ் பாஸ்தா;masala macaroni
+pizza_chicken|சிக்கன் பீட்சா
+pizza_cheese|வெஜ் பீட்சா;corn pizza
+orange_soda|ஃபேண்டா;orange crush
+chocolate_cake|பர்த்டே கேக்;chocolate truffle cake;chocolate pastry;truffle cake
+bread_white|பால் பிரட்;sweet bread;பிரட்
+paal_payasam|அரிசி பாயசம்;arisi thengai payasam
+detox_water|வெந்தய தண்ணீர்;சியா விதை தண்ணீர்
+sweet_pongal|சர்க்கரை பொங்கல்
+cornflakes|கார்ன் ஃப்ளேக்ஸ்
+pani_puri|paani poori;pani poori
+bread_toast|பிரட் டோஸ்ட்
+ice_cream|வெண்ணிலா ஐஸ்கிரீம்;vanilla icecream
+tea_black|black tea without milk
+tea|ginger tea;inji tea;இஞ்சி டீ;elakkai tea;cardamom tea;sukku tea;ஏலக்காய் டீ
+muskmelon|kirni pazham;கிர்ணிப் பழம்
+lemon_juice_drink|நன்னாரி சர்பத்;sarbath;sarsaparilla juice;nannari;sharbat
+banana|valapalam;mashed banana;வாழைப்பழ மசியல்;banana mash;poovan;பூவன் பழம்;ரஸ்தாளி
+tender_coconut_water|தேங்காய் தண்ணீர்;thengai thanni;elaneer thanni
+kamala_orange|kichili pazham;kitchili pazham;கிச்சிலிப் பழம்
+palkova|therattipal;theratti paal;பால் பேடா;doodh peda;peda;pedha;திரட்டுப்பால்
+coconut|coconut pieces;coconut slice;தேங்காய்த் துண்டு
+coconut_milk|தேங்காய் பால்
+banana_chips|nendran chips;நேந்திரம் பழ சிப்ஸ்
+salt_biscuit|salt cookies;ooty salt biscuit;50-50 biscuit;50-50;fifty fifty;maska chaska;monaco;monaco biscuit;ஃபிஃப்டி ஃபிஃப்டி
+flax|flaxseed powder;aali vithai
+gulab_jamun|jamun sweet;kala jamun
+milk_chocolate|ஃபைவ் ஸ்டார்;5 star chocolate;cadbury;cadbury chocolate;டைரி மில்க்
+samosa|somasa;vegetable samosa;aloo samosa
+corn_puffs|குர்குரே;cheese ball
+cream_biscuit|பர்பன்;ஓரியோ
+bread_wheat|கோதுமை பிரட்
+guava|koiya pazham;koyya pazham
+tapioca_chips|kuchi kizhangu chips;kuchi kilangu chips
+kara_boondi|kara bundhi
+grape_juice|thiratchai juice
+paruppu_payasam|பருப்பு பாயசம்;kadalai paruppu payasam
+mixture|mixer;bombay mixture;kerala mixture;kara mixture
+chicken_roll|chicken frankie
+hard_candy|orange mittai;javvu mittai;ஜவ்வு மிட்டாய்;pulp mittai;lollypop;polo mint;mentos;halls
+jalebi|imarti;jaangiri
+buttermilk|sambaram;spicy buttermilk
+kadalai_mittai|kovilpatti kadalai mittai;peanut chikki bar;கோவில்பட்டி கடலை மிட்டாய்
+mango|மாம்பழத் துண்டு;mango slice
+malt_milk|bournvita with milk;horlicks with milk;boost with milk
+vadam|fryums;wheel chips;colour vadam

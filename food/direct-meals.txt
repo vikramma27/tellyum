@@ -1,0 +1,35 @@
+# More plain foods from USDA SR Legacy, for recipes-meals.txt. Same format as direct.txt.
+# id|fdc id|English|Tamil|aliases (;)|cat|state|prep|look|diet|allergens (,)|units (,)|default|E if a stand-in|note
+duck_raw|172410|Duck, raw|வாத்து இறைச்சி|vaathu iraichi;duck meat;duck raw;vathu iraichi;vaathu|meat|raw|raw|meat_piece|meat||piece 40,cup 150|piece 3||Meat only, without skin.
+quail_raw|172419|Quail, raw|காடை இறைச்சி|kaadai iraichi;quail meat;quail raw;kaadai;quail|meat|raw|raw|meat_piece|meat||piece 90|piece 1||Meat only, without skin.
+turkey_raw|171090|Turkey, raw|வான்கோழி இறைச்சி|vaankozhi;turkey;turkey meat;vankozhi;vaan kozhi kari|meat|raw|raw|meat_piece|meat||piece 40,cup 150|piece 3||Dark meat only, without skin.
+rabbit_raw|172521|Rabbit, raw|முயல் இறைச்சி|muyal iraichi;rabbit;rabbit meat;muyal;muyal kari raw|meat|raw|raw|meat_piece|meat||piece 40,cup 150|piece 3||
+pork_raw|167843|Pork, raw|பன்றி இறைச்சி|pandri iraichi;pork;panri iraichi;pork meat;pork raw|meat|raw|raw|meat_piece|meat||piece 25,cup 150|cup 1||Shoulder, lean and fat.
+beef_lean_raw|169445|Beef, lean, raw|மாட்டுக்கறி (கொழுப்பற்றது)|lean beef raw;beef boneless raw;lean beef;beef without fat|meat|raw|raw|meat_piece|meat||piece 25,cup 150|cup 1||Chuck, lean only.
+chicken_wing_raw|172390|Chicken wings with skin, raw|கோழி இறக்கை|kozhi irakkai;chicken wings raw;chicken wing;kozhi rekkai|meat|raw|raw|meat_piece|meat||piece 35|piece 3||
+gizzard_raw|171456|Chicken gizzard, raw|கோழி இரைப்பை|kozhi irapai;chicken gizzard raw;gizzard;gizzards|meat|raw|raw|meat_piece|meat||piece 25,cup 145|cup 1||
+mutton_liver_raw|172531|Mutton liver, raw|ஆட்டு ஈரல் (பச்சை)|aattu eeral raw;goat liver;mutton liver raw;lamb liver|meat|raw|raw|meat_piece|meat||piece 25,cup 145|cup 1|E|USDA lamb liver used in place of goat liver.
+brain_raw|172525|Goat brain, raw|ஆட்டு மூளை|aattu moolai;goat brain;lamb brain;moolai|meat|raw|raw|meat_piece|meat||piece 100|piece 1|E|USDA lamb brain used in place of goat brain.
+spleen_raw|174364|Goat spleen, raw|ஆட்டு மண்ணீரல்|aattu manneeral;goat spleen;lamb spleen;suvarotti raw|meat|raw|raw|meat_piece|meat||piece 80|piece 1|E|USDA lamb spleen used in place of goat spleen.
+kidney_raw|174354|Goat kidney, raw|ஆட்டுக் கிட்னி|aattu kidney;goat kidney;lamb kidney;kundikkai|meat|raw|raw|meat_piece|meat||piece 50|piece 1|E|USDA lamb kidney used in place of goat kidney.
+heart_raw|172527|Goat heart, raw|ஆட்டு இதயம்|aattu idhayam;goat heart;lamb heart;aattu nenju|meat|raw|raw|meat_piece|meat||piece 100|piece 1|E|USDA lamb heart used in place of goat heart.
+lung_raw|174359|Goat lung, raw|ஆட்டு நுரையீரல்|aattu nuraieeral;goat lung;lamb lung;nurai eeral|meat|raw|raw|meat_piece|meat||piece 30,cup 100|cup 1|E|USDA lamb lung used in place of goat lung.
+tripe_raw|170599|Goat tripe (boti), raw|ஆட்டுக் குடல்|aattu kudal;boti;kudal;tripe;goat intestine;goat tripe;போட்டி;குடல்|meat|raw|raw|meat_piece|meat||cup 140,handful 40|cup 1|E|USDA beef tripe used in place of goat tripe and intestine.
+snapper_raw|173698|Sankara (red snapper), raw|சங்கரா மீன் (பச்சை)|sankara meen raw;red snapper;snapper;sankara|fish|raw|raw|fish_fry|fish|fish|piece 100,slice 100|piece 1||
+pomfret_raw|171951|Pomfret (vavval), raw|வவ்வால் மீன் (பச்சை)|vavval;pomfret raw;vaval meen;vaval;white pomfret;black pomfret|fish|raw|raw|fish_fry|fish|fish|piece 110,slice 100|piece 1|E|USDA butterfish, from the same family group, used in place of pomfret.
+anchovy_raw|174182|Nethili (anchovy), raw|நெத்திலி மீன்|nethili;nethili meen;anchovy;netholi;nethali;நெத்திலி|fish|raw|raw|fish_fry|fish|fish|piece 8,cup 140,handful 40|cup 1||
+shark_raw|173697|Sura (shark), raw|சுறா மீன்|sura;sura meen;shark;paal sura;pal sura;சுறா|fish|raw|raw|fish_fry|fish|fish|piece 80,slice 80|piece 1||
+catfish_raw|174186|Keluthi (catfish), raw|கெளுத்தி மீன் (பச்சை)|keluthi;catfish;cat fish;kezhuthi meen;கெளுத்தி|fish|raw|raw|fish_fry|fish|fish|piece 90,slice 90|piece 1||
+seabass_raw|175142|Koduva (sea bass), raw|கொடுவா மீன்|koduva;sea bass;barramundi;kalanji;koduvai|fish|raw|raw|fish_fry|fish|fish|piece 100,slice 100|piece 1||
+tuna_raw|175156|Soorai (tuna), raw|சூரை மீன்|soorai;tuna raw;fresh tuna;choorai;choora|fish|raw|raw|fish_fry|fish|fish|piece 100,slice 100|piece 1||
+croaker_raw|174192|Kathalai (croaker), raw|கத்தாளை மீன்|kathalai;kathalai meen;croaker;panna meen|fish|raw|raw|fish_fry|fish|fish|piece 80,slice 80|piece 1||
+roe_raw|175132|Fish roe, raw|மீன் சினை (பச்சை)|fish roe;fish roe raw;meen sinai raw;fish egg|fish|raw|raw|fish_fry|fish|fish|piece 50,cup 200|piece 1||
+clam_raw|174214|Matti (clams), raw|மட்டி|matti;clam;clam meat;kakka|fish|raw|raw|fish_fry|fish|shellfish|piece 10,cup 180|cup 1||Without shell.
+mussel_raw|174216|Kallumakkai (mussels), raw|கல்லுமக்காய் (பச்சை)|mussel;mussel meat;kallumakkaya;kadukka|fish|raw|raw|fish_fry|fish|shellfish|piece 12,cup 150|cup 1||Without shell.
+lobster_raw|174211|Lobster, raw|சிங்கி இறால் (பச்சை)|lobster raw;spiny lobster;singi eral raw;lobster meat|fish|raw|raw|fish_fry|fish|shellfish|piece 150,cup 145|piece 1||Without shell.
+kollu_raw|172425|Kollu (horse gram), uncooked|கொள்ளு|kollu;horse gram;horsegram;kulthi;ulavalu;huruli;moth beans|legume|raw|raw|sundal|vegan||cup 190,tbsp 12,handful 40|cup 0.25|E|USDA mothbeans, a close relative, used in place of horse gram.
+sorrel|170076|Pulicha keerai (sour leaves), raw|புளிச்சக்கீரை (பச்சை)|pulicha keerai raw;gongura leaves;sorrel leaves;sour greens;ambadi|vegetable|raw|raw|vegetable|vegan||cup 60,handful 30|cup 1|E|USDA dock (sorrel) used in place of gongura.
+purslane_raw|169274|Paruppu keerai (purslane), raw|பருப்புக்கீரை (பச்சை)|paruppu keerai raw;purslane raw;purslane leaves|vegetable|raw|raw|vegetable|vegan||cup 45,handful 30|cup 1||
+pumpkin_leaves_raw|169272|Pumpkin leaves, raw|பூசணி இலை|poosani ilai;pumpkin leaf;pumpkin greens|vegetable|raw|raw|vegetable|vegan||cup 40,handful 25|cup 1||
+taro_leaves_raw|168487|Taro leaves, raw|சேப்பங்கிழங்கு இலை|seppankizhangu ilai;taro leaf;arbi leaves;seppa ilai|vegetable|raw|raw|vegetable|vegan||cup 28,handful 25|cup 1||
+cornmeal|169697|Corn meal (makka chola rava)|மக்காச்சோள ரவை|corn meal;cornmeal;makki atta;maize flour;makka chola rava;yellow corn flour|grain|raw|raw|powder|vegan||cup 120,tbsp 8|cup 1||

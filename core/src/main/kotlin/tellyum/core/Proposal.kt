@@ -26,7 +26,7 @@ class Gate(private val foods: Foods, private val parser: Parser) {
     /** True: small talk or a question. Then the model may only talk, and nothing can turn into a meal. */
     fun talks(text: String): Boolean {
         val w = Words.split(text.take(600)); if (w.isEmpty()) return true; if (w.any { it == "log" || it == "add" }) return false
-        if ("?" in w || w[0] in Words.ASK) return true; val s = Said(text)
+        if ("?" in w || w[0] in Words.ASK) return true; val s = Said(Parser.NO_FOOD.replace(text, " "))
         return s.foods.isEmpty() && s.numbers.isEmpty() && s.units.isEmpty() && w.none { it in EATEN || it in Words.WATER || it in Words.MOVES }
     }
 

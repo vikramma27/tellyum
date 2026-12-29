@@ -1,0 +1,203 @@
+# Snacks, sweets, bakery, drinks, fruit and packaged foods taken straight from one USDA SR Legacy entry. Same fields as direct.txt.
+# id|fdc id|English|Tamil|aliases (;)|cat|state|prep|look|diet|allergens (,)|units (,)|default|E if a stand-in|note
+# --- fruit
+nendran_ripe|169130|Nendran banana, ripe|நேந்திரம் பழம்|nendran pazham;nendra pazham;nenthiram pazham;ethapazham;ethakka;ripe plantain;kerala banana;நேந்திரப் பழம்|fruit|raw|raw|fruit_banana|vegan||piece 180,small 130,large 230,slice 10|piece 1||USDA entry is ripe yellow plantain.
+grapes_black|174682|Black grapes (paneer thratchai)|பன்னீர் திராட்சை|panneer thiratchai;paneer thratchai;panneer dhratchai;black grapes;karuppu thiratchai;karuppu dhratchai;கருப்பு திராட்சை|fruit|raw|raw|fruit_berries|vegan||piece 3,cup 95,handful 50|cup 1||USDA entry is American slip-skin grapes, the same type.
+raw_mango|173030|Raw mango|மாங்காய்|manga;mangai;maangai;maanga;green mango;kacha aam;cut mango;raw mango with salt and chilli;உப்பு மிளகாய் மாங்காய்|fruit|raw|raw|fruit_mango|vegan||piece 150,slice 15,cup 120|cup 0.5|E|USDA has no unripe mango; its gooseberry entry, equally sour and light, is used.
+nungu|169911|Nungu (ice apple)|நுங்கு|nungu;nonku;nungu pazham;ice apple;palmyra fruit;taal;tadgola;munjal|fruit|raw|raw|fruit_round|vegan||piece 40,cup 150|piece 4|E|USDA has no palmyra fruit; honeydew melon, equally watery, is used. Rough values.
+dragon_fruit|167750|Dragon fruit|டிராகன் பழம்|dragon fruit;dragan fruit;pitaya;kamalam;dragon pazham;டிராகன் ஃப்ரூட்|fruit|raw|raw|fruit_round|vegan||medium 200,slice 30,cup 180|cup 1|E|USDA has no dragon fruit; prickly pear, another cactus fruit, is used.
+rambutan|169086|Rambutan|ரம்புட்டான்|rambutan;ramboottan;rambuttan;ramputan;ரம்புத்தான்|fruit|raw|raw|fruit_round|vegan||piece 10,cup 160,handful 50|piece 6|E|Fresh lychee, a close relative, is used; USDA has rambutan only in syrup.
+mangosteen|169090|Mangosteen|மங்குஸ்தான்|mangosteen;mangustan;mangusthan;mangostin;mangosteen pazham|fruit|ready|canned|fruit_round|vegan||piece 25,cup 190|piece 4|E|USDA has mangosteen only in syrup, so fresh fruit has a little less sugar.
+durian|168192|Durian|துரியன்|durian;thuriyan;thurian pazham;mulnari pazham;டூரியன்|fruit|raw|raw|fruit_round|vegan||piece 40,cup 240|piece 3||
+rose_apple|168171|Jambakkai (rose apple)|ஜம்பக்காய்|jambakkai;jamakkai;jambakka;rose apple;water apple;panneer koyya;panneer naval;பன்னீர் நாவல்;ஜம்பு நாவல்|fruit|raw|raw|fruit_apple|vegan||piece 40,cup 120|piece 3||
+pomelo|167754|Pomelo (bablimas)|பப்ளிமாஸ்|bablimas;pampalimas;pambalimas;pomelo;pummelo;pamplemousse;பம்பளிமாஸ்|fruit|raw|raw|fruit_orange|vegan||slice 60,cup 190|cup 1||
+grapefruit|173033|Grapefruit|கிரேப் ஃப்ரூட்|grapefruit;grape fruit;pink grapefruit;red grapefruit|fruit|raw|raw|fruit_orange|vegan||medium 250,cup 230|medium 0.5||
+soursop|167761|Soursop (mullu seetha)|முள்ளு சீத்தா|mullu seetha;mul seetha;soursop;graviola;laxman phal;mullu seetha pazham;முள் சீத்தாப்பழம்|fruit|raw|raw|fruit_round|vegan||cup 225,slice 80|cup 0.5||
+ramphal|171725|Ramphal (bullock's heart)|ராம் சீத்தா|ramphal;ram seetha;ram sita;bullocks heart;ramsitha pazham;ராம்சீத்தா பழம்|fruit|raw|raw|fruit_round|vegan||medium 150,cup 200|medium 1||
+breadfruit|171714|Breadfruit (seema pala)|சீமைப் பலா|seema pala;seemai pala;breadfruit;bread fruit;kada chakka;கடச்சக்கை|fruit|raw|raw|fruit_round|vegan||slice 60,cup 220|cup 0.5||
+mulberry|169913|Mulberry|மல்பெரி|mulberry;mulberries;musukattai pazham;kambli pazham;shahtoot;முசுக்கட்டைப் பழம்|fruit|raw|raw|fruit_berries|vegan||piece 1.5,cup 140,handful 40|cup 0.5||
+cape_gooseberry|173043|Cape gooseberry (sodakku thakkali)|சொடக்குத் தக்காளி|sodakku thakkali;sodaku thakkali;rasbhari;cape gooseberry;ground cherry;goldenberry;தொடக்குத் தக்காளி|fruit|raw|raw|fruit_round|vegan||piece 5,cup 140,handful 40|handful 1||
+karonda|173952|Kalakkai (karonda)|களாக்காய்|kalakkai;kalakai;karonda;karvanda;kala pazham;carissa;களாப்பழம்|fruit|raw|raw|fruit_berries|vegan||piece 5,cup 150,handful 40|handful 1||USDA entry is the related natal plum.
+star_gooseberry|173030|Star gooseberry (arai nellikai)|அரை நெல்லிக்காய்|arai nellikai;arai nelli;star gooseberry;siru nelli;chinna nellikai;அரை நெல்லி|fruit|raw|raw|fruit_round|vegan||piece 5,cup 130,handful 40|handful 1|E|USDA gooseberry used; it has no star gooseberry.
+green_apple|168203|Green apple|பச்சை ஆப்பிள்|green apple;pachai apple;granny smith;sour apple;கிரீன் ஆப்பிள்|fruit|raw|raw|fruit_apple|vegan||small 145,medium 170,large 205,slice 22|medium 1||
+peach|169928|Peach|பீச் பழம்|peach;peaches;pichu pazham;aadoo;பீச்|fruit|raw|raw|fruit_round|vegan||medium 150,small 130,cup 154|medium 1||
+apricot|171697|Apricot, fresh|சர்க்கரை பாதாமி|apricot;apricots;aprikot;khubani fresh;ஆப்ரிகாட்|fruit|raw|raw|fruit_round|vegan||piece 35,cup 155|piece 3||
+apricot_dried|173941|Apricot, dried|உலர் ஆப்ரிகாட்|dried apricot;dry apricot;khubani;jardalu;apricot dry fruit|fruit|ready|dried|fruit_round|vegan||piece 7,handful 35|piece 4||
+prunes|168162|Prunes (dried plums)|உலர் பிளம்ஸ்|prunes;prune;dried plum;dry plums;aloo bukhara;ப்ரூன்ஸ்|fruit|ready|dried|fruit_berries|vegan||piece 9,handful 40|piece 3||
+cherry|171719|Cherry, fresh|செர்ரி|cherry;cherries;cherry pazham;cheri;செர்ரிப் பழம்|fruit|raw|raw|fruit_berries|vegan||piece 8,cup 140,handful 60|cup 0.5||
+blueberry|171711|Blueberries|ப்ளூபெர்ரி|blueberry;blueberries;blue berry;blu berry;நீல பெர்ரி|fruit|raw|raw|fruit_berries|vegan||cup 148,handful 40|cup 0.5||
+blackberry|173946|Blackberries|பிளாக்பெர்ரி|blackberry;blackberries;black berry;கருப்பு பெர்ரி|fruit|raw|raw|fruit_berries|vegan||cup 144,piece 5,handful 40|cup 0.5||
+raspberry|167755|Raspberries|ராஸ்பெர்ரி|raspberry;raspberries;rasberry;சிவப்பு பெர்ரி|fruit|raw|raw|fruit_berries|vegan||cup 123,handful 40|cup 0.5||
+passion_fruit|169108|Passion fruit|பேஷன் ஃப்ரூட்|passion fruit;passionfruit;fashion fruit;thaattu poothiri;krishna phal;தாட்பூட் பழம்|fruit|raw|raw|fruit_round|vegan||piece 18,cup 230|piece 3||
+honeydew|169911|Honeydew melon|ஹனிடியூ மெலன்|honeydew;honey dew melon;honey melon;green melon;தேன் முலாம்பழம்|fruit|raw|raw|fruit_melon|vegan||cup 170,slice 125|cup 1||
+dates_medjool|168191|Medjool dates|மெட்ஜூல் பேரீச்சை|medjool dates;medjool;big dates;majdool;soft dates;ajwa dates|fruit|ready|dried|fruit_berries|vegan||piece 24|piece 2||
+mango_dried|169091|Mango bar / dried mango|மாம்பழத் தேரா|mambazha thera;mango thera;aam papad;mango jelly bar;mamidi tandra;dried mango;மாங்கோ பார்|sweet|ready|dried|sweet_square|vegan||piece 20,slice 15|piece 1||
+cranberry_dried|171723|Cranberries, dried and sweetened|உலர் கிரான்பெர்ரி|dried cranberry;cranberries;cranberry;dry cranberries;craisins|fruit|ready|dried|fruit_berries|vegan||tbsp 8,handful 30|tbsp 2||
+tutti_frutti|167781|Tutti frutti (candied fruit)|டூட்டி ஃப்ரூட்டி|tutti frutti;tooti frooti;tuti fruti;tutty fruity;candied fruit;glazed cherry;cherry sweet;செர்ரி மிட்டாய்|sweet|ready|candied|fruit_berries|vegan||tbsp 12,tsp 4|tbsp 1||
+apple_puree|171695|Apple puree|ஆப்பிள் கூழ்|apple puree;stewed apple;apple sauce;applesauce;apple mash;வேகவைத்த ஆப்பிள்|fruit|cooked|stewed|porridge|vegan||katori 130,tbsp 15,cup 205|katori 0.5||
+olives|169096|Olives, green, pickled|ஆலிவ் காய்|olives;green olives;olive;pickled olives;ஆலிவ்ஸ்|condiment|ready|pickled|fruit_berries|vegan||piece 4,tbsp 12|piece 5||
+olives_black|169094|Olives, black|கருப்பு ஆலிவ்|black olives;black olive;pizza olives|condiment|ready|canned|fruit_berries|vegan||piece 4,tbsp 9|piece 5||
+# --- nuts, seeds and spreads
+hazelnut|170581|Hazelnuts|ஹேசல்நட்|hazelnut;hazelnuts;hazel nut;ஹேசல் நட்ஸ்|nut|raw|raw|nuts|vegan|nuts|piece 1.4,handful 28|handful 1||
+pecan|170182|Pecans|பீகன் நட்|pecan;pecans;pecan nut;பெக்கான்|nut|raw|raw|nuts|vegan|nuts|piece 1.5,handful 28|handful 1||
+pine_nuts|170591|Pine nuts (chilgoza)|சில்கோசா|chilgoza;pine nuts;pine nut;பைன் நட்ஸ்|nut|raw|raw|nuts|vegan|nuts|tbsp 8.6,handful 28|tbsp 1||
+soy_nuts|172440|Soya nuts, roasted|வறுத்த சோயா|soya nuts;roasted soya;soy nuts;roasted soyabean;varutha soya|snack|ready|roasted|nuts|vegan|soy|handful 30,cup 172|handful 1||
+almond_butter|168588|Almond butter|பாதாம் பட்டர்|almond butter;badam butter;badam spread;badam vennai|nut|ready|ground|halwa|vegan|nuts|tbsp 16,tsp 5.3|tbsp 1||
+tahini|168604|Tahini (sesame paste)|எள் விழுது|tahini;tahina;sesame paste;ellu paste;தஹினி|condiment|ready|ground|halwa|vegan|sesame|tbsp 15,tsp 5|tbsp 1||
+choco_spread|168000|Chocolate hazelnut spread (Nutella type)|நுடெல்லா|nutella;chocolate spread;hazelnut spread;choco spread;chocolate butter;சாக்லேட் ஸ்ப்ரெட்|condiment|ready|bottled|halwa|veg|nuts,milk,soy|tbsp 18.5,tsp 6|tbsp 1||
+trail_mix|167561|Trail mix (nuts, seeds, dried fruit)|டிரெயில் மிக்ஸ்|trail mix;nut mix with raisins;healthy mix;seeds and nuts mix;dry fruit mix snack|snack|ready|mixed|nuts|vegan|peanut,nuts,soy|handful 30,cup 150|handful 1||
+# --- chocolates and candy
+white_chocolate|167571|White chocolate|வெள்ளை சாக்லேட்|white chocolate;milkybar;milky bar;white choco;வைட் சாக்லேட்|sweet|ready|moulded|sweet_square|veg|milk,soy|piece 7,small 13,medium 40|small 1||
+wafer_chocolate|167992|Chocolate wafer bar (KitKat, Munch type)|கிட்கேட்|kitkat;kit kat;munch;perk;chocolate wafer;wafer chocolate;மன்ச்;வேஃபர் சாக்லேட்|sweet|ready|moulded|sweet_square|veg|gluten,milk,soy|piece 10,small 13,medium 37,large 42|medium 1||
+snickers_bar|169589|Peanut caramel chocolate bar (Snickers type)|ஸ்னிக்கர்ஸ்|snickers;snicker;snikers;peanut chocolate bar;caramel nut chocolate|sweet|ready|moulded|sweet_square|veg|peanut,milk,egg,soy|piece 50,small 15|piece 1||
+bounty_bar|168759|Coconut chocolate bar (Bounty type)|பவுண்டி|bounty;bounty chocolate;coconut chocolate;thengai chocolate;தேங்காய் சாக்லேட்|sweet|ready|moulded|sweet_square|veg|milk,soy,nuts|piece 28,medium 57|piece 1||
+choco_almond|168754|Milk chocolate with almonds|பாதாம் சாக்லேட்|almond chocolate;fruit and nut chocolate;fruit n nut;badam chocolate;nut chocolate;roast almond chocolate|sweet|ready|moulded|sweet_square|veg|milk,soy,nuts|piece 7,small 18,medium 40|small 1||
+crispy_chocolate|168755|Crispy rice chocolate (Crackle type)|கிரிஸ்பி சாக்லேட்|crackle;crackle chocolate;crunch chocolate;rice crispy chocolate;milk chocolate crispy|sweet|ready|moulded|sweet_square|veg|milk,soy|piece 7,small 13,medium 38|medium 1||
+choco_buttons|169583|Sugar-coated chocolate buttons (Gems type)|ஜெம்ஸ்|gems;cadbury gems;m&m;m and m;m&ms;chocolate buttons;smarties;ஜெம்ஸ் மிட்டாய்|sweet|ready|moulded|sweet_ball|veg|milk,soy,peanut|piece 1,small 9,tbsp 14|small 1||
+truffle_choc|169580|Chocolate truffle|சாக்லேட் ட்ரஃபிள்|chocolate truffle;truffle;truffles;ferrero rocher;ferrero;lindt;homemade chocolate|sweet|ready|set|sweet_ball|veg|milk,soy,nuts|piece 12|piece 2||
+chocolate_fudge|167987|Chocolate fudge|சாக்லேட் ஃபட்ஜ்|chocolate fudge;fudge;choco fudge;chocolate fudge piece|sweet|ready|set|sweet_square|veg|milk|piece 17,small 12|piece 1||
+caramel_candy|167974|Soft caramel toffee|கேரமல் டாஃபி|caramel;caramels;eclairs toffee;eclairs chocolate;melody;chocolairs;cadbury eclairs;milk toffee;எக்லேர்ஸ்|sweet|ready|boiled sugar|sweet_square|veg|milk,soy|piece 7|piece 2||
+butterscotch_candy|167972|Butterscotch candy|பட்டர்ஸ்காட்ச் மிட்டாய்|butterscotch candy;butterscotch;coffee bite;kopiko;butterscotch toffee|sweet|ready|boiled sugar|sweet_ball|veg|milk|piece 5|piece 2||
+gummy_candy|167989|Jelly sweets (gummies)|ஜெல்லி மிட்டாய்|jelly mittai;gummies;gummy;jelly candy;jujubes;gummy bear;jujups;ஜெல்லி சாக்லேட்|sweet|ready|set|sweet_ball|meat||piece 4,handful 30|piece 5||Many gummies contain gelatin from animals. Packs with a green dot do not.
+marshmallow|167995|Marshmallow|மார்ஷ்மெல்லோ|marshmallow;marshmallows;marsh mellow;marshmelow|sweet|ready|set|sweet_ball|meat||piece 7,cup 50|piece 3||Usually made with gelatin from animals.
+# --- biscuits and bakery
+glucose_biscuit|168014|Glucose biscuit (Parle-G type)|குளுக்கோஸ் பிஸ்கட்|parle g;parle-g;parleg;glucose biscuit;tiger biscuit;milk biscuit;milk bikis;tiger glucose;பார்லே ஜி;மில்க் பிக்கிஸ்|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 5.5|piece 4|E|USDA animal crackers (plain sweet tea biscuits) used.
+digestive_biscuit|174957|Digestive biscuit|டைஜெஸ்டிவ் பிஸ்கட்|digestive;digestive biscuit;mcvities;wheat biscuit;nutrichoice;fibre biscuit;atta biscuit;கோதுமை பிஸ்கட்|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 13|piece 2|E|USDA graham crackers used; Indian digestives have more fat.
+choco_chip_cookie|172716|Chocolate chip cookie|சாக்லேட் சிப் குக்கி|chocolate chip cookies;choco chip cookies;cookies;cookie;hide and seek;chocochip biscuit;ஹைட் அண்ட் சீக்|snack|ready|baked|biscuit|egg|gluten,milk,egg,soy|piece 12,large 30|piece 2||
+oats_cookie|172725|Oats biscuit|ஓட்ஸ் பிஸ்கட்|oats biscuit;oats cookies;oatmeal cookies;oat biscuit;ஓட்ஸ் குக்கி|snack|ready|baked|biscuit|egg|gluten,milk,egg,soy|piece 15|piece 2||
+ginger_biscuit|174956|Ginger biscuit|இஞ்சி பிஸ்கட்|ginger biscuit;inji biscuit;ginger cookies;ginger snaps;gingernut|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 7|piece 3||
+wafer_biscuit|172736|Cream wafer biscuit|வேஃபர் பிஸ்கட்|wafer;wafers;cream wafer;wafer biscuit;waffer;waferi;வேஃபர்|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 9|piece 3||
+vanilla_cream_biscuit|172737|Cream biscuit, vanilla or fruit|வெண்ணிலா கிரீம் பிஸ்கட்|vanilla cream biscuit;orange cream biscuit;jim jam;milk cream biscuit;treat biscuit;pineapple cream biscuit;elaichi cream;ஜிம் ஜாம்|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 11|piece 3||
+shortbread|174967|Shortbread biscuit|ஷார்ட்பிரெட்|shortbread;short bread biscuit;shrewsbury biscuit;ghee biscuit;nei biscuit;நெய் பிஸ்கட்|snack|ready|baked|biscuit|veg|gluten,milk,soy|piece 12|piece 2||
+choco_pie|172723|Marshmallow chocolate biscuit (Choco Pie type)|சாக்கோ பை|choco pie;chocopie;lotte choco pie;marshmallow biscuit|snack|ready|baked|biscuit|meat|gluten,milk,soy|piece 28|piece 1||Marshmallow may contain gelatin from animals. Vegetarian packs have a green dot.
+bread_sticks|174929|Bread sticks (soup sticks)|சூப் ஸ்டிக்ஸ்|soup sticks;bread sticks;soup stick;breadstick;grissini|snack|ready|baked|biscuit|veg|gluten,milk|piece 6|piece 3||
+butter_cake|172704|Butter cake (tea cake)|டீ கேக்|tea cake;butter cake;pound cake;loaf cake;slice cake;britannia cake;பட்டர் கேக்|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|slice 35,piece 35|slice 1||
+vanilla_icing_cake|174945|Vanilla cake with icing|வெண்ணிலா கிரீம் கேக்|vanilla pastry;icing cake;cream cake;vanilla cream cake;pastry;cake with icing;பேஸ்ட்ரி|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|slice 65,piece 65|slice 1||
+cupcake|174942|Cup cake, chocolate, cream filled|கப் கேக்|cup cake;cupcake;cup cakes;choco cupcake;chocolate cup cake|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|piece 45|piece 1||
+muffin|172765|Muffin|மஃபின்|muffin;muffins;fruit muffin;blueberry muffin;mafin|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|piece 57,small 30,large 110|piece 1||
+cheesecake|172711|Cheesecake|சீஸ் கேக்|cheesecake;cheese cake;blueberry cheesecake;chiz cake|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|slice 80,piece 80|slice 1||
+eclair_pastry|167534|Eclair / cream puff|எக்லேர் பேஸ்ட்ரி|eclair;eclair pastry;cream puff;profiterole;choux pastry|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|piece 60|piece 1||
+cinnamon_roll|172799|Cinnamon roll|சின்னமன் ரோல்|cinnamon roll;cinnabon;cinnamon bun;pattai roll|western|ready|baked|biscuit|egg|gluten,egg,milk,soy|piece 60|piece 1||
+banana_bread|174906|Banana bread (banana cake)|வாழைப்பழ கேக்|banana bread;banana cake;vazhaipazha cake;banana loaf|sweet|ready|baked|sweet_square|egg|gluten,egg,milk,soy|slice 60|slice 1||
+sweet_bun|174107|Sweet bun|இனிப்பு பன்|sweet bun;milk bun;tea bun;inippu bun;sweet dinner roll;பால் பன்|bread|ready|baked|bread|egg|gluten,egg,milk,soy|piece 50,small 35|piece 1||
+bread_multigrain|168013|Bread, multigrain|மல்டிகிரெயின் பிரெட்|multigrain bread;multi grain bread;seed bread;ragi bread;millet bread|bread|ready|baked|bread|veg|gluten,milk,soy,sesame|slice 30,piece 30|slice 2||
+bread_raisin|172680|Fruit bread (raisin bread)|ஃப்ரூட் பிரெட்|fruit bread;raisin bread;kismis bread;tutti frutti bread;திராட்சை பிரெட்|bread|ready|baked|bread|veg|gluten,milk,soy|slice 30,piece 30|slice 2||
+baguette|172675|French bread / sourdough|பிரெஞ்சு பிரெட்|baguette;french bread;sourdough;sourdough bread;sour dough;ciabatta;french loaf|bread|ready|baked|bread|vegan|gluten|slice 35,piece 65|slice 2||
+pita|174915|Pita bread (kuboos)|பீட்டா பிரெட்|pita;kuboos;khubz;kubboos;pitta bread;arabic bread;குபூஸ்|bread|ready|baked|chapati|vegan|gluten|piece 60,small 28,large 90|piece 1||
+bagel|175049|Bagel|பேகல்|bagel;bagels;begal;plain bagel|bread|ready|baked|bread|vegan|gluten,sesame|piece 100,small 70|piece 1||
+garlic_bread|167939|Garlic bread|கார்லிக் பிரெட்|garlic bread;garlic toast;poondu bread;garlic bred;garlic bread sticks;கார்லிக் பிரட்|western|ready|baked|bread|veg|gluten,milk,soy|slice 37,piece 37|slice 2||
+bread_crumbs|174928|Bread crumbs, dry|பிரெட் தூள்|bread crumbs;breadcrumbs;bread powder;rusk powder;ரஸ்க் தூள்|bread|raw|dried|powder|veg|gluten,milk,soy|cup 108,tbsp 7|tbsp 2||
+tortilla|175037|Tortilla wrap (wheat)|டார்ட்டில்லா|tortilla;tortilla wrap;wrap bread;tortila;maida wrap|bread|ready|baked|chapati|vegan|gluten,soy|piece 45,large 64|piece 1||
+ice_cream_cone|175000|Ice cream cone, empty|ஐஸ்கிரீம் கோன்|empty cone;cone biscuit;wafer cone;cone wafer|snack|ready|baked|biscuit|vegan|gluten,soy|piece 4|piece 1||
+# --- packaged snacks, cereals
+potato_crisps_tube|168853|Potato crisps, stacked (Pringles type)|பிரிங்கிள்ஸ்|pringles;pringle;stacked chips;tube chips;pringles original|snack|ready|deep fried|snack_fried|vegan|gluten|piece 2,handful 20,bowl 30|piece 12||
+potato_chips_masala|167962|Potato chips, masala flavour|மசாலா சிப்ஸ்|masala chips;magic masala;lays magic masala;spicy chips;masala lays;kaara chips;காரச் சிப்ஸ்|snack|ready|deep fried|snack_fried|veg|milk,soy|handful 15,cup 20,bowl 30|bowl 1||USDA entry is barbecue flavour.
+potato_chips_cream|167963|Potato chips, cream and onion|கிரீம் அண்ட் ஆனியன் சிப்ஸ்|cream and onion chips;sour cream chips;cream onion lays;lays cream and onion|snack|ready|deep fried|snack_fried|veg|milk,soy|handful 15,cup 20,bowl 30|bowl 1||
+potato_sticks|168854|Potato sticks (finger chips, crisp)|உருளை குச்சி சிப்ஸ்|potato sticks;aloo lachha;stick chips;urulai kuchi chips;salli;குச்சி சிப்ஸ்|snack|ready|deep fried|snack_fried|vegan||handful 15,cup 36|handful 1||
+taro_chips|168865|Seppankizhangu chips|சேப்பங்கிழங்கு சிப்ஸ்|seppankizhangu chips;taro chips;arbi chips;seppankilangu chips|snack|ready|deep fried|snack_fried|vegan||handful 15,cup 25|handful 1||
+popcorn_butter|167549|Popcorn, butter and salt|பட்டர் பாப்கார்ன்|butter popcorn;act 2;act ii;salted popcorn;theatre popcorn;microwave popcorn;movie popcorn|snack|ready|popped|snack_fried|veg|milk|cup 11,bowl 30,handful 7|bowl 1||
+popcorn_cheese|167960|Popcorn, cheese|சீஸ் பாப்கார்ன்|cheese popcorn;cheesy popcorn;cheddar popcorn|snack|ready|popped|snack_fried|veg|milk|cup 11,bowl 35,handful 7|bowl 1||
+popcorn_caramel|167552|Popcorn, caramel|கேரமல் பாப்கார்ன்|caramel popcorn;sweet popcorn;caramel pop corn;இனிப்பு பாப்கார்ன்|snack|ready|popped|snack_fried|veg|milk,soy|cup 35,bowl 60,handful 15|bowl 1||
+popcorn_plain|167959|Popcorn, air popped, no oil|எண்ணெய் இல்லா பாப்கார்ன்|air popped popcorn;plain popcorn;oil free popcorn;popcorn without butter|snack|ready|popped|snack_fried|vegan||cup 8,bowl 25,handful 5|bowl 1||
+pretzels|167555|Pretzels, hard|பிரெட்சல்|pretzel;pretzels;pretzel sticks;salted pretzels|snack|ready|baked|murukku|vegan|gluten|handful 28,piece 6|handful 1||
+rice_cakes|170250|Rice cakes, puffed|ரைஸ் கேக்|rice cake;rice cakes;puffed rice cake;diet rice cake|snack|ready|puffed|biscuit|vegan||piece 9|piece 2||
+chocos|172973|Chocos (chocolate cereal)|சாக்கோஸ்|chocos;kelloggs chocos;choco flakes;chocolate cereal;coco pops;chocolate cornflakes;கெல்லாக்ஸ் சாக்கோஸ்|grain|ready|dry cereal|biscuit|veg|gluten,milk,soy|cup 30,bowl 35|bowl 1||
+bran_flakes|171650|Bran flakes with raisins|பிரான் ஃப்ளேக்ஸ்|bran flakes;wheat flakes;raisin bran;wheat bran flakes;கோதுமை ஃப்ளேக்ஸ்|grain|ready|dry cereal|biscuit|veg|gluten|cup 59,bowl 50|bowl 1||
+oat_rings|173884|Oat ring cereal (Cheerios type)|சீரியோஸ்|cheerios;oat rings;cherios;ring cereal|grain|ready|dry cereal|biscuit|vegan|gluten|cup 28,bowl 35|bowl 1||
+wheat_biscuit_cereal|169040|Wheat biscuit cereal (Weetabix type)|வீட்டாபிக்ஸ்|weetabix;wheat cereal biscuit;whole wheat cereal;weetbix|grain|ready|dry cereal|biscuit|vegan|gluten|piece 19,bowl 38|piece 2||
+puffed_wheat|171669|Puffed wheat|கோதுமைப் பொரி|puffed wheat;godhumai pori;wheat pori;gothumai pori|snack|ready|puffed|rice|vegan|gluten|cup 15,bowl 30,handful 7|bowl 1||
+granola_bar|167542|Granola bar|கிரானோலா பார்|granola bar;oats bar;cereal bar;muesli bar;oat bar;snack bar|snack|ready|baked|sweet_square|veg|gluten,soy,peanut,nuts,milk|piece 25,large 45|piece 1||
+protein_bar|174792|Protein bar|புரோட்டீன் பார்|protein bar;protien bar;ritebite;yoga bar protein;max protein;whey bar;புரதப் பார்|snack|ready|moulded|sweet_square|veg|milk,soy,peanut,nuts|piece 50,large 67|piece 1||Bars differ a lot; check the wrapper.
+energy_bar|173136|Energy bar|எனர்ஜி பார்|energy bar;enargy bar;nutrition bar;yoga bar;sports bar;health bar|snack|ready|moulded|sweet_square|veg|milk,soy,peanut,nuts,gluten|piece 40,large 55|piece 1||Bars differ a lot; check the wrapper.
+soy_protein|173181|Soya protein powder|சோயா புரோட்டீன்|soya protein;soy protein powder;vegan protein powder;plant protein;veg protein powder|drink|raw|dried|powder|veg|soy,milk|tbsp 9,piece 30|piece 1||USDA entry is a flavoured, sweetened powder.
+baby_cereal|170969|Baby cereal, rice, dry (Cerelac type)|செரலாக்|cerelac;serelac;baby cereal;nestum;baby food;சிசு உணவு|grain|raw|dried|powder|veg|milk,gluten|tbsp 4,cup 50|tbsp 4|E|USDA dry rice baby cereal used; Cerelac also has milk powder and sugar.
+infant_formula|172301|Infant formula powder|குழந்தை பால் பவுடர்|infant formula powder;formula powder;baby milk powder;lactogen powder;nan pro;similac;enfamil;லாக்டோஜன்|dairy|raw|dried|powder|veg|milk,soy|tbsp 8,piece 4.4|piece 1||One piece is one small scoop, for about 30 ml of water.
+# --- dairy and ice cream
+yogurt_fruit|170889|Fruit yogurt|ஃப்ரூட் யோகர்ட்|fruit yogurt;strawberry yogurt;flavoured yogurt;fruit curd;mango yogurt;epigamia;பழத் தயிர்|dairy|ready|set|curd|veg|milk|cup 205,small 100,katori 125|small 1||
+yogurt_vanilla|170888|Vanilla yogurt|வெண்ணிலா யோகர்ட்|vanilla yogurt;vanilla yoghurt;sweet yogurt;sweetened yogurt|dairy|ready|set|curd|veg|milk|cup 205,small 100,katori 125|small 1||
+kefir|170904|Kefir (probiotic drink)|கேஃபிர்|kefir;probiotic drink;probiotic milk;kefir milk|dairy|ready|fermented|buttermilk|veg|milk|glass 250,cup 205,small 65|glass 1||
+sour_cream|171257|Sour cream|புளிப்பு கிரீம்|sour cream;sourcream;saur cream;pulippu cream|dairy|ready|cultured|curd|veg|milk|tbsp 12,cup 190|tbsp 1||
+whipped_cream|170860|Whipped cream|விப்பிங் கிரீம்|whipped cream;whipping cream;whip cream;cake cream;cream topping|dairy|ready|whipped|curd|veg|milk|tbsp 4,cup 60|tbsp 2||
+cream_cheese|173418|Cream cheese / cheese spread|சீஸ் ஸ்ப்ரெட்|cream cheese;cheese spread;philadelphia;britannia cheese spread;கிரீம் சீஸ்|dairy|ready|cultured|curd|veg|milk|tbsp 14.5,tsp 5|tbsp 1||
+parmesan|170848|Parmesan cheese|பார்மேசான் சீஸ்|parmesan;parmesan cheese;parmasan;hard cheese;parmigiano|dairy|ready|aged|cheese|veg|milk|tbsp 5,piece 10|tbsp 1||
+chenna|170851|Chenna (fresh milk curds)|சென்னா|chenna;chhena;chena;ricotta;ricotta cheese;paal thiratu;பால் திரட்டு|dairy|raw|set|cheese|veg|milk|cup 205,tbsp 15|tbsp 3|E|USDA whole-milk ricotta used.
+ice_cream_strawberry|168810|Ice cream, strawberry|ஸ்ட்ராபெர்ரி ஐஸ்கிரீம்|strawberry ice cream;strawberry icecream;pink ice cream;fruit ice cream|sweet|ready|frozen|curd|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
+ice_cream_soft|167981|Ice cream, soft serve (softy)|சாஃப்ட்டி ஐஸ்கிரீம்|softy;softie;soft serve;soft ice cream;softy ice cream;machine ice cream;சாஃப்டி|sweet|ready|frozen|curd|veg|milk,egg|cup 115,piece 90|piece 1||
+cone_ice|171306|Cone ice cream, chocolate and nut top|கோன் ஐஸ்|cone ice cream;cone ice;cornetto;ice cream cone;con ice;sundae cone;கோன் ஐஸ்கிரீம்;கார்னெட்டோ|sweet|ready|frozen|curd|veg|milk,gluten,soy,nuts,peanut|piece 80,small 60|piece 1||
+chocobar_ice|173466|Chocolate-coated ice cream bar|சாக்கோபார்|choco bar;choco bar ice cream;magnum;chocolate coated ice cream;chocobar ice cream;feast ice cream|sweet|ready|frozen|curd|veg|milk,soy|piece 55,large 75|piece 1||
+ice_cream_sandwich|172226|Ice cream sandwich|ஐஸ்கிரீம் சாண்ட்விச்|ice cream sandwich;sandwich ice cream;biscuit ice cream;icecream sandwich|sweet|ready|frozen|curd|veg|milk,gluten,soy,egg|piece 65|piece 1||
+ice_candy|168813|Stick ice (ice candy)|குச்சி ஐஸ்|kuchi ice;kuchi ais;stick ice;ice candy;popsicle;ice pop;orange ice;paal ice stick;ice fruit;pepsi ice;ஐஸ் மிட்டாய்|sweet|ready|frozen|juice|vegan||piece 60,small 40|piece 1||
+frozen_yogurt|168105|Frozen yogurt|ஃப்ரோசன் யோகர்ட்|frozen yogurt;froyo;frozen yoghurt;frozen curd|sweet|ready|frozen|curd|veg|milk|cup 115,small 72|cup 1||
+sherbet_ice|167577|Orange sherbet / sorbet|ஆரஞ்சு சார்பெட்|sorbet;sherbet ice cream;orange sorbet;fruit sorbet|sweet|ready|frozen|curd|veg|milk|cup 120,small 74|small 1||
+sundae|173276|Sundae with chocolate sauce|சண்டே ஐஸ்கிரீம்|sundae;hot fudge sundae;chocolate sundae;ice cream sundae;sunday ice cream;mcflurry|sweet|ready|frozen|curd|veg|milk,soy|cup 158,small 120|cup 1||
+caramel_custard|167574|Caramel custard pudding|கேரமல் கஸ்டர்ட்|caramel custard;caramel pudding;flan;creme caramel;egg pudding;muttai pudding;முட்டை புட்டிங்|sweet|ready|baked|sweet_square|egg|egg,milk|piece 90,katori 130|piece 1||
+chocolate_pudding|168778|Chocolate pudding|சாக்லேட் புட்டிங்|chocolate pudding;choco pudding;chocolate custard;choc pudding|sweet|ready|set|halwa|veg|milk,soy|katori 120,small 100|katori 1||
+vanilla_custard|169608|Vanilla custard / pudding|வெண்ணிலா கஸ்டர்ட்|custard;vanilla pudding;vanilla custard;custard powder pudding;custard sauce;கஸ்டர்ட்|sweet|ready|set|halwa|veg|milk,soy|katori 120,small 100|katori 1||
+chocolate_mousse|168777|Chocolate mousse|சாக்லேட் மூஸ்|chocolate mousse;mousse;choco mousse;chocolate mouse;mousse cake|sweet|ready|set|halwa|egg|milk,egg,soy|katori 90,small 60|small 1||
+jelly|169596|Jelly dessert|ஜெல்லி|jelly;jello;jelly pudding;fruit jelly;jelly dessert;ஜெல்லி புட்டிங்|sweet|ready|set|halwa|meat||katori 130,cup 215|katori 0.5||USDA entry has gelatin from animals. Packs with a green dot use plant gel, with similar sugar.
+# --- drinks
+espresso|171891|Espresso, no sugar|எஸ்பிரெசோ|espresso;expresso;espresso shot;ristretto;black espresso|drink|ready|brewed|coffee|vegan||small 30,medium 60|small 1||
+diet_cola|171876|Diet cola|டயட் கோக்|diet coke;coke zero;diet pepsi;pepsi black;zero sugar cola;sugar free cola;zero coke|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250,medium 300|glass 1||
+grape_soda|173203|Grape soda (Bovonto type)|போவோண்டோ|bovonto;bovanto;grape soda;kalimark;kali mark bovonto;grape cool drink;பொவண்டோ|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||USDA gives no sugar figure here; nearly all the carbohydrate is sugar.
+ginger_ale|174846|Ginger soda|இஞ்சி சோடா|ginger ale;ginger soda;inji soda;ginger beer|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
+iced_tea|171888|Iced tea, lemon, bottled|ஐஸ் டீ|iced tea;ice tea;lipton ice tea;nestea;lemon iced tea;peach iced tea;ஐஸ்டு டீ|drink|ready|bottled|tea|vegan||glass 250,cup 205|glass 1||
+sports_drink|173660|Sports drink|ஸ்போர்ட்ஸ் டிரிங்க்|gatorade;sports drink;powerade;electrolyte drink;isotonic drink;glucon d drink;glucose water;குளுக்கோஸ் தண்ணீர்|drink|ready|bottled|juice|vegan||glass 250,small 500|glass 1||
+orange_squash|175105|Orange squash drink (Tang type)|டேங்க்|tang;tang juice;rasna;orange squash;squash;kissan squash;ரஸ்னா|drink|ready|mixed|juice|vegan||glass 250,cup 205|glass 1||
+fruit_punch|171914|Mixed fruit drink, bottled|மிக்ஸ்டு ஃப்ரூட் ட்ரிங்க்|mixed fruit juice;real juice;tropicana mixed fruit;fruit punch;bottled juice;packet juice;மிக்ஸ்டு ஃப்ரூட் ஜூஸ்|drink|ready|bottled|juice|vegan||glass 250,cup 205,small 200|glass 1||
+carrot_juice|170491|Carrot juice|கேரட் ஜூஸ்|carrot juice;carrot jus;karat juice;plain carrot juice|drink|ready|pressed|juice|vegan||glass 250,cup 205,tumbler 155|glass 1||
+tomato_juice|170545|Tomato juice|தக்காளி ஜூஸ்|tomato juice;thakkali juice;thakkali jus;தக்காளிச் சாறு|drink|ready|pressed|juice|vegan||glass 250,cup 205|glass 1||
+cranberry_juice|171903|Cranberry juice drink|கிரான்பெர்ரி ஜூஸ்|cranberry juice;cran juice;cranbery juice|drink|ready|bottled|juice|vegan||glass 250,cup 205|glass 1||
+guava_juice|167784|Guava juice|கொய்யா ஜூஸ்|guava juice;koyya juice;koyyapazham juice;guava nectar;guava drink|drink|ready|bottled|juice|vegan||glass 250,cup 205|glass 1||
+passion_juice|169110|Passion fruit juice|பேஷன் ஃப்ரூட் ஜூஸ்|passion fruit juice;passionfruit juice;fashion fruit juice;passion juice|drink|ready|pressed|juice|vegan||glass 250,cup 205|glass 1||
+almond_drink|174832|Almond drink, unsweetened (vegan milk)|பாதாம் பால் (இனிப்பில்லாதது)|unsweetened almond milk;almond drink;vegan milk;nut milk;plant milk|drink|ready|bottled|milk|vegan|nuts|glass 250,cup 205|glass 1||This is the bottled almond drink. For badam milk with cow's milk, choose Badam milk.
+hot_chocolate|171277|Hot chocolate|ஹாட் சாக்லேட்|hot chocolate;cocoa milk;hot cocoa;drinking chocolate;hot choco|drink|ready|hot|coffee|veg|milk|cup 206,tumbler 155,glass 257|cup 1||
+chocolate_shake|170883|Chocolate milkshake|சாக்லேட் மில்க் ஷேக்|chocolate milkshake;choco milkshake;chocolate shake;choc shake;chocolate milk shake|drink|ready|blended|milk|veg|milk,soy|glass 260,cup 210|glass 1||
+wine_red|173190|Red wine|சிவப்பு ஒயின்|red wine;wine;vine;ஒயின்;ரெட் ஒயின்|drink|ready|fermented|juice|vegan||glass 150,small 100|glass 1||Alcohol supplies most of the energy.
+wine_white|174837|White wine|வெள்ளை ஒயின்|white wine;sparkling wine;champagne;வைட் ஒயின்|drink|ready|fermented|juice|vegan||glass 150,small 100|glass 1||Alcohol supplies most of the energy.
+spirits|174819|Whisky, brandy, rum, vodka|விஸ்கி|whisky;whiskey;brandy;rum;vodka;gin;liquor;hot drinks alcohol;sarakku;பிராந்தி;ரம்|drink|ready|distilled|juice|vegan|gluten|small 28,medium 57,large 85|medium 1||Small is 30 ml and medium is 60 ml. Alcohol supplies the energy. Count the mixer separately.
+toddy|168746|Toddy (kallu)|கள்|kallu;kal drink;toddy;palm toddy;palm wine;thennang kallu;panang kallu;தென்னங்கள்;பனங்கள்|drink|ready|fermented|buttermilk|vegan||glass 250,tumbler 155|glass 1|E|USDA beer used for alcohol strength; fresh toddy has more sugar.
+# --- soups
+soup_mushroom|172915|Mushroom soup, cream of|காளான் சூப்|mushroom soup;cream of mushroom;kaalan soup;kalan soup;cream of mushroom soup|western|cooked|boiled|curry_brown|veg|gluten,milk,soy|bowl 240,cup 205|bowl 1||
+soup_hot_sour|174808|Hot and sour soup|ஹாட் அண்ட் சோர் சூப்|hot and sour soup;hot n sour soup;hot sour soup;hot & sour soup|western|cooked|boiled|curry_brown|meat|gluten,soy,egg|bowl 240,cup 205|bowl 1||Restaurant recipe, with some meat and egg.
+soup_egg_drop|174807|Egg drop soup|முட்டை சூப்|egg soup;egg drop soup;muttai soup;mutta soup|western|cooked|boiled|curry_brown|meat|egg,soy,gluten|bowl 240,cup 205|bowl 1||Made with chicken stock.
+soup_clear_veg|171583|Clear vegetable soup|கிளியர் வெஜ் சூப்|clear soup;veg clear soup;vegetable broth;clear veg soup;diet soup|western|cooked|boiled|rasam|vegan|soy,gluten|bowl 240,cup 205|bowl 1||
+soup_chicken_stock|172884|Chicken stock (clear chicken soup)|சிக்கன் கிளியர் சூப்|chicken stock;chicken broth;chicken clear soup;clear chicken soup;கோழிச் சாறு|western|cooked|boiled|rasam|meat||bowl 240,cup 205,tumbler 155|bowl 1||
+soup_french_onion|174568|Onion soup|வெங்காய சூப்|onion soup;french onion soup;vengaya soup;packet onion soup|western|cooked|boiled|rasam|vegan|gluten,soy|bowl 240,cup 205|bowl 1||
+# --- western and fast food
+popcorn_chicken|170737|Chicken popcorn|சிக்கன் பாப்கார்ன்|chicken popcorn;popcorn chicken;kfc popcorn;popcorn chiken;சிக்கன் பாப் கார்ன்|western|cooked|deep fried|snack_fried|meat|gluten,egg,milk,soy|piece 6,small 90,medium 115,plate 115|plate 1||
+cheeseburger|170692|Cheeseburger|சீஸ் பர்கர்|cheese burger;cheeseburger;chees burger;beef cheese burger|western|cooked|grilled|burger|meat|gluten,milk,egg,soy,sesame,mustard|piece 145,large 220|piece 1||
+double_burger|173319|Double burger with cheese|டபுள் பர்கர்|double burger;double cheeseburger;big mac;whopper;double patty burger|western|cooked|grilled|burger|meat|gluten,milk,egg,soy,sesame,mustard|piece 160,large 280|piece 1||
+fish_burger|170296|Fish burger|ஃபிஷ் பர்கர்|fish burger;filet o fish;meen burger;fish sandwich;fish fillet burger|western|cooked|deep fried|burger|fish|gluten,milk,egg,fish,soy,mustard|piece 180|piece 1||
+fish_fingers|174195|Fish fingers|ஃபிஷ் ஃபிங்கர்|fish fingers;fish finger;fish sticks;meen finger;finger fish|western|cooked|baked|snack_fried|fish|gluten,fish,milk,egg,soy|piece 28,plate 140|piece 4||
+fried_prawns|172037|Prawns, crumb fried|மொறுமொறு இறால்|fried prawns;crispy prawns;prawn tempura;golden fried prawns;butterfly prawns;popcorn shrimp|western|cooked|deep fried|snack_fried|fish|gluten,shellfish,egg,milk,soy|piece 20,plate 120|piece 5||
+hash_brown|173273|Hash brown|ஹாஷ் பிரவுன்|hash brown;hashbrown;hash browns;mccain hash brown;potato patty|western|cooked|deep fried|snack_fried|vegan||piece 55|piece 1||
+onion_rings|170697|Onion rings|ஆனியன் ரிங்ஸ்|onion rings;onion ring;vengaya ring;crispy onion rings|western|cooked|deep fried|snack_fried|veg|gluten,milk,egg|piece 15,plate 100|piece 6||
+nachos_cheese|170291|Nachos with cheese|சீஸ் நாச்சோஸ்|nachos with cheese;cheese nachos;loaded nachos;cheesy nachos|western|ready|assembled|snack_fried|veg|milk,soy|plate 110,piece 6|plate 1||
+taco_chicken|170764|Chicken taco|சிக்கன் டாக்கோ|taco;tacos;chicken taco;soft taco|western|ready|assembled|sandwich|meat|gluten,milk,soy|piece 100|piece 1||
+burrito|172039|Bean and cheese burrito|புரிட்டோ|burrito;bean burrito;veg burrito;burito;burrito wrap|western|cooked|assembled|sandwich|veg|gluten,milk,soy|piece 185|piece 1||
+quesadilla|170765|Chicken quesadilla|கேசடியா|quesadilla;chicken quesadilla;quesadila;kesadilla|western|cooked|griddled|sandwich|meat|gluten,milk,soy|piece 180,slice 45|slice 2||
+chicken_wrap|170786|Grilled chicken wrap|சிக்கன் ராப்|chicken wrap;wrap;grilled chicken wrap;tortilla chicken wrap;chicken rap;ராப்|western|ready|assembled|sandwich|meat|gluten,milk,egg,soy|piece 130,large 220|piece 1||
+chicken_sub|170309|Chicken sub sandwich|சிக்கன் சப்|sub;subway;chicken sub;sub sandwich;subway chicken;submarine sandwich;சப்வே|western|ready|assembled|sandwich|meat|gluten,milk,soy,egg|piece 235,large 470|piece 1||One piece is a six-inch sub, without extra sauce.
+coleslaw|170300|Coleslaw|கோல்ஸ்லா|coleslaw;cole slaw;cabbage salad with mayo;kfc coleslaw;colslaw|western|ready|mixed|salad|egg|egg,mustard,milk,soy|katori 110,tbsp 12,bowl 190|katori 1||
+mashed_potato|168555|Mashed potato with milk and butter|உருளைக்கிழங்கு மசியல் (வெஸ்டர்ன்)|mashed potato;mash potato;mashed potatoes;potato mash;creamy potato|western|cooked|boiled|halwa|veg|milk|katori 140,cup 210,ladle 70|katori 1||
+baked_potato|170093|Baked potato|சுட்ட உருளைக்கிழங்கு|baked potato;jacket potato;sutta urulai;oven potato|western|cooked|baked|vegetable|vegan||small 135,medium 170,large 300|medium 1||
+baked_beans|175182|Baked beans|பேக்டு பீன்ஸ்|baked beans;heinz beans;beans on toast;tinned beans;bake beans|western|cooked|canned|sundal|vegan||katori 140,cup 210,tbsp 16|katori 1||
+mac_cheese|173341|Macaroni and cheese|மாக் அண்ட் சீஸ்|mac and cheese;mac n cheese;cheese macaroni;cheesy macaroni;cheese pasta;மக்ரோனி சீஸ்|western|cooked|boiled|noodles|veg|gluten,milk,soy|bowl 200,plate 280,cup 165|bowl 1||
+lasagna_veg|172106|Vegetable lasagna|வெஜ் லசான்யா|lasagna;lasagne;veg lasagna;lasagnia;vegetable lasagna|western|cooked|baked|sandwich|veg|gluten,milk,egg|piece 230,slice 230|piece 1||
+falafel|172455|Falafel|ஃபலாஃபெல்|falafel;falafal;felafel;chickpea fritter|western|cooked|deep fried|vada|vegan|gluten,sesame|piece 17|piece 4||
+spring_roll|172105|Vegetable spring roll|வெஜ் ஸ்பிரிங் ரோல்|spring roll;spring rolls;veg spring roll;egg roll wrapper roll;spring role;ஸ்பிரிங் ரோல்|snack|cooked|fried|snack_fried|veg|gluten,egg,soy,sesame|piece 68,small 25|piece 1||
+chicken_spring_roll|172104|Chicken spring roll|சிக்கன் ஸ்பிரிங் ரோல்|chicken spring roll;chicken spring rolls;non veg spring roll;chicken egg roll|snack|cooked|baked|snack_fried|meat|gluten,egg,soy,sesame|piece 80,small 30|piece 1||
+pancake|175009|Pancake, plain|பான்கேக்|pancake;pancakes;pan cake;american pancake;hot cakes|western|cooked|griddled|uttapam|egg|gluten,milk,egg|piece 38,large 77|piece 3||Syrup or honey is extra.
+waffle|167517|Waffle, plain|வாஃபிள்|waffle;waffles;belgian waffle;wafle;waffel;வாஃபுல்|western|cooked|baked|sweet_square|egg|gluten,milk,egg,soy|piece 75,small 35,large 110|piece 1||Chocolate, cream or syrup on top is extra.
+pizza_thin|170373|Pizza, thin crust, cheese|தின் கிரஸ்ட் பீட்சா|thin crust pizza;thin pizza;thin crust cheese pizza;wood fired pizza|western|cooked|baked|pizza|veg|gluten,milk,soy|slice 80,medium 480|slice 2||
+# --- sauces and syrups
+mustard_sauce|172234|Mustard sauce|கடுகு சாஸ்|mustard sauce;yellow mustard;kasundi;hot dog mustard|condiment|ready|bottled|curry_brown|vegan|mustard|tsp 5,tbsp 15|tsp 1||
+bbq_sauce|174523|Barbecue sauce|பார்பிக்யூ சாஸ்|bbq sauce;barbecue sauce;barbeque sauce;bbq|condiment|ready|bottled|chutney_red|vegan|soy,mustard|tbsp 17,tsp 6|tbsp 1||
+chilli_sauce|171595|Chilli sauce, red|சில்லி சாஸ்|chilli sauce;red chilli sauce;chili sauce;milagai sauce;tomato chilli sauce;மிளகாய் சாஸ்|condiment|ready|bottled|chutney_red|vegan||tsp 6,tbsp 17|tbsp 1||
+ranch_dressing|173592|Ranch dressing|ரான்ச் டிரெஸ்ஸிங்|ranch;ranch dressing;ranch sauce;garlic mayo;salad cream|condiment|ready|bottled|chutney_white|egg|egg,milk,soy|tbsp 15,tsp 5|tbsp 1||
+thousand_island|171402|Thousand island dressing|தௌசண்ட் ஐலண்ட் சாஸ்|thousand island;thousand island sauce;burger sauce;salad dressing;cocktail sauce mayo|condiment|ready|bottled|chutney_red|egg|egg,mustard,soy|tbsp 16,tsp 5|tbsp 1||
+pasta_sauce|171192|Pasta sauce, tomato|பாஸ்தா சாஸ்|pasta sauce;pizza sauce;marinara;spaghetti sauce;பீட்சா சாஸ்|condiment|ready|bottled|chutney_red|veg|milk|tbsp 16,cup 210,katori 140|katori 0.5||
+maple_syrup|169661|Maple syrup|மேப்பிள் சிரப்|maple syrup;mapple syrup;maple sirup;mepil syrup|condiment|ready|bottled|curry_brown|vegan||tbsp 20,tsp 7|tbsp 1||
+chocolate_syrup|170681|Chocolate syrup|சாக்லேட் சிரப்|chocolate syrup;hersheys syrup;hershey syrup;choco syrup;chocolate sauce;சாக்லேட் சாஸ்|condiment|ready|bottled|curry_brown|veg|milk,soy|tbsp 19,tsp 6|tbsp 1||
+caramel_sauce|168841|Caramel sauce|கேரமல் சாஸ்|caramel sauce;butterscotch sauce;caramel syrup;caramel topping|condiment|ready|bottled|curry_brown|veg|milk|tbsp 20,tsp 7|tbsp 1||
+fruit_syrup|167957|Fruit syrup / rose syrup|ரோஸ் சிரப்|rose syrup;rooh afza;fruit syrup;strawberry syrup;nannari syrup;sarbath syrup;ரூஹ் அஃப்சா;நன்னாரி சிரப்|condiment|ready|bottled|juice|vegan||tbsp 20,tsp 7|tbsp 1|E|USDA fruit-flavoured syrup used.

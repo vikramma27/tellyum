@@ -85,13 +85,15 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         for ((r, mark) in cuts) { val c = Words.split(s.substring(from, r.first)); from = r.last + 1
             if (c.isNotEmpty()) { val left = refused(c) || only(c, ate) || now && c.any { it in Words.YESTERDAY } || kept && c[0] == "the" && "was" in c && c.none { it in EATEN } || mine && c.none { it in ME || it == "my" && c.indexOf(it) > 2 } && c.take(3).any { it in OTHERS } || ASKED.any { it in c } && CAME.any { it in Words.split(s.substring(from.coerceAtMost(s.length))) }
                 // "I did not have idli, dosa or vada": the list goes on, and so does the "not".
-                val on = gone && c.none { it in EATEN || it in ONLY || it in CAME || it in GOT || it in setOf("i", "me", "naan", "நான்", "எனக்கு", "enaku", "enakku") || Words.number(it) != null }
+                val on = gone && c.none { it in EATEN || it in ONLY || it in CAME || it in GOT || it in Words.TODAY || it in setOf("i", "me", "naan", "நான்", "எனக்கு", "enaku", "enakku") || Words.number(it) != null }
                 val pre = kept; kept = !left && !on; if (kept) out += c
                 // "I bought a samosa but did not eat it": that takes back what was just said.
                 else if (left && (but || pre && ("it" in c || "said" in c)) && out.isNotEmpty() && tokens(c).none { it is Fo } && (c.any { it in REFUSED || it in TAKEN_BACK || it == "threw" || it == "said" || REFUSED_TA.any { x -> it.startsWith(x) } } || c.windowed(2).any { (a, b) -> a == "not" && b in setOf("eat", "have", "take", "touch", "get", "drink") })) out.removeAt(out.lastIndex)
-                gone = (left || on) && mark.trim() == "," && (on || tokens(c).any { it is Fo }) }
+                gone = (refused(c) || on) && mark.trim() == "," && (on || tokens(c).any { it is Fo }) }
             else if (mark.trim() != ",") gone = false
             but = mark.trim().lowercase() in setOf("but", "aana", "aanaa", "ஆனா", "ஆனால்") || but && c.isEmpty() }
+        // "I did not like the upma, but ate it": one thing disliked and nothing else named.
+        val l = out.flatten(); if (ate && tokens(l).none { it is Fo } && l.any { it in EATEN } && CLAUSE.split(s).count { x -> val c = Words.split(x); val say = c.joinToString(" ", " ", " "); tokens(c).any { it is Fo } && (HATE.any { it in say } || c.any { it.startsWith("பிடிக்கல") }) } == 1) return whole.filter { !it.startsWith("பிடிக்க") }
         return out.reduceOrNull { a, b -> a + "," + b }.orEmpty()
     }
     /** Bought, cooked for others, planned: near food, but not eaten. */
@@ -134,6 +136,8 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
                 if (n == 1 && (Words.number(x) != null || x in Words.UNITS || x in Words.STOP || x in Words.MEALS)) break
                 val name = words.joinToString(" "); val known = foods.exact(name); val f = known ?: (if (n > 1 && words.none { Words.number(it) != null && it != "65" || it in Words.UNITS || it in Words.MEALS || it in Words.JOIN }) foods.made(name) else null) ?: continue
                 val next = w.getOrNull(i + n); if (next in Words.WITHOUT && next != "without" && next != "except" || next in KAMMI && spice(f)) { if (words.any { it in SWEET }) plain = true; i += n + 1; continue@outer }
+                // "4 idli sambar": four idlis and sambar, not four plates of both.
+                val pair = PAIRS[f.id]; if (pair != null && words.none { it == "set" || it == "plate" || it == "செட்" }) { pair.mapNotNull { foods[it] }.forEach { out += Fo(it, 0.9) }; i += n; continue@outer }
                 out += Fo(f, if (known != null) 0.95 else 0.75); i += n; continue@outer
             }
             // "4 idlis, no wait, two": the later number counts.
@@ -180,6 +184,8 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             // "sambar 2 idli": two idlis, because nobody counts sambar.
             if (!before) for (j in 0 until foodAt.lastIndex) if (own[j].none { it is Uni } && own[j].any { it is Num } && own[j + 1].none { it is Num }) { val x = (p[foodAt[j]] as Fo).f; val y = (p[foodAt[j + 1]] as Fo).f; if (x.def.name != "piece" && y.def.name == "piece") { own[j + 1] += own[j].filterIsInstance<Num>(); own[j].removeAll { it is Num } } }
             foodAt.forEachIndexed { j, i -> plus(p[i] as Fo, own[j], p) }; last = p[foodAt.last()] as Fo }
+        // "Full meals: rice, sambar, rasam": the parts are what was eaten.
+        if (out.size > 2) out.removeAll { it.guessed && it.food.id == "veg_meals" }
         // "sugar konjam kammi", "a pinch of salt": a seasoning without an amount is part of the dish.
         return if (out.any { it.food.id !in SEASONING }) out.filterNot { it.guessed && it.food.id in SEASONING } else out
     }
@@ -213,13 +219,13 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         return Act.Move(kind, min?.toInt()?.takeIf { it in 1..1440 }, km?.takeIf { it > 0 && it < 400 }, ago)
     }
 
-    private companion object {
+    internal companion object {
         /** Where one thing somebody did ends and the next begins. */
         val CLAUSE = Regex("(?i)[,;!\\n]+|\\.(?!\\d)[. ]*|…|\\s(?:and|while)\\s+(?=(?:i |we |my \\w+ |he |she |they |then |just |only )*(?:ate|had|took|finished|drank|gave|left|threw|made|cooked|bought|shared|skipped|kept|got|did)\\b)|\\s+(?=(?:நான்|எனக்கு|enakku|enaku|i (?:had|ate|took|drank|only|just|did))(?![\\p{L}\\p{M}]))|(?<![\\p{L}\\p{M}])(but|instead|then|so|aana|aanaa|ஆனா|ஆனால்)(?![\\p{L}\\p{M}])")
         val SEASONING = setOf("salt", "sugar", "ginger", "garlic", "pepper", "turmeric", "cumin", "chilli_powder", "coriander_leaves", "mint_leaves", "lemon", "green_chilli", "cinnamon", "cardamom", "mustard_seed", "sambar_powder", "garam_masala", "egg_raw", "tamarind")
         val VENAM_NU = Regex("(?i)(v[ae]+n(?:d|dh)?aa?m|வேண்டாம்|வேணாம்)\\s*-?(?:nn?u|ன்னு|னு)(?![\\p{L}\\p{M}])")
         /** Food words that speak of something else: a street, a festival, a blood test. */
-        val NO_FOOD = Regex("(?i)couch potato|traffic jam|apple (?:phone|watch|store|laptop)|(?:orange|ஆரஞ்சு) (?:colou?r|கலர்|நிற\\S*)|instead of [\\p{L}\\p{M}]+|piece of cake|cake ?walk|spill the beans|(?<![\\p{L}\\p{M}])(?:sugar|சுகர்|சர்க்கரை) (?:levels?|test|patient|went|is high|check|நோய்|அளவு|நோயாளி)|pongal (?:festival|leave|holidays?|bonus|vacation|wishes|celebration)|பொங்கல் (?:பண்டிகை|லீவு|வாழ்த்து\\S*)|(?:dosai?|idl[iy]|தோசை|இட்லி) ?(?:batter|maavu|mavu|மாவு)|[\\p{L}\\p{M}]+ (?:restaurant|cafe|bhavan|nagar|street|theru|தெரு\\S*|நகர்|பவன்)(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])(?:tea|milk|juice|coffee|paal|டீ|பால்|ஜூஸ்|காபி) ?(?:shop|stall|kadai(?:la)?|கடை\\S*)(?![\\p{L}\\p{M}])")
+        val NO_FOOD = Regex("(?i)(?<![\\p{L}])(?:my|all|these|those|delete|show|log|any|your|regular|small|big|between|skip|skipping|the|of|our|other) meals|couch potato|traffic jam|apple (?:phone|watch|store|laptop)|(?:orange|ஆரஞ்சு) (?:colou?r|கலர்|நிற\\S*)|instead of [\\p{L}\\p{M}]+|piece of cake|cake ?walk|spill the beans|(?<![\\p{L}\\p{M}])(?:sugar|சுகர்|சர்க்கரை) (?:levels?|test|patient|went|is high|check|நோய்|அளவு|நோயாளி)|pongal (?:festival|leave|holidays?|bonus|vacation|wishes|celebration)|பொங்கல் (?:பண்டிகை|லீவு|வாழ்த்து\\S*)|(?:dosai?|idl[iy]|தோசை|இட்லி) ?(?:batter|maavu|mavu|மாவு)|[\\p{L}\\p{M}]+ (?:restaurant|cafe|bhavan|nagar|street|theru|தெரு\\S*|நகர்|பவன்)(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])(?:tea|milk|juice|coffee|paal|டீ|பால்|ஜூஸ்|காபி) ?(?:shop|stall|kadai(?:la)?|கடை\\S*)(?![\\p{L}\\p{M}])")
         val DID_NOT = Regex("(?i)(?<![\\p{L}\\p{M}])(குடிக்கல|சாப்பிடல|சாப்டல|குடிக்கவில்லை|சாப்பிடவில்லை|kudikk?ala|saapp?idala|sapdala)\\s+(?=\\p{L})")
         val ELSE = Regex("(?i)(?:vera|vere|வேற|வேறு) (?:enna|என்ன)"); val ILLA = setOf("illa", "illai", "இல்ல", "இல்லை"); val GAVE_ME = listOf(" gave me ", " gave us ", " given me ", " they gave ", " he gave ", " she gave ")
         val SPOILT = listOf(" kettu ", " spoilt ", " spoiled ", " கெட்டு ", " burnt so ", " theenjadhu ")
@@ -233,6 +239,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val HAD = setOf("had", "ate", "took", "drank", "has", "eats", "wanted", "finished", "got", "saptan", "saptaan", "sapta", "saptanga", "saapitaanga", "சாப்பிட்டான்", "சாப்பிட்டாள்", "சாப்பிட்டார்", "சாப்பிட்டாங்க"); val OTHERS = setOf("son", "daughter", "kid", "kids", "child", "children", "baby", "husband", "wife", "mom", "mother", "amma", "dad", "father", "appa", "brother", "sister", "friend", "friends", "thambi", "thangachi", "anna", "akka", "grandmother", "grandma", "paati", "thatha", "he", "she", "they", "avan", "ava", "avanga", "colleague", "neighbour", "guest", "guests", "driver", "boss", "grandson", "granddaughter", "nephew", "niece", "uncle", "aunt", "aunty", "roommate", "maid", "teacher", "cousin", "patient", "boy", "girl", "dog", "cat", "paappa", "pappa", "paiyan", "ponnu", "magan", "magal", "manaivi", "kanavar", "maama", "mama", "athai", "chithi", "machan", "பேரன்", "பேத்தி", "மகன்", "மகள்", "மனைவி", "கணவர்", "குழந்தை", "பாப்பா", "தாத்தா", "பாட்டி", "மாமா", "அத்தை", "சித்தி", "நண்பன்", "பசங்க", "டிரைவர்", "மருமகள்", "மருமகன்", "அவன்", "அவள்", "அவர்", "தம்பி", "அம்மா", "அப்பா", "தங்கச்சி", "அண்ணன்", "அக்கா", "பையன்", "பொண்ணு")
         val REFUSED = setOf("vendam", "vendaam", "venam", "venaam", "venda", "varala", "kidaikala", "kidaikkala", "kedaikala", "refused", "removed", "gave", "given", "avanuku", "avaluku", "avangaluku", "avanukku", "avalukku", "koduthuten", "koduthutten", "koduthen", "kuduthen", "kuduthuten", "oottinen", "ootinen", "skipping", "avoided", "returned", "kudikala", "kudikkala", "kudikale", "saapidale", "saapdala", "sapdale", "vechuten", "threw"); val REFUSED_TA = listOf("வேண்டாம்", "வேணாம்", "கிடைக்கல", "வரல", "கொடுத்து", "கொடுத்தேன்", "குடுத்து", "குடுத்தேன்", "ஊட்டி", "ஊட்டின", "அவனுக்கு", "அவளுக்கு", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்டல", "குடிக்கல", "குடிக்கவில்லை", "எடுக்கல", "தவிர்த்")
         val TAKEN_BACK = setOf("saapidala", "sapdala", "sapidala", "skipped", "skip", "vitten", "vittuten", "விட்டுட்டேன்", "விட்டேன்", "maaten", "maatten", "maten", "மாட்டேன்", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை")
+        val PAIRS = mapOf("adai_avial" to listOf("adai", "avial"), "idiyappam_paal" to listOf("idiyappam", "coconut_milk_drink"), "appam_paal" to listOf("appam", "coconut_milk_drink"), "puttu_kadala" to listOf("puttu", "kadala_curry"), "chapati_kurma" to listOf("chapati", "veg_kurma"), "poori_masala_set" to listOf("poori", "potato_masala"), "parotta_salna_set" to listOf("parotta", "salna"), "idli_sambar_chutney" to listOf("idli", "sambar", "coconut_chutney"))
         val BOILED = listOf("boiled", "steamed", "vega", "avicha", "avitha", "வேகவை", "வேகவச்", "வேக", "அவிச்ச", "அவித்த")
         /** Nobody eats these raw: who says "egg" or "chicken" means a dish. */
         val COOKED = mapOf("egg_raw" to "egg_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")

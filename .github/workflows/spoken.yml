@@ -1,0 +1,30 @@
+name: Spoken food sentences
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bench/spoken.*", ".github/workflows/spoken.yml"]
+permissions: { contents: read }
+concurrency: { group: "spoken-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  hear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Voices, hearing models and recordings
+        run: |
+          pip install -q --break-system-packages "onnx-asr[cpu]" numpy scipy soundfile huggingface_hub; mkdir ears speech
+          H=https://huggingface.co; R=$H/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd
+          for f in model.int8.onnx vocab.txt config.json; do curl -fsSL --retry 5 -o ears/$f $R/$f; done; echo "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48  ears/model.int8.onnx" | sha256sum -c
+          curl -fsSL --retry 5 -o whisper.bin $H/Pomni/whisper-tamil-small-ggml-allquants/resolve/88610226515fc2163154a0e87ccd4a72ce0ca652/ggml-tamil-small-q5_1.bin; echo "227e8a3b257de6e49a62c736708f89812573b6a39142f831cb9e7815a57dbfa2  whisper.bin" | sha256sum -c
+          python3 -c "from huggingface_hub import snapshot_download as d; d('sulabhkatiyar/indic-tiny-tts-tamil', revision='17681b67fe591d4594a9d2da2efe116ce49575fd', local_dir='voice-ta')"
+          B=$H/datasets/google/fleurs/resolve/main/data/ta_in; curl -fsSL --retry 5 -o speech/test.tsv $B/test.tsv; curl -fsSL --retry 5 $B/audio/test.tar.gz | tar xz -C speech
+      - run: python3 bench/spoken.py speech voice-ta ears
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: letters, path: out, retention-days: 7 }
+      - name: The hearing model of today on the same sounds
+        run: |
+          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w && cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > /dev/null && cmake --build w/build -j4 --target whisper-cli > build.log || { tail -30 build.log; exit 1; }
+          python3 bench/spoken.py w/build/bin/whisper-cli whisper.bin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: heard, path: out/heard.json, retention-days: 7 }

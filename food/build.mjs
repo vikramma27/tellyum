@@ -70,6 +70,7 @@ for (const [id, fdc, en, ta, alias, cat, state, prep, look, diet, al, u, def, es
 }
 
 const byId = new Map(dishes.map(r => [r[0], r]));
+if (byId.size !== dishes.length) for (const r of dishes) if (byId.get(r[0]) !== r) fail(`duplicate recipe ${r[0]}`);
 const busy = new Set();
 const get = id => {
   if (foods.has(id)) return foods.get(id);
