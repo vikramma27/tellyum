@@ -52,6 +52,8 @@ jobs:
         if: always()
         with: { name: "mind-${{ matrix.name }}", path: "bench-*\nserver.log", retention-days: 14 }
   ears:
+    # The recordings are large and never change, so only on request.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
