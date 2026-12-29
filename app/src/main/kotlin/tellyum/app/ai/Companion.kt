@@ -14,41 +14,45 @@ sealed interface Card { class MealCard(val draft: Draft) : Card; class WaterCard
 
 /** Talks with the person. Written rules answer first; the local model helps with what they cannot. */
 class Companion(private val store: Store, private val models: Models, private val brain: MultimodalAssistant, private val foods: StateFlow<Foods>, private val scope: CoroutineScope) {
-    val card = MutableStateFlow<Card?>(null); /** What is being written right now. */ val writing = MutableStateFlow<String?>(null); val busy = MutableStateFlow(false)
+    /** Everything that waits for a yes; one sentence can hold a meal, a walk and water. */ val cards = MutableStateFlow<List<Card>>(emptyList()); /** What is being written right now. */ val writing = MutableStateFlow<String?>(null); val busy = MutableStateFlow(false)
     /** Every finished answer, for the voice. */ val said = MutableSharedFlow<String>(extraBufferCapacity = 4)
     private var job: Job? = null; private val chat = "main"
-    val aiOn get() = models.has(Pack.Kind.BRAIN) && store.get("ai") != "0"
+    val aiOn get() = models.has(Pack.Kind.BRAIN)
     fun files(): ModelFiles? = models.of(Pack.Kind.BRAIN)?.takeIf { models.has(it.kind) }?.let { ModelFiles(it.id, models.file(it, "text.gguf"), models.file(it, "eyes.gguf"), memory = 1_500_000_000) }
-    fun parser() = Parser(foods.value, Memories.usual(store.memories.value), store.prefs.value.glassMl)
+    fun parser() = Parser(foods.value, Memories.usual(store.memories.value), store.prefs.value.glassMl, store.prefs.value.pounds)
 
-    private suspend fun say(text: String, by: String = "rules", mine: Boolean = false, ids: List<String> = emptyList(), photo: String? = null) { store.put(Message(chat, System.currentTimeMillis(), mine, text, by, ids, photo)); if (!mine) said.tryEmit(text) }
+    /** While one sentence is worked on, its answers are gathered here and given together. */ private var lines: ArrayList<String>? = null; private val fresh = ArrayList<Card>()
+    private suspend fun say(text: String, by: String = "rules", mine: Boolean = false, ids: List<String> = emptyList(), photo: String? = null) { val l = lines; if (l != null && !mine) { l += text; return }; store.put(Message(chat, System.currentTimeMillis(), mine, text, by, ids, photo)); if (!mine) said.tryEmit(text) }
     fun stop() { job?.cancel() }
     fun ask(text: String, origin: Origin = Origin.TEXT) { val t = text.trim(); if (t.isEmpty()) return; job?.cancel(); job = scope.launch { busy.value = true; try { say(t, mine = true); answer(t, origin) } finally { busy.value = false; writing.value = null } } }
 
     private suspend fun answer(text: String, origin: Origin) {
-        val acts = withContext(Dispatchers.Default) { parser().read(text) }; val c = card.value
-        when (acts[0]) { Act.Yes -> { if (c != null) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { card.value = null; say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }
+        val acts = withContext(Dispatchers.Default) { parser().read(text) }
+        when (acts[0]) { Act.Yes -> { if (cards.value.isNotEmpty()) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { cards.value = emptyList(); say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }
         val eat = acts.filterIsInstance<Act.Eat>().firstOrNull()
         // Something in the sentence was not understood: with a model, ask it before bothering the person.
-        if ((eat != null && eat.rest.isNotEmpty() || acts[0] is Act.Open) && aiOn) { if (model(text, origin, eat)) return }
-        for (a in acts) act(a, origin, text)
+        if ((eat != null && eat.rest.isNotEmpty() || acts[0] is Act.Open) && aiOn) { fresh.clear(); if (model(text, origin, eat)) { together { acts.filter { it !is Act.Eat && it !is Act.Open }.forEach { act(it, origin, text) } }; offer(); return } }
+        fresh.clear(); together { for (a in acts) act(a, origin, text) }; offer()
     }
+    private suspend fun together(f: suspend () -> Unit) { val l = ArrayList<String>(); lines = l; try { f() } finally { lines = null }; if (l.isNotEmpty()) say(l.joinToString(" ")) }
+    private fun offer() { if (fresh.isNotEmpty()) cards.value = fresh.toList() }
+    private fun on(day: Int) = if (day == today()) "" else dayName(day) + ": "
     private fun find(foodId: String?) = foods.value[foodId]
     fun item(f: Found): MealItem { val m = store.memories.value.firstOrNull { it.kind == MemoryKind.CORRECTION && it.state == MemoryState.CONFIRMED && it.foodId == f.food.id }?.toFoodId?.let(::find); return if (m != null) (parser().make(m, f.amount, f.unit, f.sure) ?: f).item() else f.item() }
 
     private suspend fun act(a: Act, origin: Origin, text: String) { val t = today(); when (a) {
-        is Act.Eat -> { val d = Draft(a.items.map(::item), a.meal ?: MealType.at(hour()), t - a.daysAgo, origin, a.rest); card.value = Card.MealCard(d); say(propose(d)) }
-        is Act.Drink -> { card.value = Card.WaterCard(a.ml, t - a.daysAgo); if (card.value !is Card.MealCard) say(tr("${num(a.ml)} ml of water. Shall I log it?", "${num(a.ml)} மி.லி தண்ணீர். பதிவு செய்யட்டுமா?")) }
-        is Act.Move -> { val min = a.minutes ?: a.km?.let { (it * when (a.kind) { "run" -> 7; "cycle" -> 4; else -> 12 }).toInt().coerceAtLeast(1) }; if (min == null) say(tr("How many minutes was that?", "எத்தனை நிமிடங்கள்?")) else { val x = Activity(t - a.daysAgo, System.currentTimeMillis(), a.kind, min, a.km, kcal = Targets.burn(a.kind, min, 2, store.weights.value.lastOrNull()?.second?.kg)); card.value = Card.MoveCard(x); say(tr("${moveName(a.kind)}, $min minutes. Shall I log it?", "${moveName(a.kind)}, $min நிமிடங்கள். பதிவு செய்யட்டுமா?")) } }
-        is Act.Weigh -> { card.value = Card.WeightCard(a.kg); say(tr("Your weight today: ${kilos(a.kg, store.prefs.value.pounds)}. Shall I log it?", "இன்றைய எடை: ${kilos(a.kg, store.prefs.value.pounds)}. பதிவு செய்யட்டுமா?")) }
-        is Act.Like -> { card.value = Card.LikeCard(a.food, a.likes); say(if (a.likes) tr("Shall I remember that you like ${a.food.en}?", "${a.food.title()} பிடிக்கும் என்று நினைவில் வைக்கட்டுமா?") else tr("Shall I remember that you do not like ${a.food.en}?", "${a.food.title()} பிடிக்காது என்று நினைவில் வைக்கட்டுமா?")) }
-        is Act.Again -> { val l = store.list(t - a.daysAgo, t - a.daysAgo, "meal").map { it.body as Meal }.filter { a.meal == null || it.type == a.meal }; val m = l.maxByOrNull { it.time }; if (m == null) say(tr("Nothing is written down for that meal, so there is nothing to repeat.", "அந்த வேளைக்கு எதுவும் பதிவாகவில்லை.")) else { val d = Draft(m.items.map { it.copy(id = newId()) }, a.meal ?: m.type, t, Origin.REPEAT, name = m.name); card.value = Card.MealCard(d); say(propose(d)) } }
+        is Act.Eat -> { val d = Draft(a.items.map(::item), a.meal ?: MealType.at(hour()), t - a.daysAgo, origin, a.rest); fresh += Card.MealCard(d); say(propose(d)) }
+        is Act.Drink -> { fresh += Card.WaterCard(a.ml, t - a.daysAgo); say(on(t - a.daysAgo) + tr("${num(a.ml)} ml of water. Shall I log it?", "${num(a.ml)} மி.லி தண்ணீர். பதிவு செய்யட்டுமா?")) }
+        is Act.Move -> { val min = a.minutes ?: a.km?.let { (it * when (a.kind) { "run" -> 7; "cycle" -> 4; else -> 12 }).toInt().coerceAtLeast(1) }; if (min == null) say(tr("How many minutes was that?", "எத்தனை நிமிடங்கள்?")) else { val x = Activity(t - a.daysAgo, System.currentTimeMillis(), a.kind, min, a.km, kcal = Targets.burn(a.kind, min, 2, store.weights.value.lastOrNull()?.second?.kg)); fresh += Card.MoveCard(x); say(on(x.day) + tr("${moveName(a.kind)}, $min minutes. Shall I log it?", "${moveName(a.kind)}, $min நிமிடங்கள். பதிவு செய்யட்டுமா?")) } }
+        is Act.Weigh -> { fresh += Card.WeightCard(a.kg); say(tr("Your weight today: ${kilos(a.kg, store.prefs.value.pounds)}. Shall I log it?", "இன்றைய எடை: ${kilos(a.kg, store.prefs.value.pounds)}. பதிவு செய்யட்டுமா?")) }
+        is Act.Like -> { fresh += Card.LikeCard(a.food, a.likes); say(if (a.likes) tr("Shall I remember that you like ${a.food.en}?", "${a.food.title()} பிடிக்கும் என்று நினைவில் வைக்கட்டுமா?") else tr("Shall I remember that you do not like ${a.food.en}?", "${a.food.title()} பிடிக்காது என்று நினைவில் வைக்கட்டுமா?")) }
+        is Act.Again -> { val l = store.list(t - a.daysAgo, t - a.daysAgo, "meal").map { it.body as Meal }.filter { a.meal == null || it.type == a.meal }; val m = l.maxByOrNull { it.time }; if (m == null) say(tr("Nothing is written down for that meal, so there is nothing to repeat.", "அந்த வேளைக்கு எதுவும் பதிவாகவில்லை.")) else { val d = Draft(m.items.map { it.copy(id = newId()) }, a.meal ?: m.type, t, Origin.REPEAT, name = m.name); fresh += Card.MealCard(d); say(propose(d)) } }
         is Act.OpenMeal -> say(tr("What did you have for ${mealName(a.meal ?: MealType.at(hour())).lowercase()}?", "${mealName(a.meal ?: MealType.at(hour()))}: என்ன சாப்பிட்டீர்கள்?"))
         is Act.Ask -> say(facts(a))
         is Act.AskFood -> { val x = Nutrition.of(a.item.food.n, a.item.grams); val n = a.nutrient ?: Nutrient.KCAL; say(tr("${portion(a.item.amount, a.item.unit)} ${a.item.food.en}: ${value(x, n)}${if (n == Nutrient.KCAL) "" else " of ${nutrientName(n).lowercase()}"}. ${confName(a.item.food.conf)}.", "${portion(a.item.amount, a.item.unit)} ${a.item.food.title()}: ${value(x, n)} ${nutrientName(n)}. ${confName(a.item.food.conf)}.")) }
         is Act.Open -> say(if (ideaWish(text)) ideas() else if (models.has(Pack.Kind.BRAIN)) tr("I did not understand that. Tell me what you ate, for example \"2 dosas and a small bowl of sambar\".", "புரியவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள், உதாரணம்: \"2 தோசை, ஒரு கப் சாம்பார்\".") else tr("I can log food, water, walks and weight, and tell you your totals. For open questions, download the AI under You, AI and voice.", "உணவு, தண்ணீர், நடை, எடை ஆகியவற்றைப் பதிவு செய்து மொத்தத்தைச் சொல்வேன். மற்ற கேள்விகளுக்கு, நீங்கள் பக்கத்தில் AI-ஐப் பதிவிறக்குங்கள்."))
         Act.Yes, Act.No -> {} } }
-    fun propose(d: Draft): String { val l = d.items.joinToString(", ") { "${portion(it.amount, it.unit)} ${it.title()}" }; val k = num(d.total[Nutrient.KCAL]); return tr("$l. About $k kcal for ${mealName(d.type).lowercase()}. Shall I log it?", "$l. ${mealName(d.type)}, சுமார் $k கலோரி. பதிவு செய்யட்டுமா?") + (d.question?.let { " $it" } ?: if (d.unknown.isEmpty()) "" else tr(" I did not know: ${d.unknown.joinToString()}.", " இவை தெரியவில்லை: ${d.unknown.joinToString()}.")) }
+    fun propose(d: Draft): String { val l = d.items.joinToString(", ") { "${portion(it.amount, it.unit)} ${it.title()}" }; val k = num(d.total[Nutrient.KCAL]); return on(d.day) + tr("$l. About $k kcal for ${mealName(d.type).lowercase()}. Shall I log it?", "$l. ${mealName(d.type)}, சுமார் $k கலோரி. பதிவு செய்யட்டுமா?") + (d.question?.let { " $it" } ?: if (d.unknown.isEmpty()) "" else tr(" I did not know: ${d.unknown.joinToString()}.", " இவை தெரியவில்லை: ${d.unknown.joinToString()}.")) }
 
     /** Totals come from the calculator, never from the model. */
     private suspend fun facts(a: Act.Ask): String { val t = today(); val (from, to) = when (a.span) { Span.TODAY -> t to t; Span.YESTERDAY -> t - 1 to t - 1; Span.WEEK -> t - 6 to t; Span.MONTH -> t - 29 to t }
@@ -82,7 +86,7 @@ class Companion(private val store: Store, private val models: Models, private va
             if (eat != null) {
                 // What the rules read for certain stays; the model only fills in what they missed.
                 val sure = known?.items.orEmpty(); val items = sure + eat.items.filter { x -> sure.none { it.food.id == x.food.id } && (x.food.en.lowercase().split(' ').any { w -> w.length > 2 && w in text.lowercase() } || known == null || known.rest.isNotEmpty()) }
-                val d = Draft(items.map(::item), known?.meal ?: eat.meal ?: MealType.at(hour()), today() - (known?.daysAgo ?: 0), origin, r.unknown.map { it.name }, r.question); card.value = Card.MealCard(d); say(propose(d), m.id); return true }
+                val d = Draft(items.map(::item), known?.meal ?: eat.meal ?: MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }, r.question); fresh += Card.MealCard(d); say(propose(d), m.id); return true }
             if (known != null) return false
             r.acts.firstOrNull()?.let { act(it, origin, text); return true }
             if (r.unknown.isNotEmpty()) { say(tr("I do not know ${r.unknown.joinToString { it.name }} yet. You can add it as your own food.", "${r.unknown.joinToString { it.name }} எனக்குத் தெரியவில்லை. உங்கள் சொந்த உணவாகச் சேர்க்கலாம்."), m.id); return true }
@@ -103,10 +107,16 @@ class Companion(private val store: Store, private val models: Models, private va
     }
 
     // ---------- the person decides
-    suspend fun accept() { val c = card.value ?: return; card.value = null; val now = System.currentTimeMillis(); when (c) {
-        is Card.MealCard -> { val id = save(c.draft); say(tr("Logged. ", "பதிவாகிவிட்டது. ") + facts(Act.Ask(Nutrient.KCAL, if (c.draft.day == today()) Span.TODAY else Span.YESTERDAY, false)), ids = listOf(id)) }
-        is Card.WaterCard -> say(tr("Logged.", "பதிவாகிவிட்டது."), ids = listOf(store.put(Water(c.day, now, c.ml)))); is Card.MoveCard -> say(tr("Logged.", "பதிவாகிவிட்டது."), ids = listOf(store.put(c.a))); is Card.WeightCard -> say(tr("Logged.", "பதிவாகிவிட்டது."), ids = listOf(store.put(Weight(today(), now, c.kg))))
-        is Card.LikeCard -> { remember(c.food, c.likes); say(tr("I will remember that. You can change it under You, Memory.", "நினைவில் வைக்கிறேன். நீங்கள் > நினைவுகளில் மாற்றலாம்.")) } } }
+    /** One of the waiting things, or all of them. */
+    suspend fun accept(one: Card? = null) { val l = if (one != null) listOf(one) else cards.value; cards.value = cards.value - l.toSet(); val now = System.currentTimeMillis(); val ids = ArrayList<String>(); val more = ArrayList<String>()
+        for (c in l) when (c) {
+            is Card.MealCard -> { ids += save(c.draft); val ago = today() - c.draft.day; if (ago in 0..1) more += facts(Act.Ask(Nutrient.KCAL, if (ago == 0) Span.TODAY else Span.YESTERDAY, false)) }
+            is Card.WaterCard -> ids += store.put(Water(c.day, now, c.ml))
+            is Card.MoveCard -> ids += store.put(c.a)
+            is Card.WeightCard -> ids += store.put(Weight(today(), now, c.kg))
+            is Card.LikeCard -> { remember(c.food, c.likes); more += tr("I will remember that. You can change it under You, Memory.", "நினைவில் வைக்கிறேன். நீங்கள் > நினைவுகளில் மாற்றலாம்.") } }
+        if (l.isNotEmpty()) say(((if (ids.isNotEmpty()) listOf(tr("Logged.", "பதிவாகிவிட்டது.")) else emptyList()) + more).joinToString(" "), ids = ids) }
+    fun refuse(c: Card) { cards.value = cards.value - c }
     suspend fun remember(f: Food, likes: Boolean) { val now = System.currentTimeMillis(); store.memories.value.filter { (it.second.kind == MemoryKind.LIKE || it.second.kind == MemoryKind.DISLIKE) && it.second.foodId == f.id }.forEach { store.delete(it.first) }; val k = if (likes) MemoryKind.LIKE else MemoryKind.DISLIKE; store.put(Memory(k, "$k:${f.id}", f.id, state = MemoryState.CONFIRMED, evidence = listOf(Evidence(now, text = tr("You said so", "நீங்கள் சொன்னது"))))) }
 
     suspend fun save(d: Draft): String { val now = System.currentTimeMillis(); val old = d.editing?.let { store.one(it) }; val prev = old?.body as? Meal

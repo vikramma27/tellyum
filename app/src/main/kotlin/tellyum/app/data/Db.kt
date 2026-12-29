@@ -17,11 +17,12 @@ class Row(@PrimaryKey val id: String, val type: String, val day: Int?, val delet
     @Query("SELECT * FROM records WHERE type IN (:types) AND deleted = 0 AND day BETWEEN :from AND :to ORDER BY day, updated") suspend fun between(types: List<String>, from: Int, to: Int): List<Row>
     @Query("SELECT * FROM records WHERE type = 'message' AND deleted = 0 ORDER BY updated DESC LIMIT :n") fun messages(n: Int): Flow<List<Row>>
     @Query("SELECT * FROM records WHERE id = :id") fun find(id: String): Row?
-    @Query("SELECT * FROM records WHERE dirty = 1 AND (type != 'message' OR :chats) ORDER BY updated LIMIT :n") fun waiting(n: Int, chats: Boolean): List<Row>
-    @Query("SELECT COUNT(*) FROM records WHERE dirty = 1 AND (type != 'message' OR :chats)") fun waitingCount(chats: Boolean): Flow<Int>
+    @Query("SELECT * FROM records WHERE dirty = 1 AND (type != 'message' OR :chats OR (deleted = 1 AND version > 0)) ORDER BY updated LIMIT :n") fun waiting(n: Int, chats: Boolean): List<Row>
+    @Query("SELECT COUNT(*) FROM records WHERE dirty = 1 AND (type != 'message' OR :chats OR (deleted = 1 AND version > 0))") fun waitingCount(chats: Boolean): Flow<Int>
     @Query("SELECT * FROM records ORDER BY updated") fun everything(): List<Row>
     @Query("SELECT COUNT(*) FROM records WHERE deleted = 0 AND type NOT IN ('prefs', 'message')") suspend fun count(): Int
     @Query("SELECT MIN(day) FROM records WHERE deleted = 0 AND type = 'meal'") suspend fun firstDay(): Int?
+    @Query("SELECT body FROM records WHERE type = 'meal' AND (deleted = 0 OR updated > :since) UNION ALL SELECT body FROM lost") fun photos(since: Long): List<String>
     @Upsert fun put(r: Row); @Upsert fun put(l: List<Row>)
     @Query("UPDATE records SET version = 0, dirty = 1") fun startOver()
     @Query("DELETE FROM records") fun clear()

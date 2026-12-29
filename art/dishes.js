@@ -149,8 +149,8 @@ DISHES.curry_red = bowl({
 });
 DISHES.curry_brown = bowl({
   surf: '.10*fbm(vec3(q*1.0,4.))', near: `float cd=min(length(p.xz-vec2(-1.2,.8))-1.2,length(p.xz-vec2(1.6,-.6))-1.2);d-=.14*smoothstep(.7,-.1,cd);`,
-  mat: oilF(1.0, .30) + `float w=fbm(p*2.4);M.c=mix(vec3(.105,.036,.010),vec3(.20,.080,.022),w);M.c=mix(M.c,vec3(.13,.030,.004),oil*.8);M.ro=mix(.22,.035,oil);M.f0=.045;M.ss=.04;`,
-  bump: oilF(1.0, .30) + `return mix(.085*fbm(p*3.6),.01,oil);`, seeds: .10,
+  mat: oilF(1.05, .40) + `float w=fbm(p*2.4);M.c=mix(vec3(.070,.029,.010),vec3(.150,.068,.022),w);M.c=mix(M.c,vec3(.115,.040,.007),oil*.8);M.ro=mix(.15,.035,oil);M.f0=.045;M.ss=.04;`,
+  bump: oilF(1.05, .40) + `return mix(.085*fbm(p*3.6),.01,oil);`, seeds: .10,
   items: obj('ell(q,vec3(1.15,.8,.72))-.03*ns(q*3.)', [-1.3, 2.62, .8], [.4, 0, 0], 'F(1)') + obj('ell(q,vec3(1.1,.75,.72))-.03*ns(q*3.)', [1.7, 2.62, -.7], [-.5, 0, 0], 'F(1)')
     + obj('ell(q,vec3(.45,.4,.42))', [.6, 2.64, 1.9], [0, 0, 0], 'ONION') + obj('ell(q,vec3(.42,.38,.42))', [-1.2, 2.64, -1.8], [0, 0, 0], 'ONION') + leaves([[.4, 2.86, .5, -.9, 1.15, .08], [.0, 2.82, -.9, .5, 1.05]]),
   mat2: `else{M.c=mix(vec3(.075,.018,.030),vec3(.16,.05,.03),fbm(p*2.));M.ro=.14;M.f0=.05;}`,
@@ -408,9 +408,9 @@ DISHES.appam = {
   lib: `float AR(float a){return 8.4+.16*sin(a*5.)+.14*sin(a*11.+1.)+.22*ns2(vec2(a*14.,3.));}
     float aH(vec2 q){float r=length(q);return .25+1.75*smoothstep(3.6,8.6,r)+1.15*exp(-pow(r/3.1,4.))+.06*sin(q.x*1.2)*sin(q.y)+.12*sin(atan(q.y,q.x)*6.)*smoothstep(6.,8.4,r);}`,
   scene: `float r=length(p.xz),a=atan(p.z,p.x);float d=max(abs(p.y-aH(p.xz))-.05-.35*exp(-pow(r/3.3,4.)),r-AR(a));float lace=smoothstep(6.4,8.2,r);if(lace>0.&&d<.3){vec3 v=vor(vec3(p.xz*2.4,2.));d=max(d,(.10+.13*lace)-v.x-.25*(1.-lace)-step(v.z,.45));}U(d*.8,F(0));`,
-  mat: `float r=length(p.xz);float v=vor(vec3(p.xz*2.4,2.)).x,v2=vor(vec3(p.xz*4.5,5.)).x,w=fbm(p*1.1);float br=smoothstep(4.6,8.5,r)*(.75+.6*(w-.5))+.14*smoothstep(3.4,5.,r)*smoothstep(.45,.15,v);
+  mat: `float r=length(p.xz);float v=vor(vec3(p.xz*2.4,2.)).x,v2=vor(vec3(p.xz*4.5,5.)).x,w=fbm(p*1.1);float br=smoothstep(4.6,8.5,r)*(.75+.6*(w-.5))+.14*smoothstep(3.4,5.,r)*smoothstep(.45,.15,v)+.10*smoothstep(.45,.7,fbm(p*.9+4.));
     vec3 c=mix(vec3(.87,.82,.70),vec3(.80,.54,.23),smoothstep(.12,.50,br));c=mix(c,vec3(.44,.165,.035),smoothstep(.52,.98,br));M.c=c;M.ro=mix(.42,.34,br);M.f0=.04;M.ss=.25*(1.-smoothstep(4.,7.,r))+.03;M.tl=.12*smoothstep(5.,7.,r);`,
-  bump: `float r=length(p.xz);return -.07*smoothstep(.34,.08,vor(vec3(p.xz*2.9,1.)).x)-.035*smoothstep(.36,.1,vor(vec3(p.xz*6.5,3.)).x)+.015*fbm(p*7.);`,
+  bump: `float r=length(p.xz);return -.12*smoothstep(.38,.08,vor(vec3(p.xz*2.3,1.)).x)-.035*smoothstep(.36,.1,vor(vec3(p.xz*6.5,3.)).x)+.015*fbm(p*7.);`,
 };
 DISHES.paniyaram = {
   target: [0, 1.2, 0], bound: [7.4, 5.4, 6.6], step: .68,
@@ -423,8 +423,8 @@ DISHES.paniyaram = {
 DISHES.kali = {
   target: [0, 1.6, 0], bound: [6, 5.4, 6], step: .75,
   lib: `float G(vec2 q){return 0.;}`,
-  scene: `float d=ell(p-vec3(0,1.75,0),vec3(4.6,3.0,4.5))+.22*(fbm(p*.65)-.5)+.03*fbm(p*3.);d=smax(d,-(ell(p-vec3(-.1,4.95,.35),vec3(1.7,1.05,1.6))),.5);U(d*.85,F(0));U(max(ell(p-vec3(-.1,4.95,.35),vec3(1.75,1.10,1.65)),p.y-4.28-.10*smoothstep(1.0,1.55,length(p.xz-vec2(-.1,.35)))-.05*sin(p.x*2.+1.)*sin(p.z*1.7)),F(1));`,
-  mat: `if(m<.5){float w=fbm(p*1.4);M.c=mix(vec3(.095,.036,.020),vec3(.155,.065,.036),w);M.c=mix(M.c,vec3(.30,.16,.10),step(.86,vor(p*4.).z)*.4);M.ro=.24;M.f0=.045;M.ss=.08;}else{M.c=mix(vec3(.50,.235,.016),vec3(.30,.10,.006),smoothstep(.7,1.6,length(p.xz-vec2(-.1,.35))));M.ro=.03;M.f0=.05;M.ss=.2;}`,
+  scene: `float d=ell(p-vec3(0,1.75,0),vec3(4.6,3.0,4.5))+.22*(fbm(p*.65)-.5)+.03*fbm(p*3.);d=smax(d,-(ell(p-vec3(-.1,4.95,.35),vec3(1.95,1.15,1.8))),.35);U(d*.85,F(0));U(max(ell(p-vec3(-.1,4.95,.35),vec3(2.1,1.25,1.95)),p.y-4.28-.10*smoothstep(1.0,1.55,length(p.xz-vec2(-.1,.35)))-.05*sin(p.x*2.+1.)*sin(p.z*1.7)),F(1));`,
+  mat: `if(m<.5){float w=fbm(p*1.4);M.c=mix(vec3(.095,.036,.020),vec3(.155,.065,.036),w);M.c=mix(M.c,vec3(.30,.16,.10),step(.86,vor(p*4.).z)*.4);M.ro=.24;M.f0=.045;M.ss=.08;}else{M.c=mix(vec3(.62,.33,.030),vec3(.34,.11,.006),smoothstep(.7,1.6,length(p.xz-vec2(-.1,.35))));M.ro=.03;M.f0=.05;M.ss=.2;}`,
   bump: `if(m<.5)return .05*fbm(p*2.4)+.02*ns(p*9.);return .004*ns(p*2.);`,
 };
 DISHES.bread = {
@@ -570,7 +570,7 @@ DISHES.sweet_square = { // cashew-milk squares with silver leaf and pistachio
   target: [0, 1.1, 0], bound: [7.2, 5, 6.2], step: .75,
   scene: [[-3.0, .95, -1.6, .20, 0, .1], [2.6, .95, -1.9, -.14, 0, .3], [2.9, .95, 2.5, .10, 0, .7], [-2.0, 1.55, 2.3, .55, .22, .9]].map(([x, y, z, a, t, id]) => obj('box(q,vec3(2.1,.92,2.1),.20)+.05*(fbm(q*1.6)-.5)', [x, y, z], [a, t, 0], 'F(0)', id)).join('')
     + [[-3.0, 1.98, -1.6, .8], [2.6, 1.98, -1.9, 2.], [2.9, 1.98, 2.5, .3], [-2.2, 2.56, 2.25, 1.5]].map(([x, y, z, a]) => obj('ell(q,vec3(.52,.13,.20))', [x, y, z], [a, 0, 0], 'F(1)') + obj('ell(q,vec3(.44,.12,.18))', [x + .5, y, z + .45], [a + 1, 0, 0], 'F(1)')).join(''),
-  mat: `if(m<.5){float w=fbm(p*1.6);M.c=mix(vec3(.84,.70,.47),vec3(.76,.58,.34),w);M.ro=.42;M.f0=.04;M.ss=.2;float sv=smoothstep(.55,.58,fbm(vec3(p.xz*.85+a*17.,a*9.))+.12*(ns(p*5.)-.5))*smoothstep(.8,.95,n.y);M.me=step(.5,sv);if(M.me>.5){M.c=vec3(.93,.93,.94);M.ro=.36;}}else{M.c=mix(vec3(.22,.33,.045),vec3(.44,.50,.13),fbm(p*5.));M.ro=.5;}`,
+  mat: `if(m<.5){float w=fbm(p*1.6);M.c=mix(vec3(.84,.70,.47),vec3(.76,.58,.34),w);M.ro=.42;M.f0=.04;M.ss=.2;float sv=smoothstep(.61,.63,fbm(vec3(p.xz*.6+a*17.,a*9.))+.04*(ns(p*4.)-.5))*smoothstep(.8,.95,n.y);M.me=step(.5,sv);if(M.me>.5){M.c=vec3(.93,.93,.94);M.ro=.36;}}else{M.c=mix(vec3(.22,.33,.045),vec3(.44,.50,.13),fbm(p*5.));M.ro=.5;}`,
   bump: `if(m<.5)return .035*fbm(p*4.)+.012*ns(p*14.);return .03*fbm(p*7.);`,
 };
 DISHES.halwa = { // rava kesari
@@ -653,7 +653,7 @@ DISHES.buttermilk = glassDrink({ level: 7.7, mat: `if(m<.5){float w=fbm(p*1.2);M
 DISHES.juice = glassDrink({ level: 7.7, mat: `if(m<.5){float w=fbm(p*1.8);M.c=mix(vec3(.90,.34,.010),vec3(.88,.44,.028),w);M.ro=.08;M.f0=.04;M.ss=.45;}else{vec3 q=p-vec3(2.75,8.75,.6);q.xz=rot(-.5)*q.xz;q.xy=rot(1.25)*q.xy;float r=length(q.xz),a=atan(q.z,q.x);float s=abs(fract(a/6.2831853*9.)-.5)*6.2831853/9.*r;float mem=max(smoothstep(.09,.03,.349*r-s),max(smoothstep(1.58,1.68,r),smoothstep(.26,.14,r)));M.c=mix(mix(vec3(.90,.36,.014),vec3(.94,.50,.05),fbm(vec3(r*2.,a*6.,1.))),vec3(.90,.74,.45),mem);M.c=mix(M.c,vec3(.84,.27,.010),smoothstep(1.84,1.90,r));M.ro=.16;M.ss=.2;}`,
   items: `{vec3 q=p-vec3(2.75,8.75,.6);q.xz=rot(-.5)*q.xz;q.xy=rot(1.25)*q.xy;U(cyl(q,1.98,.16,.06),F(1));}` + obj('box(q,vec3(.85,.85,.85),.22)', [-.9, 7.55, .5], [.5, .3, .2], 'F(2)') + obj('box(q,vec3(.8,.8,.8),.22)', [.6, 7.5, -1.2], [1.2, -.2, .3], 'F(2)') });
 DISHES.juice.mat = DISHES.juice.mat.replace('}else{', '}else if(m>1.5){M.c=vec3(.93,.66,.34);M.ro=.05;M.f0=.05;M.ss=.5;}else{');
-DISHES.water = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.040,.014,.008)', spp: 700, bga: .5, under: 'vec3(.12,.21,.09)' });
+DISHES.water = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.040,.014,.008)', spp: 700, bga: .30, under: 'vec3(.40,.52,.42)' });
 DISHES.soda = glassDrink({ clear: true, level: 7.6, liqabs: 'vec3(.75,1.9,3.4)', spp: 700, bga: .1, under: 'vec3(.20,.12,.06)', mat: `if(m<.5){M.c=vec3(.80,.86,.88);M.ro=.05;M.f0=.05;M.ss=.5;}else{vec3 v=vor(vec3(p.x*3.6,1.,p.z*3.6));M.c=mix(vec3(.70,.47,.27),vec3(.42,.21,.09),smoothstep(.2,.6,v.x));M.ro=.16;M.ss=.2;}`,
   items: obj('box(q,vec3(.95,.95,.95),.22)', [-.95, 7.5, .6], [.5, .3, .2], 'F(0)') + obj('box(q,vec3(.9,.9,.9),.22)', [.95, 7.45, -.6], [1.2, -.25, .3], 'F(0)') + obj('box(q,vec3(.75,.75,.75),.2)', [.9, 7.35, 1.35], [.2, .4, .1], 'F(0)')
     + `if(abs(p.y-7.68)<.4){vec3 v=vor(vec3(p.x*3.6,1.,p.z*3.6));float rr=length(p.xz);U(max(max(abs(p.y-7.70)-.07-.09*sqrt(max(0.,.36-v.x*v.x)),2.15+.75*ns2(p.xz*1.3)-rr),rr-2.92)*.7,F(1));}` });
@@ -663,7 +663,7 @@ DISHES.milk = {
   mat: `vec3 v=vor(p*vec3(3.4,2.,3.4));float r=length(p.xz);M.c=vec3(.90,.875,.81);M.ro=.09;M.f0=.045;M.ss=.35;`, bump: `float r=length(p.xz);vec3 v=vor(p*vec3(3.2,1.,3.2));return .035*sqrt(max(0.,.30-v.x*v.x))*smoothstep(2.1,2.8,r+.6*ns(p*.9));`,
 };
 DISHES.oil = { // small glass cruet with a cork
-  target: [0, 3.0, 0], bound: [4.4, 9.6, 4.4], step: .8, bounces: 16, spp: 700, liqabs: 'vec3(.030,.16,1.1)', glass: true, bga: .12, under: 'vec3(.80,.62,.25)',
+  target: [0, 3.0, 0], bound: [4.4, 9.6, 4.4], step: .8, bounces: 16, spp: 700, liqabs: 'vec3(.030,.16,1.1)', glass: true, bga: .04, under: 'vec3(1.5,1.05,.34)',
   lib: `float br(float y){return 3.15*(1.-smoothstep(3.2,6.0,y)*.70)-.35*smoothstep(1.,.2,y);}`,
   scene: `float r=length(p.xz);if(gGl){float d=max(abs(r-br(p.y))-.08,max(.12-p.y,p.y-7.9));d=min(d,max(r-br(.3),abs(p.y-.30)-.24));d=min(d,length(vec2(r-1.0,p.y-7.9))-.20);U(d*.8,GLASS);}
     if(gWat)U(max(max(r-br(p.y)+.12,.60-p.y),p.y-5.2)*.8,WATER);U(cyl(p-vec3(0,8.25,0),.80+.05*(p.y-8.2),.85,.10),F(0));`,

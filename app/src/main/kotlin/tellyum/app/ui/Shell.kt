@@ -41,7 +41,7 @@ val TABS = listOf(Page.Today, Page.Diary, Page.Kitchen, Page.You)
 
 /** What the screens share: the way between them, the short notice, and the meal that is being put together. */
 class Nav(val app: App, val main: Main, first: List<Page>, val scope: CoroutineScope) {
-    var stack by mutableStateOf(first); var forward by mutableStateOf(true); var tell by mutableStateOf(false); var draft by mutableStateOf<Draft?>(null); var note by mutableStateOf<Note?>(null); /** The day the diary shows. */ var day by mutableIntStateOf(today()); /** Food picked in the search for somebody else. */ var picked by mutableStateOf<MealItem?>(null); /** Items just logged, so that they can land on the leaf. */ var landed by mutableStateOf<Set<String>>(emptySet())
+    var stack by mutableStateOf(first); var forward by mutableStateOf(true); var tell by mutableStateOf(false); var draft by mutableStateOf<Draft?>(null); var note by mutableStateOf<Note?>(null); /** The day the diary shows. */ var day by mutableIntStateOf(today()); /** Food picked in the search for somebody else. */ var picked by mutableStateOf<MealItem?>(null); /** The item that the picked food shall replace. */ var swap by mutableStateOf<String?>(null); /** Items just logged, so that they can land on the leaf. */ var landed by mutableStateOf<Set<String>>(emptySet())
     val now get() = stack.last(); val store get() = app.store
     fun go(p: Page) { if (p == now) return; forward = true; tell = false; stack = stack + p }; fun tab(p: Page) { forward = TABS.indexOf(p) > TABS.indexOf(stack.first()); stack = listOf(p) }; fun replace(p: Page) { forward = true; stack = stack.dropLast(1) + p }
     fun back() { forward = false; if (stack.size > 1) stack = stack.dropLast(1) else if (now != Page.Today) stack = listOf(Page.Today) }
@@ -54,17 +54,20 @@ class Note(val text: String, val action: String?, val f: suspend () -> Unit)
 val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @Composable @ReadOnlyComposable get() = LocalNav.current
 
 @Composable fun Root(app: App, main: Main) { val prefs by app.store.prefs.collectAsState(); val started by app.started.collectAsState(); val broken by app.store.broken.collectAsState(); val locked by main.locked.collectAsState()
-    Look(prefs.theme, prefs.wallpaperColours) { val dark = ink.dark; SideEffect { androidx.core.view.WindowCompat.getInsetsController(main.window, main.window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
-        Box(Modifier.fillMaxSize().background(ink.ground)) { if (broken) Broken(app) else if (!started) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Tellyum", style = Type.title, color = ink.leaf) } else if (locked) Locked(main) else Inside(app, main) } } }
-
-@Composable private fun Inside(app: App, main: Main) {
-    val scope = rememberCoroutineScope(); val ser = remember { ListSerializer(Page.serializer()) }
+    // Both live above the lock, so that locking takes nothing away from the person.
+    val ser = remember { ListSerializer(Page.serializer()) }; val inside = rememberSaveableStateHolder()
     val n = rememberSaveable(saver = Saver<Nav, String>({ json.encodeToString(ser, it.stack) }, { Nav(app, main, runCatching { json.decodeFromString(ser, it) }.getOrDefault(listOf(Page.Today)).filter { p -> p != Page.Confirm && p != Page.Look }.ifEmpty { listOf(Page.Today) }, app.scope) })) { Nav(app, main, listOf(Page.Today), app.scope) }
+    Look(prefs.theme, prefs.wallpaperColours) { val dark = ink.dark; SideEffect { androidx.core.view.WindowCompat.getInsetsController(main.window, main.window.decorView).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark } }
+        Box(Modifier.fillMaxSize().background(ink.ground)) { if (broken) Broken(app) else if (!started) Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Tellyum", style = Type.title, color = ink.leaf) } else if (locked) Locked(main) else inside.SaveableStateProvider("inside") { Inside(app, main, n) } } } }
+
+@Composable private fun Inside(app: App, main: Main, n: Nav) {
     var welcome by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { welcome = withContext(Dispatchers.IO) { app.store.get("welcomed") == null && app.store.one(PROFILE) == null } }
     val wish by main.wish.collectAsState(); LaunchedEffect(wish, welcome) { if (wish != null && welcome == false) { main.wish.value = null; if (wish == "weight") n.go(Page.Weight) else if (wish == "water") n.go(Page.Water) else n.tell = true } }
     CompositionLocalProvider(LocalNav provides n) { when (welcome) { null -> {}; true -> Welcome { welcome = false }; false -> Shell() } } }
 
 @Composable private fun Shell() { val n = nav; val still = LocalStill.current; val keep = rememberSaveableStateHolder(); val ime = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // What belonged to a page goes when the page goes: an old form must never come back with old numbers.
+    var before by remember { mutableStateOf(n.stack) }; LaunchedEffect(n.stack) { val gone = before.toSet() - n.stack.toSet(); before = n.stack; gone.filter { it !in TABS }.forEach { p -> keep.removeState(p.toString()); if (p is Page.RecipeEdit && n.app.recipeDraft.key == p.toString()) n.app.recipeDraft.key = ""; if (p == Page.Look || p == Page.Barcode) withContext(Dispatchers.IO) { n.app.photos.dropShot() } } }
     BackHandler(n.tell || n.stack.size > 1 || n.now != Page.Today) { if (n.tell) n.tell = false else n.back() }
     Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         AnimatedContent(n.stack, Modifier.weight(1f).fillMaxWidth(), transitionSpec = { if (still) EnterTransition.None togetherWith ExitTransition.None else { val s = if (n.forward) 1 else -1; (slideInHorizontally(spring(0.9f, 500f)) { it / 7 * s } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(spring(0.9f, 500f)) { -it / 9 * s } + fadeOut(tween(110))) } }, contentKey = { it.size.toString() + it.last() }, label = "page") { st -> val p = st.last(); keep.SaveableStateProvider(p.toString()) { Box(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) { Show(p) } } }
@@ -89,7 +92,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
         Column(m.align(Alignment.BottomCenter).widthIn(max = 640.dp).fillMaxWidth().onSizeChanged { h = maxOf(1, it.height) }.graphicsLayer { translationY = y.value * h }.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(ink.ground).pointerInput(Unit) { detectTapGestures { } }.draggable(drag, Orientation.Vertical, onDragStopped = { end(it) }).imePadding().navigationBarsPadding()) { Box(Modifier.fillMaxWidth().height(26.dp), Alignment.Center) { Box(Modifier.size(44.dp, 5.dp).background(ink.line, CircleShape)) }; content() } } }
 
 /** Asks before something that cannot be undone. */
-@Composable fun Ask(open: Boolean, title: String, text: String, yes: String, close: () -> Unit, f: () -> Unit) = Sheet(open, close) { Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp, top = 6.dp), Arrangement.spacedBy(12.dp)) { Heading(title); Text(text); Spacer(Modifier.height(4.dp)); Main(yes, Modifier.fillMaxWidth(), danger = true) { close(); f() }; Soft(tr("Keep it", "வேண்டாம்"), Modifier.fillMaxWidth(), onClick = close) } }
+@Composable fun Ask(open: Boolean, title: String, text: String, yes: String, close: () -> Unit, f: () -> Unit) = Sheet(open, close) { Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp, top = 6.dp), Arrangement.spacedBy(12.dp)) { Heading(title); Text(text); Spacer(Modifier.height(4.dp)); Main(yes, Modifier.fillMaxWidth(), danger = true) { f(); close() }; Soft(tr("Keep it", "வேண்டாம்"), Modifier.fillMaxWidth(), onClick = close) } }
 
 /** A page with a name on top that scrolls away with its content. */
 @Composable fun Paper(title: String, back: Boolean = true, gap: Dp = 16.dp, actions: @Composable RowScope.() -> Unit = {}, foot: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) { val n = nav

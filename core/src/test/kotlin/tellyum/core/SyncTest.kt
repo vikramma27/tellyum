@@ -48,9 +48,23 @@ class SyncTest {
             repeat(2) { p.forEach { sync(it, c) } }; assertEquals("$seed", p[0].view(), p[1].view()); assertEquals("$seed", p[1].view(), p[2].view()); assertTrue(p.all { m -> m.all.values.none { it.dirty } }); for ((id, at) in last) assertEquals("$seed: the newest wins", at, p[0].all[id]!!.record.updated) }
     }
     @Test fun damagedOnlineCopyNeverReplacesAGoodOne() { val c = FakeCloud(); val a = Mem("A"); a.save("1", w(1)); sync(a, c); val s = c.docs["1"]!!; c.docs["1"] = Sealed("1", 2, s.key, s.data, "99"); val o = sync(a, c); assertEquals(listOf("1"), o.damaged); assertEquals(w(1), a.view()["1"]); a.clock = 5000; a.save("1", w(7)); sync(a, c); val b = Mem("B"); sync(b, c); assertEquals(w(7), b.view()["1"]) }
+    /** A phone with old keys must neither lose nor overwrite what it cannot read. */
+    @Test fun newWordsElsewhereStopAnOldPhone() {
+        val c = FakeCloud(); val a = Mem("A"); val b = Mem("B"); a.save("1", w(1)); sync(a, c); sync(b, c); val newer = ring.rotated()
+        a.clock = 2000; a.save("1", w(10)); sync(a, c, newer); val mark = b.mark; b.clock = 3000; b.save("2", w(5)); assertThrows(UnknownKey::class.java) { sync(b, c) }; assertEquals("it comes back for them later", mark, b.mark)
+        b.save("1", w(1)); assertThrows(UnknownKey::class.java) { sync(b, c) }; assertEquals("A's copy is still there", w(10), Seal.open(newer, "u", "1", 2, c.docs["1"]!!.key, c.docs["1"]!!.data).body)
+        b.all["1"] = Local(b.all["1"]!!.record.copy(updated = 1500), 1, true); sync(b, c, newer); sync(a, c, newer); assertEquals(w(10), b.view()["1"]); assertEquals(a.view(), b.view()); assertEquals(w(5), a.view()["2"])
+    }
     @Test fun aClockAheadDoesNotWinForEver() { val c = FakeCloud(); val a = Mem("A"); a.clock = far() * 5; a.save("1", w(1)); sync(a, c); val b = Mem("B"); sync(b, c); assertEquals(far(), b.all["1"]!!.record.updated) }
     @Test fun changedWhileSending() { val a = Mem("A"); a.save("1", w(1)); val c = object : Remote by FakeCloud() { val real = FakeCloud(); var first = true; override fun since(mark: String?, limit: Int) = real.since(mark, limit); override fun get(id: String) = real.get(id); override fun put(id: String, expected: Long, key: String, data: ByteArray): Boolean { val r = real.put(id, expected, key, data); if (first) { first = false; a.clock = 2000; a.save("1", w(2)) }; return r } }; sync(a, c); val b = Mem("B"); sync(b, c.real); assertEquals(w(2), b.view()["1"]) }
 
+    /** Every kind of record can be written and read; the brief's whole diary depends on it. */
+    @Test fun everyKindOfRecordCanBeKept() {
+        val i = MealItem(foodId = "idli", name = "Idli", amount = 3.0, unit = "piece", grams = 120.0, per100 = List(8) { 1.0 }, source = "x", conf = "measured"); val f = Food("own:1", "Bar", n = List(8) { 1.0 }, units = emptyList(), def = Portion("g", 100.0), src = "you", conf = "you")
+        val l = listOf(Meal(1, 2, MealType.LUNCH, listOf(i)), w(3), Weight(1, 2, 60.0), Activity(1, 2, "walk", 30), Profile("M"), Target(1, 1900, 60, 260, 60, 28, 2200), OwnFood(f), Recipe("R", 2.0, listOf(i)), Plan(1, MealType.DINNER, listOf(i)), Grocery("Rice"), Memory(MemoryKind.LIKE, "like:idli", "idli", state = MemoryState.CONFIRMED), Message("main", 1, true, "hi"), Prefs(reminders = listOf(Reminder("lunch", 795))))
+        assertEquals("a new kind belongs into this list", 13, l.map { it.javaClass }.distinct().size)
+        for (b in l) { val r = Record("x", b, 1, 2, "A"); assertEquals(r, json.decodeFromString(Record.serializer(), json.encodeToString(Record.serializer(), r))); val (k, c) = Seal.record(ring, "u", r, 1); assertEquals(r, Seal.open(ring, "u", "x", 1, k, c)) }
+    }
     @Test fun backupFile() {
         val l = (1..1203).map { Record("$it", w(it), 1, 1, "A") }; val o = ByteArrayOutputStream(); Backup.write(o, "correct horse", l, listOf("p.jpg" to { ByteArray(5) { 7 } }), 5, 1000); val f = o.toByteArray(); var got = 0
         assertEquals(l, Backup.read(ByteArrayInputStream(f), "correct horse") { n, b -> assertEquals("p.jpg", n); got = b.size }.records); assertEquals(5, got)
@@ -63,8 +77,8 @@ class SyncTest {
     private fun verify(c: Cloud, s: Session, ac: Accounts) { ac.sendVerification(s); val l = c.call("GET", c.auth.substringBefore("/identitytoolkit") + "/emulator/v1/projects/${c.project}/oobCodes").toString(); val link = Regex("http[^\"]*mode=verifyEmail[^\"]*").findAll(l).last().value.replace("0.0.0.0", "127.0.0.1"); java.net.URI(link).toURL().readText(); assertTrue(ac.checkVerified(s)); ac.renew(s) }
     @Test fun aLostPhoneComesBack() {
         val c = cloud(); val ac = Accounts(c); val mail = "t${System.nanoTime()}@example.com"; val s = ac.signUp(mail, "first-password"); val early = Firestore(c, ac, s)
-        assertEquals("nothing before the mail is confirmed", 403, assertThrows(Refused::class.java) { early.putRing(ByteArray(9), true) }.status); verify(c, s, ac)
-        val fs = Firestore(c, ac, s); val p = Phrase.make(); assertTrue(fs.putRing(Seal.wrap(ring, p, s.uid), true)); assertFalse("a second phone must not replace the keys", fs.putRing(ByteArray(3), true))
+        assertEquals("nothing before the mail is confirmed", 403, assertThrows(Refused::class.java) { early.putRing(ByteArray(9), null) }.status); verify(c, s, ac)
+        val fs = Firestore(c, ac, s); val p = Phrase.make(); assertTrue(fs.putRing(Seal.wrap(ring, p, s.uid), null)); assertFalse("a second phone must not replace the keys", fs.putRing(ByteArray(3), null)); val at = fs.ringAt()!!; assertTrue(fs.putRing(at.first, at.second)); assertFalse("an old look at the keys must not replace newer ones", fs.putRing(ByteArray(3), at.second))
         val a = Mem("A"); repeat(330) { a.save("w$it", w(it)) }; a.save("m", Memory(MemoryKind.LIKE, "like:idli", "idli", state = MemoryState.CONFIRMED)); a.save("gone", w(1), true); fs.hello("A", "sealed"); val o = Sync(a, fs, s.uid, ring).run(); assertEquals(332, o.sent)
         // The phone is gone. A new one knows the mail address, the password and the twelve words.
         val ac2 = Accounts(c); val s2 = ac2.signIn(mail, "first-password"); assertTrue(s2.verified); val f2 = Firestore(c, ac2, s2); assertNull(Seal.unwrap(f2.ring()!!, Phrase.make().joinToString(" "), s2.uid)); val r2 = Seal.unwrap(f2.ring()!!, p.joinToString(" "), s2.uid)!!

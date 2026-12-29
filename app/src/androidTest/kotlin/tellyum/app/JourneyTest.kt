@@ -17,7 +17,7 @@ import java.io.File
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class JourneyTest {
     @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
-    private fun fresh(welcomed: Boolean = true) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", if (welcomed) "1" else null) } }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = false; app.companion.card.value = null }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
+    private fun fresh(welcomed: Boolean = true) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", if (welcomed) "1" else null) } }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = false; app.companion.cards.value = emptyList() }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun shot(n: String) { r.waitForIdle(); Thread.sleep(500); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     private fun wait(t: String, part: Boolean = false, ms: Long = 15_000) { r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
@@ -41,6 +41,15 @@ class JourneyTest {
     @Test fun g_backupFile() = runBlocking { fresh(); seed(); val all = app.store.everything(true); val o = java.io.ByteArrayOutputStream(); Backup.write(o, "correct horse", all, emptyList(), 1, 1000); app.store.clear(); assertEquals(0, meals().size); val x = Backup.read(o.toByteArray().inputStream(), "correct horse"); app.store.bring(x.records); assertEquals(all.map { it.id }.toSet(), app.store.everything(true).map { it.id }.toSet()) }
 
     @Test fun h_questions() { fresh(); seed(); tell("how much protein did I have today"); wait("Protein so far", true); shot("60-question"); r.onNode(hasSetTextAction()).performTextInput("I walked 30 minutes"); icon("Send"); touch("Yes"); r.waitUntil(8000) { runBlocking { app.store.list(today(), today(), "activity").any { (it.body as Activity).minutes == 30 } } } }
+
+    @Test fun i_severalThingsInOneSentence() { fresh(); tell("2 idlis and a glass of water"); r.waitUntil(15_000) { app.companion.cards.value.size == 2 }; shot("61-two-cards"); r.onNode(hasSetTextAction()).performTextInput("yes"); icon("Send"); r.waitUntil(10_000) { meals().size == 1 && runBlocking { app.store.list(today(), today(), "water") }.size == 1 } }
+
+    /** Whoever says "I have a backup" must get the old profile back, not the empty one of this phone. */
+    @Test fun j_aReturningPersonKeepsTheirProfile() { fresh(); seed(); val all = runBlocking { app.store.everything(true) }; close(); fresh(false); touch("I have a backup file"); wait("Make a backup file", ms = 20_000); assertTrue("nothing new is written that could win", runBlocking { app.store.everything(true) }.isEmpty()); runBlocking { app.store.bring(all) }; r.waitUntil(8000) { app.store.profile.value.name == "Meena" } }
+
+    @Test fun k_aDamagedDiaryIsNeverDeleted() = runBlocking { val f = app.getDatabasePath("damaged.db"); f.parentFile!!.mkdirs(); val junk = ByteArray(8192) { (it * 31 % 251).toByte() }; f.writeBytes(junk); val s = tellyum.app.data.Store(app, app.scope, "damaged.db"); assertFalse(s.open()); assertTrue(s.broken.value); assertArrayEquals(junk, f.readBytes()); s.setAside(); assertFalse(f.exists()); assertTrue(f.parentFile!!.listFiles()!!.any { it.name.endsWith("damaged.db") && it.name.startsWith("old-") }) }
+
+    @Test fun l_correctionsAreLearnt() { fresh(); tell("2 dosa"); touch("Change"); touch("This is something else"); r.onNode(hasSetTextAction()).performTextInput("ragi dosa"); wait("Ragi dosa", true); r.onAllNodesWithText("Ragi dosa", substring = true).filterToOne(hasSetTextAction().not()).performClick(); wait("Is this right?"); shot("62-corrected"); touch("Log it"); r.waitUntil(8000) { meals().size == 1 }; assertEquals("ragi_dosa", meals()[0].items.single().foodId); r.waitUntil(8000) { app.store.memories.value.any { it.second.kind == MemoryKind.CORRECTION } } }
 
     private fun seed() = runBlocking { val f = app.foods.value; val p = Parser(f); val t = today(); fun item(id: String, n: Double, u: String) = p.make(f[id]!!, n, u, 1.0)!!.item();
         val at = System.currentTimeMillis(); app.store.put(Profile("Meena", 1992, 160.0, targetKg = 60.0, sex = Sex.FEMALE), PROFILE); app.store.put(Target(t - 40, 1900, 60, 260, 60, 28, 2200), "target:0")

@@ -20,7 +20,7 @@ object Words {
         fun p(m: MealType, s: String) = s.split(' ').forEach { put(it, m) }
         p(MealType.BREAKFAST, "breakfast காலை காலையில் காலைல kaalai kaalaila kalaila kaalayil tiffin டிபன் morning"); p(MealType.LUNCH, "lunch மதியம் மதியத்துக்கு madhiyam mathiyam madhyanam afternoon noon"); p(MealType.DINNER, "dinner supper இரவு ராத்திரி iravu raathiri rathiri night tonight nightu"); p(MealType.EVENING_SNACK, "evening சாயங்காலம் மாலை saayangalam sayangalam maalai")
     }
-    val YESTERDAY = setOf("yesterday", "nethu", "nethiku", "netru", "நேற்று", "நேத்து", "yesterdays"); val TODAY = setOf("today", "innaiku", "inniku", "indru", "இன்று", "இன்னைக்கு", "இன்னிக்கு", "todays")
+    val BEFORE_YESTERDAY = setOf("முந்தாநாள்", "முந்தாநேத்து", "mundhanaal", "munthanal", "mundhaneththu"); val YESTERDAY = setOf("yesterday", "nethu", "nethiku", "netru", "நேற்று", "நேத்து", "yesterdays"); val TODAY = setOf("today", "innaiku", "inniku", "indru", "இன்று", "இன்னைக்கு", "இன்னிக்கு", "todays")
     val WATER = setOf("water", "thanni", "thani", "thaneer", "thanneer", "தண்ணி", "தண்ணீர்", "தண்ணீ")
     val YES = setOf("yes", "yeah", "yep", "ok", "okay", "sure", "correct", "right", "aama", "aamaa", "ama", "seri", "sari", "ஆமா", "ஆம்", "ஆமாம்", "சரி", "log it", "yes please", "save", "save it", "podu", "ok log it", "yes log it"); val NO = setOf("no", "nope", "cancel", "wrong", "illa", "illai", "vendam", "venam", "இல்லை", "இல்ல", "வேண்டாம்", "வேணாம்", "dont", "don t", "no thanks")
     val NOT = setOf("not", "didn", "didnt", "never", "skipped", "skip", "saapidala", "sapdala", "sapidala", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை", "missed")

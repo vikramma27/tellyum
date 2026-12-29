@@ -8,19 +8,19 @@ import tellyum.core.*
 import tellyum.core.Target
 
 /** Everything a person owns. The phone's own database is the only place the app works with; the online copy follows later. */
-class Store(private val c: Context, private val scope: CoroutineScope, private val clock: () -> Long = System::currentTimeMillis) : Shelf {
+class Store(private val c: Context, private val scope: CoroutineScope, private val name: String = "tellyum.db", private val clock: () -> Long = System::currentTimeMillis) : Shelf {
     /** Set when the database cannot be opened. The old file stays untouched. */
     val broken = MutableStateFlow(false)
-    private val db: Db by lazy { Room.databaseBuilder(c, Db::class.java, "tellyum.db").build() }
+    private val db: Db by lazy { Room.databaseBuilder(c, Db::class.java, name).openHelperFactory(Careful { broken.value = true }).build() }
     val dao: Records get() = db.records()
     val device: String by lazy { get("device") ?: newId().also { set("device", it) } }
 
     fun get(k: String) = dao.get(k);
         fun set(k: String, v: String?) = if (v == null) dao.unset(k) else dao.set(Kv(k, v));
         fun watch(k: String) = dao.watch(k)
-    suspend fun open(): Boolean = withContext(Dispatchers.IO) { runCatching { dao.get("device"); dao.count(); dao.forget(clock() - 30L * 86_400_000) }.onFailure { broken.value = true }.isSuccess }
+    suspend fun open(): Boolean = withContext(Dispatchers.IO) { runCatching { device; dao.count(); dao.forget(clock() - 30L * 86_400_000) }.onFailure { broken.value = true }.isSuccess && !broken.value }
     /** Puts the unreadable file aside and begins with an empty one; a backup or the online copy can then be brought in. */
-    fun setAside() { runCatching { db.close() }; val t = clock(); listOf("", "-wal", "-shm").forEach { s -> val f = c.getDatabasePath("tellyum.db$s"); if (f.exists()) f.renameTo(c.getDatabasePath("tellyum-old-$t.db$s")) } }
+    fun setAside() { runCatching { db.close() }; val t = clock(); listOf("", "-wal", "-shm").forEach { s -> val f = c.getDatabasePath("$name$s"); if (f.exists()) f.renameTo(c.getDatabasePath("old-$t-$name$s")) } }
 
     // ---------- writing: the record and its place in the queue are one step
     private fun type(b: Body) = when (b) { is Meal -> "meal"; is Water -> "water"; is Weight -> "weight"; is Activity -> "activity"; is Profile -> "profile"; is Target -> "target"; is OwnFood -> "food"; is Recipe -> "recipe"; is Plan -> "plan"; is Grocery -> "grocery"; is Memory -> "memory"; is Message -> "message"; is Prefs -> "prefs" }
@@ -31,8 +31,8 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun put(body: Body, id: String = newId()): String = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { body } }; changes.tryEmit(Unit); id }
     suspend fun putAll(l: List<Pair<String, Body>>) = withContext(Dispatchers.IO) { db.runInTransaction { l.forEach { (id, b) -> write(id) { b } } }; changes.tryEmit(Unit); Unit }
     private fun write(id: String, deleted: Boolean = false, f: (Body?) -> Body?) { val o = dao.find(id); val old = o?.let(::record); val b = f(old?.body) ?: return; val t = maxOf(clock(), (old?.updated ?: 0) + 1); dao.put(row(Record(id, b, old?.created ?: t, t, device, deleted), o?.version ?: 0, true)) }
-    suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { it } }; changes.tryEmit(Unit); Unit }
-    /** Undo of [delete]. */
+    suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { b -> if (b is Message) b.copy(text = "", photo = null, recordIds = emptyList()) else b } }; changes.tryEmit(Unit); Unit }
+    /** Undo of [delete]. Not for conversations: their words are really gone. */
     suspend fun revive(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { it } }; changes.tryEmit(Unit); Unit }
     suspend fun one(id: String, any: Boolean = false): Record? = withContext(Dispatchers.IO) { dao.find(id)?.let(::record)?.takeIf { any || !it.deleted } }
 
@@ -42,10 +42,12 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun list(from: Int, to: Int, vararg types: String): List<Record> = withContext(Dispatchers.IO) { dao.between(types.toList(), from, to).mapNotNull(::record) }
     fun messages(n: Int = 200) = dao.messages(n).map { l -> l.mapNotNull(::record).mapNotNull { r -> (r.body as? Message)?.let { r.id to it } }.sortedBy { it.second.time } }.flowOn(Dispatchers.Default)
 
-    private fun <T> keep(f: Flow<T>, first: T) = f.catch { broken.value = true }.stateIn(scope, SharingStarted.Eagerly, first)
-    /** False until the first look into the database is over. */ val ready = MutableStateFlow(false)
+    private val loading = java.util.Collections.synchronizedList(ArrayList<CompletableDeferred<Unit>>())
+    private fun <T> keep(f: Flow<T>, first: T): StateFlow<T> { val d = CompletableDeferred<Unit>(); loading += d; val s = MutableStateFlow(first); scope.launch { f.catch { broken.value = true; d.complete(Unit) }.collect { s.value = it; d.complete(Unit) } }; return s }
+    /** Returns once everything below holds what is really in the database, so that no page can mistake "not read yet" for "empty". */
+    suspend fun warm() { listOf(profile, prefs, targets, ownFoods, recipes, memories, weights, grocery); loading.toList().awaitAll() }
     val profile by lazy { keep(all<Profile>("profile").map { it.firstOrNull()?.second ?: Profile() }, Profile()) }
-    val prefs by lazy { keep(all<Prefs>("prefs").map { it.firstOrNull()?.second ?: Prefs() }, Prefs()) }
+    val prefs by lazy { keep(combine(all<Prefs>("prefs"), watch("lang")) { l, g -> l.firstOrNull()?.second ?: Prefs(tamil = g == "ta") }, Prefs()) }
     val targets by lazy { keep(all<Target>("target").map { l -> l.map { it.second }.sortedBy { it.day } }, emptyList()) }
     val ownFoods by lazy { keep(all<OwnFood>("food"), emptyList()) }
     val recipes by lazy { keep(all<Recipe>("recipe"), emptyList()) }
@@ -67,5 +69,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun everything(withChats: Boolean) = withContext(Dispatchers.IO) { dao.everything().mapNotNull(::record).filter { withChats || it.body !is Message } }
     /** Brings in the records of a backup; whatever is newer here stays. */
     suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
+    /** Photos that still belong to something: to a meal, to one removed less than a day ago, or to the loser of a conflict. */
+    fun photoInUse(): (String) -> Boolean { val t = clock() - 86_400_000; val l = dao.photos(t); return { n -> l.any { n in it } } }
     suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null) } }
 }

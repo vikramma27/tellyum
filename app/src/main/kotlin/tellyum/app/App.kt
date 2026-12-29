@@ -21,10 +21,11 @@ class App : Application() {
     suspend fun start() {
         if (!store.open()) return
         val list = withContext(Dispatchers.IO) { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.use { it.readBytes().decodeToString() }) }; foods.value = list
-        val p = withContext(Dispatchers.IO) { store.one(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: (resources.configuration.locales[0].language == "ta")
+        val p = withContext(Dispatchers.IO) { store.one(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: withContext(Dispatchers.IO) { (store.get("lang") ?: resources.configuration.locales[0].language.also { store.set("lang", it) }) == "ta" }; store.warm()
         scope.launch { combine(store.ownFoods, store.recipes) { o, r -> o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) } }.collect { foods.value = withContext(Dispatchers.Default) { list.with(it) } } }
         scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders) } }
         models.start(); online.start(); online.follow(); started.value = true
+        scope.launch(Dispatchers.IO) { val used = store.photoInUse(); photos.tidy(used) }
     }
     /** A recipe can be found and logged like any food. */
     private fun asFood(id: String, r: Recipe): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); return Food("recipe:$id", r.name, look = r.look, n = Kitchen.per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }

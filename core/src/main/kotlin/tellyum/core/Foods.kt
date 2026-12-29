@@ -8,7 +8,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.*
 
-val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
+val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false; /* No property may ever have this name. */ classDiscriminator = "#" }
 
 /** ["piece", 39]: a name and a number. */
 @Serializable(PortionSerializer::class) data class Portion(val name: String, val value: Double)

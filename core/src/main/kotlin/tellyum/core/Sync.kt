@@ -23,7 +23,11 @@ interface Remote {
     fun get(id: String): Sealed?
 }
 
-class Sync(private val shelf: Shelf, private val remote: Remote, private val uid: String, private val ring: Ring, private val now: () -> Long = System::currentTimeMillis) {
+/** Something online was sealed with a key this phone does not have: another phone made new words. Nothing may be overwritten until they are typed here. */
+class UnknownKey : Exception()
+
+/** [newest]: this phone surely has the newest key ring, so a record it cannot open is damaged for everybody. */
+class Sync(private val shelf: Shelf, private val remote: Remote, private val uid: String, private val ring: Ring, private val now: () -> Long = System::currentTimeMillis, private val newest: Boolean = false) {
     class Outcome(var sent: Int = 0, var got: Int = 0, var conflicts: Int = 0, val damaged: MutableList<String> = ArrayList())
 
     fun run(progress: (Outcome) -> Unit = {}): Outcome {
@@ -42,7 +46,7 @@ class Sync(private val shelf: Shelf, private val remote: Remote, private val uid
 
     private fun merge(s: Sealed, o: Outcome) {
         val mine = shelf.find(s.id); if (mine != null && s.version <= mine.version) return
-        val got = try { Seal.open(ring, uid, s.id, s.version, s.key, s.data) } catch (e: Broken) { o.damaged += s.id; return }
+        val got = try { Seal.open(ring, uid, s.id, s.version, s.key, s.data) } catch (e: Broken) { if (!newest && ring[s.key] == null) throw UnknownKey(); o.damaged += s.id; return }
         // A phone whose clock runs ahead must not win for ever.
         val r = if (got.updated > now() + AHEAD) got.copy(updated = now()) else got
         if (mine == null || !mine.dirty) { shelf.take(r, s.version); o.got++; return }

@@ -24,18 +24,22 @@ data class Found(val food: Food, val amount: Double, val unit: String, val grams
 }
 
 /** Understands ordinary sentences about food without any model, in well under a millisecond. */
-class Parser(private val foods: Foods, /** A person's usual amount of a food, once approved. */ private val usual: (String) -> Portion? = { null }, private val glassMl: Int = 250) {
+class Parser(private val foods: Foods, /** A person's usual amount of a food, once approved. */ private val usual: (String) -> Portion? = { null }, private val glassMl: Int = 250, /** A bare number for the weight means pounds. */ private val pounds: Boolean = false) {
     private sealed interface T; private class Num(val v: Double) : T; private class Uni(val u: String) : T; private class Fo(val f: Food, val sure: Double) : T; private data object Sep : T; private class Wo(val w: String) : T; private data object Aqua : T
+
+    private fun ago(w: List<String>) = when { w.any { it in Words.BEFORE_YESTERDAY } || w.windowed(3).any { it == listOf("day", "before", "yesterday") } -> 2; w.any { it in Words.YESTERDAY } -> 1; else -> 0 }
+    /** How many days ago the sentence speaks of, whatever else is in it. */
+    fun daysAgo(text: String) = ago(Words.split(text.take(600)))
 
     fun read(text: String): List<Act> {
         val clean = Foods.norm(text); if (clean in Words.YES) return listOf(Act.Yes); if (clean in Words.NO) return listOf(Act.No)
         val w = Words.split(text.take(600)); if (w.isEmpty()) return listOf(Act.Open(text)); val set = w.toSet()
-        val ago = if (w.any { it in Words.YESTERDAY }) 1 else 0; val meal = mealOf(w); val asks = "?" in set || w[0] in Words.ASK || w.any { it in ASKING }
+        val ago = ago(w); val meal = mealOf(w); val asks = "?" in set || w[0] in Words.ASK || w.any { it in ASKING }
         val nutrient = w.firstNotNullOfOrNull { Words.PROTEINISH[it] }
 
         if (!asks && w.any { it in Words.REPEAT } && (ago == 1 || meal != null || "last" in set)) return listOf(Act.Again(meal, if (ago == 0 && set.none { it in Words.TODAY }) 1 else ago))
         likes(w)?.let { return listOf(it) }
-        if (!asks && w.any { it in Words.WEIGH }) { val i = w.indexOfFirst { Words.number(it)?.let { n -> n in 20.0..700.0 } == true }; if (i >= 0) { val n = Words.number(w[i])!!; val lb = w.getOrNull(i + 1) in setOf("lb", "lbs", "pound", "pounds"); val kg = if (lb) n * 0.45359237 else n; if (kg in 20.0..350.0) return listOf(Act.Weigh(kg)) } }
+        if (!asks && w.any { it in Words.WEIGH }) { val i = w.indexOfFirst { Words.number(it)?.let { n -> n in 20.0..700.0 } == true }; if (i >= 0) { val n = Words.number(w[i])!!; val u = w.getOrNull(i + 1); val lb = u in setOf("lb", "lbs", "pound", "pounds") || pounds && u !in setOf("kg", "kgs", "kilo", "kilos", "kilogram", "kilograms", "கிலோ"); val kg = if (lb) n * 0.45359237 else n; if (kg in 20.0..350.0) return listOf(Act.Weigh(kg)) } }
 
         val t = tokens(w); val found = t.filterIsInstance<Fo>().filter { !(it.f.id == "sugar" && nutrient == Nutrient.SUGAR) && !(it.f.id == "salt" && nutrient == Nutrient.SODIUM) }
         if (asks) {
@@ -53,7 +57,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         move(w, ago)?.let { out += it }
         val items = found(if (out.isEmpty()) t else t.filterNot { it is Num && t.getOrNull(t.indexOf(it) + 1).let { n -> n is Wo && (n.w in Words.MINUTES || n.w in Words.HOURS || n.w in Words.KM) } })
         water(t)?.let { out += Act.Drink(it, ago) }
-        if (items.isNotEmpty()) out += Act.Eat(items, meal, ago, t.filterIsInstance<Wo>().map { it.w }.filter { it !in Words.STOP && it !in Words.MOVES && it !in Words.MINUTES && it !in Words.HOURS && it !in Words.KM && it !in Words.TODAY && it !in Words.YESTERDAY && it !in Words.MEALS && it !in Words.WITHOUT && it !in Words.JOIN && it.length > 1 })
+        if (items.isNotEmpty()) out += Act.Eat(items, meal, ago, t.filterIsInstance<Wo>().map { it.w }.filter { it !in Words.STOP && it !in Words.MOVES && it !in Words.MINUTES && it !in Words.HOURS && it !in Words.KM && it !in Words.TODAY && it !in Words.YESTERDAY && it !in Words.BEFORE_YESTERDAY && !(ago == 2 && it == "day") && it !in Words.MEALS && it !in Words.WITHOUT && it !in Words.JOIN && it.length > 1 })
         if (out.isEmpty() && (("log" in set || "add" in set) && meal != null)) return listOf(Act.OpenMeal(meal))
         return out.ifEmpty { listOf(Act.Open(text)) }
     }
@@ -118,7 +122,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
 
     fun make(f: Food, n: Double?, unit: String?, sure: Double): Found? {
         val habit = usual(f.id)
-        if (n == null && unit == null) { val p = habit ?: f.def; return Found(f, p.value, p.name, Nutrition.grams(f, p.value, p.name) ?: return null, true, sure) }
+        if (n == null && unit == null) { for (p in listOfNotNull(habit, f.def)) Nutrition.grams(f, p.value, p.name)?.let { return Found(f, p.value, p.name, it, true, sure) }; return Found(f, 100.0, "g", 100.0, true, sure) }
         val u = unit ?: when { f.def.name != "g" && f.def.name != "ml" -> f.def.name; f.units.isNotEmpty() -> f.units[0].name; else -> "g" }
         // "200 rice" means grams, not two hundred cups.
         val real = if (unit == null && n != null && n >= 30) "g" else u

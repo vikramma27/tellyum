@@ -87,9 +87,11 @@ class Firestore(private val cloud: Cloud, private val accounts: Accounts, privat
     }
     override fun get(id: String): Sealed? = try { sealed(call("GET", "/$home/r/$id").jsonObject) } catch (e: Refused) { if (e.status == 404) null else throw e }
 
-    fun ring(): ByteArray? = try { f(call("GET", "/$home/k/ring").jsonObject, "w", "bytesValue")?.let { Base64.getDecoder().decode(it) } } catch (e: Refused) { if (e.status == 404) null else throw e }
-    /** [first]: only if there is none yet, so that two new phones cannot overwrite each other's keys. */
-    fun putRing(w: ByteArray, first: Boolean): Boolean = try { call("POST", ":commit", write("$home/k/ring", buildJsonObject { put("w", bytes(w)) }, if (first) buildJsonObject { put("exists", false) } else null).toString()); true } catch (e: Refused) { if (first && (e.status == 409 || e.code in setOf("ALREADY_EXISTS", "FAILED_PRECONDITION"))) false else throw e }
+    fun ring(): ByteArray? = ringAt()?.first
+    /** The wrapped keys and the moment they were written. */
+    fun ringAt(): Pair<ByteArray, String>? = try { val o = call("GET", "/$home/k/ring").jsonObject; f(o, "w", "bytesValue")?.let { Base64.getDecoder().decode(it) to o["updateTime"]!!.jsonPrimitive.content } } catch (e: Refused) { if (e.status == 404) null else throw e }
+    /** [at] null: only if there is none yet. Otherwise only if nobody has written since then. So phones cannot overwrite each other's keys. */
+    fun putRing(w: ByteArray, at: String?): Boolean = try { call("POST", ":commit", write("$home/k/ring", buildJsonObject { put("w", bytes(w)) }, buildJsonObject { if (at == null) put("exists", false) else put("updateTime", at) }).toString()); true } catch (e: Refused) { if (e.status == 409 || e.code in setOf("ALREADY_EXISTS", "FAILED_PRECONDITION", "ABORTED")) false else throw e }
 
     fun hello(id: String, name: String) { call("POST", ":commit", write("$home/d/$id", buildJsonObject { put("n", str(name)); put("x", buildJsonObject { put("booleanValue", false) }) }, null).toString()) }
     fun devices(): List<Device> = (call("GET", "/$home/d?pageSize=50").jsonObject["documents"]?.jsonArray ?: JsonArray(emptyList())).map { it.jsonObject }.map { Device(it["name"]!!.jsonPrimitive.content.substringAfterLast('/'), f(it, "n", "stringValue").orEmpty(), f(it, "t", "timestampValue")?.let { t -> java.time.Instant.parse(t).toEpochMilli() } ?: 0, f(it, "x", "booleanValue") == "true") }

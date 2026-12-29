@@ -18,5 +18,7 @@ class Photos(private val c: Context) {
     fun file(name: String) = File(dir, File(name).name)
     suspend fun load(name: String): Bitmap? = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(file(name).path) }.getOrNull() }
     fun all(): List<File> = dir.listFiles()?.toList().orEmpty();
-        fun drop(name: String) { file(name).delete() }; fun clear() { all().forEach { it.delete() } }
+        /** The camera's own file still knows the place, so it goes as soon as nobody needs it. */ fun dropShot() { File(c.cacheDir, "camera").deleteRecursively() }
+    /** Removes pictures whose meal is gone for good. */ fun tidy(used: (String) -> Boolean) { val t = System.currentTimeMillis(); all().filter { t - it.lastModified() > 86_400_000 && !used(it.name) }.forEach { it.delete() }; File(c.cacheDir, "camera").listFiles()?.filter { t - it.lastModified() > 3_600_000 }?.forEach { it.delete() } }
+    fun clear() { all().forEach { it.delete() }; dropShot() }
 }

@@ -21,6 +21,7 @@ class Main : FragmentActivity() {
     fun secure() { val on = getSharedPreferences("phone", 0).getBoolean("lock", false); if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     override fun onStop() { super.onStop(); left = System.currentTimeMillis(); app.speaker.stop() }
     override fun onStart() { super.onStart(); if (left > 0 && System.currentTimeMillis() - left > 60_000 && getSharedPreferences("phone", 0).getBoolean("lock", false)) locked.value = true }
+    fun canUnlock() = androidx.biometric.BiometricManager.from(this).canAuthenticate(BIOMETRIC_WEAK or DEVICE_CREDENTIAL) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
     fun unlock(done: (Boolean) -> Unit) { val p = BiometricPrompt(this, ContextCompat.getMainExecutor(this), object : BiometricPrompt.AuthenticationCallback() { override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) = done(true);
         override fun onAuthenticationError(c: Int, m: CharSequence) = done(false) })
         p.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Tellyum").setSubtitle(tr("Unlock your diary", "உங்கள் குறிப்பேட்டைத் திறக்கவும்")).setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL).build()) }

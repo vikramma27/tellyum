@@ -60,4 +60,10 @@ class ParserTest {
     @Test fun fast() { val s = "kaalaila moonu idli oru cup sambar oru vada appuram oru filter coffee saapten"; repeat(200) { p.read(s) }; val t = System.nanoTime(); repeat(200) { p.read(s) }; val ms = (System.nanoTime() - t) / 2e8; println("parser: %.2f ms a sentence".format(ms)); assertTrue(ms < 20) }
     @Test fun everyNameIsFound() { for (f in FOODS.all) { assertNotNull(f.id, FOODS.exact(f.en)); assertEquals(f.id, FOODS.exact(f.ta)?.id ?: f.id); assertNotNull(f.id, Nutrition.grams(f, f.def.value, f.def.name)); assertEquals(f.id, FOODS.search(f.en, 3).firstOrNull { it.id == f.id }?.id) } }
     @Test fun theBriefsFoodsAreThere() { for (n in listOf("idli", "dosa", "kal dosa", "podi dosa", "rava dosa", "pongal", "ven pongal", "sweet pongal", "upma", "paniyaram", "adai", "appam", "idiyappam", "puttu", "sambar", "rasam", "kootu", "sundal", "curd rice", "lemon rice", "tamarind rice", "chicken biryani", "chapati", "parotta", "ragi kali", "kambu koozh", "filter coffee", "buttermilk")) assertNotNull(n, FOODS.exact(n)) }
+    @Test fun theRightDayAndUnit() {
+        val p = Parser(FOODS); assertEquals(1, p.daysAgo("yesterday I had some glorp")); assertEquals(2, p.daysAgo("The day before yesterday I had two idlis")); assertEquals(0, p.daysAgo("2 idlis"))
+        val e = p.read("the day before yesterday I had 2 idlis").single() as Act.Eat; assertEquals(2, e.daysAgo); assertEquals("nothing left to wonder about", emptyList<String>(), e.rest)
+        val lb = Parser(FOODS, pounds = true); assertEquals(68.0, (lb.read("my weight is 150").single() as Act.Weigh).kg, .1); assertEquals(70.0, (lb.read("my weight is 70 kg").single() as Act.Weigh).kg, .01)
+        val none = Parser(FOODS, { Portion("no such unit", 2.0) }); assertNotNull("an old habit never blocks a food", none.make(FOODS["idli"]!!, null, null, 1.0))
+    }
 }
