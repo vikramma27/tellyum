@@ -59,5 +59,12 @@ back(); touch('You'); touch('Settings', scroll=True); touch('Choose a voice', sc
 # A real photograph, shared to the app from the gallery.
 adb('push', 'idli.jpg', '/sdcard/Pictures/idli.jpg'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/idli.jpg'); time.sleep(3)
 i = re.search(r'_id=(\d+)', sh('content query --uri content://media/external/images/media --projection _id:_display_name | grep idli')); assert i, 'the picture is not in the gallery'
-sh(f'am start -n {PKG}/tellyum.app.Main -a android.intent.action.SEND -t image/jpeg --eu android.intent.extra.STREAM content://media/external/images/media/{i[1]} --grant-read-uri-permission'); wait('Idli', s=90); shot('photo')
+sh(f'am start -n {PKG}/tellyum.app.Main -a android.intent.action.SEND -d content://media/external/images/media/{i[1]} -t image/jpeg --eu android.intent.extra.STREAM content://media/external/images/media/{i[1]} --grant-read-uri-permission'); wait('Idli', s=90); shot('photo')
+back(); touch('You'); touch('AI and voice', scroll=True); fetch('Question helper', 900); back(); touch('Tell what you ate'); wait('What did you eat?'); write('Why is fibre good for me'); touch('Send')
+end = time.time() + 400; said = ''
+while time.time() < end:
+    dead(); l = [n.get('text') for n in tree() if len(n.get('text') or '') > 45]
+    if l and l[-1] == said: break   # it stands still: the answer is complete
+    said = l[-1] if l else ''; time.sleep(6)
+shot('answer'); print('it said:', said, flush=True); assert said, 'no answer'
 print('the finished app walked the whole way')
