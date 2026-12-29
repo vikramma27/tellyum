@@ -1,5 +1,7 @@
 package tellyum.app
 
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsProperties
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.*
@@ -21,7 +23,9 @@ class PhotoTest {
     @get:Rule val r = createEmptyComposeRule(); private val ui = InstrumentationRegistry.getInstrumentation(); private val app get() = ui.targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun shot(n: String) { r.waitForIdle(); Thread.sleep(500); val b = ui.uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
-    private fun wait(t: String, part: Boolean = false, ms: Long = 30_000) = r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() }
+    private fun wait(t: String, part: Boolean = false, ms: Long = 30_000) = try { r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } } catch (e: Throwable) { missing(t); throw e }
+    /** What stood there instead: a picture, and the words with their places. */
+    private fun missing(t: String) { runCatching { shot("missing") }; runCatching { r.onAllNodes(SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes().forEach { n -> val x = n.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: n.config.getOrNull(SemanticsProperties.EditableText)?.text ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(); if (x != null) android.util.Log.e("Journey", "missing '$t', there: ${x.take(60)} ${n.boundsInRoot}") } } }
     private fun touch(t: String) { wait(t); val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
     private fun drawn(dish: String): Bitmap { val b = Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.FILTER_BITMAP_FLAG); fun art(n: String) = app.assets.open("dishes/$n.webp").use { BitmapFactory.decodeStream(it) };
         c.drawBitmap(art("table"), null, Rect(0, 0, 900, 700), p); c.drawBitmap(art(dish), null, Rect(150, 50, 750, 650), p); return b }
