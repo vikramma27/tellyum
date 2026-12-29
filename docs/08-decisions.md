@@ -45,6 +45,8 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 
 **15. Oldest Android.** 24, 26, 28, 31. *For 28:* modern Keystore, image decoding and 64-bit are normal. *Against:* leaves out a few percent. AI additionally needs 64-bit and about 4 GB. → **Android 9 (API 28)**
 
+**17. ONNX Runtime 1.28.0, not newer.** From 1.29 on the Android library starts by itself with the app and reports usage to Microsoft. That breaks the promise that nobody watches. → **1.28.0; the release build refuses any file that names such an address**
+
 **16. Targets.** *Reference:* 6 GB mid-range phone. Cold start < 1.2 s, Today < 300 ms, food search < 50 ms, saving < 100 ms, first model word < 4 s, photo < 25 s, peak memory with model < 1.6 GB. These are goals; nothing is claimed until measured on phones. → **As listed**
 
 **17. Tamil interface.** *Evidence:* the brief ranks Tamil second. *Against:* needs native review. → **Included, switchable in the app**

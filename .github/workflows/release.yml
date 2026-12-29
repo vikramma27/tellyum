@@ -28,6 +28,8 @@ jobs:
           $T/aapt2 dump badging out/tellyum.apk | grep -E "^package|sdkVersion|uses-permission|native-code"
           ! $T/aapt2 dump badging out/tellyum.apk | grep -q debuggable
           mkdir x; unzip -q out/tellyum.apk -d x; ! grep -rlaE "firebase-adminsdk|BEGIN (RSA |EC )?PRIVATE KEY|/home/[a-z]+/\.ssh" x
+          # Nothing in the app may report to anybody. ONNX Runtime does from 1.29 on.
+          ! grep -rlaE "events\.data\.microsoft|OneCollector|app-measurement|google-analytics|crashlytics|TelemetryInitializer" x
           cd out; sha256sum tellyum.* | tee checksums.txt; ls -l
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: tellyum-release, path: out, retention-days: 30 }

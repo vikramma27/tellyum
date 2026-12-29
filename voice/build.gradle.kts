@@ -4,7 +4,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     implementation(libs.serialization)
     // Same classes on both sides: the phone brings onnxruntime-android (same version), the tests bring the JVM build.
-    compileOnly("com.microsoft.onnxruntime:onnxruntime:1.32.0"); testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    compileOnly("com.microsoft.onnxruntime:onnxruntime:1.28.0"); testImplementation("com.microsoft.onnxruntime:onnxruntime:1.28.0")
     testImplementation(libs.junit)
 }
 tasks.test {
