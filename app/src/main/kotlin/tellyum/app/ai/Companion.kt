@@ -87,9 +87,10 @@ class Companion(private val store: Store, private val models: Models, private va
     /** True: it gave something usable. */
     private suspend fun model(text: String, origin: Origin, known: Act.Eat?): Boolean {
         val m = files() ?: return false; val before = store.messages(9).first().dropLast(1).takeLast(6).map { Turn(it.second.mine, if (it.second.mine) it.second.text.take(400) else "{\"intent\":\"answer\",\"reply\":${kotlinx.serialization.json.JsonPrimitive(it.second.text.take(300))}}") }
+        val gate = Gate(foods.value, parser()); val talk = known == null && gate.talks(text); val facts = context(text)
         repeat(2) { n ->
-            val raw = try { brain.load(m); val b = StringBuilder(); brain.generate(rules() + "\n" + context(text), if (n == 0) before + Turn(true, text) else listOf(Turn(true, text)), null, Gate.GRAMMAR, 420, if (n == 0) 0.3f else 0f) { p -> b.append(p); reply(b)?.let { writing.value = it } } } catch (e: AssistantError) { say(trouble(e.why)); return e.why == Trouble.TOO_LONG }
-            writing.value = null; val r = Gate(foods.value, parser()).check(raw) ?: return@repeat
+            val raw = try { brain.load(m); val b = StringBuilder(); brain.generate(rules() + "\n" + facts, if (n == 0) before + Turn(true, text) else listOf(Turn(true, text)), null, if (talk) Gate.TALK else Gate.GRAMMAR, 420, if (n == 0) 0.3f else 0f) { p -> b.append(p); reply(b)?.let { writing.value = it } } } catch (e: AssistantError) { say(trouble(e.why)); return e.why == Trouble.TOO_LONG }
+            writing.value = null; val r = gate.check(raw, said = text, given = facts) ?: return@repeat
             val eat = r.acts.filterIsInstance<Act.Eat>().firstOrNull()
             if (eat != null) {
                 // What the rules read for certain stays; the model only fills in what they missed.
