@@ -279,7 +279,7 @@ ice_cream|167575|Ice cream, vanilla|ஐஸ்கிரீம்|ice cream;icecre
 ice_cream_chocolate|168809|Ice cream, chocolate|சாக்லேட் ஐஸ்கிரீம்|chocolate ice cream;chocolate icecream;chocobar|sweet|ready|frozen|sweet_ball|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
 pizza_cheese|172040|Pizza with cheese|பீட்சா|pizza;cheese pizza;veg pizza;pizzaa;piza;dominos pizza;margherita pizza|western|cooked|baked|pizza|veg|gluten,milk,soy|slice 96,medium 768|slice 2||
 pizza_chicken|173281|Pizza, meat topping|நான்வெஜ் பீட்சா|non veg pizza;pepperoni pizza;chicken pizza;supreme pizza|western|cooked|baked|pizza|meat|gluten,milk,soy|slice 120|slice 2||USDA entry is a supreme pizza with mixed meats.
-burger_beef|173317|Hamburger with vegetables|பர்கர்|burger;hamburger;beef burger;barger|western|cooked|grilled|burger|meat|gluten,egg,milk,soy,sesame,mustard|piece 220|piece 1||
+burger_beef|173317|Beef burger|பீஃப் பர்கர்|hamburger;beef burger;barger|western|cooked|grilled|burger|meat|gluten,egg,milk,soy,sesame,mustard|piece 220|piece 1||
 burger_chicken|170295|Chicken burger|சிக்கன் பர்கர்|chicken burger;chicken sandwich;zinger burger;mcchicken|western|cooked|deep fried|burger|meat|gluten,egg,milk,soy,sesame|piece 180|piece 1||
 hummus|174289|Hummus|ஹம்மஸ்|hummus;humus;hamas|western|ready|ground|chutney_white|vegan|sesame|tbsp 15,katori 100|tbsp 2||
 soup_tomato|171176|Tomato soup|தக்காளி சூப்|tomato soup;soup;thakkali soup;சூப்|western|cooked|boiled|chutney_red|veg|gluten,milk,soy|bowl 240,cup 205|bowl 1||USDA entry is canned soup diluted with water.
@@ -301,7 +301,7 @@ pineapple_juice|169947|Pineapple juice|அன்னாசி ஜூஸ்|pineap
 pomegranate_juice|167787|Pomegranate juice|மாதுளை ஜூஸ்|pomegranate juice;maadhulai juice;anar juice|drink|ready|pressed|juice|vegan||glass 250,cup 205|glass 1||
 mango_drink|167785|Mango drink (Maaza, Frooti type)|மாம்பழ ட்ரிங்க்|maaza;frooti;slice drink;mango drink;maza;mango nectar;mango juice;மாசா|drink|ready|bottled|juice|vegan||glass 250,cup 205,small 160|glass 1||
 cola|174852|Cola|கோலா|coke;pepsi;coca cola;cola;thums up;soft drink;cool drinks;cooldrinks;campa cola|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250,medium 300|glass 1||
-lemon_soda|173205|Lemon-lime soft drink|லெமன் சோடா|sprite;7up;seven up;lemon soda;limca|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
+lemon_soda|173205|Lemon-lime soft drink|லெமன் சோடா|sprite;7up;seven up;lemon soda;limca;7 up|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
 orange_soda|174854|Orange soft drink|ஆரஞ்சு சோடா|fanta;mirinda;torino;orange soda|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
 soda_water|174842|Soda water|சோடா|soda;club soda;goli soda plain;plain soda|drink|ready|carbonated|soda|vegan||glass 250,cup 200|glass 1||
 energy_drink|174821|Energy drink|எனர்ஜி டிரிங்க்|energy drink;red bull;redbull;sting;monster|drink|ready|carbonated|soda|vegan||glass 250,small 250|small 1||

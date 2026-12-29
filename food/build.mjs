@@ -35,7 +35,13 @@ const SETS = {
 };
 const units = s => list(s, ',').flatMap(u => u.startsWith('@') ? list(SETS[u] ?? (fail(`unit set ${u}`), ''), ',') : [u]).map(pair);
 
-const direct = rows('direct.txt', 15), dishes = rows('recipes.txt', 15);
+// direct*.txt, recipes*.txt: more than one file each, so that the lists stay readable. aliases*.txt: id|name;name for foods that stand elsewhere.
+const files = k => fs.readdirSync(here).filter(f => new RegExp(`^${k}(-[a-z]+)?\\.txt$`).test(f)).sort();
+const direct = files('direct').flatMap(f => rows(f, 15)), dishes = files('recipes').flatMap(f => rows(f, 15));
+for (const [id, more] of files('aliases').flatMap(f => rows(f, 2))) {
+  const d = direct.find(r => r[0] === id), r = d ?? dishes.find(x => x[0] === id), k = d ? 4 : 3;
+  if (r) r[k] = [r[k], more].filter(Boolean).join(';'); else fail(`aliases: no food ${id}`);
+}
 
 // USDA rows we need
 const want = new Map(direct.map(r => [r[1], { n: {} }]));

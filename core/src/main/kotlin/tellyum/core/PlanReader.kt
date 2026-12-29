@@ -314,8 +314,15 @@ class PlanReader(private val foods: Foods) {
         val doubts = ArrayList<Doubt>(); if (pages.all { it.second.isEmpty() }) doubts += Doubt(DoubtKind.NO_TEXT); guess(st, doubts)
         val rules = rules(st.free); val flat = pages.flatMap { (_, l) -> rowsOf(l) } + pages.map { (_, l) -> columns(l).joinToString(" ") { c -> c.joinToString(" ") { it.text } } }; val used = st.found.flatMap { it.text.split('\n') }.map { PlanWords.flat(it) }.filter { it.length > 5 }.toSet(); val f = facts(flat.filter { x -> x.length < 4000 && used.none { it in x && x.length < 300 } }.flatMap { if (it.length < 300) listOf(it) else rx("(?:duration|valid for|period)[^.]{0,40}").findAll(it).map { m -> m.value }.toList() } )
         val week = week(st.found, st.weeks, doubts); if (week.isEmpty()) doubts += Doubt(DoubtKind.NO_MEALS); for (d in week) { val all = week.maxOf { it.meals.size }; if (d.meals.size < all - 1) doubts += Doubt(DoubtKind.MEAL_MISSING, d.days, text = d.nth.toString()) }
-        val from = f.from?.takeIf { abs(it - today) < 400 } ?: today; val plan = DietPlan(from, f.to?.takeIf { it > from } ?: f.d1?.let { from + it - 1 }, name, f.by, f.person, f.d0, f.d1, f.kcal, f.given, f.protein, f.carbs, f.fat, f.fibre, f.water, f.salt, f.sleep, f.move0, f.move1, f.height, f.weight, week, rules)
+        val from = f.from?.takeIf { abs(it - today) < 400 } ?: today; val plan = DietPlan(from, f.to?.takeIf { it > from } ?: f.d1?.let { from + it - 1 }, name.ifEmpty { headline(pages) }, f.by, f.person, f.d0, f.d1, f.kcal, f.given, f.protein, f.carbs, f.fat, f.fibre, f.water, f.salt, f.sleep, f.move0, f.move1, f.height, f.weight, week, rules)
         Plans.clashes(plan).forEach { doubts += Doubt(DoubtKind.CLASH, text = it.word) }; return Reading(plan, doubts, st.free.flatten().map { PlanWords.BULLET.replace(it.text, "").trim('*', ' ') }.filter { t -> t.count { it.isLetter() } > 3 && !(t.length < 13 && t.count { it.isLetter() } > 5 && PlanWords.mangledDay(t) != null) && !noise(t) && !FACT.matches(t) && heading(t) == null && rules.none { t.take(12) in it.text || t.take(12) in it.group || it.text.length > 14 && it.text.take(14) in t } }.distinct())
+    }
+    /** What the plan calls itself: the largest line at the top of the first pages, if it is one. */
+    private fun headline(pages: List<Pair<Int, List<Seg>>>): String {
+        val all = pages.flatMap { it.second }.map { it.size }.sorted(); if (all.isEmpty()) return ""; val body = all[all.size / 2]
+        for ((_, l) in pages.take(2)) { val top = l.filter { it.size > 1.3 * body && it.text.length in 4..60 }.sortedByDescending { it.size }
+            for (x in top) { val t = x.text.trim(' ', ':', '*', '-', '–', '|'); if (t.count { it.isLetter() } >= 4 && t.count { it.isDigit() } * 2 < t.length && PlanWords.day(t) == null && PlanWords.meal(t) == null && !FACT.matches(t) && !noise(t) && !Regex("(?i)\\b(name|date|age|weight|height|ph|phone|mobile|dr|clinic|hospital)\\b").containsMatchIn(t)) return t.replace(Regex("\\s+"), " ") } }
+        return ""
     }
     private fun rowsOf(l: List<Seg>): List<String> = l.map { it.text } + l.groupBy { (it.base * 2).toInt() }.values.filter { it.size > 1 }.map { r -> r.sortedBy { it.x0 }.joinToString("  ") { it.text } }
     /** A page between Monday and Wednesday that names no day is Tuesday's. */

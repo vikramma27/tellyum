@@ -52,6 +52,16 @@ class ParserTest {
         for (s in listOf("I did not eat dosa", "I didn't have idli today", "naan idli saapidala", "Can I eat biryani?", "Is dosa healthy?", "should i have parotta tonight", "இட்லி சாப்பிடலை", "")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
         assertEquals(Nutrient.KCAL, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).nutrient); assertEquals(2.0, (p.read("how many calories in 2 idli?")[0] as Act.AskFood).item.amount, 0.0)
     }
+    @Test fun changesOfMind() {
+        is_("4 idlis, no wait, two", "idli 2 piece"); is_("ragi dosai 2, no 3", "ragi_dosa 3 piece"); is_("நாலு சப்பாத்தி, இல்ல இல்ல மூணு", "chapati 3 piece")
+        is_("kaju katli, 2 pieces", "kaju_katli 2 piece"); is_("chicken curry, 3 chapati".substringAfter(", "), "chapati 3 piece"); assertEquals(3.0, eat("chicken curry, 3 chapati").items[1].amount, 0.0); assertEquals(4.0, eat("rasam with 4 idly").items[1].amount, 0.0)
+        assertEquals("a time is no amount", true, eat("dosa at 9").items[0].guessed)
+    }
+    @Test fun othersAndRefused() {
+        for (s in listOf("I did not have idli, dosa or vada", "my son had the noodles", "gave the laddu to my friend", "dosa vendam", "was going to have a gulab jamun", "I skipped the vada and the dosa", "தம்பிக்கு லட்டு கொடுத்துட்டேன்")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
+        is_("bought a samosa but did not eat it, 2 idlis", "idli 2 piece"); is_("2 dosas but not very tasty", "dosa 2 piece"); is_("2 eggs", "egg_boiled 2 piece"); is_("my son had 2 dosas, I had 3 idlis", "idli 3 piece"); is_("I did not eat the vada but had 2 dosas", "dosa 2 piece"); is_("skipped breakfast, 2 idlis for lunch", "idli 2 piece")
+        for (s in listOf("so crispy", "sunday", "nothing till noon", "actually")) assertTrue("$s -> ${p.read(s)}", p.read(s).none { it is Act.Eat })
+    }
     @Test fun slips() { is_("2 idly", "idli 2 piece"); is_("3 chapathi", "chapati 3 piece"); assertEquals("sambar", eat("1 cup sambhar").items[0].food.id); assertEquals("parotta", eat("2 parota").items[0].food.id) }
     @Test fun likes() { assertEquals(false, (p.read("I don't like upma")[0] as Act.Like).likes); assertEquals(true, (p.read("I love dosa")[0] as Act.Like).likes) }
     @Test fun yesNo() { assertEquals(Act.Yes, p.read("Yes.")[0]); assertEquals(Act.Yes, p.read("சரி")[0]); assertEquals(Act.No, p.read("வேண்டாம்")[0]) }

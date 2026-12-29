@@ -51,11 +51,17 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
         for (f in builtIn) m.putIfAbsent(norm(f.id.replace('_', ' ')), f)
         keys = m; entries = m.map { Entry(it.key, it.value) }; longest = (m.keys.maxOfOrNull { k -> k.count { it == ' ' } + 1 } ?: 1).coerceAtMost(6)
     }
-    operator fun get(id: String?) = id?.let { byId[it] }
+    /** The same name written the way it sounds: "sadham", "satham" and "saadam" are one word. A sound two foods share finds neither. */
+    private val sounds: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); for (e in entries) { val s = sound(e.key); if (s in m && m[s] !== e.food) m[s] = null else m[s] = e.food }; m.filterValues { it != null }.mapValues { it.value!! } }
+    private val blend by lazy { Blend(this) }
+    operator fun get(id: String?): Food? = id?.let { byId[it] ?: if (it.startsWith("mix:")) blend.of(it.drop(4)) else null }
+    /** A dish that is not in the list, worked out from one that is. */
+    fun made(text: String): Food? = if (exact(text) != null) null else blend.of(text)
     fun with(own: List<Food>) = Foods(builtIn, own)
 
     /** The food with exactly this name, plural and case endings aside. */
-    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; for (v in Words.stems(k)) keys[v]?.let { return it }; return null }
+    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; for (v in Words.stems(k)) keys[v]?.let { return it }
+        if (k.length < 5 || k in Common.WORDS || k in Words.STOP) return null; val s = sound(k); return if (s.length < 4) null else sounds[s] }
 
     /** The food somebody probably meant, with a typing mistake or two. Null when several are equally near. */
     fun near(text: String): Food? {
@@ -82,8 +88,12 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
 
     companion object {
         fun read(text: String) = Foods(json.decodeFromString<FoodFile>(text).foods)
-        private val gone = Regex("[^\\p{L}\\p{M}\\p{N}. ]+"); private val gaps = Regex("\\s+")
-        fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace(gone, " ").replace(gaps, " ").trim().trim('.')
+        private val gone = Regex("[^\\p{L}\\p{M}\\p{N}. ]+"); private val gaps = Regex("\\s+"); /** "தேங்காய்ச் சட்னி" and "தேங்காய் சட்னி" are the same name. */ private val joint = Regex("([கசதப])் \\1")
+        fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace(gone, " ").replace(gaps, " ").replace(joint, " $1").trim().trim('.')
+        private val LATIN = listOf("zh" to "l", "sh" to "s", "th" to "t", "dh" to "d", "bh" to "b", "gh" to "g", "kh" to "k", "ph" to "f", "ck" to "k", "ee" to "i", "oo" to "u", "ou" to "u", "ae" to "e", "w" to "v").map { Regex(it.first) to it.second }
+        private val TWICE = Regex("([a-z])\\1+"); private val LAST = Regex("(?<=[a-z]{3})(?:ai|ay|ei|y)(?= |$)"); private val SAME = mapOf("biriyani" to "biryani", "briyani" to "biryani", "biriani" to "biryani", "beriyani" to "biryani", "barotta" to "parotta", "porotta" to "parotta", "kolambu" to "kulambu", "omelet" to "omelette", "omlet" to "omelette", "omlette" to "omelette", "idly" to "idli")
+        private val TAMIL = mapOf('ழ' to 'ல', 'ள' to 'ல', 'ண' to 'ன', 'ந' to 'ன', 'ற' to 'ர', 'ே' to 'ெ', 'ோ' to 'ொ', 'ீ' to 'ி', 'ூ' to 'ு', 'ஷ' to 'ச', 'ஸ' to 'ச'); private val PAIR = Regex("([க-ஹ])்\\1")
+        fun sound(k: String): String { var s = k.split(' ').joinToString(" ") { SAME[it] ?: it }; for ((a, b) in LATIN) s = a.replace(s, b); s = LAST.replace(TWICE.replace(s, "$1"), "a"); return if (s.none { it in '஀'..'௿' }) s else PAIR.replace(s.map { TAMIL[it] ?: it }.joinToString(""), "$1") }
         fun distance(a: String, b: String, most: Int): Int {
             if (kotlin.math.abs(a.length - b.length) > most) return most + 1
             var p = IntArray(b.length + 1) { it }; var c = IntArray(b.length + 1); var pp = IntArray(b.length + 1)
