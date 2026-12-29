@@ -13,7 +13,7 @@ internal fun choice(keys: Collection<String>): String = keys.sortedByDescending 
 
 /** Keeps a comma at the end of a piece, so that the voice stays up, and gives open ends a full stop. */
 internal fun finish(spoken: String, written: String): String = when {
-    spoken.isEmpty() -> ""
+    spoken.none { it.isLetter() } -> ""
     written.trimEnd().last() in ",;:—–" -> "$spoken,"
     spoken.last() in ".!?" -> spoken
     else -> "$spoken."

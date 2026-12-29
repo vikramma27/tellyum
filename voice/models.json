@@ -1,0 +1,86 @@
+{
+  "tamil": {
+    "folder": "ta",
+    "bytes": 91113601,
+    "files": [
+      {
+        "path": "config.json",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/config.json",
+        "bytes": 3087,
+        "sha256": "d113ecb455b9936654f48e73553a267048944f9999437316322c834a87be14c8",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Tamil by Sulabh Katiyar (CC BY 4.0), trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024)"
+      },
+      {
+        "path": "onnx/text_encoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/text_encoder.onnx",
+        "bytes": 17687134,
+        "sha256": "913df02b6f584c6725ee74c955d7c55544ae5aab62bf66e3f8eb422612f41b67",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Tamil by Sulabh Katiyar (CC BY 4.0), trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024)"
+      },
+      {
+        "path": "onnx/flow_decoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/flow_decoder.onnx",
+        "bytes": 19169253,
+        "sha256": "0cd773b1069dae3a79b9925026a9529a2bb2c4277f219ff76d469a7fcab1eabe",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Tamil by Sulabh Katiyar (CC BY 4.0), trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024)"
+      },
+      {
+        "path": "onnx/vocoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/vocoder.onnx",
+        "bytes": 54150036,
+        "sha256": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+        "licence": "MIT",
+        "attribution": "Vocos by Hubert Siuzdak, gemelo-ai (MIT), converted to ONNX by Sulabh Katiyar"
+      },
+      {
+        "path": "indic_tiny_tts/textnorm/_translit/lexicon/ta.tsv.gz",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/indic_tiny_tts/textnorm/_translit/lexicon/ta.tsv.gz",
+        "bytes": 104091,
+        "sha256": "c2ca3d4f461ec9c460f76ccf744513227a53302bbd52a95ac65e61efa5259e6f",
+        "licence": "MIT and BSD-style (CMU)",
+        "attribution": "Spellings from IndicXlit by AI4Bharat (MIT) and the CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-style)"
+      }
+    ]
+  },
+  "english": {
+    "folder": "en",
+    "bytes": 56635871,
+    "files": [
+      {
+        "path": "vocab.json",
+        "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/vocab.json",
+        "bytes": 1324,
+        "sha256": "b007200ac2a7973ac25c509f8346815076b9d9f33758cb0bfe4de99e2f58f851",
+        "licence": "Apache-2.0",
+        "attribution": "Kitten TTS 2 Mini by KittenML (Apache-2.0)"
+      },
+      {
+        "path": "kitten_tts_2_mini_int4.onnx",
+        "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/kitten_tts_2_mini_int4.onnx",
+        "bytes": 47468831,
+        "sha256": "1b81e037d2381934d1c3d13dd63b5cbf7243cf78273d4135b5aa7288ff93d2a8",
+        "licence": "Apache-2.0",
+        "attribution": "Kitten TTS 2 Mini by KittenML (Apache-2.0)"
+      },
+      {
+        "path": "voices_en.npz",
+        "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/voices_en.npz",
+        "bytes": 5747328,
+        "sha256": "5c18573d075f53f6f218c2056dfc84ad10e976e81e23d55e5a7a6adc6e9135a4",
+        "licence": "Apache-2.0",
+        "attribution": "Kitten TTS 2 Mini by KittenML (Apache-2.0)"
+      },
+      {
+        "path": "g2p/cmu_misaki_us.json",
+        "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/g2p/cmu_misaki_us.json",
+        "bytes": 3418388,
+        "sha256": "ae564e1a76df3501058a5ec99d135d016759c9475042fb6c3811374daee1ef04",
+        "licence": "Apache-2.0 and BSD-style (CMU)",
+        "attribution": "CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-style), converted for Kitten TTS 2 Mini by KittenML (Apache-2.0)"
+      }
+    ]
+  }
+}

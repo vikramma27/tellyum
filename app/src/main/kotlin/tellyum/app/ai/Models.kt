@@ -22,8 +22,8 @@ class Progress(val got: Got, val share: Float = 0f, val why: String = "")
 /** Fetches models when asked, checks every byte, and removes them again. Android itself does the fetching, so it goes on while the app is closed. */
 class Models(private val c: Context, private val store: Store, private val scope: CoroutineScope) {
     private val hf = "https://huggingface.co"; private val vad = Part("vad.bin", "$hf/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin", 885098, "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987")
-    @Serializable private class VoiceFile(val path: String, val url: String, val size: Long, val sha256: String)
-    private val voices: Map<String, List<Part>> by lazy { runCatching { json.decodeFromString<Map<String, List<Part>>>(c.assets.open("voices.json").bufferedReader().readText()) }.getOrDefault(emptyMap()) }
+    @Serializable private class VoiceSet(val files: List<Part>)
+    private val voices: Map<String, List<Part>> by lazy { runCatching { json.decodeFromString<Map<String, VoiceSet>>(c.assets.open("voices.json").bufferedReader().readText()).mapValues { it.value.files } }.getOrDefault(emptyMap()) }
     val all: List<Pack> by lazy { listOf(
         Pack("qwen", Pack.Kind.BRAIN, "Qwen3.5 0.8B", "Apache-2.0", listOf(Part("text.gguf", "$hf/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf", 532517120, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"), Part("eyes.gguf", "$hf/ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/mmproj-Qwen3.5-0.8B-Q8_0.gguf", 115923616, "6c956be1be0cedf25f0c0452c0ec3d084608a5207ffca064f28ced88ace4d84d")), 3_600_000_000),
         Pack("ears-en", Pack.Kind.EARS_EN, "Whisper base", "MIT", listOf(Part("model.bin", "$hf/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin", 59707625, "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"), vad), 2_500_000_000),

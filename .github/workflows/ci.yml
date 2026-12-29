@@ -47,6 +47,26 @@ jobs:
       - run: unzip -l runtime/build/outputs/aar/*.aar
       - uses: actions/upload-artifact@v7.0.2
         with: { name: "native-${{ matrix.abi }}", path: runtime/build/outputs/aar/*.aar, retention-days: 5 }
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - uses: actions/cache@v6.1.0
+        id: files
+        with: { path: speech, key: "speech-${{ hashFiles('voice/models.json') }}" }
+      - name: The voices themselves
+        if: steps.files.outputs.cache-hit != 'true'
+        run: jq -r 'to_entries[]|.value as $l|$l.files[]|[$l.folder,.path,.url,.sha256]|@tsv' voice/models.json | while IFS=$'\t' read -r d p u s; do mkdir -p "speech/$d/$(dirname "$p")"; curl -fsSL --retry 5 -o "speech/$d/$p" "$u"; echo "$s  speech/$d/$p" | sha256sum -c; done
+      - run: gradle :voice:test
+        env: { VOICE_MODELS: "${{ github.workspace }}/speech" }
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: voice-samples, path: voice/build/samples, retention-days: 7 }
   app:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
