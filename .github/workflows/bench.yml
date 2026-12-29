@@ -1,0 +1,75 @@
+name: Model benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bench/**", ".github/workflows/bench.yml"]
+permissions: { contents: read }
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22 }
+      - run: node bench/photos.mjs photos
+      - uses: actions/upload-artifact@v7.0.2
+        with: { name: photos, path: photos, retention-days: 3 }
+  mind:
+    needs: photos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: qwen3.5-0.8b
+            text: unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf
+            textsum: bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517
+            eyes: ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/mmproj-Qwen3.5-0.8B-Q8_0.gguf
+          - name: visionpsy-460m-flash
+            text: qvac/VisionPsy-Nano-460M-Flash-GGUFs/resolve/a24fb9cdd1119406b15ff60b06a51f8438a931c1/visionpsy-nano-460m-flash-q4_k_m-imat.gguf
+            textsum: 90b0abe16180f1fe5918bc5d89c3b6eeaf40520a50f906d6303a59a32b699fbc
+            eyes: qvac/VisionPsy-Nano-460M-Flash-GGUFs/resolve/a24fb9cdd1119406b15ff60b06a51f8438a931c1/mmproj-visionpsy-nano-460m-flash-q8.gguf
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8.0.2
+        with: { name: photos, path: photos }
+      - name: Engine and model
+        run: |
+          mkdir engine && curl -fsSL --retry 5 https://github.com/ggml-org/llama.cpp/releases/download/b13801/llama-b13801-bin-ubuntu-x64.tar.gz | tar xz -C engine
+          curl -fsSL --retry 5 -o text.gguf "https://huggingface.co/${{ matrix.text }}" & curl -fsSL --retry 5 -o eyes.gguf "https://huggingface.co/${{ matrix.eyes }}" & wait
+          echo "${{ matrix.textsum }}  text.gguf" | sha256sum -c
+      - name: Measure
+        run: |
+          S=$(find engine -name llama-server -type f | head -1); export LD_LIBRARY_PATH=$(dirname $S)
+          $S -m text.gguf --mmproj eyes.gguf --jinja -c 4096 -t 4 -np 1 --port 8090 > server.log 2>&1 &
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8090/health && break; sleep 1; done
+          node bench/llm.mjs ${{ matrix.name }} 8090 photos || { tail -40 server.log; exit 1; }
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with: { name: "mind-${{ matrix.name }}", path: "bench-*\nserver.log", retention-days: 14 }
+  ears:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: en_us, name: base-q5_1, model: ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin }
+          - { lang: en_us, name: small-q5_1, model: ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin }
+          - { lang: ta_in, name: small-q5_1, model: ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin }
+          - { lang: ta_in, name: tamil-small-q5_1, model: Pomni/whisper-tamil-small-ggml-allquants/resolve/88610226515fc2163154a0e87ccd4a72ce0ca652/ggml-tamil-small-q5_1.bin }
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Engine, model and recordings
+        run: |
+          curl -fsSL --retry 5 -o model.bin "https://huggingface.co/${{ matrix.model }}" &
+          (mkdir speech; B=https://huggingface.co/datasets/google/fleurs/resolve/main/data/${{ matrix.lang }}; curl -fsSL --retry 5 -o speech/test.tsv $B/test.tsv; curl -fsSL --retry 5 $B/audio/test.tar.gz | tar xz -C speech) &
+          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w && cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > /dev/null && cmake --build w/build -j4 --target whisper-cli > build.log || { tail -30 build.log; exit 1; }
+          wait
+      - run: python3 bench/ears.py ${{ matrix.lang }} speech w/build/bin/whisper-cli "${{ matrix.name }}=model.bin"
+      - uses: actions/upload-artifact@v7.0.2
+        with: { name: "ears-${{ matrix.lang }}-${{ matrix.name }}", path: "ears-*.md", retention-days: 14 }
