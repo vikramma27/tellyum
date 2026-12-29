@@ -34,7 +34,7 @@ class Companion(private val store: Store, private val models: Models, private va
         if ((eat != null && eat.rest.isNotEmpty() || acts[0] is Act.Open) && aiOn) { fresh.clear(); if (model(text, origin, eat)) { together { acts.filter { it !is Act.Eat && it !is Act.Open }.forEach { act(it, origin, text) } }; offer(); return } }
         fresh.clear(); together { for (a in acts) act(a, origin, text) }; offer()
     }
-    private suspend fun together(f: suspend () -> Unit) { val l = ArrayList<String>(); lines = l; try { f() } finally { lines = null }; if (l.isNotEmpty()) say(l.joinToString(" ")) }
+    private suspend fun together(f: suspend () -> Unit) { val l = ArrayList<String>(); lines = l; try { f() } finally { lines = null }; if (l.size > 1) { val q = tr(" Shall I log it?", " பதிவு செய்யட்டுமா?"); val n = l.count { it.endsWith(q) }; if (n > 1) { say(l.sortedBy { it.endsWith(q) }.joinToString(" ") { it.removeSuffix(q) } + tr(" Shall I log them?", " இவற்றைப் பதிவு செய்யட்டுமா?")); return } }; if (l.isNotEmpty()) say(l.joinToString(" ")) }
     private fun offer() { if (fresh.isNotEmpty()) cards.value = fresh.toList() }
     private fun on(day: Int) = if (day == today()) "" else dayName(day) + ": "
     private fun find(foodId: String?) = foods.value[foodId]
