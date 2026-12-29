@@ -31,7 +31,18 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
     /** How many days ago the sentence speaks of, whatever else is in it. */
     fun daysAgo(text: String) = ago(Words.split(text.take(600)))
 
-    fun read(text: String): List<Act> {
+    fun read(text: String): List<Act> { return understand(pauses(Numerals.digits(text))) }
+
+    /** Heard speech has no commas. Tamil ends a thought with its verb, and "today" or "I" begins the next one. */
+    private fun pauses(text: String): String {
+        if (text.any { it in ",.?!;" } || text.none { it in '\u0b80'..'\u0bff' }) return text
+        val w = text.trim().split(Regex("\\s+")); val out = StringBuilder(w[0])
+        for (i in 1 until w.size) { val a = w[i - 1]; val ends = a !in EATEN && THOUGHT.any { a.length > it.length + 1 && a.endsWith(it) } || a in EATEN && w.drop(i).any { it in EATEN }
+            out.append(if (ends || i > 1 && w[i] in OPENS && w.drop(i + 1).any { foods.exact(it) != null || Words.number(it) != null }) ", " else " ").append(w[i]) }
+        return out.toString()
+    }
+
+    private fun understand(text: String): List<Act> {
         // "Biryani? No way, I had koozh": only what follows the question counts.
         val q = text.lastIndexOf('?'); if (q > 0 && Words.split(text.substring(q + 1).take(600)).any { it in EATEN }) return read(text.substring(q + 1))
         val clean = Foods.norm(text); if (clean in Words.YES) return listOf(Act.Yes); if (clean in Words.NO) return listOf(Act.No)
@@ -220,6 +231,9 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
     }
 
     internal companion object {
+        /** Endings of a finished thought: "பிடிக்கல", "சுட்டாங்க", "நினைத்தேன்". */ private val THOUGHT = listOf("க்கல", "க்கலை", "க்காது", "டல", "டலை", "த்தேன்", "ட்டேன்", "ச்சேன்", "ன்னேன்", "னேன்", "ட்டோம்", "த்தோம்", "னோம்", "ட்டாங்க", "ச்சாங்க", "த்தாங்க", "னாங்க", "ட்டான்", "ட்டாள்", "துச்சு", "ந்தது")
+        private val OPENS = setOf("இன்னைக்கு", "இன்னிக்கு", "இன்று", "நேத்து", "நேற்று", "நாளைக்கு", "நான்", "எனக்கு", "ஆனா", "ஆனால்")
+
         /** Where one thing somebody did ends and the next begins. */
         val CLAUSE = Regex("(?i)[,;!\\n]+|\\.(?!\\d)[. ]*|…|\\s(?:and|while)\\s+(?=(?:i |we |my \\w+ |he |she |they |then |just |only )*(?:ate|had|took|finished|drank|gave|left|threw|made|cooked|bought|shared|skipped|kept|got|did)\\b)|\\s+(?=(?:நான்|எனக்கு|enakku|enaku|i (?:had|ate|took|drank|only|just|did))(?![\\p{L}\\p{M}]))|(?<![\\p{L}\\p{M}])(but|instead|then|so|aana|aanaa|ஆனா|ஆனால்)(?![\\p{L}\\p{M}])")
         val SEASONING = setOf("salt", "sugar", "ginger", "garlic", "pepper", "turmeric", "cumin", "chilli_powder", "coriander_leaves", "mint_leaves", "lemon", "green_chilli", "cinnamon", "cardamom", "mustard_seed", "sambar_powder", "garam_masala", "egg_raw", "tamarind")
@@ -235,7 +249,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val GOT = setOf("was", "made", "got", "took", "ordered", "cooked"); val LESS = setOf("no", "less", "low", "zero", "minus"); val KAMMI = setOf("kammi", "kammiya", "கம்மி", "கம்மியா", "கம்மியாக", "குறைவா", "illa", "இல்ல"); val SWEET = setOf("sugar", "sakkarai", "sakkara", "chakkarai", "sarkarai", "சர்க்கரை", "சக்கரை", "சீனி", "seeni", "jeeni")
         val RUPEES = setOf("rs", "rupees", "rupee", "ரூபா", "ரூபாய்", "rooba", "ruba", "roobai", "rubai", "/-"); val UNSWEET = mapOf("tea" to "tea_no_sugar", "filter_coffee" to "coffee_no_sugar")
         val THEY = Regex("(?:சாப்பிட்டா|சாப்டா|குடிச்சா|குடித்தா)(?:ன்|ள்|ர்|ங்க|ர்கள்)|(?:saa?pp?i?tt?aa?|kudi(?:ch|th)aa?)(?:n|l|r|nga|ng)")
-        val EATEN = setOf("ate", "had", "took", "eat", "have", "drank", "finished", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "சாப்பிட்டேன்", "சாப்டேன்", "குடித்தேன்", "குடிச்சேன்"); val ONLY = setOf("only", "just", "mattum", "மட்டும்", "dhan", "dhaan", "தான்")
+        val EATEN = setOf("ate", "had", "took", "eat", "have", "drank", "finished", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "சாப்பிட்டேன்", "சாப்டேன்", "குடித்தேன்", "குடிச்சேன்", "சாப்பிட்டோம்", "சாப்பிட்டுட்டேன்", "எடுத்துக்கொண்டேன்", "எடுத்துக்கிட்டேன்", "போட்டுக்கிட்டேன்", "குடிச்சோம்", "குடித்தோம்", "குடிச்சுட்டேன்", "அருந்தினேன்", "உண்டேன்"); val ONLY = setOf("only", "just", "mattum", "மட்டும்", "dhan", "dhaan", "தான்")
         val HAD = setOf("had", "ate", "took", "drank", "has", "eats", "wanted", "finished", "got", "saptan", "saptaan", "sapta", "saptanga", "saapitaanga", "சாப்பிட்டான்", "சாப்பிட்டாள்", "சாப்பிட்டார்", "சாப்பிட்டாங்க"); val OTHERS = setOf("son", "daughter", "kid", "kids", "child", "children", "baby", "husband", "wife", "mom", "mother", "amma", "dad", "father", "appa", "brother", "sister", "friend", "friends", "thambi", "thangachi", "anna", "akka", "grandmother", "grandma", "paati", "thatha", "he", "she", "they", "avan", "ava", "avanga", "colleague", "neighbour", "guest", "guests", "driver", "boss", "grandson", "granddaughter", "nephew", "niece", "uncle", "aunt", "aunty", "roommate", "maid", "teacher", "cousin", "patient", "boy", "girl", "dog", "cat", "paappa", "pappa", "paiyan", "ponnu", "magan", "magal", "manaivi", "kanavar", "maama", "mama", "athai", "chithi", "machan", "பேரன்", "பேத்தி", "மகன்", "மகள்", "மனைவி", "கணவர்", "குழந்தை", "பாப்பா", "தாத்தா", "பாட்டி", "மாமா", "அத்தை", "சித்தி", "நண்பன்", "பசங்க", "டிரைவர்", "மருமகள்", "மருமகன்", "அவன்", "அவள்", "அவர்", "தம்பி", "அம்மா", "அப்பா", "தங்கச்சி", "அண்ணன்", "அக்கா", "பையன்", "பொண்ணு")
         val REFUSED = setOf("vendam", "vendaam", "venam", "venaam", "venda", "varala", "kidaikala", "kidaikkala", "kedaikala", "refused", "removed", "gave", "given", "avanuku", "avaluku", "avangaluku", "avanukku", "avalukku", "koduthuten", "koduthutten", "koduthen", "kuduthen", "kuduthuten", "oottinen", "ootinen", "skipping", "avoided", "returned", "kudikala", "kudikkala", "kudikale", "saapidale", "saapdala", "sapdale", "vechuten", "threw"); val REFUSED_TA = listOf("வேண்டாம்", "வேணாம்", "கிடைக்கல", "வரல", "கொடுத்து", "கொடுத்தேன்", "குடுத்து", "குடுத்தேன்", "ஊட்டி", "ஊட்டின", "அவனுக்கு", "அவளுக்கு", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்டல", "குடிக்கல", "குடிக்கவில்லை", "எடுக்கல", "தவிர்த்")
         val TAKEN_BACK = setOf("saapidala", "sapdala", "sapidala", "skipped", "skip", "vitten", "vittuten", "விட்டுட்டேன்", "விட்டேன்", "maaten", "maatten", "maten", "மாட்டேன்", "சாப்பிடல", "சாப்பிடவில்லை", "சாப்பிடலை")
@@ -245,7 +259,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val COOKED = mapOf("egg_raw" to "egg_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")
         val GOING = listOf(" was going to ", " am going to ", " going to have ", " going to eat ", " planned to ", " i wanted ", " planning to ", " wanted to ", " will have ", " will eat ", " plan to ", " plate of his ", " to stop ", " to avoid ", " stopped eating ", " stopped drinking ", " to the dog ")
         val NO_WAIT = setOf("no", "actually", "sorry", "illa", "illai", "இல்ல", "இல்லை", "oops", "wait"); val CLOCK = setOf("mani", "manikku", "maniku", "மணி", "மணிக்கு", "pm", "am", "oclock", "o'clock")
-        val ASKING = setOf("evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val IDEAS = setOf("should", "suggest", "cook", "make", "recipe", "idea", "ideas", "samaikka")
+        val ASKING = setOf("எந்த", "எது", "evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val IDEAS = setOf("should", "suggest", "cook", "make", "recipe", "idea", "ideas", "samaikka")
         val HATE = listOf(" do not like ", " dont like ", " don t like ", " hate ", " dislike ", " pidikkathu ", " pidikadhu ", " பிடிக்காது ", " பிடிக்காதுன்னு ", " பிடிக்கல ", " பிடிக்கலை ", " pidikala ", " pidikkala ", " pudikala ", " pudikadhu ", " pudikathu ", " pudikkadhu ", " allergic to "); val LOVE = listOf(" i like ", " i love ", " pidikkum ", " பிடிக்கும் ", " my favourite ", " my favorite ")
     }
 }

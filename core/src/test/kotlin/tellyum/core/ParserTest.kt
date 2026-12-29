@@ -81,4 +81,21 @@ class ParserTest {
         val lb = Parser(FOODS, pounds = true); assertEquals(68.0, (lb.read("my weight is 150").single() as Act.Weigh).kg, .1); assertEquals(70.0, (lb.read("my weight is 70 kg").single() as Act.Weigh).kg, .01)
         val none = Parser(FOODS, { Portion("no such unit", 2.0) }); assertNotNull("an old habit never blocks a food", none.make(FOODS["idli"]!!, null, null, 1.0))
     }
+
+    @Test fun spokenTamilNumbers() {
+        for ((a, b) in listOf("எழுபத்தி ரெண்டு கிலோ" to "72 கிலோ", "நூத்தம்பது கிராம்" to "150 கிராம்", "அறுபத்தைந்து" to "65", "இருபது" to "20", "எரநூறு மில்லி" to "200 மில்லி", "நூத்தி இருபது" to "120", "அறுபது புள்ளி அஞ்சு" to "60.5", "முந்நூற்றி ஐம்பத்தி நாலு" to "354", "பன்னெண்டு," to "12,", "ரெண்டு இட்லி" to "ரெண்டு இட்லி", "நூல் பரோட்டா" to "நூல் பரோட்டா")) assertEquals(b, Numerals.digits(a))
+        assertEquals(72.0, (Parser(FOODS).read("என் எடை எழுபத்தி ரெண்டு கிலோ").single() as Act.Weigh).kg, .001)
+        val m = Parser(FOODS).read("சிக்கன் அறுபத்தி அஞ்சு சாப்பிட்டேன்").filterIsInstance<Act.Eat>().single().items.single(); assertEquals("chicken_65", m.food.id)
+    }
+    @Test fun heardSpeechHasNoCommas() {
+        fun ids(s: String): List<String> { return Parser(FOODS).read(s).filterIsInstance<Act.Eat>().flatMap { e -> e.items.map { it.food.id } } }
+        assertEquals(listOf("filter_coffee"), ids("சேமியா உப்புமா பிடிக்கல அதனால விட்டுட்டேன் காபி மட்டும்"))
+        assertEquals(listOf("curd_rice"), ids("நேத்து பிரியாணி இன்னைக்கு வெறும் மோர் சாதம்"))
+        assertEquals(listOf("banana", "milk"), ids("வாழை பழம் ஒன்னு பால் ஒரு டம்ளர்"))
+    }
+    @Test fun wordsThatFollowEachOther() {
+        val t = Talk("ரெண்டு இட்லி சாம்பார் சாப்பிட்டேன்\nஇட்லி சாம்பார்", FOODS)
+        assertTrue(t.gain("இட்லி", "சாம்பார்") > t.gain("இட்லி", "சம்பா")); assertTrue(t.hope("சாம்") > t.hope("சம்ப்")); assertTrue(t.gain("", "சாதமும்") > t.gain("", "சாதமுக"))
+        assertEquals("இட்லி சாம்பார்", t.pick(listOf("இட்லி சம்பா" to 0.5, "இட்லி சாம்பார்" to 0.0)))
+    }
 }

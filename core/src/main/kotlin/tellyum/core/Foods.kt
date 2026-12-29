@@ -53,6 +53,8 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
     }
     /** The same name written the way it sounds: "sadham", "satham" and "saadam" are one word. A sound two foods share finds neither. */
     private val sounds: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); for (e in entries) { val s = sound(e.key); if (s in m && m[s] !== e.food) m[s] = null else m[s] = e.food }; m.filterValues { it != null }.mapValues { it.value!! } }
+    /** Tamil writes "வாழைப்பழம்" or "வாழை பழம்": the same without the gaps. */
+    private val solid: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); for (e in entries) if (e.key[0] in '஀'..'௿') { val s = sound(e.key.replace(" ", "")); if (s in m && m[s] !== e.food) m[s] = null else m[s] = e.food }; m.filterValues { it != null }.mapValues { it.value!! } }
     private val blend by lazy { Blend(this) }
     operator fun get(id: String?): Food? = id?.let { byId[it] ?: if (it.startsWith("mix:")) blend.of(it.drop(4)) else null }
     /** A dish that is not in the list, worked out from one that is. */
@@ -61,13 +63,14 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
 
     /** The food with exactly this name, plural and case endings aside. */
     fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; if (k in Common.WORDS) return null; for (v in Words.stems(k)) keys[v]?.let { return it }
-        if (k.length < 5 || k in Common.WORDS || k in Words.STOP) return null; val s = sound(k); return if (s.length < 4) null else sounds[s] }
+        if (k.length < 5 || k in Common.WORDS || k in Words.STOP) return null; val s = sound(k); if (s.length < 4) return null; sounds[s]?.let { return it }
+        if (k[0] !in '஀'..'௿' || k.length < 7) return null; for (v in listOf(k) + Words.stems(k)) solid[sound(v.replace(" ", ""))]?.let { return it }; return null }
 
     /** Only a name exactly as it stands in the list. */
     internal fun named(text: String): Food? = keys[norm(text)]
     /** The food somebody probably meant, with a typing mistake or two. Null when several are equally near. */
     fun near(text: String, atMost: Int = 2): Food? {
-        val k = norm(text); if (k.length < 4) return null; val most = minOf(atMost, if (k.length >= 8) 2 else 1)
+        val k = norm(text); if (k.length < 4) return null; val most = minOf(atMost, if (k.length >= if (k[0] in '஀'..'௿') 11 else 8) 2 else 1)
         var best = most + 1; var hit: Food? = null; var tie = false
         for (e in entries) { if (e.key[0] != k[0] || kotlin.math.abs(e.key.length - k.length) > most) continue; val d = distance(k, e.key, most); if (d < best) { best = d; hit = e.food; tie = false } else if (d == best && d <= most && hit !== e.food) tie = true }
         return hit.takeIf { !tie }
