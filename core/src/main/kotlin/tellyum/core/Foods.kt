@@ -47,6 +47,8 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
         val m = LinkedHashMap<String, Food>()
         // Own foods first: a person's own name for something wins.
         for (f in all) for (a in listOf(f.en, f.ta) + f.alias) { val k = norm(a); if (k.isNotEmpty()) m.putIfAbsent(k, f) }
+        // "Dosa, plain" is also simply "dosa", unless something else has that name.
+        for (f in builtIn) m.putIfAbsent(norm(f.id.replace('_', ' ')), f)
         keys = m; entries = m.map { Entry(it.key, it.value) }; longest = (m.keys.maxOfOrNull { k -> k.count { it == ' ' } + 1 } ?: 1).coerceAtMost(6)
     }
     operator fun get(id: String?) = id?.let { byId[it] }

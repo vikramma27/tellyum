@@ -97,8 +97,10 @@ class Firestore(private val cloud: Cloud, private val accounts: Accounts, privat
     fun forget(id: String) { call("DELETE", "/$home/d/$id") }
     /** Everything of this person online. Can be called again after an interruption. */
     fun wipe(progress: (Int) -> Unit = {}) {
-        var n = 0; for (c in listOf("r", "d", "k")) while (true) {
+        var n = 0; for (c in listOf("r", "d")) while (true) {
             val l = call("GET", "/$home/$c?pageSize=200&mask.fieldPaths=v").jsonObject["documents"]?.jsonArray?.map { it.jsonObject["name"]!!.jsonPrimitive.content } ?: break; if (l.isEmpty()) break
             call("POST", ":commit", buildJsonObject { putJsonArray("writes") { l.forEach { addJsonObject { put("delete", it) } } } }.toString()); n += l.size; progress(n) }
+        // Last, so that an interrupted deletion can still be continued. The rules only open this one place, not the list around it.
+        call("DELETE", "/$home/k/ring")
     }
 }

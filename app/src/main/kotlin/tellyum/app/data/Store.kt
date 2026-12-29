@@ -5,6 +5,7 @@ import androidx.room.Room
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import tellyum.core.*
+import tellyum.core.Target
 
 /** Everything a person owns. The phone's own database is the only place the app works with; the online copy follows later. */
 class Store(private val c: Context, private val scope: CoroutineScope, private val clock: () -> Long = System::currentTimeMillis) : Shelf {
@@ -31,7 +32,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { it } }; changes.tryEmit(Unit); Unit }
     /** Undo of [delete]. */
     suspend fun revive(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { it } }; changes.tryEmit(Unit); Unit }
-    suspend fun find(id: String, any: Boolean = false): Record? = withContext(Dispatchers.IO) { dao.find(id)?.let(::record)?.takeIf { any || !it.deleted } }
+    suspend fun one(id: String, any: Boolean = false): Record? = withContext(Dispatchers.IO) { dao.find(id)?.let(::record)?.takeIf { any || !it.deleted } }
 
     // ---------- reading
     inline fun <reified T : Body> all(type: String): Flow<List<Pair<String, T>>> = dao.flow(type).map { l -> l.mapNotNull { r -> record(r)?.let { x -> (x.body as? T)?.let { x.id to it } } } }.flowOn(Dispatchers.Default)

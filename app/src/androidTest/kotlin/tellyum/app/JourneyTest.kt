@@ -1,0 +1,47 @@
+package tellyum.app
+
+import android.graphics.Bitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runners.MethodSorters
+import tellyum.core.*
+import java.io.File
+
+/** What a person does, on a real Android, with the real database. */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class JourneyTest {
+    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
+    private fun fresh(welcomed: Boolean = true) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", if (welcomed) "1" else null) } }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = false; app.companion.card.value = null }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
+    @After fun close() { if (::a.isInitialized) a.close() }
+    private fun shot(n: String) { r.waitForIdle(); Thread.sleep(500); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
+    private fun wait(t: String, part: Boolean = false, ms: Long = 15_000) { r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
+    private fun touch(t: String) { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    private fun icon(d: String) { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    private fun meals() = runBlocking { app.store.list(0, 99_999, "meal").map { it.body as Meal } }
+    private fun tell(s: String) { icon("Tell what you ate"); wait("What did you eat?"); r.onNode(hasSetTextAction()).performTextInput(s); icon("Send") }
+
+    @Test fun a_welcome() { fresh(false); wait("Begin"); shot("01-welcome"); touch("Begin"); r.onNode(hasSetTextAction()).performTextInput("Meena"); shot("02-name"); touch("Next"); touch("Vegetarian"); shot("03-diet"); touch("Next"); shot("04-ready"); touch("Start with a bare leaf"); wait("What was the first thing you ate?"); shot("05-empty-today"); r.waitUntil(5000) { app.store.profile.value.name == "Meena" }; assertEquals(Diet.VEG, app.store.profile.value.diet) }
+
+    @Test fun b_tellAndLog() { fresh(); tell("3 idli and 1 cup sambar for breakfast"); wait("Log it"); shot("10-proposal"); assertEquals("nothing may be saved before the yes", 0, meals().size); touch("Log it"); r.waitUntil(10_000) { meals().size == 1 }; val m = meals()[0]; assertEquals(MealType.BREAKFAST, m.type); assertEquals(listOf("idli", "sambar"), m.items.map { it.foodId }); assertEquals(3.0, m.items[0].amount, .001); shot("11-logged"); icon("Back"); shot("12-today") }
+
+    @Test fun c_searchChangeUndo() { fresh(); icon("Tell what you ate"); touch("Search"); r.onNode(hasSetTextAction()).performTextInput("masala dosa"); wait("Masala dosa", true); shot("20-search"); r.onAllNodesWithText("Masala dosa", substring = true).filterToOne(hasSetTextAction().not()).performClick(); wait("Continue"); shot("21-food"); touch("Continue"); wait("Is this right?"); shot("22-confirm"); touch("Lunch"); touch("Log it"); wait("Undo"); r.waitUntil(8000) { meals().size == 1 }; assertEquals(MealType.LUNCH, meals()[0].type); shot("23-leaf"); touch("Undo"); r.waitUntil(8000) { meals().isEmpty() } }
+
+    @Test fun d_filledDay() { fresh(); seed(); r.waitForIdle(); wait("Meals"); shot("30-today-full"); touch("Diary"); shot("31-diary"); icon("Trends"); shot("32-trends"); touch("Month"); shot("33-trends-month"); icon("Back"); icon("Calendar"); shot("34-calendar"); touch("Kitchen"); shot("35-kitchen"); touch("What can I cook?"); touch("+ Rice, white, raw".let { t -> r.onAllNodes(hasText("+ ", substring = true)).fetchSemanticsNodes().first().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text }); shot("36-ideas"); touch("You"); shot("37-you"); touch("Goals"); shot("38-goals"); icon("Back"); touch("AI and voice"); shot("39-downloads") }
+
+    @Test fun e_everyPageOpens() { fresh(); seed(); for (p in listOf("Profile", "Goals", "Weight", "Memory", "AI and voice", "Backup", "Reminders", "Settings", "Privacy and your data", "About Tellyum")) { touch("You"); touch(p); shot("40-" + p.lowercase().replace(' ', '-')); icon("Back") }; touch("Today"); touch("Water"); shot("41-water"); touch("250 ml"); r.waitUntil(8000) { runBlocking { app.store.list(today(), today(), "water") }.sumOf { (it.body as Water).ml } == 1000 }; touch("Kitchen"); touch("Meal plan"); shot("42-plan"); icon("Back"); touch("Shopping list"); shot("43-shopping"); icon("Back"); touch("Write a recipe"); shot("44-recipe") }
+
+    @Test fun f_tamil() { fresh(); InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = true }; runBlocking { app.store.put(Prefs(tamil = true), PREFS) }; seed(); wait("உணவுகள்"); shot("50-tamil-today"); touch("நீங்கள்"); shot("51-tamil-you"); icon("சாப்பிட்டதைச் சொல்லுங்கள்"); r.onNode(hasSetTextAction()).performTextInput("2 தோசை ஒரு கப் சாம்பார்"); icon("அனுப்பு"); wait("பதிவு செய்"); shot("52-tamil-proposal") }
+
+    @Test fun g_backupFile() = runBlocking { fresh(); seed(); val all = app.store.everything(true); val o = java.io.ByteArrayOutputStream(); Backup.write(o, "correct horse", all, emptyList(), 1, 1000); app.store.clear(); assertEquals(0, meals().size); val x = Backup.read(o.toByteArray().inputStream(), "correct horse"); app.store.bring(x.records); assertEquals(all.map { it.id }.toSet(), app.store.everything(true).map { it.id }.toSet()) }
+
+    @Test fun h_questions() { fresh(); seed(); tell("how much protein did I have today"); wait("Protein so far", true); shot("60-question"); r.onNode(hasSetTextAction()).performTextInput("I walked 30 minutes"); icon("Send"); touch("Yes"); r.waitUntil(8000) { runBlocking { app.store.list(today(), today(), "activity").any { (it.body as Activity).minutes == 30 } } } }
+
+    private fun seed() = runBlocking { val f = app.foods.value; val p = Parser(f); val t = today(); fun item(id: String, n: Double, u: String) = p.make(f[id]!!, n, u, 1.0)!!.item(); val at = System.currentTimeMillis(); app.store.put(Profile("Meena", 1992, 160.0, targetKg = 60.0, sex = Sex.FEMALE), PROFILE); app.store.put(Target(t - 40, 1900, 60, 260, 60, 28, 2200), "target:0")
+        val l = ArrayList<Pair<String, Body>>(); for (d in 0..20) { val z = at - d * 86_400_000L; l += newId() to Meal(t - d, z, MealType.BREAKFAST, listOf(item("idli", 3.0, "piece"), item("sambar", 1.0, "katori"), item("coconut_chutney", 2.0, "tbsp"), item("filter_coffee", 1.0, "tumbler"))); if (d % 5 != 4) l += newId() to Meal(t - d, z, MealType.LUNCH, listOf(item("rice_cooked", 1.0, "cup"), item("rasam", 1.0, "katori"), item("beans_poriyal", 1.0, "katori"), item("curd", 1.0, "katori"))); if (d > 0) l += newId() to Meal(t - d, z, MealType.DINNER, listOf(item(if (d % 2 == 0) "chapati" else "dosa", 2.0, "piece"))); l += newId() to Water(t - d, z, 750); if (d % 3 == 0) l += newId() to Weight(t - d, z, 64.0 + d * .04) }; l += newId() to Activity(t, at, "walk", 25, kcal = 70); app.store.putAll(l); withTimeout(10_000) { app.store.profile.first { it.name == "Meena" } }; Unit }
+}

@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -59,17 +60,17 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
 @Composable private fun Inside(app: App, main: Main) {
     val scope = rememberCoroutineScope(); val ser = remember { ListSerializer(Page.serializer()) }
     val n = rememberSaveable(saver = Saver<Nav, String>({ json.encodeToString(ser, it.stack) }, { Nav(app, main, runCatching { json.decodeFromString(ser, it) }.getOrDefault(listOf(Page.Today)).filter { p -> p != Page.Confirm && p != Page.Look }.ifEmpty { listOf(Page.Today) }, app.scope) })) { Nav(app, main, listOf(Page.Today), app.scope) }
-    var welcome by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { welcome = withContext(Dispatchers.IO) { app.store.get("welcomed") == null && app.store.find(PROFILE) == null } }
+    var welcome by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { welcome = withContext(Dispatchers.IO) { app.store.get("welcomed") == null && app.store.one(PROFILE) == null } }
     val wish by main.wish.collectAsState(); LaunchedEffect(wish, welcome) { if (wish != null && welcome == false) { main.wish.value = null; if (wish == "weight") n.go(Page.Weight) else if (wish == "water") n.go(Page.Water) else n.tell = true } }
     CompositionLocalProvider(LocalNav provides n) { when (welcome) { null -> {}; true -> Welcome { welcome = false }; false -> Shell() } } }
 
 @Composable private fun Shell() { val n = nav; val still = LocalStill.current; val keep = rememberSaveableStateHolder(); val ime = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     BackHandler(n.tell || n.stack.size > 1 || n.now != Page.Today) { if (n.tell) n.tell = false else n.back() }
-    Column(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
         AnimatedContent(n.stack, Modifier.weight(1f).fillMaxWidth(), transitionSpec = { if (still) EnterTransition.None togetherWith ExitTransition.None else { val s = if (n.forward) 1 else -1; (slideInHorizontally(spring(0.9f, 500f)) { it / 7 * s } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(spring(0.9f, 500f)) { -it / 9 * s } + fadeOut(tween(110))) } }, contentKey = { it.size.toString() + it.last() }, label = "page") { st -> val p = st.last(); keep.SaveableStateProvider(p.toString()) { Box(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) { Show(p) } } }
         if (!ime) Bottom() else Spacer(Modifier.imePadding())
     }
-    Notice(); Tell() }
+    Notice(); Tell() } }
 
 @Composable private fun Bottom() { val n = nav; val bar = ink.raised; Column(Modifier.fillMaxWidth().background(bar)) { Line(); Row(Modifier.fillMaxWidth().navigationBarsPadding().height(68.dp), verticalAlignment = Alignment.CenterVertically) {
     @Composable fun one(p: Page, i: Icon, s: String) { val on = n.stack.first() == p; Column(Modifier.weight(1f).fillMaxHeight().tap(role = Role.Tab) { n.tell = false; n.tab(p) }.semantics { selected = on }, Arrangement.Center, Alignment.CenterHorizontally) { Sign(i, if (on) ink.leaf else ink.quiet); val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, minOf(d.fontScale, 1.3f))) { Text(s, color = if (on) ink.leaf else ink.quiet, style = Type.small.copy(fontSize = 13.sp, lineHeight = 17.sp), maxLines = 1, overflow = TextOverflow.Ellipsis) } } }

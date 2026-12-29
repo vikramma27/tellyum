@@ -21,7 +21,7 @@ class App : Application() {
     suspend fun start() {
         if (!store.open()) return
         val list = withContext(Dispatchers.IO) { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.use { it.readBytes().decodeToString() }) }; foods.value = list
-        val p = withContext(Dispatchers.IO) { store.find(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: (resources.configuration.locales[0].language == "ta")
+        val p = withContext(Dispatchers.IO) { store.one(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: (resources.configuration.locales[0].language == "ta")
         scope.launch { combine(store.ownFoods, store.recipes) { o, r -> o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) } }.collect { foods.value = withContext(Dispatchers.Default) { list.with(it) } } }
         scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders) } }
         models.start(); online.start(); online.follow(); started.value = true

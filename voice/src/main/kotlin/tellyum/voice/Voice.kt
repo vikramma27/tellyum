@@ -18,13 +18,13 @@ object Speech {
     private const val LONGEST = 200
     private const val SHORTEST = 12
 
-    private val FENCE = Regex("""(?m)^\s*(?:```|~~~).*$""")
-    private val IMAGE = Regex("""!\[([^\]]*)]\([^)]*\)""")
-    private val LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
+    private val FENCE = Regex("""(?m)^[ \t]*(?:```|~~~).*$""")
+    private val IMAGE = Regex("""!\[([^\]]*)\]\([^)]*\)""")
+    private val LINK = Regex("""\[([^\]]+)\]\([^)]*\)""")
     private val URL = Regex("""(?:https?://|www\.)\S+""")
     private val TAG = Regex("""</?[A-Za-z][^>\n]*>""")
-    private val RULE = Regex("""(?m)^\s*(?:[-*_]\s*){3,}$""")
-    private val TABLE_RULE = Regex("""(?m)^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$""")
+    private val RULE = Regex("""(?m)^[ \t]*(?:[-*_][ \t]*){3,}$""")
+    private val TABLE_RULE = Regex("""(?m)^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$""")
     private val LEAD = Regex("""(?m)^[ \t]*(?:#{1,6}[ \t]+|>[ \t]*|[-*+•‣▪●][ \t]+|[0-9]{1,2}[.)][ \t]+)+""")
     private val STRONG = Regex("""\*{1,3}|~~|`+""")
     private val UNDER = Regex("""(?<![A-Za-z0-9])_{1,3}(?=\S)|(?<=\S)_{1,3}(?![A-Za-z0-9])""")

@@ -73,7 +73,7 @@ class Online(private val app: Context, private val store: Store, private val sco
     /** New phone. False: not the right words. */
     suspend fun unlock(words: String): Boolean = io { val w = fs().ring() ?: throw Broken("no keys"); val r = Seal.unwrap(w, words, session!!.uid) ?: return@io false; enter(r); true }.also { if (it) soon() }
     /** New words, and a new key for everything from now on. */
-    suspend fun newWords(words: List<String>) = io { sync(); val w = fs().ring(); val r = ring!!.rotated(); fs().putRing(Seal.wrap(r, words, session!!.uid), w == null); enter(r) }
+    suspend fun newWords(words: List<String>) { sync(); io { val w = fs().ring(); val r = ring!!.rotated(); fs().putRing(Seal.wrap(r, words, session!!.uid), w == null); enter(r) } }
 
     suspend fun devices(): List<Triple<String, String, Device>> = io { fs().devices().map { Triple(it.id, unseal(it.name) ?: "?", it) }.sortedByDescending { it.third.seen } }
     val me get() = store.device

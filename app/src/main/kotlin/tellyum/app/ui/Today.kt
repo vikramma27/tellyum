@@ -27,6 +27,7 @@ import tellyum.app.*
 import tellyum.app.ai.*
 import tellyum.app.data.*
 import tellyum.core.*
+import tellyum.core.Target
 
 /** Pictures of dishes, kept while the app is open. */
 object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
@@ -74,7 +75,7 @@ private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "wate
                 Column(Modifier.weight(1f).fillMaxHeight().tap(shape = RoundedCornerShape(22.dp)) { n.go(Page.Moves) }.background(ink.raised).padding(16.dp), Arrangement.spacedBy(8.dp)) { Row(Modifier.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically) { Text(tr("Movement", "உடல் இயக்கம்"), Modifier.weight(1f), style = Type.small, color = ink.quiet); Sign(Icon.WALK, ink.turmeric) }; Text(tr("${moves.sumOf { it.minutes }} min", "${moves.sumOf { it.minutes }} நிமி"), style = Type.title); Quiet(moves.lastOrNull()?.let { moveName(it.kind) } ?: tr("Add a walk", "நடையைச் சேர்")) } }
             if (meals.isNotEmpty()) Column { Heading(tr("Meals", "உணவுகள்"), Modifier.padding(bottom = 6.dp)); meals.sortedBy { it.second.type.ordinal * 100_000_000_000_000 + it.second.time }.forEach { (id, m) -> MealRow(m) { n.go(Page.MealInfo(id)) } } }
         } } }
-@Composable fun rememberToday(): Int { var d by remember { mutableIntStateOf(today()) }; val o = androidx.lifecycle.compose.LocalLifecycleOwner.current; androidx.lifecycle.compose.LifecycleResumeEffect(o) { d = today(); onPauseOrDispose { } }; LaunchedEffect(Unit) { while (true) { delay(60_000); d = today() } }; return d }
+@Composable fun rememberToday(): Int { var d by remember { mutableIntStateOf(today()) }; androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { d = today(); onPauseOrDispose { } }; LaunchedEffect(Unit) { while (true) { delay(60_000); d = today() } }; return d }
 
 /** The number of the day and the four bars. */
 @Composable fun Energy(t: Total, g: Target?) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

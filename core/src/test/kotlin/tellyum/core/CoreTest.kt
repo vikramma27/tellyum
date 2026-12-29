@@ -15,7 +15,7 @@ class CoreTest {
 
     private val man = Profile(birthYear = 1990, heightCm = 175.0, sex = Sex.MALE, moves = Moves.SOME, goal = Goal.MAINTAIN)
     @Test fun targets() {
-        val s = Targets.suggest(man, 75.0, 2026, 0)!!; assertEquals(1669, s.bmr); assertEquals(2300, s.target.kcal); assertEquals(62, s.target.protein); assertEquals(2650, s.target.waterMl.let { it / 50 * 50 })
+        val s = Targets.suggest(man, 75.0, 2026, 0)!!; assertEquals(1669, s.bmr); assertEquals("1668.75 x 1.375, to the ten", 2290, s.target.kcal); assertEquals(62, s.target.protein); assertEquals(2650, s.target.waterMl.let { it / 50 * 50 })
         val l = Targets.suggest(man.copy(goal = Goal.LOSE), 75.0, 2026, 0)!!; assertTrue(l.target.kcal < s.target.kcal && l.target.kcal >= l.bmr - 10)
         val e = l.target; assertEquals(e.kcal.toDouble(), e.protein * 4.0 + e.carbs * 4 + e.fat * 9, 30.0)
         assertEquals("nobody underweight is told to eat less", 0, Targets.suggest(man.copy(goal = Goal.LOSE), 52.0, 2026, 0)!!.change)

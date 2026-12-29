@@ -1,0 +1,31 @@
+package tellyum.voice
+
+import java.io.File
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
+
+/** The small word lists that travel inside the module. */
+internal object Tables {
+    /** Pronunciations of food words: word, phonemes. */
+    val food: Map<String, String> by lazy { read(open("food.tsv")) }
+    /** Loan words as people write them in Tamil. */
+    val tamil: Map<String, String> by lazy { read(open("tamil.tsv")) }
+    /** word, then phonemes: usual, before a pause, as a verb, as a noun (tab separated, empty when the same). */
+    val english: Map<String, String> by lazy { read(GZIPInputStream(open("words.bin"))) }
+
+    /** The larger Latin to Tamil list that comes with the Tamil model, or nothing. */
+    fun lexicon(file: File): Map<String, String> =
+        if (!file.isFile) emptyMap() else read(GZIPInputStream(file.inputStream().buffered())).mapValues { it.value.substringBefore('\t') }
+
+    private fun open(name: String): InputStream =
+        checkNotNull(Tables::class.java.getResourceAsStream("/tellyum/voice/$name")) { "missing $name" }
+
+    private fun read(stream: InputStream): Map<String, String> = stream.bufferedReader(Charsets.UTF_8).useLines { lines ->
+        val out = HashMap<String, String>(1024)
+        for (line in lines) {
+            val tab = line.indexOf('\t')
+            if (tab > 0 && line[0] != '#') out[line.substring(0, tab)] = line.substring(tab + 1)
+        }
+        out
+    }
+}

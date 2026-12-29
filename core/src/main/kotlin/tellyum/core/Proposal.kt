@@ -27,7 +27,7 @@ class Gate(private val foods: Foods, private val parser: Parser) {
                     val g = i.grams?.takeIf { it.isFinite() && it > 0 && it <= 2000 }; val sure = (i.confidence?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.5) * if (photo) 0.8 else 0.9
                     val f = foods.exact(name) ?: foods.near(name) ?: foods.search(name, 1).firstOrNull()?.takeIf { s -> Foods.norm(name).split(' ').any { it.length > 3 && it in Foods.norm(s.en + " " + s.alias.joinToString(" ")).split(' ') } }
                     if (f == null) { odd += Unknown(name, q, u, g); continue }
-                    val made = parser.make(f, q, u, sure) ?: continue
+                    val made = (parser.make(f, q, u, sure) ?: continue).let { if (q == null) it.copy(guessed = true) else it }
                     // Weight seen in a picture is only a last resort: a counted unit is more reliable.
                     if (good.none { it.food.id == f.id }) good += if (made.guessed && g != null) Found(f, g, "g", g, true, minOf(sure, 0.5)) else made
                 }

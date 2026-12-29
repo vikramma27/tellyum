@@ -109,7 +109,7 @@ class Companion(private val store: Store, private val models: Models, private va
         is Card.LikeCard -> { remember(c.food, c.likes); say(tr("I will remember that. You can change it under You, Memory.", "நினைவில் வைக்கிறேன். நீங்கள் > நினைவுகளில் மாற்றலாம்.")) } } }
     suspend fun remember(f: Food, likes: Boolean) { val now = System.currentTimeMillis(); store.memories.value.filter { (it.second.kind == MemoryKind.LIKE || it.second.kind == MemoryKind.DISLIKE) && it.second.foodId == f.id }.forEach { store.delete(it.first) }; val k = if (likes) MemoryKind.LIKE else MemoryKind.DISLIKE; store.put(Memory(k, "$k:${f.id}", f.id, state = MemoryState.CONFIRMED, evidence = listOf(Evidence(now, text = tr("You said so", "நீங்கள் சொன்னது"))))) }
 
-    suspend fun save(d: Draft): String { val now = System.currentTimeMillis(); val old = d.editing?.let { store.find(it) }; val prev = old?.body as? Meal
+    suspend fun save(d: Draft): String { val now = System.currentTimeMillis(); val old = d.editing?.let { store.one(it) }; val prev = old?.body as? Meal
         val time = prev?.takeIf { it.day == d.day }?.time ?: if (d.day == today()) now else date(d.day).atTime(when (d.type) { MealType.BREAKFAST -> 8; MealType.MORNING_SNACK -> 11; MealType.LUNCH -> 13; MealType.EVENING_SNACK -> 17; MealType.DINNER -> 20; else -> 12 }, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val id = store.put(Meal(d.day, time, d.type, d.items, d.name, prev?.note.orEmpty(), prev?.favourite == true, d.origin, d.photo), d.editing ?: newId())
         // Learn from what was changed, but only ever ask.
