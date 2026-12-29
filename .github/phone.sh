@@ -3,6 +3,8 @@
 set -x; PKG=io.github.vikramma27.tellyum; mkdir -p shots
 adb install -r -g $(ls app/build/outputs/apk/debug/*.apk) && adb install -r $(ls app/build/outputs/apk/androidTest/debug/*.apk)
 adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
+# A slow launcher's "isn't responding" box would stand in every picture.
+adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 adb logcat -c; F=""; [ -n "$FONT" ] && adb shell settings put system font_scale $FONT; [ -n "$NIGHT" ] && adb shell cmd uimode night yes; [ -n "$SIZE" ] && adb shell wm size $SIZE && adb shell wm density $DENSITY
 run() { adb shell am instrument -w -r -e class "$1" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a result.txt; }
 if [ -n "$LOST" ]; then # the phone is lost: the app and all its data are gone, only the paper stays
