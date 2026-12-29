@@ -52,7 +52,7 @@ object Kitchen {
 
     /** Dishes from the list and the own recipes that need little more than what is at home. */
     class Idea(val food: Food?, val recipeId: String?, val name: String, val have: Int, val need: Int, val missing: List<Food>)
-    private val always = setOf("salt", "water", "turmeric_powder", "chilli_powder", "mustard_seeds", "curry_leaves", "sesame_oil", "groundnut_oil", "sunflower_oil", "vegetable_oil", "asafoetida", "cumin_seeds", "black_pepper", "coriander_powder")
+    private val always = setOf("salt", "water", "turmeric", "chilli_powder", "mustard_seed", "gingelly_oil", "groundnut_oil", "sunflower_oil", "coconut_oil", "cumin", "pepper", "coriander_seed", "fenugreek_seed", "sambar_powder", "garam_masala", "sugar", "baking_soda")
     /** Things that stand in for each other well enough: raw and cooked rice, big and small onion. */
     private fun root(f: Food) = f.en.lowercase().split(' ', ',')[0].removeSuffix("s").removeSuffix("e")
     fun ideas(home: List<Food>, foods: Foods, recipes: List<Pair<String, Recipe>>, diet: Diet, limit: Int = 12): List<Idea> {

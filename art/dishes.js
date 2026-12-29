@@ -43,6 +43,7 @@ const leaves = (list) => list.map(([x, y, z, ry, L, rz, rx], i) => obj(`leafS(q,
 // ---------- small steel katori with something in it ----------
 const LY = 2.55, LR = 4.22;
 function bowl(o) {
+  if (o.k === undefined) o.k = 1.1;
   const lib = `float S(vec2 q){float r=length(q);return ${f(o.y || LY)}+${o.surf || '0.'}+.05*smoothstep(3.7,4.2,r);}\n` + (o.lib || '')
     + (o.seeds ? sprinkle('seeds', { H: 'S', cell: .62, prob: o.seeds, R: 3.7, shape: SEEDSH, mat: 'SEED', seed: 11 }) : '')
     + (o.cori ? sprinkle('cori', { H: 'S', cell: .8, prob: o.cori, R: 3.6, shape: CORISH, mat: 'CORI', seed: 47, lift: .06 }) : '');
@@ -195,7 +196,7 @@ DISHES.jamun = bowl({
   mat2: `else if(m<1.5){float w=fbm(p*1.7+a*7.);M.c=mix(vec3(.16,.036,.008),vec3(.30,.085,.016),smoothstep(.3,.75,w));M.ro=.10;M.f0=.05;M.ss=.12;}else{M.c=mix(vec3(.34,.42,.08),vec3(.55,.58,.2),fbm(p*5.));M.ro=.5;}`,
   bump2: `else if(m<1.5)return .03*fbm(p*5.);`,
 });
-const chut = (o) => bowl({ k: .80, coat: null, surf: '.10*fbm(vec3(q*1.1,1.))+.10*exp(-dot(q-vec2(-.6,.4),q-vec2(-.6,.4))*.5)', ...o });
+const chut = (o) => bowl({ k: .86, coat: null, surf: '.10*fbm(vec3(q*1.1,1.))+.10*exp(-dot(q-vec2(-.6,.4),q-vec2(-.6,.4))*.5)', ...o });
 const TEMPER = leaves([[-.8, 2.90, .3, .6, 1.25, .08], [.5, 2.86, -.5, -.7, 1.15, 0], [.7, 2.82, 1.2, 2.2, 1.0]]);
 DISHES.chutney_white = chut({
   mat: `float w=fbm(p*3.);float oilr=smoothstep(.5,.3,vor(vec3(p.xz*.8+3.,1.)).x);M.c=mix(vec3(.88,.845,.74),vec3(.80,.755,.62),w);M.c=mix(M.c,vec3(.74,.58,.24),oilr*.45);M.ro=mix(.32,.08,oilr);M.f0=.045;M.ss=.2;`,
@@ -312,4 +313,130 @@ DISHES.powder = {
   scene: `gran(p);U((p.y-H(p.xz))*.7,F(0),.5);`,
   mat: `float w=fbm(p*2.);M.c=mix(vec3(.56,.20,.045),vec3(.68,.31,.085),w);vec3 v=vor(p*9.);M.c=mix(M.c,vec3(.30,.045,.012),step(.80,v.z)*.8);M.c=mix(M.c,vec3(.84,.60,.30),step(v.z,.14)*.7);M.ro=.8;M.f0=.02;`,
   bump: `return .05*ns(p*9.)+.05*ns(p*17.);`,
+};
+
+// ================= breads and griddle foods =================
+DISHES.uttapam = {
+  target: [0, .4, 0], bound: [8.6, 2.6, 8.4], step: .68,
+  lib: `float H(vec2 q){float a=atan(q.y,q.x),r=length(q);float R=7.7+.18*sin(a*3.)+.14*sin(a*7.+2.)+.12*ns2(vec2(a*6.,3.));float e=sat((R-r)/1.0);return 1.02*sqrt(e*(2.-e))-.02+.05*sin(q.x*.8+q.y*.5)-step(R,r)*2.;}\n`
+    + sprinkle('on', { H: 'H', cell: .95, prob: .72, R: 6.6, shape: 'max(abs(length(q.xz-vec2(0,-.55))-.62)-.10,abs(q.y)-.055+max(0.,-q.z-.05)*.6)*.75', mat: 'F(1)', seed: 5, lift: .05, top: .3, tilt: .5 })
+    + sprinkle('tm', { H: 'H', cell: 1.35, prob: .55, R: 6.3, shape: 'box(q,vec3(.33,.12,.27),.10)', mat: 'TOMATO', seed: 9, lift: .06, top: .35, tilt: .5 })
+    + sprinkle('gc', { H: 'H', cell: 1.7, prob: .5, R: 6.2, shape: '(length(vec2(length(q.xz)-.21,q.y))-.075)', mat: 'GREENCH', seed: 31, lift: .07, top: .3, tilt: .5 })
+    + sprinkle('cori', { H: 'H', cell: .95, prob: .55, R: 6.6, shape: CORISH, mat: 'CORI', seed: 47, lift: .10, top: .3 }),
+  scene: `U((p.y-H(p.xz))*.62,F(0));on(p);tm(p);gc(p);cori(p);`,
+  mat: `if(m<.5){float r=length(p.xz);float w=fbm(p*.9);float v=vor(vec3(p.xz*2.2,1.)).x;float br=.20+.75*(w-.42)+.75*smoothstep(6.3,7.8,r)+.18*smoothstep(.5,.15,v);vec3 c=mix(vec3(.87,.74,.50),vec3(.76,.44,.14),smoothstep(.2,.55,br));c=mix(c,vec3(.40,.13,.03),smoothstep(.55,1.05,br));M.c=c;M.ro=.36;M.f0=.045;M.ss=.12;}
+    else{M.c=mix(vec3(.70,.30,.38),vec3(.86,.70,.62),smoothstep(.3,.6,fbm(p*2.+a*5.)));M.c=mix(M.c,vec3(.45,.17,.04),smoothstep(.6,.8,fbm(p*3.))*.7);M.ro=.22;M.ss=.12;}`,
+  bump: `if(m<.5){vec3 v=vor(vec3(p.xz*2.6,1.));return -.07*smoothstep(.36,.08,v.x)*step(.3,v.z)-.03*smoothstep(.4,.1,vor(vec3(p.xz*6.,3.)).x)+.03*fbm(p*6.);}return 0.;`,
+};
+DISHES.vada = {
+  target: [0, 1.3, 0], bound: [8, 4.8, 6], step: .62, spp: 450,
+  lib: `float vd(vec3 q,float s){float a=atan(q.z,q.x);float R=2.25+.10*sin(a*2.+s)+.07*sin(a*5.+s*3.);vec2 c=vec2(length(q.xz)-R,q.y*1.08);float d=length(c)-1.30-.07*sin(a*3.+s*2.);
+    d-=.16*(fbm(q*1.5+s*7.)-.5);if(d<.25){float n=1.-abs(ns(q*3.2+s*3.)*2.-1.);d-=.07*n*n;d+=.05*smoothstep(.3,.1,vor(q*3.+s).x);}return d;}`,
+  scene: `{vec3 q=p-vec3(-3.4,1.28,-.5);U(vd(q,.4),F(0),0.);}{vec3 q=p-vec3(2.95,1.95,.75);q.xy=rot(-.30)*q.xy;q.yz=rot(.16)*q.yz;U(vd(q,2.1),F(0),1.);}`,
+  mat: `float w=fbm(p*1.5+a*3.),h=fbm(p*5.);float k=.55*w+.45*h;M.c=mix(vec3(.22,.062,.012),vec3(.50,.185,.030),smoothstep(.30,.52,k));M.c=mix(M.c,vec3(.72,.38,.085),smoothstep(.52,.72,k));M.ro=mix(.24,.40,h);M.f0=.05;M.ss=.05;`,
+  bump: `return .05*fbm(p*6.)+.025*ns(p*15.);`,
+};
+DISHES.chapati = {
+  target: [0, .4, 0], bound: [9.2, 2.6, 9], step: .62,
+  lib: `float ch(vec3 q,float s,float R){float a=atan(q.z,q.x),r=length(q.xz);float RR=R+.10*sin(a*3.+s)+.08*sin(a*7.+s*2.);
+     float h=.16*sin(q.x*.55+s)*sin(q.z*.5+s*1.7)+.10*sin(q.x*1.1-q.z*.7+s)+.09*ns2(q.xz*1.4+s*9.);vec3 v=vor(vec3(q.xz*.55,s));h+=.16*smoothstep(.45,.1,v.x)*step(.45,v.z);h+=.12*smoothstep(R-1.4,R,r)*sin(a*5.+s*4.);
+     return max(abs(q.y-h)-.075,r-RR)*.8;}
+   float qf(vec3 q){float z=q.z;return 0.;}`,
+  scene: `U(ch(p-vec3(.25,.22,-.15),1.3,8.1),F(0),.1);{vec3 q=p-vec3(-.25,.62,.05);U(ch(q,4.1,7.9),F(0),.5);}
+    {vec3 q=p-vec3(-.1,1.02,.25);q.xz=rot(-.5)*q.xz;float r=length(q.xz-vec2(0,-2.6));float z=q.z+2.6;float t=smoothstep(0.,1.3,z);for(int i=0;i<2;i++){vec3 k=q;k.y-=float(i)*.24*t+.05;float h=.13*sin(k.x*.9+float(i))+.07*sin(k.z*1.4+k.x*.6)+.08*ns2(k.xz*1.6+float(i)*5.);U(max(max(abs(k.y-h)-.07,r-7.7-.12*sin(atan(k.x,z)*7.)+float(i)*.22),-z)*.7,F(0),.8+float(i)*.1);}
+     float hf=.13*sin(q.x*.9)+.13;U(max(length(vec2(z,q.y-hf-.05))-.24,abs(q.x)-7.45)*.7,F(0),.8);}`,
+  mat: `float s=floor(a*10.+.5);vec3 q=p+vec3(s*7.3,0.,s*3.1);float w=fbm(vec3(q.xz*.8,s)),w2=fbm(vec3(q.xz*3.,s));vec3 v=vor(vec3(q.xz*.95,s));vec3 v2=vor(vec3(q.xz*2.4,s+4.));
+    float sp=smoothstep(.46,.10,v.x+.35*(w2-.5))*step(.42,v.z)+.65*smoothstep(.34,.08,v2.x+.2*(w2-.5))*step(.55,v2.z);
+    vec3 c=mix(vec3(.80,.575,.315),vec3(.70,.45,.20),smoothstep(.35,.65,w));c=mix(c,vec3(.46,.20,.055),sat(sp)*.85);c=mix(c,vec3(.15,.055,.02),smoothstep(.75,1.3,sp)*.8);M.c=c;M.ro=.50;M.f0=.035;M.ss=.08;`,
+  bump: `return .035*fbm(vec3(p.xz*3.,1.))+.018*fbm(vec3(p.xz*10.,2.));`,
+};
+DISHES.parotta = {
+  target: [0, .7, 0], bound: [8.4, 3.6, 7.8], step: .5, spp: 480,
+  lib: `float pr(vec3 q,float s,float R,out float ph){float a=atan(q.z,q.x),r=length(q.xz);float k=r*1.55+.55*(fbm(vec3(q.xz*.55,s))-.5)*2.6-a/6.2831853+s;ph=fract(k);float id=floor(k);
+     float saw=pow(ph,1.6)*(1.-smoothstep(.90,1.,ph));float RR=R+.28*sin(a*4.+s)+.20*sin(a*9.+s*3.);float e=sat((RR-r)/1.1);
+     float h=.95*sqrt(e*(2.-e))+.30*saw*(.6+.8*ns(vec3(a*3.,id,s)))+.16*fbm(vec3(q.xz*1.3,s))+.10*sin(a*13.+id*2.)*saw;return max((q.y-h),max(r-RR,-q.y))*.62;}`,
+  scene: `float h1,h2;float d=pr(p-vec3(.7,.05,-.5),.3,7.0,h1);U(d,F(0),h1*.5);vec3 q=p-vec3(-.75,1.05,.35);q.xy=rot(.03)*q.xy;d=pr(q,1.7,6.7,h2);U(d,F(0),.5+h2*.499);`,
+  mat: `float top=step(.5,a),ph=fract(a*2.);float w=fbm(p*1.1+top*5.),w2=fbm(p*vec3(3.4,2.,3.4));float br=.55*smoothstep(.25,.85,ph)*(1.-smoothstep(.93,1.,ph))+.75*(w-.45)+.45*(w2-.5);
+    vec3 c=mix(vec3(.88,.70,.40),vec3(.78,.47,.155),smoothstep(.12,.42,br));c=mix(c,vec3(.47,.18,.035),smoothstep(.45,.85,br));M.c=c*(.72+.28*smoothstep(.0,.25,ph));M.ro=.27;M.f0=.045;M.ss=.08;`,
+  bump: `return .06*fbm(p*4.)+.02*ns(p*13.);`,
+};
+DISHES.poori = {
+  target: [0, 1.4, 0], bound: [8.9, 5, 7], step: .72,
+  lib: `float po(vec3 q,float s,float R){float a=atan(q.z,q.x);float r=length(q.xz)/(R+.10*sin(a*3.+s)+.08*sin(a*5.+s*2.));float t=q.y>0.?2.0:.85;float e=pow(pow(r,2.7)+pow(abs(q.y)/t,2.1),1./2.35);float d=(e-1.)*min(t,1.7)*.62;
+     d+=.16*(fbm(q*.55+s*3.)-.5);d+=.10*exp(-q.y*q.y*18.)*smoothstep(.75,1.,r)*-1.;vec3 v=vor(q*.9+s);d-=.10*smoothstep(.42,.1,v.x)*step(.55,v.z);return d;}`,
+  scene: `U(po(p-vec3(-3.6,.95,-1.0),.6,4.75),F(0),.2);{vec3 q=p-vec3(3.4,1.45,1.0);q.xy=rot(-.17)*q.xy;q.yz=rot(.08)*q.yz;U(po(q,2.7,4.7),F(0),.8);}`,
+  mat: `float w=fbm(p*.8+a*4.),w2=fbm(p*2.8);vec3 v=vor(p*.9+(a<.5?.6:2.7));float br=.75*(w-.4)+.4*(w2-.5)+.25;M.c=mix(vec3(.80,.50,.135),vec3(.66,.31,.050),smoothstep(.1,.5,br));M.c=mix(M.c,vec3(.40,.14,.02),smoothstep(.5,.85,br));M.ro=.22;M.f0=.05;M.ss=.12;`,
+  bump: `return .035*fbm(p*3.)+.022*smoothstep(.35,.1,vor(p*4.).x);`,
+};
+// strands pressed or tossed: arcs about far centres, several layers
+const strands = (name, o) => `void ${name}(vec3 p,float H,float sd){if(p.y-H>.5){U((p.y-H-.3)*.7,${o.mat});return;}float best=9.,id=0.;
+  for(int l=0;l<${o.layers};l++){float fl=float(l);vec4 r=h4(ivec3(l,int(sd*10.),${o.seed || 4}));float an=r.x*6.283;vec2 c=vec2(cos(an),sin(an))*${f(o.off)}*(.35+.65*r.y);vec2 q=p.xz-c;q+=${f(o.warp)}*(vec2(ns(vec3(p.xz*.6,fl+sd)),ns(vec3(p.zx*.6,fl+sd+9.)))-.5);
+   float R=length(q),t=atan(q.y,q.x);float k0=floor(R/${f(o.sp)});for(int j=-1;j<=1;j++){float k=k0+float(j)+.5;float hh=h11(k*3.7+fl*17.+sd);if(hh>${f(o.fillp)})continue;
+    float y=H-fl*${f(o.dy)}+${f(o.wave)}*sin(t*R*${f(o.wf)}+hh*40.)+(hh-.5)*.12;float d=length(vec2(R-k*${f(o.sp)}+${f(o.sp * .3)}*sin(t*R*.9+hh*30.),p.y-y))-${f(o.r)};if(d<best){best=d;id=hh;}}}
+  U(min(best,.35)*.8,${o.mat},id);U((p.y-H+${f(o.dy * o.layers * .75)})*.6,${o.mat},.0);}\n`;
+DISHES.idiyappam = {
+  target: [0, .8, 0], bound: [8.4, 4, 6.6], step: .72,
+  lib: `float hI(vec2 q,float R){float r=length(q)/R;return 1.35*sqrt(max(0.,1.-pow(r,3.)))+.12*sin(q.x*1.6)*sin(q.y*1.4);}\n` + strands('st', { mat: 'F(0)', layers: 6, off: 5.2, sp: .27, r: .068, dy: .11, wave: .09, wf: .8, warp: 1.6, fillp: .80 }),
+  scene: `{vec3 k=p;p-=vec3(-3.1,.0,-.9);float r=length(p.xz)-4.35-.25*ns2(p.xz*1.7);float g=gD;gD=1e4;st(p,hI(p.xz,4.7),1.);gD=max(gD,r);p=k;}
+    {float d0=gD,m0=gM,a0=gA;vec3 q=p-vec3(3.05,.45,.9);q.xy=rot(-.13)*q.xy;float r=length(q.xz)-4.3-.25*ns2(q.xz*1.7+4.);gD=1e4;st(q,hI(q.xz,4.7),3.);gD=max(gD,r);if(d0<gD){gD=d0;gM=m0;gA=a0;}}`,
+  mat: `M.c=mix(vec3(.88,.85,.77),vec3(.93,.91,.85),a)*(a==0.?.75:1.);M.ro=.34;M.f0=.04;M.ss=.12;`,
+};
+DISHES.noodles = {
+  target: [0, .9, 0], bound: [8, 4.6, 7.8], step: .7,
+  lib: moundH(6.6, 3.6, 1.05, .8) + strands('st', { mat: 'F(0)', layers: 6, off: 4.2, sp: .52, r: .150, dy: .20, wave: .26, wf: .55, warp: 3.4, fillp: .75 }) + sprinkle('car', { H: 'H', cell: 1.5, prob: .6, R: 5.4, shape: 'box(vec3(q.x,q.y-.15*q.x*q.x,q.z),vec3(.75,.07,.08),.04)', mat: 'CARROT', seed: 5, lift: .30, top: .6 })
+    + sprinkle('cab', { H: 'H', cell: 1.7, prob: .6, R: 5.4, shape: 'box(vec3(q.x,q.y+.2*q.x*q.x,q.z),vec3(.8,.05,.12),.03)', mat: 'PEA', seed: 15, lift: .30, top: .6 }) + sprinkle('spr', { H: 'H', cell: 1.2, prob: .4, R: 5.4, shape: '(length(vec2(length(q.xz)-.2,max(abs(q.y)-.08,0.)))-.045)', mat: 'GREENCH', seed: 25, lift: .34, top: .6 }),
+  scene: `float h=H(p.xz);st(p,h,1.);if(h<0.)gD=max(gD,-h*.8);car(p);cab(p);spr(p);`,
+  mat: `float w=fbm(p*1.1);M.c=mix(vec3(.80,.50,.13),vec3(.62,.29,.055),w)*(.8+.3*a);M.ro=.18;M.f0=.045;M.ss=.12;`,
+};
+DISHES.puttu = {
+  target: [0, 1.6, 0], bound: [8, 5.6, 5], step: .6,
+  lib: `float pu(vec3 q,float L){float d=cyl(q.yxz,2.55,L,.22);d+=.10*(fbm(q*1.6)-.5);if(d<.3){vec3 v=vor(q*3.6);d-=.10*(.5-v.x);d-=.05*(.5-vor(q*8.).x);}return d;}`,
+  scene: `vec3 q=p-vec3(-1.6,2.6,-.2);q.xz=rot(.28)*q.xz;U(pu(q,4.6),F(0),0.);q=p-vec3(5.1,2.5,1.3);q.xz=rot(.10)*q.xz;q.xy=rot(.06)*q.xy;U(pu(q,1.55),F(0),1.);
+    ${[[4.0, .25, 3.6], [1.2, .2, 3.6], [-2.6, .22, 3.7], [6.6, .2, 3.4], [3.0, .16, 4.2]].map(([x, y, z], i) => obj(`length(q)-${f(y + .06)}-.08*ns(q*7.)`, [x, y, z], 0, 'F(0)', .3)).join('')}`,
+  mat: `vec3 q=p-vec3(-1.6,2.6,-.2);q.xz=rot(.28)*q.xz;float cc=0.;if(a<.1)cc=max(smoothstep(.55,.35,abs(abs(q.x)-4.35)),smoothstep(.50,.30,abs(q.x+.15)));else if(a>.9){q=p-vec3(5.1,2.5,1.3);q.xz=rot(.10)*q.xz;cc=smoothstep(.5,.3,abs(abs(q.x)-1.35));}
+    float w=fbm(p*3.);M.c=mix(vec3(.80,.68,.52),vec3(.72,.58,.42),w);M.c=mix(M.c,vec3(.94,.925,.88),cc);M.ro=.6;M.f0=.03;M.ss=.14;`,
+  bump: `return .05*ns(p*9.)+.03*ns(p*18.);`,
+};
+DISHES.appam = {
+  target: [0, .5, 0], bound: [9.2, 3.6, 9], step: .55,
+  lib: `float AR(float a){return 8.4+.16*sin(a*5.)+.14*sin(a*11.+1.)+.22*ns2(vec2(a*14.,3.));}
+    float aH(vec2 q){float r=length(q);return .25+1.75*smoothstep(3.6,8.6,r)+1.15*exp(-pow(r/3.1,4.))+.06*sin(q.x*1.2)*sin(q.y)+.12*sin(atan(q.y,q.x)*6.)*smoothstep(6.,8.4,r);}`,
+  scene: `float r=length(p.xz),a=atan(p.z,p.x);float d=max(abs(p.y-aH(p.xz))-.05-.35*exp(-pow(r/3.3,4.)),r-AR(a));float lace=smoothstep(6.4,8.2,r);if(lace>0.&&d<.3){vec3 v=vor(vec3(p.xz*2.4,2.));d=max(d,(.10+.13*lace)-v.x-.25*(1.-lace)-step(v.z,.45));}U(d*.8,F(0));`,
+  mat: `float r=length(p.xz);float v=vor(vec3(p.xz*2.4,2.)).x,v2=vor(vec3(p.xz*4.5,5.)).x,w=fbm(p*1.1);float br=smoothstep(4.6,8.5,r)*(.75+.6*(w-.5))+.14*smoothstep(3.4,5.,r)*smoothstep(.45,.15,v);
+    vec3 c=mix(vec3(.92,.885,.79),vec3(.82,.58,.27),smoothstep(.12,.50,br));c=mix(c,vec3(.44,.165,.035),smoothstep(.52,.98,br));M.c=c;M.ro=mix(.42,.34,br);M.f0=.04;M.ss=.25*(1.-smoothstep(4.,7.,r))+.03;M.tl=.12*smoothstep(5.,7.,r);`,
+  bump: `float r=length(p.xz);return -.07*smoothstep(.34,.08,vor(vec3(p.xz*2.9,1.)).x)-.035*smoothstep(.36,.1,vor(vec3(p.xz*6.5,3.)).x)+.015*fbm(p*7.);`,
+};
+DISHES.paniyaram = {
+  target: [0, 1.2, 0], bound: [7.4, 5.4, 6.6], step: .68,
+  lib: `float pn(vec3 q,float s){float t=q.y>0.?1.72:1.95;float d=ell(q,vec3(2.05,t,2.05));d=smin(d,ell(q-vec3(0,.55,0),vec3(2.12,.55,2.12)),.4);return d+.12*(fbm(q*1.0+s*5.)-.5)-.03*smoothstep(.4,.1,vor(q*2.2+s).x);}`,
+  scene: [[-3.6, 1.8, 1.1, 0, .1], [.7, 1.8, 2.3, .15, .3], [-1.4, 1.8, -2.3, 0, .5], [3.6, 1.85, -1.3, .3, .7], [.0, 3.75, -.15, -.25, .9]].map(([x, y, z, t, s]) => `{vec3 q=p-${v3([x, y, z])};q.xy=rot(${f(t)})*q.xy;q.yz=rot(${f(t * .8)})*q.yz;U(pn(q,${f(s)}),F(0),${f(s)});}`).join('')
+    + obj('box(q,vec3(.3,.04,.12),.03)', [-.2, 5.35, .1], [.5, 0, .1], 'COCO') + obj('ell(q,vec3(.13,.10,.13))', [.5, 5.25, .5], 0, 'SEED'),
+  mat: `float w=fbm(p*1.0+a*9.),w2=fbm(p*3.);float br=1.35*(w-.40)+.35*(w2-.5)+.25;M.c=mix(vec3(.80,.50,.16),vec3(.58,.245,.045),smoothstep(.1,.45,br));M.c=mix(M.c,vec3(.24,.070,.014),smoothstep(.45,.85,br));M.ro=.26;M.f0=.05;M.ss=.12;`,
+  bump: `return -.035*smoothstep(.36,.1,vor(p*3.6).x)+.03*fbm(p*5.);`,
+};
+DISHES.kali = {
+  target: [0, 1.6, 0], bound: [6, 5.4, 6], step: .75,
+  lib: `float G(vec2 q){return 0.;}`,
+  scene: `float d=ell(p-vec3(0,1.75,0),vec3(4.6,3.0,4.5))+.22*(fbm(p*.65)-.5)+.03*fbm(p*3.);d=smax(d,-(ell(p-vec3(-.1,4.95,.35),vec3(1.7,1.05,1.6))),.5);U(d*.85,F(0));U(max(ell(p-vec3(-.1,4.95,.35),vec3(1.75,1.10,1.65)),p.y-4.32),F(1));`,
+  mat: `if(m<.5){float w=fbm(p*1.4);M.c=mix(vec3(.135,.055,.030),vec3(.21,.095,.055),w);M.c=mix(M.c,vec3(.30,.16,.10),step(.86,vor(p*4.).z)*.4);M.ro=.24;M.f0=.045;M.ss=.08;}else{M.c=vec3(.74,.42,.045);M.ro=.03;M.f0=.05;M.ss=.35;}`,
+  bump: `if(m<.5)return .05*fbm(p*2.4)+.02*ns(p*9.);return .004*ns(p*2.);`,
+};
+DISHES.bread = {
+  target: [0, .9, 0], bound: [8.6, 3.6, 7.2], step: .7,
+  lib: `float sl(vec3 q){vec2 u=q.xz;float d=length(max(abs(u-vec2(0,.5))-vec2(3.5,3.3),0.))-.55;d=min(d,length(vec2(max(abs(u.x)-2.9,0.),(u.y+3.2)*1.15))-1.45);d=smin(d,length(vec2(max(abs(u.x)-2.6,0.),u.y+3.1))-1.5,.4);return smax(d,abs(q.y)-.62,.22)+.03*(fbm(q*1.5)-.5);}`,
+  scene: `{vec3 q=p-vec3(2.0,.66,.1);q.xz=rot(-.35)*q.xz;U(sl(q),F(0),.1);}{vec3 q=p-vec3(-2.0,1.70,.3);q.xy=rot(.20)*q.xy;q.xz=rot(.22)*q.xz;U(sl(q),F(0),.9);}`,
+  mat: `vec3 q;if(a<.5){q=p-vec3(2.0,.66,.1);q.xz=rot(-.35)*q.xz;}else{q=p-vec3(-2.0,1.70,.3);q.xy=rot(.20)*q.xy;q.xz=rot(.22)*q.xz;}vec3 k=q;k.y=0.;float in_=sl(k);float w=fbm(p*2.);
+    float cr=smoothstep(-.34,-.12,in_);M.c=mix(mix(vec3(.90,.80,.60),vec3(.84,.70,.46),w),mix(vec3(.50,.215,.055),vec3(.36,.13,.03),w),cr);M.ro=mix(.7,.38,cr);M.f0=.035;M.ss=.18*(1.-cr)+.03;`,
+  bump: `return -.09*smoothstep(.40,.10,vor(p*3.4).x)-.05*smoothstep(.4,.1,vor(p*7.).x)+.02*fbm(p*9.);`,
+};
+DISHES.sandwich = {
+  target: [0, 1.4, 0], bound: [8, 5.6, 6.4], step: .6,
+  lib: `float tri(vec2 u,float s){return max(-u.y-1.7*s,max(dot(u,normalize(vec2(1,1))),dot(u,normalize(vec2(-1,1))))-1.55*s);} 
+   float lay(vec3 q,float y,float t,float s,float rr){return smax(tri(q.xz,s)-rr,abs(q.y-y)-t,.18);}
+   void sw(vec3 q,float a){float w=.10*sin(q.x*2.3)+.08*sin(q.x*5.+q.z*3.);U(lay(q,.55,.48,1.85,.15),F(0),a);U(lay(q,3.05,.48,1.85,.15),F(0),a);
+     U(lay(q,1.18+w,.07,1.95,.30+.12*sin(q.x*7.))*.7,F(3),a);U(lay(q,1.5,.16,1.80,.15),F(1),a);U(lay(q,1.86+.03*sin(q.x*2.),.12,1.88,.20)*.9,F(2),a);U(lay(q,2.16,.14,1.78,.15),F(4),a);U(lay(q,2.45-w*.7,.06,1.95,.32+.10*sin(q.x*6.))*.7,F(3),a);}`,
+  scene: `{vec3 q=p-vec3(-2.7,.05,-1.0);q.xz=rot(2.75)*q.xz;sw(q,.1);}{vec3 q=p-vec3(3.1,.05,.8);q.xz=rot(3.55)*q.xz;sw(q,.9);}`,
+  mat: `float w=fbm(p*2.);if(m<.5){vec3 q=a<.5?p-vec3(-2.7,.05,-1.0):p-vec3(3.1,.05,.8);float t=smoothstep(.55,.9,n.y);float br=.55*fbm(p*1.3)+.45*fbm(p*4.);M.c=mix(vec3(.88,.76,.54),mix(vec3(.76,.47,.17),vec3(.42,.165,.04),smoothstep(.35,.7,br)),t);M.ro=.55;M.ss=.12;}
+    else if(m<1.5){M.c=vec3(.70,.07,.02);M.ro=.12;M.ss=.15;}else if(m<2.5){M.c=vec3(.90,.54,.075);M.ro=.28;M.ss=.2;}else if(m<3.5){M.c=mix(vec3(.13,.29,.025),vec3(.30,.46,.08),w);M.ro=.3;M.tl=.25;}else{M.c=vec3(.66,.74,.40);M.ro=.16;M.ss=.2;}M.f0=.04;`,
+  bump: `if(m<.5)return -.06*smoothstep(.4,.1,vor(p*4.).x)+.04*fbm(p*7.);return .02*fbm(p*3.);`,
 };

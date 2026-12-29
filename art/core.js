@@ -164,7 +164,7 @@ void main(){
      al=(1.-V)*fade*.88;al=1.-(1.-al)*dot(T,vec3(.333))*bg;L+=T*(1.-bg)*floorC(p)*(.35+.65*V)*.6;}
     else al=0.;
    }else if(tf>0.){vec3 p=o+d*tf;p.y=.004;vec3 kd=keyD(vec2(rnd(),rnd()));float v=vis(p,kd);
-     vec3 sd=cosD(vec3(0,1,0),vec2(rnd(),rnd()));L+=T*floorC(p)*(KC*KE/PI*KD.y*v+vis(p,sd)*env(sd,false));}
+     vec3 sd=cosD(vec3(0,1,0),vec2(rnd(),rnd()));vec3 fc=floorC(p);if(!diffLast)fc=mix(fc,vec3(.135,.125,.105),.62);L+=T*fc*(KC*KE/PI*KD.y*v+vis(p,sd)*env(sd,false));}
    else L+=T*min(env(d,b>0&&!DIFFLAST),vec3(24.));
    break;}
   vec3 p=o+d*t;map(p);float m=gM,a=gA;vec3 n=nor(p,m);if(dot(n,d)>0.)n=normalize(n-d*dot(n,d)*1.02);
