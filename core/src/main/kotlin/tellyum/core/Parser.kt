@@ -75,6 +75,17 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         return out.ifEmpty { listOf(Act.Open(text)) }
     }
 
+    /** "I ate glorpal": something was eaten and no word of it is known. The names to ask about, or null when it was not about food. */
+    fun strange(text: String): Act.Eat? {
+        val w = Words.split(text.take(600)); if ("?" in w || w.isEmpty() || w[0] in Words.ASK || asking(text)) return null
+        val e = eaten(text); val t = tokens(e); if (t.any { it is Fo || it is Aqua }) return null; val meal = mealOf(w)
+        // "I had a headache" is no meal, "I had a bowl of ..." is one.
+        if (e.none { it in EATEN && it !in setOf("had", "have", "took") } && (t.none { it is Uni } && meal == null || e.none { it in EATEN } && t.none { it is Uni })) return null
+        val names = ArrayList<ArrayList<String>>().apply { add(ArrayList()) }
+        for (x in t) if (x is Wo && x.w !in Words.JOIN) { if (x.w.length > 1 && x.w !in EATEN && x.w !in Words.STOP && x.w !in Words.MEALS && x.w !in Words.TODAY && x.w !in Words.YESTERDAY && x.w !in Words.BEFORE_YESTERDAY && x.w !in Words.WITHOUT) names.last() += x.w } else if (names.last().isNotEmpty()) names += ArrayList<String>()
+        val l = names.filter { it.size in 1..4 }.map { it.joinToString(" ") }.distinct().take(5); return if (l.isEmpty()) null else Act.Eat(emptyList(), meal, ago(w), l)
+    }
+
     private fun mealOf(w: List<String>): MealType? { val i = w.indexOfFirst { it in Words.MEALS }; if (i < 0) return null; val m = Words.MEALS.getValue(w[i]); return if (w[i] == "morning" && w.getOrNull(i + 1)?.startsWith("snack") == true) MealType.MORNING_SNACK else m }
 
     private fun likes(w: List<String>): Act.Like? {

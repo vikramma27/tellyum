@@ -93,6 +93,14 @@ class ParserTest {
         assertEquals(listOf("curd_rice"), ids("நேத்து பிரியாணி இன்னைக்கு வெறும் மோர் சாதம்"))
         assertEquals(listOf("banana", "milk"), ids("வாழை பழம் ஒன்னு பால் ஒரு டம்ளர்"))
     }
+    @Test fun unknownNamesGetSuggestionsAndAreLearnt() {
+        for ((x, y) in listOf("kaipulla kuzhambu" to "vatha_kuzhambu", "schezwan momo fry" to "schezwan_noodles", "சுண்டக்காய் குழம்பு" to "sundakkai_vathal_kuzhambu", "thatte idly podi" to "podi_idli", "keto brownie" to "brownie")) assertTrue("$x: ${FOODS.maybe(x).map { it.id }}", y in FOODS.maybe(x).map { it.id })
+        for ((x, y) in listOf("I ate glorpal" to "glorpal", "one bowl of glorpal for lunch" to "glorpal", "நான் குளோர்பல் சாப்பிட்டேன்" to "குளோர்பல்", "yesterday I had a plate of zorbi mundu and glorpal" to "zorbi mundu, glorpal", "I had a headache" to null, "what is glorpal?" to null, "I did not eat glorpal" to null, "good morning" to null)) assertEquals(x, y, p.strange(x)?.rest?.joinToString())
+        assertTrue(FOODS.maybe("glorpal").isEmpty())
+        val mine = FOODS.with(emptyList(), mapOf("glorpal" to "idli", "dosa" to "idli", "gone" to "no_such_food", "blip" to "mix:beetroot sambar"))
+        assertEquals("idli", mine.exact("Glorpal")?.id); assertEquals("dosa", mine.exact("dosa")?.id); assertNull(mine.exact("gone")); assertEquals("mix:beetroot sambar", mine.exact("blip")?.id)
+        val again = Parser(mine).read("I had 2 glorpal and a dosa").filterIsInstance<Act.Eat>().first(); assertEquals(listOf("idli", "dosa"), again.items.map { it.food.id }); assertEquals(2.0, again.items[0].amount, 0.0)
+    }
     @Test fun wordsThatFollowEachOther() {
         val t = Talk("ரெண்டு இட்லி சாம்பார் சாப்பிட்டேன்\nஇட்லி சாம்பார்", FOODS)
         assertTrue(t.gain("இட்லி", "சாம்பார்") > t.gain("இட்லி", "சம்பா")); assertTrue(t.hope("சாம்") > t.hope("சம்ப்")); assertTrue(t.gain("", "சாதமும்") > t.gain("", "சாதமுக"))

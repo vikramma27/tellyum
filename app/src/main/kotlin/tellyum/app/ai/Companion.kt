@@ -40,7 +40,8 @@ class Companion(private val store: Store, private val models: Models, private va
         val eat = acts.filterIsInstance<Act.Eat>().firstOrNull()
         // Something in the sentence was not understood: with a model, ask it before bothering the person.
         if ((eat != null && eat.rest.isNotEmpty() || acts[0] is Act.Open) && aiOn) { fresh.clear(); if (model(text, origin, eat)) { together { acts.filter { it !is Act.Eat && it !is Act.Open }.forEach { act(it, origin, text) } }; offer(); return } }
-        fresh.clear(); together { for (a in acts) act(a, origin, text) }; offer()
+        val l = if (acts.singleOrNull() is Act.Open) listOf(parser().strange(text) ?: acts[0]) else acts
+        fresh.clear(); together { for (a in l) act(a, origin, text) }; offer()
     }
     private suspend fun together(f: suspend () -> Unit) { val l = ArrayList<String>(); lines = l; try { f() } finally { lines = null }; if (l.size > 1) { val q = tr(" Shall I log it?", " பதிவு செய்யட்டுமா?"); val n = l.count { it.endsWith(q) }; if (n > 1) { say(l.sortedBy { it.endsWith(q) }.joinToString(" ") { it.removeSuffix(q) } + tr(" Shall I log them?", " இவற்றைப் பதிவு செய்யட்டுமா?")); return } }; if (l.isNotEmpty()) say(l.joinToString(" ")) }
     private fun offer() { if (fresh.isNotEmpty()) cards.value = fresh.toList() }
@@ -60,7 +61,13 @@ class Companion(private val store: Store, private val models: Models, private va
         is Act.AskFood -> { val x = Nutrition.of(a.item.food.n, a.item.grams); val n = a.nutrient ?: Nutrient.KCAL; say(tr("${portion(a.item.amount, a.item.unit)} ${a.item.food.en}: ${value(x, n)}${if (n == Nutrient.KCAL) "" else " of ${nutrientName(n).lowercase()}"}. ${confName(a.item.food.conf)}.", "${portion(a.item.amount, a.item.unit)} ${a.item.food.title()}: ${value(x, n)} ${nutrientName(n)}. ${confName(a.item.food.conf)}.")) }
         is Act.Open -> say(if (ideaWish(text)) ideas() else if (models.has(Pack.Kind.BRAIN)) tr("I did not understand that. Tell me what you ate, for example “2 dosas and a small bowl of sambar”.", "புரியவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள், உதாரணம்: “2 தோசை, ஒரு கப் சாம்பார்”.") else tr("I can log food, water, walks and weight, and tell you your totals. For open questions, download the AI under You, AI and voice.", "உணவு, தண்ணீர், நடை, எடை ஆகியவற்றைப் பதிவு செய்து மொத்தத்தைச் சொல்வேன். மற்ற கேள்விகளுக்கு, நீங்கள் பக்கத்தில் AI-ஐப் பதிவிறக்குங்கள்."))
         Act.Yes, Act.No -> {} } }
-    fun propose(d: Draft): String { val l = d.items.joinToString(", ") { "${portion(it.amount, it.unit)} ${it.title()}" }; val k = num(d.total[Nutrient.KCAL]); return on(d.day) + tr("$l. About $k kcal for ${mealName(d.type).lowercase()}. Shall I log it?", "$l. ${mealName(d.type)}, சுமார் $k கலோரி. பதிவு செய்யட்டுமா?") + (d.question?.let { " $it" } ?: if (d.unknown.isEmpty()) "" else tr(" I did not know: ${d.unknown.joinToString()}.", " இவை தெரியவில்லை: ${d.unknown.joinToString()}.")) }
+    /** The person said what a word means: from now on the app knows it. */
+    suspend fun learn(name: String, f: Food) { val key = "name:" + Foods.norm(name); if (foods.value.exact(name)?.id == f.id) return; store.memories.value.filter { it.second.key == key }.forEach { store.delete(it.first) }; store.put(Memory(MemoryKind.CORRECTION, key, text = name, toFoodId = f.id, state = MemoryState.CONFIRMED, evidence = listOf(Evidence(System.currentTimeMillis(), text = name)))) }
+    /** Puts the food in the place of the word nobody knew. */
+    fun solve(d: Draft, name: String, x: MealItem) = d.copy(items = d.items + x.copy(sure = null), unknown = d.unknown - name)
+    fun swap(c: Card.MealCard, d: Draft) { cards.value = cards.value.map { if (it === c) Card.MealCard(d) else it } }
+    private fun strange(l: List<String>) = tr("I do not know ${l.joinToString { "“$it”" }} yet. Which food is it?", "${l.joinToString { "“$it”" }} எனக்குத் தெரியவில்லை. அது எந்த உணவு?")
+    fun propose(d: Draft): String { if (d.items.isEmpty() && d.unknown.isNotEmpty()) return strange(d.unknown); val l = d.items.joinToString(", ") { "${portion(it.amount, it.unit)} ${it.title()}" }; val k = num(d.total[Nutrient.KCAL]); return on(d.day) + tr("$l. About $k kcal for ${mealName(d.type).lowercase()}. Shall I log it?", "$l. ${mealName(d.type)}, சுமார் $k கலோரி. பதிவு செய்யட்டுமா?") + (d.question?.let { " $it" } ?: if (d.unknown.isEmpty()) "" else " " + strange(d.unknown)) }
 
     /** Totals come from the calculator, never from the model. */
     private suspend fun facts(a: Act.Ask): String { val t = today(); val (from, to) = when (a.span) { Span.TODAY -> t to t; Span.YESTERDAY -> t - 1 to t - 1; Span.WEEK -> t - 6 to t; Span.MONTH -> t - 29 to t }
@@ -98,7 +105,7 @@ class Companion(private val store: Store, private val models: Models, private va
                 val d = Draft(items.map(::item), known?.meal ?: eat.meal ?: MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }, r.question); fresh += Card.MealCard(d); say(propose(d), m.id); return true }
             if (known != null) return false
             r.acts.firstOrNull()?.let { act(it, origin, text); return true }
-            if (r.unknown.isNotEmpty()) { say(tr("I do not know ${r.unknown.joinToString { it.name }} yet. You can add it as your own food.", "${r.unknown.joinToString { it.name }} எனக்குத் தெரியவில்லை. உங்கள் சொந்த உணவாகச் சேர்க்கலாம்."), m.id); return true }
+            if (r.unknown.isNotEmpty()) { val d = Draft(emptyList(), MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }); fresh += Card.MealCard(d); say(propose(d), m.id); return true }
             (r.reply ?: r.question)?.let { say(it, m.id); return true }
         }
         return false

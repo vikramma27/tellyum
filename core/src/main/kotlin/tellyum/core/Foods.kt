@@ -36,7 +36,8 @@ object PortionSerializer : KSerializer<Portion> {
 @Serializable data class FoodFile(val version: Int, val generated: String = "", val foods: List<Food>)
 
 /** The list of foods with everything needed to find one: spellings, Tamil forms, plurals, slips of the finger. */
-class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
+class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Words the app did not know, and the food this person said they mean. */ called: Map<String, String> = emptyMap()) {
+    /** Those that mean a dish worked out from another one. */ private val mixed = called.filterValues { it.startsWith("mix:") }.mapKeys { norm(it.key) }
     val all = own + builtIn
     private val byId = HashMap<String, Food>().apply { builtIn.forEach { put(it.id, it) }; own.forEach { put(it.id, it) } }
     private class Entry(val key: String, val food: Food)
@@ -49,7 +50,8 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
         for (f in all) for (a in listOf(f.en, f.ta) + f.alias) { val k = norm(a); if (k.isNotEmpty()) m.putIfAbsent(k, f) }
         // "Dosa, plain" is also simply "dosa", unless something else has that name.
         for (f in builtIn) m.putIfAbsent(norm(f.id.replace('_', ' ')), f)
-        keys = m; entries = m.map { Entry(it.key, it.value) }; longest = (m.keys.maxOfOrNull { k -> k.count { it == ' ' } + 1 } ?: 1).coerceAtMost(6)
+        for ((name, id) in called) { val f = byId[id]; val k = norm(name); if (f != null && k.isNotEmpty()) m.putIfAbsent(k, f) }
+        keys = m; entries = m.map { Entry(it.key, it.value) }; longest = ((m.keys + mixed.keys).maxOfOrNull { k -> k.count { it == ' ' } + 1 } ?: 1).coerceAtMost(6)
     }
     /** The same name written the way it sounds: "sadham", "satham" and "saadam" are one word. A sound two foods share finds neither. */
     private val sounds: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); for (e in entries) { val s = sound(e.key); if (s in m && m[s] !== e.food) m[s] = null else m[s] = e.food }; m.filterValues { it != null }.mapValues { it.value!! } }
@@ -59,10 +61,10 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
     operator fun get(id: String?): Food? = id?.let { byId[it] ?: if (it.startsWith("mix:")) blend.of(it.drop(4)) else null }
     /** A dish that is not in the list, worked out from one that is. */
     fun made(text: String): Food? = if (exact(text) != null) null else blend.of(text)
-    fun with(own: List<Food>) = Foods(builtIn, own)
+    fun with(own: List<Food>, called: Map<String, String> = emptyMap()) = Foods(builtIn, own, called)
 
     /** The food with exactly this name, plural and case endings aside. */
-    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; if (k in Common.WORDS) return null; for (v in Words.stems(k)) keys[v]?.let { return it }
+    fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; mixed[k]?.let { x -> this[x]?.let { return it } }; if (k in Common.WORDS) return null; for (v in Words.stems(k)) keys[v]?.let { return it }
         if (k.length < 5 || k in Common.WORDS || k in Words.STOP) return null; val s = sound(k); if (s.length < 4) return null; sounds[s]?.let { return it }
         if (k[0] !in '஀'..'௿' || k.length < 7) return null; for (v in listOf(k) + Words.stems(k)) solid[sound(v.replace(" ", ""))]?.let { return it }; return null }
 
@@ -86,6 +88,21 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList()) {
         }
         for (v in Words.stems(q)) keys[v]?.let { score.merge(it, 95, ::maxOf) }
         return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Int>> { it.value + minOf(12, (often[it.key.id] ?: 0) * 3) + if (it.key.conf == "yours") 3 else 0 }.thenBy { it.key.en.length }).take(limit).map { it.key }
+    }
+
+    /** For a name nobody knows: foods that sound like it or share a word with it, to choose from. Never taken without asking. */
+    fun maybe(text: String, limit: Int = 4): List<Food> {
+        val q = sound(norm(text)); if (q.length < 3) return emptyList()
+        val words = q.split(' ').filter { it.length > 2 && it !in Words.STOP }; val letters = q.count { it != ' ' }.toDouble()
+        val score = HashMap<Food, Double>()
+        for (e in entries) {
+            val k = sound(e.key); val long = maxOf(k.length, q.length); val most = long * 2 / 5
+            val whole = distance(q, k, most).let { if (it > most) 0.0 else 1.0 - it.toDouble() / long }
+            val own = k.split(' '); val shared = words.filter { w -> own.any { it == w || w.length > 4 && distance(w, it, 1) <= 1 } }.sumOf { it.length } / letters
+            val s = maxOf(whole, if (shared == 0.0) 0.0 else .45 + .45 * shared - .03 * own.size)
+            if (s >= .58) score.merge(e.food, s, ::maxOf)
+        }
+        return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Double>> { it.value }.thenBy { it.key.en.length }).take(limit).map { it.key }
     }
 
     /** Food names worth showing to a small language model for this text, a few only. */
