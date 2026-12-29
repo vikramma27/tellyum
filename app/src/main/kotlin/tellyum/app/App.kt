@@ -1,0 +1,29 @@
+package tellyum.app
+
+import android.app.Application
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import tellyum.app.ai.*
+import tellyum.app.data.*
+import tellyum.core.*
+import tellyum.runtime.*
+
+/** Everything the app is made of, put together by hand in one place. */
+class App : Application() {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { WhisperEars(this) }
+    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }
+    /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
+    override fun onCreate() { super.onCreate(); scope.launch { start() } }
+    suspend fun start() {
+        if (!store.open()) return
+        val list = withContext(Dispatchers.IO) { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.use { it.readBytes().decodeToString() }) }; foods.value = list
+        val p = withContext(Dispatchers.IO) { store.find(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: (resources.configuration.locales[0].language == "ta")
+        scope.launch { combine(store.ownFoods, store.recipes) { o, r -> o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) } }.collect { foods.value = withContext(Dispatchers.Default) { list.with(it) } } }
+        scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders) } }
+        models.start(); online.start(); online.follow(); started.value = true
+    }
+    /** A recipe can be found and logged like any food. */
+    private fun asFood(id: String, r: Recipe): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); return Food("recipe:$id", r.name, look = r.look, n = Kitchen.per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload() } }
+}

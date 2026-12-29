@@ -1,0 +1,4 @@
+-dontwarn com.google.api.client.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn org.joda.time.**
+-keep class ai.onnxruntime.** { *; }

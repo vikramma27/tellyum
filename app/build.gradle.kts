@@ -1,0 +1,30 @@
+plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.compose); alias(libs.plugins.kotlin.serialization); alias(libs.plugins.ksp) }
+val key = providers.environmentVariable("SIGNING_FILE").orNull
+android {
+    namespace = "tellyum.app"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    defaultConfig {
+        applicationId = "io.github.vikramma27.tellyum"; minSdk = 28; targetSdk = 36
+        versionCode = 1; versionName = "1.0.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Not secrets: they only name the account service. Empty means the build has none, and the app says so.
+        buildConfigField("String", "CLOUD_PROJECT", "\"${providers.gradleProperty("cloudProject").orNull ?: ""}\"")
+        buildConfigField("String", "CLOUD_KEY", "\"${providers.gradleProperty("cloudKey").orNull ?: ""}\"")
+        ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(',') }
+    }
+    signingConfigs { if (key != null) create("release") { storeFile = file(key); storeType = "PKCS12"; storePassword = System.getenv("SIGNING_PASSWORD"); keyAlias = System.getenv("SIGNING_ALIAS") ?: "tellyum"; keyPassword = System.getenv("SIGNING_PASSWORD") } }
+    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro"); if (key != null) signingConfig = signingConfigs.getByName("release") } }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { compose = true; buildConfig = true }
+    androidResources { noCompress += listOf("webp") }
+    packaging { resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/**") }
+    lint { checkReleaseBuilds = false }
+}
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+dependencies {
+    implementation(project(":core")); implementation(project(":runtime")); if (findProject(":voice") != null) implementation(project(":voice"))
+    implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.compose.foundation); implementation(libs.compose.material3); implementation(libs.activity.compose)
+    implementation(libs.core.ktx); implementation(libs.lifecycle.compose); implementation(libs.lifecycle.process); implementation(libs.room.runtime); implementation(libs.room.ktx); ksp(libs.room.compiler)
+    implementation(libs.work); implementation(libs.biometric); implementation(libs.serialization); implementation(libs.coroutines); implementation(libs.tink.android); implementation(libs.zxing)
+    testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.compose.bom)); androidTestImplementation(libs.compose.ui.test); androidTestImplementation(libs.test.runner); androidTestImplementation(libs.test.ext); androidTestImplementation(libs.uiautomator); debugImplementation(libs.compose.ui.test.manifest)
+}

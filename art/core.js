@@ -1,4 +1,4 @@
-// Platelore food studio: a small SDF path tracer. All shapes and materials are procedural.
+// Tellyum food studio: a small SDF path tracer. All shapes and materials are procedural.
 // Units are centimetres, y is up, +z points at the viewer, the leaf is the plane y=0.
 const CORE = String.raw`#version 300 es
 precision highp float; precision highp int;

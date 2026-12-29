@@ -674,3 +674,6 @@ DISHES.plate = {
   target: [0, .5, 0], bound: [9.25, 2.0, 9.25], step: .8, spp: 500,
   scene: `vec2 q=vec2(length(p.xz),p.y);float d=seg(q,vec2(0,.12),vec2(6.6,.12));d=min(d,bez(q,vec2(6.6,.12),vec2(7.5,.13),vec2(7.75,1.05)));d=min(d,bez(q,vec2(7.75,1.05),vec2(7.82,1.32),vec2(8.75,1.42)))-.055;d=min(d,length(q-vec2(8.82,1.42))-.11);U(d,STEEL);`,
 };
+
+// pale foods get a touch more light
+for (const k of ['idli', 'rice', 'curd', 'curdrice', 'idiyappam', 'puttu', 'milk', 'buttermilk', 'egg_boiled', 'chutney_white']) DISHES[k].expo = .49;

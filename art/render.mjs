@@ -1,9 +1,10 @@
-// node render.mjs [ids...|all] [--spp N] : renders one picture at a time in headless Edge/Chrome, over a DevTools pipe-less socket.
-import {spawn,spawnSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {pathToFileURL,fileURLToPath} from 'node:url';
+// node render.mjs [ids...|all] [--spp N] [--final] : renders one picture at a time in headless Edge/Chrome, over a DevTools pipe-less socket.
+import {spawn,spawnSync,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {pathToFileURL,fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),out=path.join(here,'build');fs.mkdirSync(out,{recursive:true});
 const av=process.argv.slice(2);let spp;const k=av.indexOf('--spp');if(k>=0){spp=+av[k+1];av.splice(k,2);}
+const fi=av.indexOf('--final'),final=fi>=0;if(final)av.splice(fi,1);
 const exe=[process.env.BROWSER_EXE,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&fs.existsSync(p));
-const prof=fs.mkdtempSync(path.join(os.tmpdir(),'platelore-'));
+const prof=fs.mkdtempSync(path.join(os.tmpdir(),'tellyum-'));
 const ch=spawn(exe,['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--mute-audio','--disable-background-networking','--force_high_performance_gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGLE||'vulkan'),'--allow-file-access-from-files',...(process.env.DBG?['--enable-logging=stderr']:[]),'about:blank'],{windowsHide:true,stdio:process.env.DBG?'inherit':'ignore'});
 if(process.env.DBG)setTimeout(()=>{},0);const kill=()=>{try{spawnSync('taskkill',['/pid',String(ch.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{}try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch{}};
 process.on('SIGINT',()=>{kill();process.exit(1);});
@@ -19,7 +20,7 @@ let code=0;try{
  for(let i=0;i<100;i++){if(await ev("typeof DISHES!=='undefined'&&document.readyState==='complete'"))break;await new Promise(r=>setTimeout(r,100));}
  console.log('GPU',await ev('init()'));
  const ids=!av.length||av[0]==='all'?await ev('Object.keys(DISHES)'):av;
- for(const id of ids){try{const r=await ev(`render(${JSON.stringify(id)},${JSON.stringify({spp})})`);fs.writeFileSync(path.join(out,id+'.png'),Buffer.from(r.url.split(',')[1],'base64'));console.log(id,`compile ${r.compile} total ${r.ms} ms`,r.err||'');}
+ for(const id of ids){try{const r=await ev(`render(${JSON.stringify(id)},${JSON.stringify({spp})})`);fs.writeFileSync(path.join(out,id+'.png'),Buffer.from(r.url.split(',')[1],'base64'));if(final)console.log(execFileSync('python',[path.join(here,'export.py'),id],{windowsHide:true}).toString().trim());console.log(id,`compile ${r.compile} total ${r.ms} ms`,r.err||'');}
   catch(e){code=1;console.log(id,'FAILED',String(e.message).slice(0,1500));}}
  ws.close();
 }finally{kill();}
