@@ -61,8 +61,8 @@ internal class Dictionary(private val bytes: ByteArray) {
     private companion object {
         const val BITS = 18
         const val MASK = (1 shl BITS) - 1
-        const val QUOTE = '"'.code.toByte()
-        const val NEW_LINE = '\n'.code.toByte()
+        const val QUOTE: Byte = 34
+        const val NEW_LINE: Byte = 10
     }
 }
 
@@ -76,7 +76,7 @@ internal class Phonemes(private val dictionary: (String) -> String?) {
         val plain = Normalizer.normalize(text, Normalizer.Form.NFKD).replace(ACCENTS, "").replace(INNER_HYPHEN, " ")
         val tokens = TOKEN.findAll(plain).map { it.value }.toList()
         val spoken = arrayOfNulls<String>(tokens.size)
-        /** Whether the next word starts with a vowel; null before a pause. */
+        // Whether the next word starts with a vowel; null before a pause.
         var vowelNext: Boolean? = null
         for (i in tokens.indices.reversed()) {
             val token = tokens[i]
@@ -85,9 +85,9 @@ internal class Phonemes(private val dictionary: (String) -> String?) {
                 vowelNext = null
                 continue
             }
-            val sound = token(tokens, i, vowelNext)
-            spoken[i] = sound
-            vowelNext = sound.firstOrNull { it != MAIN && it != SIDE }?.let { it in VOWELS || it == 'ɐ' }
+            val phonemes = sound(tokens, i, vowelNext)
+            spoken[i] = phonemes
+            vowelNext = phonemes.firstOrNull { it != MAIN && it != SIDE }?.let { it in VOWELS || it == 'ɐ' }
         }
         val out = StringBuilder()
         for (i in tokens.indices) {
@@ -97,7 +97,7 @@ internal class Phonemes(private val dictionary: (String) -> String?) {
         return out.toString()
     }
 
-    private fun token(tokens: List<String>, i: Int, vowelNext: Boolean?): String {
+    private fun sound(tokens: List<String>, i: Int, vowelNext: Boolean?): String {
         val token = tokens[i]
         val w = token.lowercase()
         val previous = tokens.getOrNull(i - 1)?.lowercase() ?: ""
@@ -113,8 +113,8 @@ internal class Phonemes(private val dictionary: (String) -> String?) {
             "that" -> if (vowelNext == null || previous.isEmpty() || previous in ".!?") return "ðˈæt"
             "used" -> if (tokens.getOrNull(i + 1)?.lowercase() == "to") return "jˈust"
         }
-        val sound = word(if (w.endsWith("s'")) w else w.trimEnd('\''), previous, vowelNext == null)
-        return if (token[0].isUpperCase()) lightStress(sound) else sound
+        val plain = word(if (w.endsWith("s'")) w else w.trimEnd('\''), previous, vowelNext == null)
+        return if (token[0].isUpperCase()) lightStress(plain) else plain
     }
 
     internal fun word(w: String, previous: String = "", pause: Boolean = false): String {
@@ -208,7 +208,7 @@ internal class Phonemes(private val dictionary: (String) -> String?) {
             }
             val last = i == n - 1
             val spokenBefore = parts.any { it.last() in VOWELS }
-            /** As in "cake": one consonant and a silent e follow. */
+            // As in "cake": one consonant and a silent e follow.
             val long = i + 2 == n - 1 && w[n - 1] == 'e' && !vowel(w[i + 1]) && w[i + 1] != 'y'
             val sound = when (c) {
                 'a' -> if (long) "A" else if (last || spokenBefore) "ə" else "ʌ"

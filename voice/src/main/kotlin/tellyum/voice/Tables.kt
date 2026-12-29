@@ -7,17 +7,17 @@ import java.util.zip.GZIPInputStream
 /** The small word lists that travel inside the module. */
 internal object Tables {
     /** Pronunciations of food words: word, phonemes. */
-    val food: Map<String, String> by lazy { read(open("food.tsv")) }
+    val food: Map<String, String> by lazy { read(resource("food.tsv")) }
     /** Loan words as people write them in Tamil. */
-    val tamil: Map<String, String> by lazy { read(open("tamil.tsv")) }
+    val tamil: Map<String, String> by lazy { read(resource("tamil.tsv")) }
     /** word, then phonemes: usual, before a pause, as a verb, as a noun (tab separated, empty when the same). */
-    val english: Map<String, String> by lazy { read(GZIPInputStream(open("words.bin"))) }
+    val english: Map<String, String> by lazy { read(GZIPInputStream(resource("words.bin"))) }
 
     /** The larger Latin to Tamil list that comes with the Tamil model, or nothing. */
     fun lexicon(file: File): Map<String, String> =
         if (!file.isFile) emptyMap() else read(GZIPInputStream(file.inputStream().buffered())).mapValues { it.value.substringBefore('\t') }
 
-    private fun open(name: String): InputStream =
+    private fun resource(name: String): InputStream =
         checkNotNull(Tables::class.java.getResourceAsStream("/tellyum/voice/$name")) { "missing $name" }
 
     private fun read(stream: InputStream): Map<String, String> = stream.bufferedReader(Charsets.UTF_8).useLines { lines ->

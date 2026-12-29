@@ -23,6 +23,7 @@ internal object EnglishText {
     private val DOCTOR = Regex("""${A}Dr\.(?=\s)""")
     private val MISTER = Regex("""${A}Mr\.(?=\s)""")
     private val MISSUS = Regex("""${A}Mrs\.(?=\s)""")
+    private val NUMBER_SIGN = Regex("""${A}No\.\s?(?=[0-9])""")
     private val CLOCK = Regex("""$A([01]?[0-9]|2[0-3]):([0-5][0-9])(?![0-9])(?:\s*([AaPp])\.?[Mm]$Z(?:\.(?=\s+[a-z]))?)?""")
     private val HOUR = Regex("""$A(1[0-2]|[1-9])\s*([AaPp])\.?[Mm]$Z(?:\.(?=\s+[a-z]))?""")
     private val RUPEES = Regex("""(?i)${A}Rs\.?\s*($NUMBER)""")
@@ -53,7 +54,7 @@ internal object EnglishText {
         s = s.replace(DASH, "— ").replace(TIGHT_DASH, "— ")
         s = s.replace(EG, "for example,").replace(IE, "that is,").replace(ETC_END, "etcetera.").replace(ETC, "etcetera")
         s = s.replace(VERSUS, "versus").replace(APPROX, "about")
-        s = s.replace(DOCTOR, "Doctor").replace(MISTER, "Mister").replace(MISSUS, "Missus")
+        s = s.replace(DOCTOR, "Doctor").replace(MISTER, "Mister").replace(MISSUS, "Missus").replace(NUMBER_SIGN, "number ")
         s = fractionSigns(s)
         s = s.replace(CLOCK) { m -> EnglishNumbers.time(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].lowercase()) }
         s = s.replace(HOUR) { m -> EnglishNumbers.cardinal(m.groupValues[1].toInt()) + if (m.groupValues[2].lowercase() == "a") " AM" else " PM" }

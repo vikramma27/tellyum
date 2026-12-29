@@ -14,10 +14,13 @@ internal class TamilText(private val letters: Set<Char>, lexicon: Map<String, St
         for ((from, to) in FIRST) s = s.replace(from, to)
         s = s.replace(TAMIL_DIGIT) { m -> ('0' + (m.value[0] - '\u0BE6')).toString() }
         s = fractionSigns(s)
+        // "இரவு 7:30 pm" has the part of the day already.
+        s = s.replace(DAY_PART) { m -> m.groupValues[1] + " " + m.groupValues[2] + if (':' in m.groupValues[2]) "" else ":00" }
         s = s.replace(CLOCK) { m -> TamilNumbers.time(m.groupValues[1].toInt(), m.groupValues[2].toInt(), m.groupValues[3].lowercase(), m.groupValues[4]) }
         s = s.replace(HOUR) { m -> TamilNumbers.time(m.groupValues[1].toInt(), 0, m.groupValues[2].lowercase(), m.groupValues[3]) }
         s = s.replace(RUPEES, "$1 ரூபாய்").replace(RANGE, "$1 முதல் ")
         s = s.replace(UNIT) { m -> m.groupValues[1] + " " + UNITS.getValue(m.groupValues[2].lowercase()) }
+        s = s.replace(HALF) { m -> (if (m.groupValues[1] == "0") "" else m.groupValues[1]) + "½" }
         s = s.replace(PERCENT, " சதவீதம்").replace(DEGREES, " டிகிரி ")
         s = s.replace(FRACTION) { m -> TamilNumbers.fraction(m.groupValues[1].ifEmpty { "0" }.toInt(), m.groupValues[2][0]) }
         s = s.replace(ORDINAL) { m -> TamilNumbers.ordinal(m.groupValues[1].toInt(), if (m.groupValues[2].endsWith("வது")) "ஆவது" else "ஆம்") }
@@ -58,6 +61,9 @@ internal class TamilText(private val letters: Set<Char>, lexicon: Map<String, St
         val TAMIL_DIGIT = Regex("[\u0BE6-\u0BEF]")
         val CLOCK = Regex("""(?<![0-9:])([01]?[0-9]|2[0-3]):([0-5][0-9])(?![0-9])(?:\s*([AaPp])\.?[Mm]$Z)?(?:\s*-?\s*(மணி[$T]*))?""")
         val HOUR = Regex("""(?<![0-9:.,])(1[0-2]|[1-9])\s*([AaPp])\.?[Mm]$Z(?:\s*-?\s*(மணி[$T]*))?""")
+        val DAY_PART = Regex("""(காலை|காலையில|காலையில்|மதியம்|மாலை|மாலையில்|சாயங்காலம்|இரவு|ராத்திரி|நைட்)\s+([0-9]{1,2}(?::[0-9]{2})?)\s*[AaPp]\.?[Mm]$Z""")
+        /** 1.5 லிட்டர் is ஒன்றரை லிட்டர். */
+        val HALF = Regex("""(?<![0-9.,])([0-9]{1,2})\.5(?=\s+(?:மணி|கப்|லிட்டர்|கிலோ|ஸ்பூன்|டீஸ்பூன்|டேபிள்ஸ்பூன்|கிளாஸ்))""")
         val RUPEES = Regex("""(?:₹|(?<![A-Za-z])[Rr]s\.?)\s*($NUMBER)""")
         val RANGE = Regex("""([0-9])\s*[-–—]\s*(?=[0-9])""")
         val UNIT = Regex("""(?i)([0-9½¼¾])\s?(${choice(UNITS.keys)})(?![A-Za-z'])""")

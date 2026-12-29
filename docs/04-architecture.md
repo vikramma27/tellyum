@@ -19,6 +19,7 @@ flowchart TB
 ## Modules
 - **`:core`**: plain Kotlin, no Android. Everything that must be right is here and is tested in seconds on any computer, including sync and restore against Google's Firebase emulator.
 - **`:runtime`**: Android library with the C++ engines behind two interfaces. No screen knows which model runs.
+- **`:voice`** (plain Kotlin with ONNX Runtime): the natural Tamil and English voices, testable without a phone.
 - **`:app`**: Room, screens, reminders, camera, downloads. One hand-written container instead of Hilt: about twenty objects, no code generation, faster builds.
 
 The brief's suggested 25-module tree is kept as packages. Separate Gradle modules would add build time without adding a boundary the compiler does not already enforce through these three.
@@ -63,3 +64,13 @@ Clock trouble: a record dated more than 10 minutes ahead of the server's time is
 - A saved meal is never lost silently: the database is written before the screen says "saved".
 - A failed database migration keeps the old file, and offers export and restore.
 - A damaged remote record is skipped, counted and shown; it never overwrites a good local one.
+
+## Storage as built
+Room holds **one record table**: id, type, day, deleted, updated, version, dirty, body. The body is a typed, serialisable Kotlin class (`Meal`, `Water`, `Recipe`, `Memory` and so on in `core/Records.kt`). Why: every record is synced, backed up, restored and undone in the same way, so there is one place for this logic instead of one per entity. A meal is one record and can never arrive by halves. The sync queue is the `dirty` column, written in the same step as the change itself, so the two cannot disagree. Two small tables stand beside it: the losing version of a conflict (kept 30 days) and settings of this phone. The food list is read into memory from `foods.json`.
+
+| Entity of the brief | Where it is |
+|---|---|
+| FoodItem, NutritionSource | `foods.json`, `OwnFood` |
+| Meal, MealItem, MealPhoto | `Meal` with its items; the photo is a file on the phone |
+| SyncOperation, DeviceRecord, BackupMetadata | `dirty` and `version` columns; `users/{id}/d` online; `kv` table |
+| All others | one class each in `Records.kt` |
