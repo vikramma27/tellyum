@@ -26,7 +26,7 @@ object Phrase {
     fun stranger(text: String) = clean(text).firstOrNull { it !in words }
     /** Null if a word is wrong, missing or in the wrong place. */
     fun entropy(text: String): ByteArray? {
-        val l = clean(text); if (l.size != 12) return null; val bits = l.joinToString("") { w -> val i = words.binarySearch(w); if (i < 0) return null; i.toString(2).padStart(11, '0') }
+        val l = clean(text); if (l.size != 12) return null; val at = l.map { words.binarySearch(it) }; if (at.any { it < 0 }) return null; val bits = at.joinToString("") { it.toString(2).padStart(11, '0') }
         val e = ByteArray(16) { bits.substring(it * 8, it * 8 + 8).toInt(2).toByte() }; return e.takeIf { of(e) == l }
     }
 }
