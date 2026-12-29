@@ -24,6 +24,7 @@ Tellyum is built with the work of others. Thank you.
 ## Downloaded only when you ask for it
 
 - Qwen3.5 0.8B, Copyright Alibaba Cloud. Apache License 2.0. GGUF files by Unsloth and ggml-org.
+- SigLIP 2 base, Copyright Google LLC. Apache License 2.0. ONNX file by onnx-community. The app adds its own list of dishes, learnt from freely licensed photos on Wikimedia Commons; the photos are not in the app and are credited in eyes/credits.tsv.
 - Whisper base, Copyright OpenAI. MIT.
 - IndicConformer for Tamil, Copyright AI4Bharat, huggingface.co/ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large. MIT. ONNX file by OpenVoiceOS.
 - Silero VAD, Copyright Silero Team. MIT.

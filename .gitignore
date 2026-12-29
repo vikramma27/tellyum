@@ -19,3 +19,8 @@ shots/
 *.PDF
 *.docx
 *.xlsx
+# Fetched photos and models
+eyes/pics/
+eyes/nets/
+*.npz
+__pycache__/

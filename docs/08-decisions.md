@@ -39,7 +39,7 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 
 **12. Photos in the backup.** *Against:* 200 KB each would fill the free plan. → **Never online; optional in the backup file**
 
-**13. Size of the first food list.** 100, 330, 8,000 (all of USDA). *Evidence:* thousands of American entries bury the right answer. → **About 330 chosen foods, plus own foods, recipes and scanned labels**
+**13. Size of the first food list.** 100, 330, 8,000 (all of USDA). *Evidence:* thousands of American entries bury the right answer. → **1,503 chosen foods (first plan: 330; the owner asked for a much wider range), plus own foods, recipes and scanned labels**
 
 **14. First release.** → **Everything in the brief except the items marked "planned" in document 1**
 

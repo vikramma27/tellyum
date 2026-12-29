@@ -14,7 +14,7 @@ Some tables lack a value, such as sugar in some dals. The app then says "not kno
 
 ## Photos
 
-Photos are experimental. A photo is only a starting point. The app sees which dishes are there better than how much. Oil and ghee are invisible, so set them on the confirmation page.
+Take a photo in the app, or share one to Tellyum from your gallery. The app shows the likeliest dishes; touch the right one, or several for a full plate. If it is not sure, it says so, and you can always search instead. It learns from what you choose. A photo cannot show how much there is, or oil and ghee, so check the amounts on the next page.
 
 ## Diet plan
 

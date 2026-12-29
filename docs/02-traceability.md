@@ -7,7 +7,7 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | Req | Where | Proof | Status |
 |---|---|---|---|
 | A Onboarding, profile | app/ui/Account.kt, You.kt | journey a, j | proven |
-| B Account: sign up, in, out, recover, delete | core/Firebase.kt, app/data/Cloud.kt | SyncTest `aLostPhoneComesBack` against the Firebase emulator; lost phone | built; live accounts need a Firebase project (see 09) |
+| B Account: sign up, in, out, recover, delete | core/Firebase.kt, app/data/Cloud.kt | SyncTest `aLostPhoneComesBack` against the Firebase emulator; lost phone | proven against the emulator; the live project exists since 30 December, its first real sign-up is still to be done by a person |
 | B Devices, export, restore | core/Sync.kt, app/ui/Account.kt | SyncTest `backupFile`; journey g | proven |
 | C Today | app/ui/Today.kt | journey b, d | proven |
 | D Conversation, confirm, several turns | core/Parser.kt, app/ai/Companion.kt | ParserTest; journey b, h, i | proven for the written rules; the model's part is measured in 06 |
