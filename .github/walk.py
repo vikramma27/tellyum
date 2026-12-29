@@ -61,12 +61,11 @@ adb('push', 'idli.jpg', '/sdcard/Pictures/idli.jpg'); sh('am broadcast -a androi
 i = re.search(r'_id=(\d+)', sh('content query --uri content://media/external/images/media --projection _id:_display_name | grep idli')); assert i, 'the picture is not in the gallery'
 sh(f'am start -n {PKG}/tellyum.app.Main -a android.intent.action.SEND -d content://media/external/images/media/{i[1]} -t image/jpeg --eu android.intent.extra.STREAM content://media/external/images/media/{i[1]} --grant-read-uri-permission'); wait('Idli', s=90); shot('photo')
 back(); touch('You'); touch('AI and voice', scroll=True); fetch('Question helper', 900); back(); touch('Tell what you ate'); wait('What did you eat?'); write('Why is fibre good for me'); touch('Send')
-end = time.time() + 600; said = None
+end = time.time() + 600; said = ''; done = 'AI, can be wrong'   # this line stands under a finished answer only
 while time.time() < end:
-    dead(); l = [w for n in tree() for w in words(n) if w]; i = max((k for k, w in enumerate(l) if w == 'Why is fibre good for me'), default=-1)
-    now = l[i+1:l.index('Your companion')] if 'Your companion' in l[i+1:] else l[i+1:]; busy = {'Thinking', 'Stop'} & set(l)
-    if i >= 0 and not busy and said == now: break   # nothing moves any more: the answer is complete
-    said = now; time.sleep(5)
+    dead(); l = [w for n in tree() for w in words(n) if w]
+    if done in l: said = l[l.index(done) - 1]; break
+    time.sleep(5)
 else: shot('missing'); sys.exit('the language model never finished')
-shot('answer'); print('it said:', said, flush=True); assert said and len(said[0]) > 40, 'no answer'
+shot('answer'); print('it said:', said, flush=True); assert len(said) > 40 and 'ibre' in said and 'so far' not in said, 'no answer'
 print('the finished app walked the whole way')
