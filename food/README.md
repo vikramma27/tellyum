@@ -1,0 +1,81 @@
+# Platelore food data
+
+`foods.json` is built from two hand-written tables and the USDA dataset. Nothing in it is typed in as a nutrition value.
+
+## Source and licence
+
+- USDA FoodData Central, SR Legacy, April 2018 CSV. Public domain (CC0 1.0). Suggested citation: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. fdc.nal.usda.gov.
+- Download: https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip
+- Foundation Foods was looked at and not used: it has no ragi, paneer, jaggery or urad either, and many of its rows lack energy, sugar or saturated fat.
+- ICMR-NIN / IFCT tables and calorie websites were not used. They are copyrighted.
+- Recipes, household weights and Tamil names were written for this project. The household weights (one idli = 39 g and so on) are typical sizes, not USDA data.
+
+## Files
+
+- `direct.txt`: one line per food taken from one FDC id.
+- `recipes.txt`: one line per dish, with raw ingredients in grams, cooked yield and cooking loss.
+- `build.mjs`: reads both tables and the CSVs, writes `core/src/main/resources/foods.json`. Same input, same output.
+- `check.mjs`: checks the finished file by itself. `--table` prints every dish for reading.
+- `lib.mjs`: allowed values, rounding and the recipe sum.
+
+## Rebuild
+
+    node food/build.mjs "<folder with food.csv and food_nutrient.csv>"
+    node food/check.mjs
+
+Add `--show` to the build to print each food with its USDA description. The build stops, and writes nothing, on a name used by two foods, an unknown ingredient, a missing Tamil name or missing units.
+
+## Method
+
+- `n` is per 100 g as eaten: kcal, protein g, carbohydrate g, fat g, fibre g, sugar g, saturated fat g, sodium mg. Carbohydrate is USDA's "by difference" figure and includes fibre.
+- Dish value = sum of (ingredient per 100 g x grams) / cooked yield. The sum uses the rounded values in the file, so the app gets the same answer when a recipe is edited.
+- Water added = yield / (1 - loss) minus the other ingredients, rounded up to 5 g. It is listed as the ingredient `water`.
+- A dish can use another dish (masala dosa uses dosa and potato masala).
+- A nutrient USDA does not give is `null`. It makes the dish total `null` unless each ingredient lacking it is under 2% of the raw weight, water not counted. That small amount is then counted as nothing.
+- Diet and allergens of a dish come from its ingredients.
+- `conf`: `measured` = one USDA entry; `calculated` = recipe; `estimated` = a stand-in food, a dish with 2% or more of a stand-in, or a dish that varies a lot between cooks.
+
+## Assumptions
+
+- Oil in fried food is the oil absorbed. Sugar in syrup sweets is the syrup soaked up.
+- No loss of nutrients in cooking is modelled, and no fat dripping off meat.
+- Meat and fish dishes are weighed without bones or shell. Mutton is lean goat.
+- Salt is about 1% of a dish as eaten. Home cooking varies, so treat sodium as rough.
+- Restaurant versions usually have more oil, ghee and salt.
+- USDA has only whole toor, urad, moong and chickpeas. Split, skinned dal has less fibre than shown.
+- USDA has one common ripe mango, banana and guava each, not Indian varieties.
+
+## Allergens
+
+- Asafoetida (perungayam) is often sold mixed with wheat flour, so every dish marked `hing` is flagged for gluten. USDA has no asafoetida; its weight (well under 1 g) is not counted.
+- Packaged and bakery foods list what is commonly present, which may be more than one brand contains. Oats and cornflakes are flagged for gluten.
+- Oils are flagged for their source (sesame, peanut, mustard, soya).
+- Coconut is not counted as a nut.
+- The list covers the recipe as written. Other cooks add other things. The app should say: check the label, or ask the cook.
+
+## Stand-ins
+
+| Food | USDA entry used |
+|---|---|
+| Ragi flour | Millet flour |
+| Kambu, thinai, samai, varagu | Millet |
+| Jaggery, karuppatti | Brown sugar |
+| Paneer | Queso blanco (salted; the paneer dishes add less salt to allow for it) |
+| Vermicelli, plain wheat noodles | Dry pasta |
+| Aval | Dry parboiled rice |
+| Pottukadalai | Chickpea flour |
+| Cluster beans | Green beans |
+| Snake gourd | Bottle gourd |
+| Elephant yam | True yam |
+| Nellikai (amla) | European gooseberry |
+| Mathi, ayala | Pacific and jack mackerel |
+| Karuvadu | Salted mackerel |
+
+Ridge gourd (smooth luffa), vanjaram (Spanish mackerel) and rohu (common carp) use close relatives and are marked `measured`.
+
+## Known gaps
+
+- Left out because USDA has no fair match: sugarcane juice, raw mango, curry leaves, horse gram, kovakkai, sundakkai, banana flower and stem, rasgulla.
+- Curry leaves are left out of the recipes. The weight is about 1 g a serving.
+- Sugar is `null` for many dishes, because USDA gives no sugar figure for urad, toor, rava, goat and some vegetables. This includes kesari and rava laddu, which are high in sugar.
+- Only eight nutrients are kept. Iron, calcium and vitamins are not in the file.
