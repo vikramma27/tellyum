@@ -21,6 +21,7 @@ class Row(@PrimaryKey val id: String, val type: String, val day: Int?, val delet
     @Query("SELECT COUNT(*) FROM records WHERE dirty = 1 AND (type != 'message' OR :chats OR (deleted = 1 AND version > 0))") fun waitingCount(chats: Boolean): Flow<Int>
     @Query("SELECT * FROM records ORDER BY updated") fun everything(): List<Row>
     @Query("SELECT COUNT(*) FROM records WHERE deleted = 0 AND type NOT IN ('prefs', 'message')") suspend fun count(): Int
+    @Query("SELECT COUNT(DISTINCT day) FROM records WHERE deleted = 0 AND type = 'meal'") fun daysWritten(): Flow<Int>
     @Query("SELECT MIN(day) FROM records WHERE deleted = 0 AND type = 'meal'") suspend fun firstDay(): Int?
     @Query("SELECT body FROM records WHERE type = 'meal' AND (deleted = 0 OR updated > :since) UNION ALL SELECT body FROM lost") fun photos(since: Long): List<String>
     @Query("SELECT * FROM records WHERE deleted = 1 AND updated < :before") fun removed(before: Long): List<Row>

@@ -25,6 +25,8 @@ fun amount(x: Double): String { val w = Math.floor(x).toInt(); val f = when (((x
 fun unitName(u: String, n: Double = 1.0): String { val many = n > 1; return when (u) {
     "g" -> tr("g", "கி"); "kg" -> tr("kg", "கிலோ"); "ml" -> tr("ml", "மி.லி"); "l" -> tr("l", "லி"); "piece" -> tr(if (many) "pieces" else "piece", "எண்ணிக்கை"); "cup" -> tr(if (many) "cups" else "cup", "கப்"); "bowl" -> tr(if (many) "bowls" else "bowl", "கிண்ணம்"); "katori" -> tr(if (many) "small bowls" else "small bowl", "சிறு கிண்ணம்"); "plate" -> tr(if (many) "plates" else "plate", "தட்டு"); "ladle" -> tr(if (many) "ladles" else "ladle", "கரண்டி")
     "tbsp" -> tr("tbsp", "மேசைக்கரண்டி"); "tsp" -> tr("tsp", "தேக்கரண்டி"); "glass" -> tr(if (many) "glasses" else "glass", "கிளாஸ்"); "tumbler" -> tr(if (many) "tumblers" else "tumbler", "டம்ளர்"); "slice" -> tr(if (many) "slices" else "slice", "துண்டு"); "handful" -> tr(if (many) "handfuls" else "handful", "கைப்பிடி"); "small" -> tr("small", "சிறியது"); "medium" -> tr("medium", "நடுத்தரம்"); "large" -> tr("large", "பெரியது"); "serving" -> tr(if (many) "servings" else "serving", "பரிமாறல்"); else -> u } }
+/** Where the name of the food does not stand beside it. */
+fun measure(a: Double, u: String) = "${amount(a)} ${unitName(u, a)}"
 fun portion(a: Double, u: String) = if (u == "piece") amount(a) else "${amount(a)} ${unitName(u, a)}"
 
 fun mealName(m: MealType) = when (m) { MealType.BREAKFAST -> tr("Breakfast", "காலை உணவு"); MealType.MORNING_SNACK -> tr("Morning snack", "முற்பகல் சிற்றுண்டி"); MealType.LUNCH -> tr("Lunch", "மதிய உணவு"); MealType.EVENING_SNACK -> tr("Evening snack", "மாலை சிற்றுண்டி"); MealType.DINNER -> tr("Dinner", "இரவு உணவு"); MealType.OTHER -> tr("Something else", "மற்றவை") }

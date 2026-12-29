@@ -35,6 +35,12 @@ object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
     private fun load(c: android.content.Context, n: String): ImageBitmap? = have[n] ?: runCatching { c.assets.open("dishes/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()?.also { have.put(n, it) } }
 @Composable fun Dish(look: String, size: Dp, m: Modifier = Modifier) { val b = Art.get(look); Box(m.size(size)) { if (b != null) Image(b, null, Modifier.fillMaxSize()) } }
 
+/** The table under the leaf, also used where food is laid out on other pages. */
+@Composable fun Wood(m: Modifier = Modifier, corner: Dp = 22.dp, content: @Composable BoxScope.() -> Unit) { val b = Art.get("table"); Box(m.clip(RoundedCornerShape(corner)).background(Color(0xFF33201A))) { if (b != null) Image(b, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop); content() } }
+/** Tells the frame whether the dark wood lies under the clock at the moment. */
+@Composable fun LightClock(key: String, sc: ScrollState, edge: Dp) { val n = nav; val px = with(LocalDensity.current) { edge.toPx() }; LaunchedEffect(sc, px) { snapshotFlow { sc.value < px }.collect { n.tops[key] = it } }; DisposableEffect(key) { onDispose { n.tops.remove(key) } } }
+@Composable fun wide() = LocalDensity.current.fontScale > 1.3f
+
 /** Where the dishes stand on the leaf, best places first: x and y from 0 to 1, and a size. The big thing lies near the diner, small bowls along the top, drinks beside the leaf. */
 private val PLACES = listOf(Triple(.46f, .70f, .40f), Triple(.44f, .27f, .31f), Triple(.68f, .28f, .30f), Triple(.74f, .68f, .33f), Triple(.24f, .44f, .27f), Triple(.24f, .73f, .25f), Triple(.60f, .48f, .25f), Triple(.87f, .45f, .25f))
 private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "water", "soda"); private val BIG = setOf("rice", "biryani", "colourrice", "curdrice", "dosa", "idli", "pongal", "upma", "chapati", "parotta", "poori", "noodles", "pizza", "uttapam", "idiyappam", "puttu", "appam", "kali", "burger", "sandwich")
@@ -65,7 +71,7 @@ private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "wate
 
 @Composable fun TodayPage() { val n = nav; val day = rememberToday(); val s = n.store; val rec by remember(day) { s.days(day, day) }.collectAsState(null); val profile by s.profile.collectAsState(); val targets by s.targets.collectAsState(); val prefs by s.prefs.collectAsState(); val mem by s.memories.collectAsState()
     val list = rec; val meals = remember(list) { list.orEmpty().mapNotNull { r -> (r.body as? Meal)?.let { r.id to it } } }; val total = remember(meals) { Nutrition.of(meals.flatMap { it.second.items }) }; val goal = remember(targets, day) { s.targetOn(day) }; val water = list.orEmpty().sumOf { (it.body as? Water)?.ml ?: 0 }; val moves = list.orEmpty().mapNotNull { it.body as? Activity }
-    val sc = rememberScrollState(); val edge = with(LocalDensity.current) { (sceneHeight(320.dp) - 40.dp).toPx() }; LaunchedEffect(sc, edge) { snapshotFlow { sc.value < edge }.collect { n.photoTop = it } }; DisposableEffect(Unit) { onDispose { n.photoTop = false } }
+    val sc = rememberScrollState(); LightClock(Page.Today.toString(), sc, sceneHeight(320.dp) - 40.dp)
     Column(Modifier.fillMaxSize().verticalScroll(sc), horizontalAlignment = Alignment.CenterHorizontally) {
         Box { LeafScene(meals) { n.go(Page.MealInfo(it)) }; Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) { val h = hour(); val hi = when (h) { in 4..11 -> tr("Good morning", "காலை வணக்கம்"); in 12..16 -> tr("Good afternoon", "மதிய வணக்கம்"); else -> tr("Good evening", "மாலை வணக்கம்") }; Text(if (profile.name.isBlank()) hi else "$hi, ${profile.name}", Modifier.semantics { heading() }, color = Color.White, style = Type.heading) } }
         Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 28.dp), Arrangement.spacedBy(22.dp)) {

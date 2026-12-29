@@ -40,7 +40,8 @@ object Insights {
     class Trend(val points: List<Pair<Int, Double>>, val smooth: List<Pair<Int, Double>>, /** Kilos per week; null until there is enough to say. */ val perWeek: Double?, val noise: Double)
     fun trend(w: List<Weight>): Trend {
         val day = w.groupBy { it.day }.map { (d, l) -> d to l.sumOf { it.kg } / l.size }.sortedBy { it.first }; if (day.isEmpty()) return Trend(day, day, null, 0.0)
-        var s = day[0].second; var last = day[0].first; val sm = day.map { (d, k) -> val a = 1 - Math.pow(0.9, (d - last).coerceAtLeast(1).toDouble()); if (d != day[0].first) s += (k - s) * a; last = d; d to s }
+// Looks both ways, so that the line lies in the middle of the entries and not behind them.
+        val sm = day.map { (d, _) -> var a = 0.0; var b = 0.0; for ((e, k) in day) { val w = Math.exp(-abs(d - e) / 6.0); a += w * k; b += w }; d to a / b }
         val r = day.filter { it.first > day.last().first - 42 }; val per = if (r.size >= 4 && r.last().first - r.first().first >= 10) { val mx = r.map { it.first.toDouble() }.average(); val my = r.map { it.second }.average(); r.sumOf { (it.first - mx) * (it.second - my) } / r.sumOf { (it.first - mx) * (it.first - mx) } * 7 } else null
         return Trend(day, sm, per, day.zip(sm).map { (a, b) -> abs(a.second - b.second) }.average())
     }
