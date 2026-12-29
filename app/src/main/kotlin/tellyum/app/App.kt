@@ -25,7 +25,7 @@ class App : Application() {
         scope.launch { combine(store.ownFoods, store.recipes) { o, r -> o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) } }.collect { foods.value = withContext(Dispatchers.Default) { list.with(it) } } }
         scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders) } }
         models.start(); online.start(); online.follow(); started.value = true
-        scope.launch(Dispatchers.IO) { val used = store.photoInUse(); photos.tidy(used) }
+        scope.launch(Dispatchers.IO) { store.scrub(); val used = store.photoInUse(); photos.tidy(used) }
     }
     /** A recipe can be found and logged like any food. */
     private fun asFood(id: String, r: Recipe): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); return Food("recipe:$id", r.name, look = r.look, n = Kitchen.per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }

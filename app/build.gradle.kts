@@ -30,6 +30,6 @@ dependencies {
 }
 
 // The licence page in the app is the same text as NOTICES.md, and the voices are the ones the voice module was tested with.
-val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
+val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("licences/all-texts.txt")) { into("papers") }; from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
 android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("notices").get().asFile)
 tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets") || name.startsWith("lint") || name.startsWith("generate") && name.contains("Lint")) dependsOn(notices) }

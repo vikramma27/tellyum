@@ -46,7 +46,7 @@ class Sync(private val shelf: Shelf, private val remote: Remote, private val uid
 
     private fun merge(s: Sealed, o: Outcome) {
         val mine = shelf.find(s.id); if (mine != null && s.version <= mine.version) return
-        val got = try { Seal.open(ring, uid, s.id, s.version, s.key, s.data) } catch (e: Broken) { if (!newest && ring[s.key] == null) throw UnknownKey(); o.damaged += s.id; return }
+        val got = try { Seal.open(ring, uid, s.id, s.version, s.key, s.data).also { if (!it.sane()) throw Broken("contents") } } catch (e: Broken) { if (!newest && ring[s.key] == null) throw UnknownKey(); o.damaged += s.id; return }
         // A phone whose clock runs ahead must not win for ever.
         val r = if (got.updated > now() + AHEAD) got.copy(updated = now()) else got
         if (mine == null || !mine.dirty) { shelf.take(r, s.version); o.got++; return }
@@ -68,7 +68,7 @@ class Sync(private val shelf: Shelf, private val remote: Remote, private val uid
         return false
     }
 
-    companion object { const val PAGE = 300; private const val AHEAD = 10 * 60_000L
+    companion object { const val PAGE = 100; const val AHEAD = 10 * 60_000L
         /** All phones decide alike, in whatever order the news reaches them. */
         fun wins(a: Record, b: Record) = if (a.updated != b.updated) a.updated > b.updated else a.device > b.device }
 }
@@ -84,10 +84,10 @@ object Backup {
     fun read(input: java.io.InputStream, password: String, photo: (String, ByteArray) -> Unit = { _, _ -> }): Contents {
         var head: Head? = null; val l = ArrayList<Record>()
         Seal.readFile(input, password) { name, b -> try { when { name == "head" -> head = json.decodeFromString(Head.serializer(), String(b, Charsets.UTF_8)); name.startsWith("records/") -> l += json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(Record.serializer()), String(b, Charsets.UTF_8)); name.startsWith("photo/") -> name.removePrefix("photo/").takeIf { it.matches(Regex("[A-Za-z0-9-]{1,60}\\.(jpg|webp)")) }?.let { photo(it, b) } } } catch (e: IllegalArgumentException) { throw Broken("contents") } }
-        val h = head ?: throw Broken("not a backup"); if (h.records != l.size) throw Broken("damaged"); return Contents(h, l)
+        val h = head ?: throw Broken("not a backup"); if (h.records != l.size) throw Broken("damaged"); return Contents(h, l.filter { it.sane() })
     }
     /** Puts records in without ever replacing something newer. Returns how many were new or newer. */
-    fun merge(records: List<Record>, find: (String) -> Record?, put: (Record) -> Unit): Int { var n = 0; for (r in records) { val m = find(r.id); if (m == null || Sync.wins(r, m)) { put(r); n++ } }; return n }
+    fun merge(records: List<Record>, now: Long = System.currentTimeMillis(), find: (String) -> Record?, put: (Record) -> Unit): Int { var n = 0; for (x in records) { if (!x.sane()) continue; val r = if (x.updated > now + Sync.AHEAD) x.copy(updated = now) else x; val m = find(r.id); if (m == null || Sync.wins(r, m)) { put(r); n++ } }; return n }
 
     /** A table anybody can open. Readable by anybody, too. */
     fun csv(records: List<Record>): String = buildString {

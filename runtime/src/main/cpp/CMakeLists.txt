@@ -19,10 +19,10 @@ else()
 endif()
 
 set(LLAMA_BUILD_MTMD ON CACHE BOOL "" FORCE)
-FetchContent_Declare(llama URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13801.tar.gz)
+FetchContent_Declare(llama URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13801.tar.gz URL_HASH SHA256=2c68ea8fad33737e4bb2a857bad4309f1ec072fd55b8a5137f2ae5bd3dbbcd57)
 FetchContent_MakeAvailable(llama)
 # whisper.cpp takes the ggml that is already there, so the calculating part exists once.
-FetchContent_Declare(whisper URL https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz)
+FetchContent_Declare(whisper URL https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz URL_HASH SHA256=7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445)
 FetchContent_MakeAvailable(whisper)
 
 add_library(tellyum SHARED native.cpp)

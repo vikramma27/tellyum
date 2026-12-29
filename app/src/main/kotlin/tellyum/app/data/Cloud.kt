@@ -66,8 +66,8 @@ class Online(private val app: Context, private val store: Store, private val sco
 
     private fun sum(b: ByteArray) = Base64.encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(b), Base64.NO_WRAP)
     /** [wrapped] is what lies online; if that changes one day, another phone made new words. */
-    private fun enter(r: Ring, wrapped: ByteArray) { store.set("ringSum", sum(wrapped)); val u = session!!.uid; if (store.get("uid") != u) store.startOver(); ring = r; store.set("ring", Safe.close(json.encodeToString(Ring.serializer(), r))); store.set("uid", u); store.set("ringOnline", "1"); store.set("ringOld", null); hello(); link.value = Link.ON }
-    private fun hello() { val name = Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL; fs().hello(store.device, seal(name)) }
+    private fun enter(r: Ring, wrapped: ByteArray) { store.set("ringSum", sum(wrapped)); val u = session!!.uid; if (store.get("uid") != u) store.startOver(); ring = r; store.set("ring", Safe.close(json.encodeToString(Ring.serializer(), r))); store.set("uid", u); store.set("ringOnline", "1"); store.set("ringOld", null); fs().join(store.device, label()); link.value = Link.ON }
+    private fun label() = seal(Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL)
     private fun seal(s: String): String { val (k, c) = Seal.record(ring!!, session!!.uid, Record("device", Grocery(s), 0, 0, ""), 1); return k + ":" + java.util.Base64.getEncoder().encodeToString(c) }
     private fun unseal(s: String): String? = runCatching { (Seal.open(ring!!, session!!.uid, "device", 1, s.substringBefore(':'), java.util.Base64.getDecoder().decode(s.substringAfter(':'))).body as Grocery).name }.getOrNull()
 
@@ -92,13 +92,14 @@ class Online(private val app: Context, private val store: Store, private val sco
     suspend fun deleteAccount(password: String) { halt = true; try { one.withLock { io { val v = accounts.signIn(session!!.email, password); keep(v); if (v.verified) fs().wipe(); accounts.delete(v); store.set("uid", null); store.startOver() }; out(false) } } finally { halt = false } }
 
     suspend fun sync(): Boolean = one.withLock { if (link.value != Link.ON) return@withLock true; state.value = SyncState.BUSY; progress.value = 0 to 0
-        val s = try { io { val f = fs(); if (f.devices().any { it.id == store.device && it.out }) return@io SyncState.REMOVED
+        val s = try { io { val f = fs(); // Signed out from another phone, or the whole account was deleted there.
+            if (f.devices().none { it.id == store.device && !it.out }) return@io SyncState.REMOVED
             fun run(newest: Boolean) = Sync(store, f, session!!.uid, ring!!, newest = newest).run { progress.value = it.got to it.sent
                 if (halt) throw Halt() }
             // A key that is missing here: either another phone made new words, or the record is damaged for everybody.
-            val o = try { run(false) } catch (e: UnknownKey) { if (f.ring()?.let(::sum) != store.get("ringSum")) return@io SyncState.NEW_WORDS; run(true) }; damaged.value = o.damaged.size; hello(); val t = System.currentTimeMillis(); store.set("synced", "$t"); last.value = t; SyncState.REST } }
+            val o = try { run(false) } catch (e: UnknownKey) { if (f.ring()?.let(::sum) != store.get("ringSum")) return@io SyncState.NEW_WORDS; run(true) }; damaged.value = o.damaged.size; f.hello(store.device, label()); val t = System.currentTimeMillis(); store.set("synced", "$t"); last.value = t; SyncState.REST } }
         catch (e: Halt) { SyncState.REST } catch (e: Refused) { if (Accounts.ended(e)) SyncState.SESSION_OVER else SyncState.FAILED } catch (e: java.io.IOException) { SyncState.OFFLINE } catch (e: CancellationException) { state.value = SyncState.REST; throw e } catch (e: Exception) { SyncState.FAILED }
-        if (s == SyncState.REMOVED) { io { ring = null; session = null; listOf("session", "ring").forEach { store.set(it, null) } }; link.value = Link.OUT }
+        if (s == SyncState.REMOVED) { io { ring = null; session = null; listOf("session", "ring", "ringOnline", "ringSum", "ringOld").forEach { store.set(it, null) } }; link.value = Link.OUT }
         if (s == SyncState.NEW_WORDS) io { others() }
         state.value = s; s == SyncState.REST }
     fun now() { scope.launch { sync() } }

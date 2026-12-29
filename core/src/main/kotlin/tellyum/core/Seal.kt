@@ -37,7 +37,8 @@ object Phrase {
     val newest get() = keys.last()
     operator fun get(id: String) = keys.firstOrNull { it.id == id }
     fun rotated() = Ring(keys + fresh())
-    companion object { private fun fresh() = Key(Base64.getUrlEncoder().withoutPadding().encodeToString(Random.randBytes(6)), Base64.getEncoder().encodeToString(Random.randBytes(32))); fun make() = Ring(listOf(fresh())) }
+    companion object { private fun fresh() = Key(Base64.getUrlEncoder().withoutPadding().encodeToString(Random.randBytes(6)), Base64.getEncoder().encodeToString(Random.randBytes(32)));
+        fun make() = Ring(listOf(fresh())) }
 }
 
 /** Only calls of Google's Tink. The text that travels along with a seal ties it to one person, one record and one version. */
@@ -71,9 +72,9 @@ object Seal {
         try {
             val m = ByteArray(MAGIC.length); d.readFully(m); if (String(m, Charsets.US_ASCII) != MAGIC) throw Broken("not a backup"); val rounds = d.readInt(); if (rounds !in 1000..5_000_000) throw Broken("not a backup"); val salt = ByteArray(16); d.readFully(salt); val n = d.readInt(); if (n !in 1..200_000) throw Broken("not a backup")
             val key = aes(stretch(password, salt, rounds))
-            repeat(n) { i -> val len = d.readInt(); if (len !in 28..64 * PART) throw Broken("damaged"); val c = ByteArray(len); d.readFully(c); val p = try { unzip(key.decrypt(c, b("$MAGIC|$i|$n"))) } catch (e: java.security.GeneralSecurityException) { throw Broken(if (i == 0) "password" else "damaged") }; val r = java.io.DataInputStream(p.inputStream()); each(r.readUTF(), r.readBytes()) }
+            repeat(n) { i -> val len = d.readInt(); if (len !in 28..24 * PART) throw Broken("damaged"); val c = ByteArray(len); d.readFully(c); val p = try { unzip(key.decrypt(c, b("$MAGIC|$i|$n"))) } catch (e: java.security.GeneralSecurityException) { throw Broken(if (i == 0) "password" else "damaged") }; val r = java.io.DataInputStream(p.inputStream()); each(r.readUTF(), r.readBytes()) }
         } catch (e: java.io.EOFException) { throw Broken("cut off") }
     }
     private fun zip(b: ByteArray) = java.io.ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
-    private fun unzip(b: ByteArray): ByteArray { val o = java.io.ByteArrayOutputStream(); GZIPInputStream(b.inputStream()).use { g -> val a = ByteArray(8192); while (true) { val n = g.read(a); if (n < 0) break; o.write(a, 0, n); if (o.size() > 128 * PART) throw Broken("too large") } }; return o.toByteArray() }
+    private fun unzip(b: ByteArray): ByteArray { val o = java.io.ByteArrayOutputStream(); GZIPInputStream(b.inputStream()).use { g -> val a = ByteArray(8192); while (true) { val n = g.read(a); if (n < 0) break; o.write(a, 0, n); if (o.size() > 32 * PART) throw Broken("too large") } }; return o.toByteArray() }
 }

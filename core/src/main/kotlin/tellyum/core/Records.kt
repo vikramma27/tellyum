@@ -46,4 +46,29 @@ enum class MemoryState { /** The app noticed it and asks. */ SUGGESTED, /** The 
 @Serializable data class Record(val id: String, val body: Body, val created: Long, val updated: Long, val device: String, val deleted: Boolean = false, val schema: Int = SCHEMA) { companion object { const val SCHEMA = 1 } }
 
 const val PROFILE = "profile"; const val PREFS = "prefs"
+/** What is left of a removed record: its kind, and nothing a person wrote or did. */
+fun Body.emptied(): Body = when (this) {
+    is Meal -> Meal(0, 0, MealType.OTHER, emptyList()); is Water -> Water(0, 0, 0); is Weight -> Weight(0, 0, 0.0); is Activity -> Activity(0, 0, "", 0); is Profile -> Profile(); is Target -> Target(0, 0, 0, 0, 0, 0, 0)
+    is OwnFood -> OwnFood(Food("", "", n = List(8) { null })); is Recipe -> Recipe("", 1.0, emptyList()); is Plan -> Plan(0, MealType.OTHER, emptyList()); is Grocery -> Grocery(""); is Memory -> Memory(MemoryKind.CONTEXT, "", state = MemoryState.DISMISSED); is Message -> Message("", 0, true, ""); is Prefs -> Prefs()
+}
+
+private val ID = Regex("[A-Za-z0-9:_.-]{1,80}")
+/** Records from a file or from the server may be written by anybody who has the password. Whatever could trip the app is not let in. */
+fun Record.sane(): Boolean {
+    fun n(vararg x: Double?) = x.all { it == null || it.isFinite() && it in -1e7..1e7 };
+        fun s(vararg x: String?) = x.all { it == null || it.length <= 20_000 };
+        fun day(d: Int) = d in 0..100_000;
+        fun time(t: Long) = t in 0..8_000_000_000_000
+    fun item(i: MealItem) = i.per100.size == 8 && n(*i.per100.toTypedArray()) && n(i.amount, i.grams, i.sure) && i.grams >= 0 && s(i.id, i.foodId, i.name, i.ta, i.unit, i.source, i.conf, i.look) && (i.changed?.all { n(it.value) && s(it.name) } ?: true);
+        fun items(l: List<MealItem>) = l.size <= 200 && l.all(::item)
+    return ID.matches(id) && id != "." && id != ".." && !id.startsWith("__") && time(created) && time(updated) && s(device) && when (val b = body) {
+        is Meal -> day(b.day) && time(b.time) && items(b.items) && s(b.name, b.note) && (b.photo?.matches(Regex("[A-Za-z0-9-]{1,60}\\.(jpg|webp)")) ?: true); is Water -> day(b.day) && time(b.time) && b.ml in 0..100_000; is Weight -> day(b.day) && time(b.time) && n(b.kg) && b.kg >= 0 && s(b.note)
+        is Activity -> day(b.day) && time(b.time) && b.minutes in 0..10_000 && n(b.km) && s(b.kind, b.name); is Profile -> s(b.name) && n(b.heightCm, b.startKg, b.targetKg) && b.birthYear.let { it == null || it in 1900..2100 } && b.avoid.size <= 200 && s(*b.avoid.toTypedArray())
+        is Target -> day(b.day) && listOf(b.kcal, b.protein, b.carbs, b.fat, b.fibre, b.waterMl).all { it in 0..100_000 }
+        is OwnFood -> b.food.let { f -> f.n.size == 8 && n(*f.n.toTypedArray()) && n(f.def.value) && f.units.size <= 100 && f.units.all { n(it.value) && s(it.name) } && f.alias.size <= 200 && s(f.id, f.en, f.ta, f.note, b.barcode, b.brand) }
+        is Recipe -> b.servings.isFinite() && b.servings > 0 && n(b.servings, b.yieldGrams) && items(b.items) && s(b.name, b.steps); is Plan -> day(b.day) && items(b.items) && s(b.name); is Grocery -> n(b.grams) && s(b.name, b.ta, b.amount, b.cat); is Memory -> n(b.amount) && b.evidence.size <= 1000 && s(b.key, b.text)
+        is Message -> time(b.time) && s(b.text) && b.recordIds.size <= 200; is Prefs -> b.glassMl in 1..5000 && b.reminders.size <= 50 && b.reminders.all { it.minute in 0..1439 && s(it.kind) }
+    }
+}
+
 fun newId(): String = UUID.randomUUID().toString()

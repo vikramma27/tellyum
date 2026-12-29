@@ -31,7 +31,9 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun put(body: Body, id: String = newId()): String = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { body } }; changes.tryEmit(Unit); id }
     suspend fun putAll(l: List<Pair<String, Body>>) = withContext(Dispatchers.IO) { db.runInTransaction { l.forEach { (id, b) -> write(id) { b } } }; changes.tryEmit(Unit); Unit }
     private fun write(id: String, deleted: Boolean = false, f: (Body?) -> Body?) { val o = dao.find(id); val old = o?.let(::record); val b = f(old?.body) ?: return; val t = maxOf(clock(), (old?.updated ?: 0) + 1); dao.put(row(Record(id, b, old?.created ?: t, t, device, deleted), o?.version ?: 0, true)) }
-    suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { b -> if (b is Message) b.copy(text = "", photo = null, recordIds = emptyList()) else b } }; changes.tryEmit(Unit); Unit }
+    suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { b -> if (b is Message) b.copy(text = "", photo = null, recordIds = emptyList()) else b } }; changes.tryEmit(Unit); scope.launch { delay(UNDO + 1000); scrub() }; Unit }
+    /** Once a removal can no longer be undone, only the fact that something was removed stays, for the other phones. */
+    suspend fun scrub() = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { for (r in dao.removed(clock() - UNDO)) { dao.dropLost(r.id); val x = record(r) ?: continue; val e = x.body.emptied(); if (x.body != e) { dao.put(row(x.copy(body = e), r.version, r.dirty || r.version > 0)); n++ } } }; if (n > 0) changes.tryEmit(Unit) }
     /** Undo of [delete]. Not for conversations: their words are really gone. */
     suspend fun revive(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { it } }; changes.tryEmit(Unit); Unit }
     suspend fun one(id: String, any: Boolean = false): Record? = withContext(Dispatchers.IO) { dao.find(id)?.let(::record)?.takeIf { any || !it.deleted } }
@@ -66,10 +68,11 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     override var mark: String? get() = get("mark"); set(v) = set("mark", v)
     /** Another account: everything here has to be sent anew. */
     fun startOver() { db.runInTransaction { dao.startOver(); set("mark", null) } }
-    suspend fun everything(withChats: Boolean) = withContext(Dispatchers.IO) { dao.everything().mapNotNull(::record).filter { withChats || it.body !is Message } }
+    suspend fun everything(withChats: Boolean) = withContext(Dispatchers.IO) { dao.everything().mapNotNull(::record).map { if (it.deleted) it.copy(body = it.body.emptied()) else it }.filter { withChats || it.body !is Message } }
     /** Brings in the records of a backup; whatever is newer here stays. */
     suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
     /** Photos that still belong to something: to a meal, to one removed less than a day ago, or to the loser of a conflict. */
     fun photoInUse(): (String) -> Boolean { val t = clock() - 86_400_000; val l = dao.photos(t); return { n -> l.any { n in it } } }
-    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null) } }
+    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") }?.forEach { it.delete() }; Unit }
+    private companion object { const val UNDO = 60_000L }
 }

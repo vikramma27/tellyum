@@ -17,10 +17,10 @@ Nothing else in the app pretends to be a leaf. Lists are lists, buttons are butt
 | Text | `#142018` | `#EAF0E6` | |
 | Quiet text | `#526055` | `#A3B1A5` | |
 | Leaf (main action) | `#17613A` | `#7CCB8F` | leaf |
-| Turmeric (highlight, energy) | `#B87400` text, `#F4B321` fill | `#F4B321` | turmeric |
+| Turmeric (highlight, energy) | `#8F5A00` text, `#F4B321` fill | `#F4B321` | turmeric |
 | Chilli (protein, delete) | `#B3392B` | `#F08A77` | |
 | Lake (water, fat) | `#2A6590` | `#86BCE4` | |
-| Fibre | `#5B7A1E` | `#A9C765` | drumstick leaves |
+| Fibre | `#55731C` | `#A9C765` | drumstick leaves |
 
 Text pairs meet at least 4.5:1; a unit test calculates it. Meaning is never carried by colour alone. "Use my wallpaper's colours" is an option, off by default.
 

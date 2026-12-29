@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: node bench/photos.mjs photos
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: photos, path: photos, retention-days: 3 }
   mind:
     needs: photos
@@ -41,10 +41,10 @@ jobs:
             textsum: f18f594747e5317ab490cff9c06339c9cfb89acbe2f02ebc48a4e167bc23576d
             eyes: openbmb/MiniCPM-V-4.7-1B-gguf/resolve/e81247fa2eac0d99e43aeac55da199221959af15/mmproj-model-f16-4x.gguf
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: photos, path: photos }
       - name: Engine and model
         run: |
@@ -57,7 +57,7 @@ jobs:
           $S -m text.gguf --mmproj eyes.gguf --jinja -c 4096 -t 4 -np 1 --port 8090 > server.log 2>&1 &
           for i in $(seq 90); do curl -sf http://127.0.0.1:8090/health && break; sleep 1; done
           node bench/llm.mjs ${{ matrix.name }} 8090 photos || { tail -40 server.log; exit 1; }
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "mind-${{ matrix.name }}", path: "bench-*\nserver.log", retention-days: 14 }
   ears:
@@ -74,7 +74,7 @@ jobs:
           - { lang: ta_in, name: small-q5_1, model: ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin }
           - { lang: ta_in, name: tamil-small-q5_1, model: Pomni/whisper-tamil-small-ggml-allquants/resolve/88610226515fc2163154a0e87ccd4a72ce0ca652/ggml-tamil-small-q5_1.bin }
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Engine, model and recordings
         run: |
           curl -fsSL --retry 5 -o model.bin "https://huggingface.co/${{ matrix.model }}" &
@@ -82,5 +82,5 @@ jobs:
           git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w && cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF > /dev/null && cmake --build w/build -j4 --target whisper-cli > build.log || { tail -30 build.log; exit 1; }
           wait
       - run: python3 bench/ears.py ${{ matrix.lang }} speech w/build/bin/whisper-cli "${{ matrix.name }}=model.bin"
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "ears-${{ matrix.lang }}-${{ matrix.name }}", path: "ears-*.md", retention-days: 14 }

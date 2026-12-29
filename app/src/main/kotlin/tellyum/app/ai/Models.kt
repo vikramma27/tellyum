@@ -30,13 +30,13 @@ class Models(private val c: Context, private val store: Store, private val scope
         Pack("ears-ta", Pack.Kind.EARS_TA, "Whisper small, Tamil", "Apache-2.0", listOf(Part("model.bin", "$hf/Pomni/whisper-tamil-small-ggml-allquants/resolve/88610226515fc2163154a0e87ccd4a72ce0ca652/ggml-tamil-small-q5_1.bin", 190085487, "227e8a3b257de6e49a62c736708f89812573b6a39142f831cb9e7815a57dbfa2"), vad), 3_600_000_000)) +
         listOfNotNull(voices["english"]?.let { Pack("voice-en", Pack.Kind.VOICE_EN, "KittenTTS 2 Mini", "Apache-2.0", it, 2_500_000_000) }, voices["tamil"]?.let { Pack("voice-ta", Pack.Kind.VOICE_TA, "Indic Tiny TTS", "CC-BY-4.0", it, 2_500_000_000) }) }
     val state = MutableStateFlow<Map<String, Progress>>(emptyMap())
-    private val dm by lazy { c.getSystemService(DownloadManager::class.java) }; private val root: File? by lazy { c.getExternalFilesDir("models") }; private var eye: Job? = null
+    private val dm by lazy { c.getSystemService(DownloadManager::class.java) }; /** Android's downloader can only write here, where other apps may reach on old Android versions. */ private val porch: File? by lazy { c.getExternalFilesDir("models") }; /** Only checked files get in here, and no other app can. */ private val root: File by lazy { File(c.filesDir, "models") }; private var eye: Job? = null
     fun of(k: Pack.Kind) = all.firstOrNull { it.kind == k };
         fun folder(p: Pack) = File(root, p.id);
         fun file(p: Pack, name: String) = File(folder(p), name)
     fun has(k: Pack.Kind) = of(k)?.let { state.value[it.id]?.got == Got.YES } == true
     fun used() = all.filter { state.value[it.id]?.got == Got.YES }.sumOf { it.size };
-        fun free() = root?.usableSpace ?: 0
+        fun free() = c.filesDir.usableSpace
     fun roomy(p: Pack) = tellyum.runtime.Phone.memory(c).totalMem >= p.memory
     private fun put(p: Pack, s: Progress) { state.value = state.value + (p.id to s) }
     private fun marker(p: Pack) = File(folder(p), "complete");
@@ -45,9 +45,9 @@ class Models(private val c: Context, private val store: Store, private val scope
     suspend fun start() = withContext(Dispatchers.IO) { for (p in all) { val f = marker(p); if (f.exists() && f.readText() == stamp(p) && p.parts.all { file(p, it.path).length() == it.size }) put(p, Progress(Got.YES)) else if (store.get("get-${p.id}") != null) put(p, Progress(Got.COMING)) else put(p, Progress(Got.NO)) }; follow() }
 
     fun fetch(p: Pack, mobile: Boolean) { scope.launch(Dispatchers.IO) {
-        if (free() < p.size + 500_000_000) { put(p, Progress(Got.FAILED, why = tr("There is no room for it. It needs ${size(p.size)} and some space to spare.", "இடம் போதவில்லை. இதற்கு ${size(p.size)} மற்றும் கொஞ்சம் கூடுதல் இடம் வேண்டும்."))); return@launch }
-        stop(p); folder(p).mkdirs()
-        val ids = p.parts.map { x -> val f = file(p, x.path); if (f.length() == x.size && sum(f) == x.sha256) return@map -1L; val t = File(f.path + ".part"); t.parentFile?.mkdirs(); t.delete()
+        if (free() < p.size + p.parts.maxOf { it.size } + 500_000_000) { put(p, Progress(Got.FAILED, why = tr("There is no room for it. It needs ${size(p.size)} and some space to spare.", "இடம் போதவில்லை. இதற்கு ${size(p.size)} மற்றும் கொஞ்சம் கூடுதல் இடம் வேண்டும்."))); return@launch }
+        stop(p); marker(p).delete(); folder(p).mkdirs(); parcel(p, "x").parentFile?.mkdirs()
+        val ids = p.parts.map { x -> val f = file(p, x.path); if (f.length() == x.size && sum(f) == x.sha256) return@map -1L; val t = parcel(p, x.path); t.parentFile?.mkdirs(); t.delete()
             try { dm.enqueue(DownloadManager.Request(Uri.parse(x.url)).setTitle("Tellyum: ${p.name}").setAllowedOverMetered(mobile).setAllowedOverRoaming(false).setDestinationUri(Uri.fromFile(t))) } catch (e: Exception) { put(p, Progress(Got.FAILED, why = tr("Android could not start the download.", "பதிவிறக்கத்தைத் தொடங்க முடியவில்லை."))); return@launch } }
         store.set("get-${p.id}", ids.joinToString(",")); put(p, Progress(Got.COMING)); follow() } }
     private fun follow() { if (eye?.isActive == true) return; eye = scope.launch(Dispatchers.IO) { while (true) { var busy = false; for (p in all) if (store.get("get-${p.id}") != null) { busy = true; look(p) }; if (!busy) break; delay(1500) } } }
@@ -59,10 +59,13 @@ class Models(private val c: Context, private val store: Store, private val scope
             bytes += maxOf(0, q.third)
             when (q.first) { DownloadManager.STATUS_SUCCESSFUL -> done++; DownloadManager.STATUS_PAUSED -> wait = true; DownloadManager.STATUS_FAILED -> return fail(p, if (q.second == DownloadManager.ERROR_INSUFFICIENT_SPACE) tr("There is no room left on the phone.", "மொபைலில் இடம் இல்லை.") else tr("The download broke off. Please try again.", "பதிவிறக்கம் நின்றுவிட்டது. மீண்டும் முயலவும்.")) } }
         if (done < p.parts.size) { put(p, Progress(if (wait) Got.WAITING else Got.COMING, (bytes.toFloat() / p.size).coerceIn(0f, 1f))); return }
-        put(p, Progress(Got.CHECKING, 1f)); for (x in p.parts) { val f = file(p, x.path); val t = File(f.path + ".part"); if (t.exists()) { if (t.length() != x.size || sum(t) != x.sha256) { t.delete(); return fail(p, tr("The file arrived damaged and was thrown away. Please try again.", "கோப்பு சேதமடைந்து வந்ததால் நீக்கப்பட்டது. மீண்டும் முயலவும்.")) }; f.delete(); if (!t.renameTo(f)) return fail(p, tr("The file could not be saved.", "கோப்பைச் சேமிக்க முடியவில்லை.")) } }
+        put(p, Progress(Got.CHECKING, 1f)); for (x in p.parts) { val f = file(p, x.path); val t = parcel(p, x.path); if (t.exists()) { val h = File(f.path + ".new"); f.parentFile?.mkdirs(); val good = try { t.length() == x.size && carry(t, h) == x.sha256 } catch (e: java.io.IOException) { h.delete(); return fail(p, tr("The file could not be saved.", "கோப்பைச் சேமிக்க முடியவில்லை.")) }; t.delete(); if (!good) { h.delete(); return fail(p, tr("The file arrived damaged and was thrown away. Please try again.", "கோப்பு சேதமடைந்து வந்ததால் நீக்கப்பட்டது. மீண்டும் முயலவும்.")) }; f.delete(); if (!h.renameTo(f)) return fail(p, tr("The file could not be saved.", "கோப்பைச் சேமிக்க முடியவில்லை.")) } }
         ids.filter { it >= 0 }.forEach { runCatching { dm.remove(it) } }; if (p.parts.any { file(p, it.path).length() != it.size }) return fail(p, tr("The file could not be saved.", "கோப்பைச் சேமிக்க முடியவில்லை.")); marker(p).writeText(stamp(p)); store.set("get-${p.id}", null); put(p, Progress(Got.YES)) }
     private fun fail(p: Pack, why: String) { stop(p); put(p, Progress(Got.FAILED, why = why)) }
     private fun stop(p: Pack) { store.get("get-${p.id}")?.split(',')?.mapNotNull { it.toLongOrNull() }?.filter { it >= 0 }?.forEach { runCatching { dm.remove(it) } }; store.set("get-${p.id}", null) }
-    fun remove(p: Pack) { scope.launch(Dispatchers.IO) { stop(p); folder(p).deleteRecursively(); put(p, Progress(Got.NO)) } }
+    fun remove(p: Pack) { scope.launch(Dispatchers.IO) { stop(p); folder(p).deleteRecursively(); porch?.let { File(it, p.id).deleteRecursively() }; put(p, Progress(Got.NO)) } }
+    private fun parcel(p: Pack, name: String) = File(File(porch, p.id), "$name.part")
+    /** Copies and checks in one go: what is checked is what was kept. */
+    private fun carry(from: File, to: File): String { val d = MessageDigest.getInstance("SHA-256"); from.inputStream().use { s -> to.outputStream().use { o -> val b = ByteArray(1 shl 20); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n); o.write(b, 0, n) }; o.fd.sync() } }; return d.digest().joinToString("") { "%02x".format(it) } }
     private fun sum(f: File): String { val d = MessageDigest.getInstance("SHA-256"); f.inputStream().use { s -> val b = ByteArray(1 shl 20); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }; return d.digest().joinToString("") { "%02x".format(it) } }
 }

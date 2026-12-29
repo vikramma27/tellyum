@@ -93,16 +93,22 @@ class Firestore(private val cloud: Cloud, private val accounts: Accounts, privat
     /** [at] null: only if there is none yet. Otherwise only if nobody has written since then. So phones cannot overwrite each other's keys. */
     fun putRing(w: ByteArray, at: String?): Boolean = try { call("POST", ":commit", write("$home/k/ring", buildJsonObject { put("w", bytes(w)) }, buildJsonObject { if (at == null) put("exists", false) else put("updateTime", at) }).toString()); true } catch (e: Refused) { if (e.status == 409 || e.code in setOf("ALREADY_EXISTS", "FAILED_PRECONDITION", "ABORTED")) false else throw e }
 
-    fun hello(id: String, name: String) { call("POST", ":commit", write("$home/d/$id", buildJsonObject { put("n", str(name)); put("x", buildJsonObject { put("booleanValue", false) }) }, null).toString()) }
+    /** This phone has the keys and joins, or joins again. */
+    fun join(id: String, name: String) { call("POST", ":commit", write("$home/d/$id", buildJsonObject { put("n", str(name)); put("x", buildJsonObject { put("booleanValue", false) }) }, null).toString()) }
+    /** Only a sign of life. It never undoes a sign-out that came from another phone, and never brings back a removed account. */
+    fun hello(id: String, name: String) { val w = write("$home/d/$id", buildJsonObject { put("n", str(name)) }, buildJsonObject { put("exists", true) }); val one = JsonObject(w["writes"]!!.jsonArray[0].jsonObject + ("updateMask" to buildJsonObject { putJsonArray("fieldPaths") { add("n") } })); call("POST", ":commit", buildJsonObject { putJsonArray("writes") { add(one) } }.toString()) }
     fun devices(): List<Device> = (call("GET", "/$home/d?pageSize=50").jsonObject["documents"]?.jsonArray ?: JsonArray(emptyList())).map { it.jsonObject }.map { Device(it["name"]!!.jsonPrimitive.content.substringAfterLast('/'), f(it, "n", "stringValue").orEmpty(), f(it, "t", "timestampValue")?.let { t -> java.time.Instant.parse(t).toEpochMilli() } ?: 0, f(it, "x", "booleanValue") == "true") }
     fun signOut(d: Device) { call("POST", ":commit", write("$home/d/${d.id}", buildJsonObject { put("n", str(d.name)); put("x", buildJsonObject { put("booleanValue", true) }) }, null).toString()) }
     fun forget(id: String) { call("DELETE", "/$home/d/$id") }
     /** Everything of this person online. Can be called again after an interruption. */
     fun wipe(progress: (Int) -> Unit = {}) {
-        var n = 0; for (c in listOf("r", "d")) while (true) {
+        var n = 0; fun all(c: String) { while (true) {
             val l = call("GET", "/$home/$c?pageSize=200&mask.fieldPaths=v").jsonObject["documents"]?.jsonArray?.map { it.jsonObject["name"]!!.jsonPrimitive.content } ?: break; if (l.isEmpty()) break
-            call("POST", ":commit", buildJsonObject { putJsonArray("writes") { l.forEach { addJsonObject { put("delete", it) } } } }.toString()); n += l.size; progress(n) }
+            call("POST", ":commit", buildJsonObject { putJsonArray("writes") { l.forEach { addJsonObject { put("delete", it) } } } }.toString()); n += l.size; progress(n) } }
+        all("r"); all("d")
         // Last, so that an interrupted deletion can still be continued. The rules only open this one place, not the list around it.
         call("DELETE", "/$home/k/ring")
+        // Without the ring the rules let no phone write any more; whatever slipped in before is removed now.
+        all("r"); all("d")
     }
 }

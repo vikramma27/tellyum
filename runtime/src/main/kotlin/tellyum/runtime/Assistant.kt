@@ -49,14 +49,16 @@ class LlamaAssistant(private val c: Context, private val idleMs: Long = 60_000) 
         status.value = Status.LOADING; val t = System.nanoTime(); h = Native.open(m.text.path.toByteArray(), m.eyes?.path?.toByteArray(), m.context, Phone.threads, m.imageTokens); if (h == 0L) { status.value = Status.OFF; throw AssistantError(Trouble.BROKEN_MODEL) }
         loadMs = (System.nanoTime() - t) / 1e6; have = m.id; status.value = Status.READY
     }
-    private fun free() { if (h != 0L) { Native.close(h); h = 0; have = null }; status.value = Status.OFF }
-    override suspend fun unload() { val x = h; if (x != 0L) Native.stop(x); one.withLock { withContext(NonCancellable + lane) { free() } } }
+    /** Stopping comes from other threads and must never meet an engine that is just being closed. */ private val gate = Any()
+    private fun halt() = synchronized(gate) { if (h != 0L) Native.stop(h) }
+    private fun free() { synchronized(gate) { if (h != 0L) { Native.close(h); h = 0; have = null } }; status.value = Status.OFF }
+    override suspend fun unload() { halt(); one.withLock { withContext(NonCancellable + lane) { free() } } }
     private fun rest() { idle?.cancel(); idle = scope.launch { delay(idleMs); one.withLock { free() } } }
 
     override suspend fun generate(system: String, turns: List<Turn>, picture: Bitmap?, grammar: String?, most: Int, warmth: Float, piece: (String) -> Unit): String {
         val m = last ?: throw AssistantError(Trouble.NO_MODEL); idle?.cancel()
         try { return one.withLock { withContext(lane) {
-            ready(m); status.value = Status.THINKING; val rgb = picture?.let(::pixels); val out = StringBuilder(); val job = coroutineContext[Job]!!; val x = h; val off = job.invokeOnCompletion(onCancelling = true) { if (it != null) Native.stop(x) }
+            ready(m); status.value = Status.THINKING; val rgb = picture?.let(::pixels); val out = StringBuilder(); val job = coroutineContext[Job]!!; val off = job.invokeOnCompletion(onCancelling = true) { if (it != null) halt() }
             try {
                 val r = Native.write(h, prompt(system, turns, picture != null).toByteArray(), rgb, picture?.width ?: 0, picture?.height ?: 0, grammar?.toByteArray(), most, warmth, object : Native.Sink { override fun piece(bytes: ByteArray): Boolean { val s = String(bytes, Charsets.UTF_8); if (out.isEmpty()) status.value = Status.WRITING; out.append(s); piece(s); return job.isActive } })
                 Native.times(h).let { speed = Speed(it[0], it[1], it[2].toInt(), it[3], it[4].toInt(), loadMs) }; ensureActive()
