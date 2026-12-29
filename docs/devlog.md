@@ -18,3 +18,7 @@
 **2026-12-30, photos** A recogniser of its own instead of the language model: from 18–31 % to 85 % first answers and 99 % within the six shown. Photos can be shared to the app. Unknown words are asked about once, with likely foods to touch.
 
 **2026-12-30, before the release** The free online project for accounts exists, with the tested access rules. A robot now walks through the finished, shrunken app on a virtual phone with real downloads. It found what no other test had: ONNX Runtime 1.29 and newer reports to Microsoft by itself. The app went back to 1.28.0, and a release that names such an address cannot be built any more. "Why is fibre good for me" was answered with a total; now it is a question for the AI. A small old phone could hide the newest card in the chat; fixed.
+
+**2026-12-30, release 1.0.0** One test failed now and then on the small old phone. Repeated with the phone's processor kept busy, it showed a real flaw: with a small screen and large text, a slow keyboard could cover the whole conversation after sending. Fixed, then 64 of 64 loaded rounds passed. The published file is the one that was tested: built from the commit of the tag v1.0.0, nine virtual phones green, and walked through by the robot.
+
+Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, the first account with a real mail address, and the Tamil texts read by a native reader.

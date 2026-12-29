@@ -10,3 +10,5 @@
 | 6 | Two design reviews, bug hunt, security, licences, signed release | Acceptance list walked through on the release build |
 
 All compiling and phone tests run on GitHub Actions, never on the owner's laptop.
+
+**State on 30 December 2026:** version 1.0.0 is released. What is still open stands at the end of [the log](devlog.md).
