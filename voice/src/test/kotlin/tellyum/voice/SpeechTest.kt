@@ -67,4 +67,16 @@ class SpeechTest {
         assertEquals(0.1, kotlin.math.sqrt(quiet.sumOf { it.toDouble() * it } / quiet.size), 0.01)
         assertTrue(Sound.level(FloatArray(100)).all { it == 0f })
     }
+
+    @Test fun lettersBecomeWords() {
+        val pieces = listOf("<unk>", " சா", "ம்", "பா", "ர்", " ச", "ி", "<blk>")
+        fun row(vararg p: Pair<Int, Double>): List<Float> { return pieces.indices.map { k -> kotlin.math.ln(p.toMap()[k] ?: 1e-6).toFloat() } }
+        val steps = listOf(row(7 to .99), row(5 to .55, 1 to .44), row(2 to .98), row(2 to .98), row(7 to .98), row(3 to .98), row(4 to .6, 7 to .39), row(7 to .99))
+        val chances = steps.flatten().toFloatArray()
+        fun read(gain: (String, String) -> Double): String { return Letters(pieces, 7, gain, { 0.0 }).read(chances, steps.size, 3).first().text }
+        assertEquals("சம்பார்", read { _, _ -> 0.0 })
+        // Knowing the word turns the balance.
+        assertEquals("சாம்பார்", read { _, w -> if (w == "சாம்பார்") 2.0 else 0.0 })
+        assertEquals(listOf(" சா", "ம்"), Letters.pieces("\u2581சா 0\nம் 1\n"))
+    }
 }

@@ -120,5 +120,27 @@
         "attribution": "Vocos by Hubert Siuzdak, gemelo-ai (MIT), converted to ONNX by Sulabh Katiyar"
       }
     ]
+  },
+  "listener-tamil": {
+    "folder": "hear-ta",
+    "bytes": 137680355,
+    "files": [
+      {
+        "path": "model.int8.onnx",
+        "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd/model.int8.onnx",
+        "bytes": 137677313,
+        "sha256": "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48",
+        "licence": "MIT",
+        "attribution": "IndicConformer for Tamil by AI4Bharat (MIT), ONNX file by OpenVoiceOS"
+      },
+      {
+        "path": "vocab.txt",
+        "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd/vocab.txt",
+        "bytes": 3042,
+        "sha256": "f5a7955261f7eb7156521eecaf17a89521a507d2b740a3a60a2e6f6fb9b3ad36",
+        "licence": "MIT",
+        "attribution": "IndicConformer for Tamil by AI4Bharat (MIT), ONNX file by OpenVoiceOS"
+      }
+    ]
   }
 }

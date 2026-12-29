@@ -41,6 +41,22 @@ class ModelsTest {
         }
     }
 
+    /** The app's Tamil voice says it, the listener writes it down. */
+    @Test fun tamilIsHeard() = TamilVoice(models("ta"), 2).use { voice ->
+        TamilEars(models("hear-ta"), 2).use { ears ->
+            for ((said, must) in listOf("காலையில மூணு இட்லி சாம்பார் சாப்பிட்டேன்" to listOf("மூணு", "இட்லி", "சாம்பார்"), "மதியம் தயிர் சாதம் சாப்பிட்டேன்" to listOf("தயிர்", "சாதம்"))) {
+                val sound = voice.speak(said, "female", 1f, never)
+                val slow = FloatArray((sound.size.toLong() * 16_000 / voice.rate).toInt()) { i -> val at = i.toDouble() * voice.rate / 16_000; val k = at.toInt(); val a = sound[k]; a + (sound.getOrElse(k + 1) { a } - a) * (at - k).toFloat() }
+                val start = System.nanoTime()
+                val heard = checkNotNull(ears.hear(slow, { _, _ -> 0.0 }, { 0.0 }, never))
+                println("heard in ${(System.nanoTime() - start) / 1_000_000} ms: ${heard.first().text}")
+                for (word in must) assertTrue("$word in ${heard.first().text}", word in heard.first().text)
+            }
+            assertEquals(null, ears.hear(FloatArray(32_000), { _, _ -> 0.0 }, { 0.0 }) { true })
+            assertEquals(emptyList<Heard>(), ears.hear(FloatArray(100), { _, _ -> 0.0 }, { 0.0 }, never))
+        }
+    }
+
     @Test fun englishMatchesTheOriginal() = EnglishVoice(models("en"), 2).use { voice ->
         for (case in golden.cases("english")) {
             assertEquals(case.text("spoken"), EnglishText.normalize(case.text("text")))
