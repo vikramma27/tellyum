@@ -2,7 +2,7 @@
 
 Each: options, evidence, for, against, licence, performance, cost, **choice**. Looked up on 29 December 2026.
 
-**1. Name.** Platelore, Mealeaf, Tamil names. *Evidence:* a web search showed no app called Platelore; nearest are Platelab, Platello, Plately. *For:* says plate and memory. *Against:* similar neighbours. *Licence:* this was not a trademark search; one is needed before selling under the name. *Performance/cost:* none. → **Platelore**
+**1. Name.** Chosen by the owner on 29 Dec 2026: **Tellyum** (tell + yum: you tell it what you ate). It replaces the working name Platelore, which was not catchy. *Alternatives offered:* Chompanion, Nomsense, Munchleaf. *Evidence:* no app of that exact name in Google Play or the App Store search, and nothing in a web search; nearest is Tellum, a chat app. *Limit:* this was not a trademark search; one is needed before selling under the name.
 
 **2. Identity and icon.** Ring dashboard, mascot, banana leaf. *Evidence:* rings are what nearly every tracker shows. *For the leaf:* it shows real data and belongs to the food. *Against:* needs about 60 dish pictures. *Licence:* all rendered by this project's own code. *Performance:* finished pictures, about 1–2 MB. *Cost:* none. → **The leaf**
 

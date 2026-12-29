@@ -35,4 +35,4 @@ The words are shown once when sync is turned on, in plain language: "These words
 Deletion: an account deletion removes records, wrapped keys, devices and the account itself. Without the keys any copy left in the host's own backups is unreadable. Flash storage cannot promise physical erasure; destroying the key is the practical equivalent.
 
 ## Backup file
-`.platelore` file: the same records, sealed with a key from a passphrase the person chooses (at least 10 characters, stretched with PBKDF2-HMAC-SHA256, 600,000 rounds, random salt), with a count and checksum so a cut-off file is noticed. Photos can be included. A plain JSON/CSV export exists too, with a warning that it is readable by anyone.
+`.tellyum` file: the same records, sealed with a key from a passphrase the person chooses (at least 10 characters, stretched with PBKDF2-HMAC-SHA256, 600,000 rounds, random salt), with a count and checksum so a cut-off file is noticed. Photos can be included. A plain JSON/CSV export exists too, with a warning that it is readable by anyone.

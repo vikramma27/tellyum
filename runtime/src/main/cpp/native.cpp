@@ -42,7 +42,7 @@ std::once_flag once;
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_platelore_runtime_Native_open(JNIEnv * e, jobject, jbyteArray path, jbyteArray eyes, jint n_ctx, jint threads, jint image_tokens) {
+JNIEXPORT jlong JNICALL Java_tellyum_runtime_Native_open(JNIEnv * e, jobject, jbyteArray path, jbyteArray eyes, jint n_ctx, jint threads, jint image_tokens) {
     std::call_once(once, [] { llama_log_set(quiet, nullptr); mtmd_helper_log_set(quiet, nullptr); whisper_log_set(quiet, nullptr); llama_backend_init(); });
     Brain * b = nullptr;
     try {
@@ -57,7 +57,7 @@ JNIEXPORT jlong JNICALL Java_platelore_runtime_Native_open(JNIEnv * e, jobject, 
 }
 
 // Returns 0 when finished, 1 stopped, 2 too long, 3 engine error, 4 picture unusable, 5 grammar error.
-JNIEXPORT jint JNICALL Java_platelore_runtime_Native_write(JNIEnv * e, jobject, jlong h, jbyteArray jprompt, jbyteArray rgb, jint w, jint hgt, jbyteArray jgrammar, jint most, jfloat temp, jobject sink) {
+JNIEXPORT jint JNICALL Java_tellyum_runtime_Native_write(JNIEnv * e, jobject, jlong h, jbyteArray jprompt, jbyteArray rgb, jint w, jint hgt, jbyteArray jgrammar, jint most, jfloat temp, jobject sink) {
     auto * b = (Brain *) h; b->stop = false; b->first = b->prompt_ms = b->write_ms = 0; b->prompt_n = b->write_n = 0;
     try {
         const llama_vocab * v = llama_model_get_vocab(b->model); std::string p = text(e, jprompt), g = text(e, jgrammar); double t0 = now(); int n_past = 0; const int room = (int) llama_n_ctx(b->ctx);
@@ -93,16 +93,16 @@ JNIEXPORT jint JNICALL Java_platelore_runtime_Native_write(JNIEnv * e, jobject, 
         b->write_ms = now() - t1; llama_sampler_free(s); if (rgb || res == 3) { llama_memory_clear(llama_get_memory(b->ctx), true); b->past.clear(); } return res;
     } catch (...) { b->past.clear(); llama_memory_clear(llama_get_memory(b->ctx), true); return 3; }
 }
-JNIEXPORT void JNICALL Java_platelore_runtime_Native_stop(JNIEnv *, jobject, jlong h) { if (h) ((Brain *) h)->stop = true; }
-JNIEXPORT void JNICALL Java_platelore_runtime_Native_close(JNIEnv *, jobject, jlong h) { delete (Brain *) h; }
-JNIEXPORT jdoubleArray JNICALL Java_platelore_runtime_Native_times(JNIEnv * e, jobject, jlong h) { auto * b = (Brain *) h; double d[5] = { b->first, b->prompt_ms, (double) b->prompt_n, b->write_ms, (double) b->write_n }; jdoubleArray a = e->NewDoubleArray(5); e->SetDoubleArrayRegion(a, 0, 5, d); return a; }
-JNIEXPORT jbyteArray JNICALL Java_platelore_runtime_Native_marker(JNIEnv * e, jobject) { return bytes(e, mtmd_default_marker()); }
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stop(JNIEnv *, jobject, jlong h) { if (h) ((Brain *) h)->stop = true; }
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_close(JNIEnv *, jobject, jlong h) { delete (Brain *) h; }
+JNIEXPORT jdoubleArray JNICALL Java_tellyum_runtime_Native_times(JNIEnv * e, jobject, jlong h) { auto * b = (Brain *) h; double d[5] = { b->first, b->prompt_ms, (double) b->prompt_n, b->write_ms, (double) b->write_n }; jdoubleArray a = e->NewDoubleArray(5); e->SetDoubleArrayRegion(a, 0, 5, d); return a; }
+JNIEXPORT jbyteArray JNICALL Java_tellyum_runtime_Native_marker(JNIEnv * e, jobject) { return bytes(e, mtmd_default_marker()); }
 
-JNIEXPORT jlong JNICALL Java_platelore_runtime_Native_openEars(JNIEnv * e, jobject, jbyteArray path) {
+JNIEXPORT jlong JNICALL Java_tellyum_runtime_Native_openEars(JNIEnv * e, jobject, jbyteArray path) {
     whisper_log_set(quiet, nullptr); auto cp = whisper_context_default_params(); cp.use_gpu = false; auto * c = whisper_init_from_file_with_params(text(e, path).c_str(), cp); if (!c) return 0; auto * r = new Ears(); r->ctx = c; return (jlong) r;
 }
 // Null: stopped or failed. Empty: nobody spoke.
-JNIEXPORT jbyteArray JNICALL Java_platelore_runtime_Native_hear(JNIEnv * e, jobject, jlong h, jfloatArray pcm, jbyteArray lang, jbyteArray vad, jbyteArray hint, jint threads) {
+JNIEXPORT jbyteArray JNICALL Java_tellyum_runtime_Native_hear(JNIEnv * e, jobject, jlong h, jfloatArray pcm, jbyteArray lang, jbyteArray vad, jbyteArray hint, jint threads) {
     auto * r = (Ears *) h; r->stop = false; std::string l = text(e, lang), vm = text(e, vad), hi = text(e, hint); jsize n = e->GetArrayLength(pcm); std::vector<float> a((size_t) n); e->GetFloatArrayRegion(pcm, 0, n, a.data());
     try {
         auto p = whisper_full_default_params(WHISPER_SAMPLING_BEAM_SEARCH); p.beam_search.beam_size = 3; p.n_threads = threads; p.language = l.c_str(); p.detect_language = false; p.translate = false; p.no_context = true; p.no_timestamps = true; p.print_progress = p.print_realtime = p.print_timestamps = p.print_special = false; p.suppress_blank = true; p.suppress_nst = true; if (!hi.empty()) p.initial_prompt = hi.c_str();
@@ -112,6 +112,6 @@ JNIEXPORT jbyteArray JNICALL Java_platelore_runtime_Native_hear(JNIEnv * e, jobj
         std::string o; for (int i = 0; i < whisper_full_n_segments(r->ctx); i++) if (whisper_full_get_segment_no_speech_prob(r->ctx, i) < 0.7f) o += whisper_full_get_segment_text(r->ctx, i); o.resize(o.size() - open_tail(o)); return bytes(e, o);
     } catch (...) { return nullptr; }
 }
-JNIEXPORT void JNICALL Java_platelore_runtime_Native_stopEars(JNIEnv *, jobject, jlong h) { if (h) ((Ears *) h)->stop = true; }
-JNIEXPORT void JNICALL Java_platelore_runtime_Native_closeEars(JNIEnv *, jobject, jlong h) { delete (Ears *) h; }
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stopEars(JNIEnv *, jobject, jlong h) { if (h) ((Ears *) h)->stop = true; }
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_closeEars(JNIEnv *, jobject, jlong h) { delete (Ears *) h; }
 }

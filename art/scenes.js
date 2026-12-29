@@ -39,3 +39,15 @@ DISHES.table = {
     c*=.92+.16*h13(ivec3(floor(pl(p.xz)/17.5+.5),3,4));M.c=c;M.ro=.42+.12*w.y;M.f0=.032;`,
   bump: `vec3 w=wood(p.xz);return .004*w.y-.010*w.z;`,
 };
+// ---------- app icon: a puffed golden round on a leaf whose veins fan out like rays ----------
+const ICON = (leaf, sun) => ({
+  w: leaf && sun ? 1024 : 432, h: leaf && sun ? 1024 : 432, half: 10, el: 74, target: [0, .8, .1], bound: [13, 4.6, 13], tile: 256, spp: 400, step: .62, expo: .50, floor: 'vec3(.04,.11,.02)',
+  lib: `float ic(vec3 q){float R=4.75;float r=length(q.xz)/(R+.05*sin(atan(q.z,q.x)*3.+1.));float t=q.y>0.?2.5:.9;float e=pow(pow(r,2.5)+pow(abs(q.y)/t,2.),1./2.25);float d=(e-1.)*1.7*.62+.10*(fbm(q*.5+2.)-.5);vec3 v=vor(q*.62+3.);d-=.06*smoothstep(.40,.1,v.x)*step(.5,v.z)*smoothstep(1.,.7,r);return d*.85;}
+  float fan(vec2 q){return atan(q.x,abs(q.y)+3.2)*9.;}`,
+  scene: (sun ? `U(ic(p-vec3(0,.95,-.15)),F(1));` : '') + (leaf ? `{vec2 q=p.xz;float z=abs(q.y+.15);float h=.20+.35*(1.-exp(-z*.5))-.22*exp(-z*z*3.)+.10*sin(q.x*.4+q.y*.3);U((p.y-h)*.75,F(0));}` : ''),
+  mat: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);float w=fbm(vec3(s*.9,z*.05,q.y>0.?3.:9.));float mj=pow(.5+.5*sin(s*6.2831853*.5),6.);float R=length(q);
+     vec3 c=mix(vec3(.018,.085,.012),vec3(.050,.170,.022),w);c=mix(c,vec3(.12,.30,.04),mj*.55);c*=mix(1.25,.42,smoothstep(3.,12.5,R));float rm=smoothstep(.42,.26,z);c=mix(c,vec3(.34,.44,.12)*mix(1.,.55,smoothstep(3.,12.,R)),rm);M.c=c;M.ro=.40;M.f0=.04;}
+    else{float w=fbm(p*.55),r=length(p.xz);float br=.62*(w-.42)+.30*(fbm(p*2.)-.5)+.12;M.c=mix(vec3(.90,.52,.045),vec3(.82,.36,.022),smoothstep(.0,.42,br));M.c=mix(M.c,vec3(.60,.20,.012),smoothstep(3.9,4.8,r)*.75);M.ro=.24;M.f0=.045;M.ss=.25;}`,
+  bump: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);return smoothstep(.4,.9,z)*(.05*pow(.5+.5*sin(s*6.2831853*.5),4.)+.006*sin(s*40.));}return .02*fbm(p*3.);`,
+});
+DISHES.icon = ICON(true, true); DISHES.icon_foreground = ICON(false, true); DISHES.icon_background = ICON(true, false);

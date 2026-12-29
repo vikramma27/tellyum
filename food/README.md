@@ -1,4 +1,4 @@
-# Platelore food data
+# Tellyum food data
 
 `foods.json` is built from two hand-written tables and the USDA dataset. Nothing in it is typed in as a nutrition value.
 

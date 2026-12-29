@@ -1,6 +1,6 @@
 # 1. Product interpretation and priorities
 
-**Platelore** is a private food diary that you talk to. It knows South Indian food, does its thinking on the phone, and cannot be lost with the phone.
+**Tellyum** is a private food diary that you talk to. It knows South Indian food, does its thinking on the phone, and cannot be lost with the phone.
 "Plate" + "lore": the app gathers the lore of your plate, meaning what you eat, how much, and when.
 
 ## What the brief really asks for

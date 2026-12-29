@@ -1,2 +1,2 @@
--keep class platelore.runtime.Native { *; }
--keep interface platelore.runtime.Native$Sink { *; }
+-keep class tellyum.runtime.Native { *; }
+-keep interface tellyum.runtime.Native$Sink { *; }

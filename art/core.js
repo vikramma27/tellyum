@@ -126,6 +126,7 @@ vec3 env(vec3 d,bool key){
  c+=vec3(2.1,1.75,1.35)*slab(d,normalize(vec3(-.55,.55,-.75)),normalize(vec3(.8,0,-.6)),vec2(.55,.30),.10);
  c+=vec3(.62,.85,1.15)*1.15*slab(d,normalize(vec3(.95,.62,.25)),normalize(vec3(-.25,0,.95)),vec2(.55,.35),.16);
  c+=vec3(.9,.85,.8)*slab(d,normalize(vec3(.05,1.,.25)),vec3(1,0,0),vec2(.25,.5),.2);
+ c+=vec3(1.,.90,.78)*.95*slab(d,normalize(vec3(-.45,.42,1.)),normalize(vec3(1.,0,.45)),vec2(.50,.34),.22);
  if(key){float a=acos(clamp(dot(d,KD),-1.,1.));c+=KC*smoothstep(KA*1.15,KA*.85,a);}
  return c;}
 void basis(vec3 n,out vec3 t,out vec3 b){t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));b=cross(n,t);}
@@ -136,13 +137,13 @@ bool bnd(vec3 o,vec3 d,out vec2 t){vec3 c=vec3(0,uBound.y*.5,0),h=vec3(uBound.x,
 float march(vec3 o,vec3 d,int N){vec2 b;if(!bnd(o,d,b))return -1.;float t=max(b.x,.0);
  for(int i=0;i<N;i++){float h=map(o+d*t);if(h<.0035)return t;t+=h*STEP;if(t>b.y)return -1.;}
  return -1.;}
-float vis(vec3 o,vec3 d){bool w=gWat;gGl=false;gWat=false;float t=march(o,d,90);gGl=true;gWat=w;return t<0.?1.:0.;}
+float vis(vec3 o,vec3 d){bool w=gWat;gGl=false;gWat=false;float t=march(o,d,90);gGl=true;gWat=w;if(t<0.&&GLS>.5){gWat=true;t=march(o,d,90);gWat=w;return t<0.?1.:.58;}return t<0.?1.:0.;}
 vec3 floorC(vec3 p){return FLOORC;}
 void main(){
  gWat=true;gGl=true;gs=pcg(uint(gl_FragCoord.x)+pcg(uint(gl_FragCoord.y)+pcg(uint(uN)+99u)));
  vec2 j=vec2(rnd()+rnd(),rnd()+rnd())-1.; // tent filter
  vec2 uv=((gl_FragCoord.xy+j*.8)/uRes*2.-1.)*uHalf;
- float el=55.*PI/180.;vec3 fw=-vec3(0,sin(el),cos(el)),rt=vec3(1,0,0),up=cross(rt,fw);
+ float el=ELEV*PI/180.;vec3 fw=-vec3(0,sin(el),cos(el)),rt=vec3(1,0,0),up=cross(rt,fw);
  vec3 o=uTarget-fw*110.,d=normalize(fw*110.+rt*uv.x+up*uv.y);
  vec3 T=vec3(1),L=vec3(0);float al=1.;bool prim=true;bool inW=false;float thin=0.;
  for(int b=0;b<BOUNCES;b++){
@@ -160,8 +161,8 @@ void main(){
     if(tf>0.){vec3 p=o+d*tf;p.y=.004;float fade=smoothstep(1.,.86,max(abs(uv.x)/uHalf.x,abs(uv.y)/uHalf.y));
      float wk=KD.y*KE*16.,ws=1.25;float V;
      if(rnd()<wk/(wk+ws))V=vis(p,keyD(seq(0)));else V=vis(p,cosD(vec3(0,1,0),seq(1)));
-     float bg=thin>0.?mix(1.,.55,thin):1.; // liquid and thick glass show some refracted leaf
-     al=(1.-V)*fade*.88;al=1.-(1.-al)*dot(T,vec3(.333))*bg;L+=T*(1.-bg)*floorC(p)*(.35+.65*V)*.6;}
+     float bg=thin>0.?mix(1.,BGA,thin):1.; // liquid and thick glass show some refracted leaf
+     al=(1.-V)*fade*.88;al=1.-(1.-al)*dot(T,vec3(.333))*bg;L+=T*(1.-bg)*UNDERC*(.35+.65*V)*1.1;}
     else al=0.;
    }else if(tf>0.){vec3 p=o+d*tf;p.y=.004;vec3 kd=keyD(vec2(rnd(),rnd()));float v=vis(p,kd);
      vec3 sd=cosD(vec3(0,1,0),vec2(rnd(),rnd()));vec3 fc=floorC(p);if(!diffLast)fc=mix(fc,vec3(.135,.125,.105),.62);L+=T*fc*(KC*KE/PI*KD.y*v+vis(p,sd)*env(sd,false));}
@@ -195,19 +196,20 @@ void main(){
   if(b>1){float q=max(T.x,max(T.y,T.z));if(rnd()>q)break;T/=q;}
  }
  if(any(isnan(L))||any(isinf(L)))L=vec3(0);
- O=vec4(min(L,vec3(14.)),al);
+ O=vec4(min(L,vec3(9.)),al);
 }`;
 const TONE = String.raw`#version 300 es
 precision highp float;uniform sampler2D T;uniform float uN,uExpo;out vec4 O;
 vec3 film(vec3 x){x=max(x,0.);return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec4 c=texelFetch(T,ivec2(gl_FragCoord.xy),0)/uN;float a=clamp(c.a,0.,1.);vec3 r=a>.002?c.rgb/a:vec3(0);
- r=film(r*uExpo);r=mix(vec3(dot(r,vec3(.3,.59,.11))),r,1.10);r=pow(clamp(r,0.,1.),vec3(1./2.2));O=vec4(r,a);}`;
+ r=film(r*uExpo);r=mix(r,r*r*(3.-2.*r),.18);r=mix(vec3(dot(r,vec3(.3,.59,.11))),r,1.10);r=pow(clamp(r,0.,1.),vec3(1./2.2));O=vec4(r,a);}`;
 function buildShader(D){
  let s=CORE.replace('//DISH//',()=>(D.lib||'')+'\n'+(D.liquid?`float liquid(vec3 p){${D.liquid}}`:'float liquid(vec3 p){return 1.;}')+
   `\nvoid scene(vec3 p){${D.scene}}\nvoid coat(vec3 p,vec3 n,float m,float a,inout Mat M){${D.coat||''}}\nvoid dishMat(vec3 p,vec3 n,float m,float a,inout Mat M){${D.mat||''}}\nfloat bump(vec3 p,float m){${D.bump||''}return 0.;}`);
  return s.replace('void main(){','bool diffLast=false;\nvoid main(){').replace('!DIFFLAST','!diffLast')
   .replace(/STEP/g,(D.step||.85).toFixed(3)).replace(/BOUNCES/g,D.bounces||6).replace(/LIQABS/g,D.liqabs||'vec3(.03,.012,.010)')
-  .replace('FLOORC',D.floor||'vec3(.060,.125,.028)');}
+  .replace('GLS>',(D.glass?'1.':'0.')+'>').replace('BGA',f2(D.bga||.55)).replace('UNDERC',D.under||'vec3(.085,.17,.05)').replace('ELEV',f2(D.el||55)).replace('FLOORC',D.floor||'vec3(.060,.125,.028)');}
+const f2=x=>(+x).toFixed(4);
 let gl,cv;
 function init(){cv=document.createElement('canvas');gl=cv.getContext('webgl2',{powerPreference:'high-performance',antialias:false,preserveDrawingBuffer:true,premultipliedAlpha:false});
  if(!gl)throw Error('no webgl2');if(!gl.getExtension('EXT_color_buffer_float')||!gl.getExtension('EXT_float_blend'))throw Error('no float blend');
@@ -229,7 +231,7 @@ async function render(id,o={}){
  const tile=o.tile||D.tile||192,px=new Float32Array(4);gl.enable(gl.SCISSOR_TEST);const un=u(p,'uN');
  for(let n=0;n<N;n++){gl.uniform1i(un,n);for(let y=0;y<H;y+=tile)for(let x=0;x<W;x+=tile){gl.scissor(x,y,tile,tile);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
   if(n%2==0){gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,px);await new Promise(r=>setTimeout(r,2));}}
- gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(q);gl.uniform1f(u(q,'uN'),N);gl.uniform1f(u(q,'uExpo'),D.expo||.47);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(q);gl.uniform1f(u(q,'uN'),N);gl.uniform1f(u(q,'uExpo'),D.expo||.43);gl.drawArrays(gl.TRIANGLES,0,3);
  const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);const err=gl.getError();
  gl.deleteTexture(tx);gl.deleteFramebuffer(fb);gl.deleteProgram(p);gl.deleteProgram(q);
  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const im=new ImageData(W,H);for(let y=0;y<H;y++)im.data.set(b.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);

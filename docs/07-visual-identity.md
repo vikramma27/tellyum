@@ -1,6 +1,6 @@
 # 7. Visual identity: "The leaf is your day"
 
-In Tamil homes a meal is served on a banana leaf, seen from above, dish by dish. Platelore's home screen is that leaf. It starts bare each morning. Whatever you log is served onto it as a lit, solid-looking dish: three idlis, a small steel bowl of sambar, a tumbler of coffee. By night the leaf tells the day at a glance. It is not decoration: **it is the diary itself, drawn**. Touch a dish and you have its meal.
+In Tamil homes a meal is served on a banana leaf, seen from above, dish by dish. Tellyum's home screen is that leaf. It starts bare each morning. Whatever you log is served onto it as a lit, solid-looking dish: three idlis, a small steel bowl of sambar, a tumbler of coffee. By night the leaf tells the day at a glance. It is not decoration: **it is the diary itself, drawn**. Touch a dish and you have its meal.
 
 Nothing else in the app pretends to be a leaf. Lists are lists, buttons are buttons.
 

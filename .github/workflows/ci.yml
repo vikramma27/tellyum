@@ -23,7 +23,7 @@ jobs:
       - name: Compile
         run: JAVA_HOME=$JAVA_HOME_21_X64 gradle :core:testClasses
       - name: Core tests, with Google's emulator of sign-in and database
-        run: cd cloud && npx firebase emulators:exec --project demo-platelore --only auth,firestore "cd .. && JAVA_HOME=$JAVA_HOME_21_X64 gradle :core:test"
+        run: cd cloud && npx firebase emulators:exec --project demo-tellyum --only auth,firestore "cd .. && JAVA_HOME=$JAVA_HOME_21_X64 gradle :core:test"
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with: { name: core-report, path: core/build/reports, retention-days: 5 }
