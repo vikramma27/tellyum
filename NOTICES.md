@@ -27,6 +27,7 @@ Tellyum is built with the work of others. Thank you.
 - Whisper small trained for Tamil by Vasista Sai Lodagala, huggingface.co/vasista22/whisper-tamil-small. Apache License 2.0. GGML file by Pomni.
 - Silero VAD, Copyright Silero Team. MIT.
 - KittenTTS 2 Mini, Copyright KittenML. Apache License 2.0.
+- Indic Tiny TTS: Indian English by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-english. Creative Commons Attribution 4.0, used unchanged. Trained on the LIMMITS 2024 corpus, copyright Indian Institute of Science, Bangalore, SPIRE Lab, SYSPIN project (CC BY 4.0)
 - Indic Tiny TTS: Tamil by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil. Creative Commons Attribution 4.0, used unchanged. Trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024).
 - Vocos by Hubert Siuzdak, gemelo-ai. MIT.
 

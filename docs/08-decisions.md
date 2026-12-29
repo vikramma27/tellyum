@@ -18,13 +18,14 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 | Maya2 Native | yes, 20 voices | 2.5 billion parameters, over 2 GB even compressed | Apache-2.0 | Three times the main AI; not for a phone. Best if ever a tablet or home server version is made |
 | Supertonic-3 | no | 398 MB | OpenRAIL-M | Good English, no Tamil, large |
 | Kokoro | no | 327 MB | Apache-2.0 | Good English, needs GPL phonemes in the usual setup |
-| **KittenTTS 2 Mini** | no | 48–83 MB | Apache-2.0 | **English** |
+| KittenTTS 2 Mini | no | 48–83 MB | Apache-2.0 | American English, as a choice |
+| **Indic Tiny TTS Indian English** | no | 91 MB, 37 MB beside the Tamil one | CC-BY-4.0 | **English**, picked by ear by the owner; about 13 times less computing than Kitten |
 | **Indic Tiny TTS Tamil** | yes, woman and man | 91 MB | CC-BY-4.0 | **Tamil**; fewest recognition errors of the small open Tamil voices in its publisher's test |
 | Kuyil 5M | yes | 20 MB | CC-BY-4.0 | Reserve for small phones |
 | ADA-TTS 28M | yes | 114 MB per language | CC-BY-4.0 | Reserve; simplest to run |
 | Phone's own voices | mostly | 0 | n/a | Fallback only, when no voice is downloaded |
 
-*Against:* one more engine in the app (ONNX Runtime, MIT). Replies are spoken sentence by sentence while the AI is still writing. How natural they sound is for ears to judge: samples are given to the owner. → **Indic Tiny TTS + KittenTTS 2 Mini, optional downloads**
+*Against:* one more engine in the app (ONNX Runtime, MIT). Replies are spoken sentence by sentence while the AI is still writing. How natural they sound is for ears to judge: samples were given to the owner, who chose. → **Indic Tiny TTS for Tamil and Indian English, KittenTTS 2 Mini as a choice; all optional downloads**
 
 **7. Food data.** ICMR-NIN tables, Open Food Facts, USDA. *Evidence:* the NIN book forbids electronic reproduction in a product without written permission; Open Food Facts is ODbL (share-alike). *USDA:* public domain. *Against:* no Indian dishes, so they are calculated from written recipes. → **USDA + own recipes**
 
@@ -47,3 +48,5 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **16. Targets.** *Reference:* 6 GB mid-range phone. Cold start < 1.2 s, Today < 300 ms, food search < 50 ms, saving < 100 ms, first model word < 4 s, photo < 25 s, peak memory with model < 1.6 GB. These are goals; nothing is claimed until measured on phones. → **As listed**
 
 **17. Tamil interface.** *Evidence:* the brief ranks Tamil second. *Against:* needs native review. → **Included, switchable in the app**
+
+**Voices, chosen by ear by the owner:** Tamil "female" and Indian English "female" of Indic Tiny TTS are the defaults. The male ones and eleven American voices (Kitten TTS 2 Mini) can be chosen under Settings, Choose a voice, where each can be heard before any download. Both default voices are CC BY 4.0 like the recordings they learned from; the source of the English recordings does not document the speakers' consent to a voice model.

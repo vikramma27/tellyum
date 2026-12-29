@@ -34,7 +34,7 @@ The workflow *Release build* needs two repository secrets: `SIGNING_KEY`, a PKCS
 |---|---|
 | `core` | Food list, calculations, sentence reading, checks on AI replies, encryption, sync. Plain Kotlin |
 | `runtime` | llama.cpp and whisper.cpp on the phone |
-| `voice` | Natural Tamil and English speech |
+| `voice` | Natural speech: Tamil, Indian English, American English |
 | `app` | Screens, storage, reminders, downloads |
 | `food` | How the food list is made and checked |
 | `art` | How the dishes are drawn |

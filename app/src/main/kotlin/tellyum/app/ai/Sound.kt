@@ -39,16 +39,18 @@ class Wave(val sound: FloatArray, val rate: Int)
 /** Speaks answers sentence by sentence, so the first words come quickly. The natural voices do the speaking; the phone's own voice only steps in without them. */
 class Speaker(private val c: Context, private val models: Models, private val store: Store, private val scope: CoroutineScope) {
     val speaking = MutableStateFlow(false); private var job: Job? = null; private var tts: TextToSpeech? = null; @Volatile private var ready = false
-    private val mouth: Mouth = Voices(models, scope)
+    private val mouth: Mouth = Voices(models, store, scope)
     suspend fun unload() = (mouth as Voices).unload()
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
     private val attributes get() = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
     companion object { fun isTamil(s: String) = s.count { it in '\u0B80'..'\u0BFF' } * 3 > s.count { it.isLetter() } }
     fun stop() { job?.cancel(); tts?.stop(); speaking.value = false }
-    fun say(text: String) { stop(); job = scope.launch { speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); try { val l = tellyum.voice.Speech.sentences(text)
+    fun say(text: String) { stop(); val old = job; job = scope.launch { old?.join(); speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); try { val l = tellyum.voice.Speech.sentences(text)
         if (!natural(isTamil(text))) phone(text) else coroutineScope { val q = Channel<Pair<Wave?, String>>(2); launch(Dispatchers.Default) { for (s in l) q.send(mouth.make(s, isTamil(text)) to s); q.close() }; for ((x, s) in q) if (x != null) play(x.sound, x.rate) else phone(s) } }
         finally { am.abandonAudioFocusRequest(focus); speaking.value = false } } }
-    fun natural(ta: Boolean) = models.has(if (ta) Pack.Kind.VOICE_TA else Pack.Kind.VOICE_EN)
+    fun natural(ta: Boolean) = (mouth as Voices).has(ta)
+    /** A short recorded example that comes with the app, so that nobody has to download a voice to hear it. */
+    fun preview(ta: Boolean, name: String) { stop(); val old = job; job = scope.launch { old?.join(); speaking.value = true; val am = c.getSystemService(AudioManager::class.java); am.requestAudioFocus(focus); val p = android.media.MediaPlayer(); try { val end = CompletableDeferred<Unit>(); p.setAudioAttributes(attributes); c.assets.openFd("voices/${if (ta) "ta" else "en"}_$name.ogg").use { p.setDataSource(it.fileDescriptor, it.startOffset, it.length) }; p.setOnCompletionListener { end.complete(Unit) }; p.setOnErrorListener { _, _, _ -> end.complete(Unit); true }; withContext(Dispatchers.IO) { p.prepare() }; p.start(); withTimeoutOrNull(15_000) { end.await() } } catch (_: java.io.IOException) {} finally { p.release(); am.abandonAudioFocusRequest(focus); speaking.value = false } } }
     private suspend fun play(x: FloatArray, rate: Int) = withContext(Dispatchers.IO) { val t = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()).setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT), rate)).build()
         try { t.play(); var i = 0; while (i < x.size && isActive) { val n = t.write(x, i, minOf(2400, x.size - i), AudioTrack.WRITE_BLOCKING); if (n <= 0) break; i += n }; if (isActive) { t.stop(); while (isActive && t.playbackHeadPosition < x.size && t.playState != AudioTrack.PLAYSTATE_STOPPED) delay(20); delay(120) } } finally { t.release() } }
     private suspend fun phone(s: String) { if (!ready) { val d = CompletableDeferred<Boolean>(); withContext(Dispatchers.Main) { tts = TextToSpeech(c) { d.complete(it == TextToSpeech.SUCCESS) } }; ready = withTimeoutOrNull(6000) { d.await() } == true }; val t = tts ?: return; if (!ready) return

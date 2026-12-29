@@ -25,7 +25,7 @@ class ModelsTest {
 
     @Test fun tamilMatchesTheOriginal() = TamilVoice(models("ta"), 2).use { voice ->
         for (case in golden.cases("tamil")) {
-            val spoken = voice.text.normalize(case.text("text"))
+            val spoken = voice.read(case.text("text"))
             assertEquals(case.text("spoken"), spoken)
             val ids = voice.ids(spoken)
             assertArrayEquals(case.longs("ids"), ids)
@@ -33,7 +33,7 @@ class ModelsTest {
             assertArrayEquals(case.floats("lengths"), mel.lengths, 0.001f)
             assertEquals(case.text("frames").toInt(), mel.frames)
             val (rows, columns) = case.longs("melStep").map { it.toInt() }
-            val some = (0 until TamilVoice.BANDS step rows).flatMap { b -> (0 until mel.frames step columns).map { f -> mel.data[b * mel.frames + f] } }
+            val some = (0 until TinyVoice.BANDS step rows).flatMap { b -> (0 until mel.frames step columns).map { f -> mel.data[b * mel.frames + f] } }
             close("mel", case.floats("mel"), some.toFloatArray(), 0.02)
             val audio = checkNotNull(voice.sound(mel, never))
             val step = case.text("audioStep").toInt()
@@ -61,12 +61,21 @@ class ModelsTest {
     @Test fun stopsAtOnce() {
         TamilVoice(models("ta"), 2).use { assertEquals(0, it.speak("வணக்கம்.", "female", 1f) { true }.size) }
         EnglishVoice(models("en"), 2).use { assertEquals(0, it.speak("Good morning.", "grace", 1f) { true }.size) }
+        IndianVoice(models("in"), 2).use { assertEquals(0, it.speak("Good morning.", "female", 1f) { true }.size) }
     }
 
     /** Listen to these: build/samples. */
     @Test fun writesSamples() {
         TamilVoice(models("ta"), 2).use { voice -> for (name in listOf("female", "male")) say(voice, "tamil", name, TAMIL) }
-        EnglishVoice(models("en"), 2).use { voice -> for (name in listOf("grace", "danny")) say(voice, "english", name, ENGLISH) }
+        IndianVoice(models("in"), 2).use { voice -> for (name in listOf("female", "male")) say(voice, "indian", name, ENGLISH) }
+        EnglishVoice(models("en"), 2).use { voice -> say(voice, "english", "grace", ENGLISH) }
+    }
+
+    /** The short examples that people hear in the app before they download anything. */
+    @Test fun writesPreviews() {
+        TamilVoice(models("ta"), 2).use { voice -> for (name in listOf("female", "male")) say(voice, "preview_ta", name, listOf("இரண்டு இட்லி, சாம்பார். நல்ல தொடக்கம்.")) }
+        IndianVoice(models("in"), 2).use { voice -> for (name in listOf("female", "male")) say(voice, "preview_en", name, listOf(PREVIEW)) }
+        EnglishVoice(models("en"), 2).use { voice -> for (name in listOf("grace", "eleanor", "martha", "serena", "iris", "edith", "diana", "otis", "vincent", "max", "danny")) say(voice, "preview_en", name, listOf(PREVIEW)) }
     }
 
     private fun say(voice: Voice, language: String, name: String, texts: List<String>) {
@@ -114,6 +123,7 @@ class ModelsTest {
     private fun JsonObject.floats(name: String): FloatArray = list(name).map { it.jsonPrimitive.content.toFloat() }.toFloatArray()
 
     private companion object {
+        const val PREVIEW = "Two idlis with sambar. That is a good start to the day."
         val ENGLISH = listOf(
             "You've had 1,240 calories so far, and protein is a little low. Maybe some sundal this evening?",
             "Nice start! Three idlis with sambar and coconut chutney is about 280 kcal.",

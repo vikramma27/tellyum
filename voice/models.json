@@ -82,5 +82,43 @@
         "attribution": "CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-style), converted for Kitten TTS 2 Mini by KittenML (Apache-2.0)"
       }
     ]
+  },
+  "indian": {
+    "folder": "in",
+    "bytes": 91015147,
+    "files": [
+      {
+        "path": "config.json",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/resolve/c2b1dd7607a2198483a7373a4d861e6663cc1c7c/config.json",
+        "bytes": 3092,
+        "sha256": "73cfcb310c4074b35a8315050d366fbc169ecefb85be3bcfae9901b09298e1f9",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Indian English by Sulabh Katiyar (CC BY 4.0), trained on the LIMMITS 2024 corpus of the SYSPIN project, Indian Institute of Science, Bangalore, SPIRE Lab (CC BY 4.0)"
+      },
+      {
+        "path": "onnx/text_encoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/resolve/c2b1dd7607a2198483a7373a4d861e6663cc1c7c/onnx/text_encoder.onnx",
+        "bytes": 17692766,
+        "sha256": "e2e6f4cac08a0b4f8a39e4306df42066930b90fbce27a70453aaa68f91c74873",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Indian English by Sulabh Katiyar (CC BY 4.0), trained on the LIMMITS 2024 corpus of the SYSPIN project, Indian Institute of Science, Bangalore, SPIRE Lab (CC BY 4.0)"
+      },
+      {
+        "path": "onnx/flow_decoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english/resolve/c2b1dd7607a2198483a7373a4d861e6663cc1c7c/onnx/flow_decoder.onnx",
+        "bytes": 19169253,
+        "sha256": "5b6a911751f8dfd8e01feb05ae281c4bfde7cb6df2e90ae7870b3685dc582d05",
+        "licence": "CC-BY-4.0",
+        "attribution": "Indic Tiny TTS: Indian English by Sulabh Katiyar (CC BY 4.0), trained on the LIMMITS 2024 corpus of the SYSPIN project, Indian Institute of Science, Bangalore, SPIRE Lab (CC BY 4.0)"
+      },
+      {
+        "path": "onnx/vocoder.onnx",
+        "url": "https://huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil/resolve/17681b67fe591d4594a9d2da2efe116ce49575fd/onnx/vocoder.onnx",
+        "bytes": 54150036,
+        "sha256": "44d36238a761750447038895ab194e2378f6f4ba2c2d089a4766fa52810ef353",
+        "licence": "MIT",
+        "attribution": "Vocos by Hubert Siuzdak, gemelo-ai (MIT), converted to ONNX by Sulabh Katiyar"
+      }
+    ]
   }
 }

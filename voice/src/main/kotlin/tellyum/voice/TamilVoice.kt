@@ -10,8 +10,16 @@ import java.util.Random
 import kotlin.math.ceil
 import kotlin.math.exp
 
-/** Tamil speech with Indic Tiny TTS; voices "female" and "male". [dir] holds the "tamil" files of models.json. */
-class TamilVoice(dir: File, threads: Int) : Voice {
+/** Tamil speech; voices "female" and "male". [dir] holds the "tamil" files of models.json. */
+class TamilVoice(dir: File, threads: Int) : TinyVoice(dir, threads, { letters -> TamilText(letters, Tables.lexicon(File(dir, LEXICON)))::normalize }) {
+    private companion object { const val LEXICON = "indic_tiny_tts/textnorm/_translit/lexicon/ta.tsv.gz" }
+}
+
+/** English as it is spoken in India; voices "female" and "male". [dir] holds the "indian" files of models.json. */
+class IndianVoice(dir: File, threads: Int) : TinyVoice(dir, threads, { letters -> { text -> IndianText.normalize(text, letters) } })
+
+/** Indic Tiny TTS: one small model per language, all built alike. [reader] gets the letters a model knows and turns written text into them. */
+abstract class TinyVoice internal constructor(dir: File, threads: Int, reader: (Set<Char>) -> (String) -> String) : Voice {
     private val config = Json.parseToJsonElement(File(dir, "config.json").readText()).jsonObject
     override val rate: Int = config.number("sample_rate").toInt()
 
@@ -28,7 +36,7 @@ class TamilVoice(dir: File, threads: Int) : Voice {
     private val deviation = config.getValue("mel_stats").jsonArray[1].jsonPrimitive.content.toFloat()
     private val stft = config.child("vocoder").child("head").let { InverseStft(it.number("n_fft").toInt(), it.number("hop_length").toInt()) }
 
-    internal val text: TamilText
+    internal val read: (String) -> String
     private val encoder: Graph
     private val decoder: Graph
     private val vocoder: Graph
@@ -40,7 +48,7 @@ class TamilVoice(dir: File, threads: Int) : Voice {
             if (s.length == 3 && s.startsWith("c:")) table[s[2]] = i.toLong()
         }
         symbols = table
-        text = TamilText(table.keys, Tables.lexicon(File(dir, LEXICON)))
+        read = reader(table.keys)
         encoder = Graph(File(dir, "onnx/text_encoder.onnx"), threads)
         decoder = Graph(File(dir, "onnx/flow_decoder.onnx"), threads)
         vocoder = Graph(File(dir, "onnx/vocoder.onnx"), threads)
@@ -48,7 +56,7 @@ class TamilVoice(dir: File, threads: Int) : Voice {
 
     override fun speak(sentence: String, voice: String, speed: Float, stop: () -> Boolean): FloatArray {
         val parts = ArrayList<FloatArray>()
-        for (piece in Speech.wrap(text.normalize(sentence), LONGEST)) {
+        for (piece in Speech.wrap(read(sentence), LONGEST)) {
             if (piece.none { it.isLetter() }) continue
             // The same words always sound the same.
             val mel = mel(ids(piece), voice, speed, Random(SEED), stop) ?: return FloatArray(0)
@@ -147,6 +155,5 @@ class TamilVoice(dir: File, threads: Int) : Voice {
         /** The model takes 2048 numbers, about 1000 letters; short pieces answer sooner. */
         private const val LONGEST = 250
         private const val SEED = 1L
-        const val LEXICON = "indic_tiny_tts/textnorm/_translit/lexicon/ta.tsv.gz"
     }
 }

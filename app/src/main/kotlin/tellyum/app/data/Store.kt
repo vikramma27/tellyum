@@ -71,7 +71,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     fun startOver() { db.runInTransaction { dao.startOver(); set("mark", null) } }
     suspend fun everything(withChats: Boolean) = withContext(Dispatchers.IO) { dao.everything().mapNotNull(::record).map { if (it.deleted) it.copy(body = it.body.emptied()) else it }.filter { withChats || it.body !is Message } }
     /** Brings in the records of a backup; whatever is newer here stays. */
-    suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
+    suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, clock(), { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
     /** Photos that still belong to something: to a meal, to one removed less than a day ago, or to the loser of a conflict. */
     fun photoInUse(): (String) -> Boolean { val t = clock() - 86_400_000; val l = dao.photos(t); return { n -> l.any { n in it } } }
     suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") }?.forEach { it.delete() }; Unit }

@@ -20,6 +20,8 @@ A photo is a starting point. The app sees which dishes are there better than how
 
 Choose the language you speak below the text field. You can correct the words before you send them.
 
+To have answers read aloud, switch on Speak answers in Settings. Under Choose a voice you can hear every voice before you download one.
+
 ## New phone
 
 With an account: install, sign in, type your twelve words. Without one: open your backup file under You, Backup.

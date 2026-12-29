@@ -40,7 +40,7 @@ enum class MemoryState { /** The app noticed it and asks. */ SUGGESTED, /** The 
 
 @Serializable @SerialName("message") data class Message(val chat: String, val time: Long, val mine: Boolean, val text: String, /** rules or the id of the model */ val by: String = "rules", val recordIds: List<String> = emptyList(), val photo: String? = null) : Body
 /** Choices that move to a new phone. Those that belong to one phone (models, lock) are not here. */
-@Serializable @SerialName("prefs") data class Prefs(val tamil: Boolean = false, val pounds: Boolean = false, val feet: Boolean = false, val theme: Int = 0, val wallpaperColours: Boolean = false, val chatsInBackup: Boolean = false, val reminders: List<Reminder> = emptyList(), val speak: Boolean = false, val glassMl: Int = 250) : Body
+@Serializable @SerialName("prefs") data class Prefs(val tamil: Boolean = false, val pounds: Boolean = false, val feet: Boolean = false, val theme: Int = 0, val wallpaperColours: Boolean = false, val chatsInBackup: Boolean = false, val reminders: List<Reminder> = emptyList(), val speak: Boolean = false, val glassMl: Int = 250, /** Names from the voice module. */ val tamilVoice: String = "female", val englishVoice: String = "female") : Body
 @Serializable data class Reminder(val kind: String, val minute: Int, val on: Boolean = true, val days: Int = 127)
 
 @Serializable data class Record(val id: String, val body: Body, val created: Long, val updated: Long, val device: String, val deleted: Boolean = false, val schema: Int = SCHEMA) { companion object { const val SCHEMA = 1 } }

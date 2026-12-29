@@ -1,2 +1,12 @@
 # Development log
 **2026-12-29** Brief read (109 pages). Reference product and sibling projects studied. Licences, model files, free-plan limits and name checked. Documents 1–9 written. Food list and artwork started.
+
+**2026-12-29, core and app** Food list, sentence reading, calculator, memory, insights, encryption and sync written and tested; sync runs against the Firebase emulator. App with all screens, local database, reminders, backup file. Named Tellyum by the owner.
+
+**2026-12-29, AI and speech** llama.cpp and whisper.cpp built into one library. Model comparison runs in the cloud; numbers go into document 6. VisionPsy-460M-Flash was dropped: the stock engine cannot load it.
+
+**2026-12-29, audits** 25 findings of a feature and bug audit and 16 of a security and licence audit fixed. First design review: Today, Diary, Kitchen, You, Memory and Weight laid out again.
+
+**2026-12-29, edge cases** A full phone no longer loses an accepted meal; an engine that crashes twice rests until asked. Both have a journey of their own.
+
+**2026-12-29, voices** The owner chose two voices by ear: Tamil and Indian English, both women. They are the defaults; the others can be heard and chosen in Settings. The two share their largest file, so the second download is 37 MB. Some dish names are respelled for the Indian English voice because a speech recogniser misheard them.

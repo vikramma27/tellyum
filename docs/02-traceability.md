@@ -1,37 +1,57 @@
 # 2. Requirement traceability
 
-Status: **open**, **built** (code exists), **proven** (a named test or check shows it), **planned** (labelled so in the app).
+Status: **built** (the code exists, no automatic check has shown it yet), **proven** (a named test in a green run shows it), **limited** (works, with the limit named here), **not measured**.
+
+"Journey" means `app/src/androidTest/.../JourneyTest.kt`, run on virtual phones; "lost phone" means `LostPhoneTest.kt`, which really removes the app in between.
 
 | Req | Where | Proof | Status |
 |---|---|---|---|
-| A Onboarding, profile | app/onboarding | phone journey | open |
-| B Account: sign up, in, out, verify, recover, delete | core/Firebase, app/account | core sync tests, phone journey | open |
-| B Devices, sessions, export, restore | core/Sync, app/backup | core sync tests, phone journey | open |
-| C Today | app/today | phone journey, screenshots | open |
-| D Conversation, confirm, multi-turn | core/Parser, app/tell, runtime | parser tests, benchmark, phone journey | open |
-| E Photo flow, 5 corrections | app/photo, runtime | benchmark, phone journey | open |
-| F Food list, names, sources | food/, core/Foods | food/check.mjs, core tests | open |
-| G Calculator | core/Nutrition | core tests | open |
-| H Diary, 10 actions, day/week/month | app/diary | phone journey | open |
-| I Memory, approval, evidence | core/Memory, app/memory | core tests, phone journey | open |
-| J Targets, formulas explained | core/Targets, app/goals | core tests | open |
-| K Water | app/water | phone journey | open |
-| L Weight, trend | core/Insights, app/weight | core tests | open |
-| M Activity | app/activity | phone journey | open |
-| N Recipes, suggestions | core/Recipes, app/kitchen | core tests, phone journey | open |
-| O Meal plan | app/kitchen | phone journey | open |
-| P Grocery list | core/Grocery, app/kitchen | core tests | open |
-| Q Barcode, label entry | app/scan | decoder test, phone journey | open |
-| R Analytics | core/Insights, app/diary | core tests | open |
-| S Voice, 8 steps | runtime, app/voice | recorded-speech test | open |
-| T Reminders | app/reminders | phone test | open |
-| U Settings, privacy | app/you | phone journey | open |
-| 6.2 MultimodalAssistant | runtime | benchmark | open |
-| 6.3 Checked proposals | core/Proposal | hostile-reply tests | open |
-| 6.5 Downloads, checksums | app/models | phone test | open |
-| 8 Entities | app/data | migration and round-trip tests | open |
-| 9 Sync, sealing, restore | core/Sync, core/Seal | Firebase emulator tests | open |
-| 10 33 screens, all states | app | screenshots, two reviews | open |
-| 12 Licences | NOTICES.md | licence audit | open |
-| 13 Performance | app/benchmark | on the phone itself | open |
-| 14 Edge cases | all | edge tests | open |
+| A Onboarding, profile | app/ui/Account.kt, You.kt | journey a, j | proven |
+| B Account: sign up, in, out, recover, delete | core/Firebase.kt, app/data/Cloud.kt | SyncTest `aLostPhoneComesBack` against the Firebase emulator; lost phone | built; live accounts need a Firebase project (see 09) |
+| B Devices, export, restore | core/Sync.kt, app/ui/Account.kt | SyncTest `backupFile`; journey g | proven |
+| C Today | app/ui/Today.kt | journey b, d | proven |
+| D Conversation, confirm, several turns | core/Parser.kt, app/ai/Companion.kt | ParserTest; journey b, h, i | proven for the written rules; the model's part is measured in 06 |
+| E Photo flow, corrections | app/ui/Tell.kt, runtime | journey l (corrections); benchmark (photos) | limited: photo recognition is weak, see 06 |
+| F Food list, names, sources | food/, core/Foods.kt | food/check.mjs; ParserTest `everyNameIsFound`, `theBriefsFoodsAreThere` | proven |
+| G Calculator | core/Nutrition.kt | CoreTest `proportion`, `recipeWaterAndGaps`, `labels`, `badAmounts` | proven |
+| H Diary, day, week, month | app/ui/Diary.kt | journey c, d, e | built |
+| I Memory, approval, evidence | core/Memories.kt, app/ui/You.kt | CoreTest `memoryNeedsMoreThanOnce`; journey l | proven |
+| J Targets, formulas explained | core/Targets.kt, app/ui/You.kt (Goals) | CoreTest `targets` | proven |
+| K Water | app/ui/Diary.kt | journey e, i | built |
+| L Weight, trend | core/Insights.kt, app/ui/Diary.kt | CoreTest `trend` | proven |
+| M Activity | app/ui/Diary.kt | CoreTest `burn`; ParserTest | proven |
+| N Recipes, suggestions | core/Insights.kt (Kitchen), app/ui/Kitchen.kt | CoreTest `kitchen`; journey d | proven |
+| O Meal plan | app/ui/Kitchen.kt | journey e (opens) | built |
+| P Grocery list | core/Insights.kt (Kitchen), app/ui/Kitchen.kt | CoreTest `kitchen`; journey e (opens) | proven |
+| Q Barcode, label entry | app/ui/Tell.kt | CoreTest `labels` | built; camera reading was not tried on a real phone |
+| R Analytics | core/Insights.kt, app/ui/Diary.kt | CoreTest `insights`; journey d | proven |
+| S Voice, choice of voices | runtime, voice, app/ai/Sound.kt, Voices.kt, app/ui/You.kt (Voices) | voice tests with the real models; journey e (choice); benchmark (speech) | built; microphone and loudspeaker were not tried on a real phone |
+| T Reminders | app/Reminders.kt | LookTest `remindersComeOnTheRightDay` | built |
+| U Settings, privacy | app/ui/You.kt | journey e, f | built |
+| 6.2 One interface for the model | runtime/Assistant.kt | benchmark | proven |
+| 6.3 Checked proposals | core/Proposal.kt (Gate) | CoreTest `gate` | proven |
+| 6.5 Downloads, checksums | app/ai/Models.kt | none on a phone yet | built |
+| 8 Entities | core/Records.kt, app/data/Db.kt | SyncTest `everyKindOfRecordCanBeKept` | proven |
+| 9 Sync, sealing, restore | core/Sync.kt, core/Seal.kt | SyncTest, 15 tests, against the Firebase emulator | proven |
+| 10 Screens and states | app/ui | screenshots from each run, two reviews | built |
+| 12 Licences | NOTICES.md, licences/ | licence audit | proven |
+| 13 Performance | AI and voice page, *Test this phone* | none on a real phone | not measured |
+
+## Edge cases of section 14
+| Case | What happens | Proof |
+|---|---|---|
+| No internet | everything but downloads and sync works; sync waits | SyncTest `aLostAnswerDoublesNothing` |
+| Expired sign-in | asks to sign in again, the diary stays | SyncTest `messagesOfRefusal` |
+| Interrupted backup or restore | continues where it stopped, nothing doubles | SyncTest `randomOrdersAndFailuresEndEqual` |
+| Corrupted backup | refused, the good copy stays | SyncTest `damagedOnlineCopyNeverReplacesAGoodOne`, `backupFile` |
+| Recovery words missing | said plainly: nobody can open the online copy; the file is the other way | text in the app |
+| Download fails, no room | reason shown, *Try again* | code only |
+| Too little memory, old processor | said before or instead of loading | code only |
+| Engine crashes the app | after two crashes in a row it rests until asked again | journey n |
+| Picture cannot be read | said, another can be picked | code only |
+| Food unknown or several fit | *I do not know …*, own food, *This is something else* | journey l |
+| Wrong portion | steps, typed amount, units before saving and later | journey l |
+| Same meal sent twice | the button works once, the card leaves at the first yes | code only |
+| Two phones change the same thing | newest wins on both; removals travel | SyncTest `twoPhonesAgree`, `changedWhileSending` |
+| Database cannot be opened | the file is kept, never deleted | journey k |
+| Phone is full | the meal stays on its card and says why | journey m |

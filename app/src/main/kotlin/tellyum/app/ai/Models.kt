@@ -15,7 +15,7 @@ import java.security.MessageDigest
 
 @Serializable class Part(val path: String, val url: String, val size: Long, val sha256: String)
 /** Something that can be fetched. [memory]: how much the phone should have in all. */
-class Pack(val id: String, val kind: Kind, val name: String, val licence: String, val parts: List<Part>, val memory: Long) { enum class Kind { BRAIN, EARS_EN, EARS_TA, VOICE_EN, VOICE_TA }; val size = parts.sumOf { it.size } }
+class Pack(val id: String, val kind: Kind, val name: String, val licence: String, val parts: List<Part>, val memory: Long) { enum class Kind { BRAIN, EARS_EN, EARS_TA, VOICE_EN, VOICE_TA, /** More English voices, American ones. */ VOICE_US }; val size = parts.sumOf { it.size } }
 enum class Got { NO, WAITING, COMING, CHECKING, YES, FAILED }
 class Progress(val got: Got, val share: Float = 0f, val why: String = "")
 
@@ -28,7 +28,7 @@ class Models(private val c: Context, private val store: Store, private val scope
         Pack("qwen", Pack.Kind.BRAIN, "Qwen3.5 0.8B", "Apache-2.0", listOf(Part("text.gguf", "$hf/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf", 532517120, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"), Part("eyes.gguf", "$hf/ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/mmproj-Qwen3.5-0.8B-Q8_0.gguf", 115923616, "6c956be1be0cedf25f0c0452c0ec3d084608a5207ffca064f28ced88ace4d84d")), 3_600_000_000),
         Pack("ears-en", Pack.Kind.EARS_EN, "Whisper base", "MIT", listOf(Part("model.bin", "$hf/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin", 59707625, "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"), vad), 2_500_000_000),
         Pack("ears-ta", Pack.Kind.EARS_TA, "Whisper small, Tamil", "Apache-2.0", listOf(Part("model.bin", "$hf/Pomni/whisper-tamil-small-ggml-allquants/resolve/88610226515fc2163154a0e87ccd4a72ce0ca652/ggml-tamil-small-q5_1.bin", 190085487, "227e8a3b257de6e49a62c736708f89812573b6a39142f831cb9e7815a57dbfa2"), vad), 3_600_000_000)) +
-        listOfNotNull(voices["english"]?.let { Pack("voice-en", Pack.Kind.VOICE_EN, "KittenTTS 2 Mini", "Apache-2.0", it, 2_500_000_000) }, voices["tamil"]?.let { Pack("voice-ta", Pack.Kind.VOICE_TA, "Indic Tiny TTS", "CC-BY-4.0", it, 2_500_000_000) }) }
+        listOfNotNull(voices["indian"]?.let { Pack("voice-in", Pack.Kind.VOICE_EN, "Indic Tiny TTS, Indian English", "CC-BY-4.0", it, 2_500_000_000) }, voices["tamil"]?.let { Pack("voice-ta", Pack.Kind.VOICE_TA, "Indic Tiny TTS, Tamil", "CC-BY-4.0", it, 2_500_000_000) }, voices["english"]?.let { Pack("voice-us", Pack.Kind.VOICE_US, "KittenTTS 2 Mini", "Apache-2.0", it, 2_500_000_000) }) }
     val state = MutableStateFlow<Map<String, Progress>>(emptyMap())
     private val dm by lazy { c.getSystemService(DownloadManager::class.java) }; /** Android's downloader can only write here, where other apps may reach on old Android versions. */ private val porch: File? by lazy { c.getExternalFilesDir("models") }; /** Only checked files get in here, and no other app can. */ private val root: File by lazy { File(c.filesDir, "models") }; private var eye: Job? = null
     fun of(k: Pack.Kind) = all.firstOrNull { it.kind == k };
@@ -38,6 +38,10 @@ class Models(private val c: Context, private val store: Store, private val scope
     fun used() = all.filter { state.value[it.id]?.got == Got.YES }.sumOf { it.size };
         fun free() = c.filesDir.usableSpace
     fun roomy(p: Pack) = tellyum.runtime.Phone.memory(c).totalMem >= p.memory
+    /** The same file, already here for something else: it is copied and not fetched again. */
+    private fun twin(p: Pack, x: Part): File? = all.firstNotNullOfOrNull { o -> if (o === p || state.value[o.id]?.got != Got.YES) null else o.parts.firstOrNull { it.sha256 == x.sha256 }?.let { file(o, it.path) }?.takeIf { it.length() == x.size } }
+    /** What really has to come over the network. */
+    fun toFetch(p: Pack) = p.parts.filter { twin(p, it) == null }.sumOf { it.size }
     private fun put(p: Pack, s: Progress) { state.value = state.value + (p.id to s) }
     private fun marker(p: Pack) = File(folder(p), "complete");
         private fun stamp(p: Pack) = p.parts.joinToString { it.sha256 }
@@ -47,7 +51,7 @@ class Models(private val c: Context, private val store: Store, private val scope
     fun fetch(p: Pack, mobile: Boolean) { scope.launch(Dispatchers.IO) {
         if (free() < p.size + p.parts.maxOf { it.size } + 500_000_000) { put(p, Progress(Got.FAILED, why = tr("There is no room for it. It needs ${size(p.size)} and some space to spare.", "இடம் போதவில்லை. இதற்கு ${size(p.size)} மற்றும் கொஞ்சம் கூடுதல் இடம் வேண்டும்."))); return@launch }
         stop(p); marker(p).delete(); folder(p).mkdirs(); parcel(p, "x").parentFile?.mkdirs()
-        val ids = p.parts.map { x -> val f = file(p, x.path); if (f.length() == x.size && sum(f) == x.sha256) return@map -1L; val t = parcel(p, x.path); t.parentFile?.mkdirs(); t.delete()
+        val ids = p.parts.map { x -> val f = file(p, x.path); if (f.length() == x.size && sum(f) == x.sha256) return@map -1L; f.parentFile?.mkdirs(); twin(p, x)?.let { h -> val c2 = File(f.path + ".new"); if (runCatching { carry(h, c2) == x.sha256 && c2.renameTo(f) }.getOrDefault(false)) return@map -1L; c2.delete() }; val t = parcel(p, x.path); t.parentFile?.mkdirs(); t.delete()
             try { dm.enqueue(DownloadManager.Request(Uri.parse(x.url)).setTitle("Tellyum: ${p.name}").setAllowedOverMetered(mobile).setAllowedOverRoaming(false).setDestinationUri(Uri.fromFile(t))) } catch (e: Exception) { put(p, Progress(Got.FAILED, why = tr("Android could not start the download.", "பதிவிறக்கத்தைத் தொடங்க முடியவில்லை."))); return@launch } }
         store.set("get-${p.id}", ids.joinToString(",")); put(p, Progress(Got.COMING)); follow() } }
     private fun follow() { if (eye?.isActive == true) return; eye = scope.launch(Dispatchers.IO) { while (true) { var busy = false; for (p in all) if (store.get("get-${p.id}") != null) { busy = true; look(p) }; if (!busy) break; delay(1500) } } }

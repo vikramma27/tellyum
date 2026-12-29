@@ -25,4 +25,10 @@ class EnglishTextTest {
     @Test fun readsSignsAndNumbers() {
         for ((written, expected) in spoken) assertEquals(written, expected, EnglishText.normalize(written))
     }
+
+    @Test fun indianVoiceGetsLetters() {
+        val letters = (('a'..'z') + ('A'..'Z') + " .,!?'-".toList()).toSet()
+        assertEquals("Three idlees at seven thirty pee em, two hundred and eighty calories.", IndianText.normalize("Three idlis at 7:30 pm, 280 kcal.", letters))
+        assertEquals("Your B M I, not dhal.", IndianText.normalize("Your BMI, not dal.", letters))
+    }
 }
