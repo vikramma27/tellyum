@@ -11,6 +11,8 @@ import kotlin.math.roundToInt
 
 /** The language of the app, chosen inside it. Both texts stand side by side, so none can be forgotten. */
 var tamil by mutableStateOf(false)
+/** "1 day", "3 days". */
+fun many(n: Int, word: String) = "${num(n)} $word" + if (n == 1) "" else "s"
 fun tr(en: String, ta: String) = if (tamil) ta else en
 val locale: Locale get() = if (tamil) Locale.forLanguageTag("ta-IN") else Locale.ENGLISH
 
