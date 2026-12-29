@@ -49,6 +49,13 @@ class JourneyTest {
 
     @Test fun k_aDamagedDiaryIsNeverDeleted() = runBlocking { val f = app.getDatabasePath("damaged.db"); f.parentFile!!.mkdirs(); val junk = ByteArray(8192) { (it * 31 % 251).toByte() }; f.writeBytes(junk); val s = tellyum.app.data.Store(app, app.scope, "damaged.db"); assertFalse(s.open()); assertTrue(s.broken.value); assertArrayEquals(junk, f.readBytes()); s.setAside(); assertFalse(f.exists()); assertTrue(f.parentFile!!.listFiles()!!.any { it.name.endsWith("damaged.db") && it.name.startsWith("old-") }) }
 
+    @Test fun m_aFullPhoneLosesNoMeal() { fresh(); tell("2 idlis"); wait("Log it"); runBlocking { withContext(Dispatchers.IO) { app.store.limit(1); try { repeat(5000) { app.store.dao.set(tellyum.app.data.Kv("fill-$it", "x".repeat(60))) }; fail("never full") } catch (_: android.database.sqlite.SQLiteFullException) {} } }
+        try { touch("Log it"); wait("This could not be saved", true); shot("63-full"); assertEquals(0, meals().size); assertEquals("the meal waits", 1, app.companion.cards.value.size) } finally { runBlocking { withContext(Dispatchers.IO) { app.store.limit(null) } } }
+        touch("Log it"); r.waitUntil(10_000) { meals().size == 1 } }
+
+    /** An engine that takes the app down twice is left alone until somebody asks for it. */
+    @Test fun n_theFuseBlows() { val f = File(app.cacheDir, "fuse").apply { delete() }; val x = tellyum.runtime.Fuse(f); assertEquals(7, x.watch { 7 }); assertFalse(f.exists()); f.writeText("1"); x.watch { assertEquals("2", f.readText()) }; f.writeText("2"); try { x.watch { fail("must rest") }; fail() } catch (e: tellyum.runtime.AssistantError) { assertEquals(tellyum.runtime.Trouble.RESTING, e.why) }; x.reset(); assertEquals(1, x.watch { 1 }) }
+
     @Test fun l_correctionsAreLearnt() { fresh(); tell("2 dosa"); touch("Change"); touch("This is something else"); r.onNode(hasSetTextAction()).performTextInput("ragi dosa"); wait("Ragi dosa", true); r.onAllNodesWithText("Ragi dosa", substring = true).filterToOne(hasSetTextAction().not()).performClick(); wait("Is this right?"); shot("62-corrected"); touch("Log it"); r.waitUntil(8000) { meals().size == 1 }; assertEquals("ragi_dosa", meals()[0].items.single().foodId); r.waitUntil(8000) { app.store.memories.value.any { it.second.kind == MemoryKind.CORRECTION } } }
 
     private fun seed() = runBlocking { val f = app.foods.value; val p = Parser(f); val t = today(); fun item(id: String, n: Double, u: String) = p.make(f[id]!!, n, u, 1.0)!!.item();

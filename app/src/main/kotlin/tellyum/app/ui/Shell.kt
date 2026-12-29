@@ -74,6 +74,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
         AnimatedContent(n.stack, Modifier.weight(1f).fillMaxWidth(), transitionSpec = { if (still) EnterTransition.None togetherWith ExitTransition.None else { val s = if (n.forward) 1 else -1; (slideInHorizontally(spring(0.9f, 500f)) { it / 7 * s } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(spring(0.9f, 500f)) { -it / 9 * s } + fadeOut(tween(110))) } }, contentKey = { it.size.toString() + it.last() }, label = "page") { st -> val p = st.last(); keep.SaveableStateProvider(p.toString()) { Box(Modifier.fillMaxSize().semantics { isTraversalGroup = true }) { Show(p) } } }
         if (!ime) Bottom() else Spacer(Modifier.imePadding())
     }
+    LaunchedEffect(Unit) { n.app.unsaved.collect { n.say(tr("This could not be saved. The phone may be full. Free some space and try again.", "சேமிக்க முடியவில்லை. மொபைலில் இடம் இல்லாமல் இருக்கலாம். இடம் உருவாக்கி மீண்டும் முயலவும்.")) } }
     Notice(); Tell() } }
 
 @Composable private fun Bottom() { val n = nav; val bar = ink.raised; Column(Modifier.fillMaxWidth().background(bar)) { Line(); Row(Modifier.fillMaxWidth().navigationBarsPadding().height(68.dp), verticalAlignment = Alignment.CenterVertically) {

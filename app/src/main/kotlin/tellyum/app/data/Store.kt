@@ -12,6 +12,7 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     /** Set when the database cannot be opened. The old file stays untouched. */
     val broken = MutableStateFlow(false)
     private val db: Db by lazy { Room.databaseBuilder(c, Db::class.java, name).openHelperFactory(Careful { broken.value = true }).build() }
+    /** Only for tests: how large the file may grow; null lifts the limit. */ @androidx.annotation.VisibleForTesting fun limit(bytes: Long?) { db.runInTransaction(Runnable { db.openHelper.writableDatabase.setMaximumSize(bytes ?: (1L shl 40)) }) }
     val dao: Records get() = db.records()
     val device: String by lazy { get("device") ?: newId().also { set("device", it) } }
 

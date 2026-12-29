@@ -10,7 +10,8 @@ import tellyum.runtime.*
 
 /** Everything the app is made of, put together by hand in one place. */
 class App : Application() {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    /** Something could not be written, most likely because the phone is full. The screens say so. */ val unsaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> if (e is android.database.sqlite.SQLiteException) unsaved.tryEmit(Unit) else Thread.currentThread().let { t -> (t.uncaughtExceptionHandler ?: Thread.getDefaultUncaughtExceptionHandler())?.uncaughtException(t, e) } })
     val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { WhisperEars(this) }
     val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
