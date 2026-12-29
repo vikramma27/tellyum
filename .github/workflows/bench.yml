@@ -1,8 +1,6 @@
 name: Model benchmark
 on:
   workflow_dispatch:
-  push:
-    paths: ["bench/**", ".github/workflows/bench.yml"]
 permissions: { contents: read }
 concurrency: { group: "bench-${{ github.ref }}", cancel-in-progress: true }
 jobs:

@@ -1,0 +1,25 @@
+name: Tamil hearing
+on:
+  workflow_dispatch:
+  push:
+    paths: ["bench/tamil.py", ".github/workflows/tamil.yml"]
+permissions: { contents: read }
+concurrency: { group: "tamil-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  hear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: indicconformer, repo: OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd, files: "model.int8.onnx vocab.txt config.json", pip: "onnx-asr[cpu]", sum: "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48  model.int8.onnx" }
+          - { name: ada-74m, repo: abishek-aiml/ada-stt-tamil-74m/resolve/935ca142c9b3660b5be5da0180f07309aff9fb72, files: "model.bin config.json tokenizer.json vocabulary.json preprocessor_config.json", pip: faster-whisper, sum: "cc46f3279ae0d6ba5c64dadfcdbfdddfb50115f9e2ada0d290607bbb5e5c03b5  model.bin" }
+          - { name: ada-244m, repo: abishek-aiml/ada-stt-tamil-244m/resolve/dbde1a2a9da95c861814b7cf0f6958289dc75d10, files: "model.bin config.json tokenizer.json vocabulary.json preprocessor_config.json", pip: faster-whisper, sum: "c09bd54671b562419e1d10c0d5ecd200f2504ae05794ffa0171306bb555c22e8  model.bin" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          pip install -q --break-system-packages "${{ matrix.pip }}" numpy; mkdir model speech
+          for f in ${{ matrix.files }}; do curl -fsSL --retry 5 -o model/$f "https://huggingface.co/${{ matrix.repo }}/$f"; done; (cd model && echo "${{ matrix.sum }}" | sha256sum -c)
+          B=https://huggingface.co/datasets/google/fleurs/resolve/main/data/ta_in; curl -fsSL --retry 5 -o speech/test.tsv $B/test.tsv; curl -fsSL --retry 5 $B/audio/test.tar.gz | tar xz -C speech
+          python3 bench/tamil.py speech ${{ matrix.name }} 200
