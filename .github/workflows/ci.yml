@@ -107,6 +107,10 @@ jobs:
           - { name: week, class: "tellyum.app.WeekTest", api: 34 }
           - { name: week-small-old, class: "tellyum.app.WeekTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: photo, class: "tellyum.app.PhotoTest", api: 34 }
+          - { name: recipe, class: "tellyum.app.RecipeTest", api: 34 }
+          - { name: recipe-small-old, class: "tellyum.app.RecipeTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
+          - { name: steps, class: "tellyum.app.StepsTest", api: 34 }
+          - { name: steps-small-old, class: "tellyum.app.StepsTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: nudge, class: "tellyum.app.NudgeTest", api: 34 }
           - { name: nudge-small-old, class: "tellyum.app.NudgeTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: lost-phone, class: "tellyum.app.LostPhoneTest", api: 34, lost: "1" }

@@ -35,7 +35,7 @@ class NudgeTest {
     private fun shot(n: String) { r.waitForIdle(); Thread.sleep(700); val b = ui.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     private fun wait(t: String, part: Boolean = false, ms: Long = 15_000) = see { r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
     private fun touch(t: String) = see { wait(t); val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
-    private fun icon(d: String) = see { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    private fun icon(d: String) = see { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); runCatching { n.performScrollTo() }; n.rest().performClick(); r.waitForIdle() }
     private fun type(s: String) = see { val n = r.onAllNodes(hasSetTextAction()).onFirst(); runCatching { n.performScrollTo() }; n.performTextInput(s) }
     private fun until(what: String, f: () -> Boolean) = see { try { r.waitUntil(10_000) { f() } } catch (e: ComposeTimeoutException) { throw AssertionError(what, e) } }
     private fun doses() = runBlocking { app.store.list(today() - 30, today(), "dose") }.map { it.body as Dose }
