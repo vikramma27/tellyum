@@ -32,7 +32,7 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   [ -n "$P" ] || fail "no button to touch"; [ -z "$(adb shell pidof $PKG)" ] && echo "E/Journey the app is closed when the button is touched"; set -- $P; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2))
   wait_for "Noted, taken" 30 || fail "the touch was lost"; adb exec-out screencap -p > shots/closed-taken.png; adb shell cmd statusbar collapse; sleep 5; step after
   # Exact alarms are taken away: Android drops them and closes the app, the calm one has to stay.
-  adb shell am start -W -n $PKG/tellyum.app.Main; sleep 10; adb shell appops set $PKG SCHEDULE_EXACT_ALARM deny; sleep 4; adb shell dumpsys alarm | grep "$PKG" | grep -q ":guard" || fail "no alarm is left"
+  adb shell am start -W -n $PKG/tellyum.app.Main; sleep 10; adb shell appops set $PKG SCHEDULE_EXACT_ALARM deny; sleep 4; adb shell dumpsys alarm | grep -A2 "$PKG" | grep -q ":guard" || fail "no alarm is left"
   for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; adb shell appops set $PKG POST_NOTIFICATION ignore
   step refused; adb shell appops set $PKG POST_NOTIFICATION allow; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; step allowed
 else run "$CLASS"; fi

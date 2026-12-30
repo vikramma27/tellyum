@@ -24,7 +24,8 @@ class EdgeTest {
     @Test fun atMidnight() { val (l, _) = live(t(d0, 22, 0), t(d0 + 1, 0, 30), listOf("a" to at(0))); assertEquals(listOf(key("a", d0 + 1)), l.map { it.second.keys.single() }.distinct()); assertEquals(1, l.size) }
     @Test fun missedWhileThePhoneWasOffOverMidnight() { val log = NudgeLog(last = ms(t(d0, 20))); val a = Nudges.look(World(t(d0 + 1, 0, 40), pills = listOf("a" to at(1380)), log = log)); assertEquals(listOf(key("a", d0)), a.now.single().keys); assertTrue("too late to ask", Nudges.look(World(t(d0 + 1, 6, 0), pills = listOf("a" to at(1380)), log = log)).now.isEmpty()) }
 
-    @Test fun yesterdaysMessageGoesBeforeTodaysComes() { val p = listOf("a" to at(480)); fun w(z: ZonedDateTime, l: NudgeLog = NudgeLog()) = World(z, pills = p, log = l); val k = listOf(key("a", d0)); assertFalse("the whole day long it can be answered", Nudges.settled(w(t(d0, 23, 50)), k)); assertTrue("next to today's it would invite a second tablet", Nudges.settled(w(t(d0 + 1, 8, 0)), k))
+    @Test fun yesterdaysMessageGoesBeforeTodaysComes() { val p = listOf("a" to at(480)); fun w(z: ZonedDateTime) = World(z, pills = p)
+        val k = listOf(key("a", d0)); assertFalse("the whole day long it can be answered", Nudges.settled(w(t(d0, 23, 50)), k)); assertTrue("next to today's it would invite a second tablet", Nudges.settled(w(t(d0 + 1, 8, 0)), k))
         val late = listOf("a" to at(1410)); assertFalse(Nudges.settled(World(t(d0 + 1, 1, 0), pills = late), k)); assertTrue(Nudges.settled(World(t(d0 + 1, 4, 0), pills = late), k))
         assertFalse("later was asked for", Nudges.settled(World(t(d0 + 1, 4, 0), pills = late, log = NudgeLog().again(k, ms(t(d0 + 1, 3, 40)))), k)) }
 
