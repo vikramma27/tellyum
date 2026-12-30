@@ -17,6 +17,7 @@ The messenger also uses Google's Recording API for the time in which the app is 
 | The counter begins anew without a restart | seen at the second look, then all of it counts | `aCounterThatBeginsAnewWithoutARestart` |
 | A phone that counts on through a restart | only the difference counts, within an hour of the start | `aPhoneThatCountsOnThroughARestart` |
 | Restart | the counter begins at 0; the time while it was off is a gap | `aRestartBeginsAtNothing`, StepsTest e |
+| A bundle of the chip that comes late | its steps go to the quarter of an hour before, they are no jump | `aBundleThatComesLateIsNoJump` |
 | Numbers nobody can walk | left out | `jumpsNobodyCanWalkAreLeftOut` |
 | Clock set by hand, travel, summer time | no step moves or is lost | `aClockSetByHandMovesNoSteps`, `anotherPlaceCountsByItsOwnClock`, `summerTimeLosesNothing` |
 | Two phones | the higher number, never the sum | `twoPhonesAreNotAddedUp`, StepsTest c |

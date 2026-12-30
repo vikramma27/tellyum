@@ -23,6 +23,8 @@ class StepsTest {
         override fun boot() = boots
         override fun up() = System.currentTimeMillis() - from + start
         override fun counts() = made.map { Counted(it) }
+        /** What the chip brings by itself, only when the test says so. */ val bundles = MutableSharedFlow<Counted>()
+        override fun hold(): Flow<Counted> = bundles
         /** So many steps in so many minutes, which have just gone by. */
         fun walk(n: Int, minutes: Int) { start += minutes * 60_000L; made.value += n } }
     @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
@@ -55,7 +57,7 @@ class StepsTest {
 
     @Test fun d_backThroughTheDay() { byDay(); fresh { seed(3); app.steps.begin(); chip.walk(6000, 60); app.steps.look() }; touch("You"); touch("Steps"); wait("6,000"); Thread.sleep(3000); val road = r.onAllNodesWithContentDescription("Your road today", substring = true).onFirst(); road.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(width * .15f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(width * .15f, 0f)) }; shot("steps-22-pulled-back"); wait("By ", true); road.performTouchInput { up() } }
 
-    @Test fun e_restartClearAndTakenBack() { byDay(); fresh { app.steps.begin(); chip.walk(900, 9); app.steps.look() }; chip.made.value = 0; runBlocking { app.steps.look(true) }; chip.made.value = 20_900; runBlocking { app.steps.look(true) }; assertEquals("a slip of the chip", 900, steps().sumOf { it.count })
+    @Test fun e_restartClearAndTakenBack() { byDay(); fresh { app.steps.begin(); chip.walk(900, 9); /* Nobody looks: the chip brings it. */ withTimeout(10_000) { while (app.steps.state.value.days[today()]?.count != 900) { chip.bundles.emit(Counted(chip.made.value)); delay(100) } } }; chip.made.value = 0; runBlocking { app.steps.look(true) }; chip.made.value = 20_900; runBlocking { app.steps.look(true) }; assertEquals("a slip of the chip", 900, steps().sumOf { it.count })
         chip.boots = 2; chip.start = -5 * 3_600_000L + 600_000; chip.made.value = 150; runBlocking { app.steps.look(true) }; assertEquals("after a restart the counter begins at nothing", 1050, steps().sumOf { it.count })
         chip.allows = false; touch("You"); touch("Steps"); wait("Android no longer allows counting", true); shot("steps-23-taken-back"); chip.allows = true; chip.walk(100, 1); runBlocking { app.steps.look(true) }; assertEquals(1150, steps().sumOf { it.count })
         runBlocking { app.steps.end(); app.steps.begin(); chip.walk(100, 1); app.steps.look(true) }; assertEquals("stopped and begun again on the same day", 1250, steps().sumOf { it.count })
