@@ -78,7 +78,7 @@ object Nudges {
     /** All medicines of a day in the order of the day. */
     fun day(pills: List<Pair<String, Pill>>, day: Int, menu: List<Planned>, reminders: List<Reminder>) = pills.filter { runs(it.second, day) }.flatMap { (id, p) -> p.times.distinctBy { it.key }.map { Due(id, p, it, day) } }.sortedBy { minute(it.time, menu, reminders) }
 
-    fun eaten(p: Planned, meals: List<Meal>): Boolean = p.own?.second?.eaten == true || meals.any { if (it.plan != null) it.plan == p.key else p.slot.meal != MealType.OTHER && it.type == p.slot.meal }
+    fun eaten(p: Planned, meals: List<Meal>): Boolean = p.own?.second?.eaten == true || meals.any { if (it.plan != null) it.plan == p.tag else p.slot.meal != MealType.OTHER && it.type == p.slot.meal }
 
     /** Days in a row without the medicine. A day without an answer only counts when the app had asked. */
     fun missed(w: World, d: Due): Pair<Int, Boolean> { var n = 0; var told = true; for (k in d.day - 1 downTo d.day - 14) { if (!runs(d.pill, k)) continue; val a = answer(w.doses, d.id, k, d.time.key); if (a?.taken == true) break; if (a == null) { val key = "pill/${d.id}/$k/${d.time.key}"; if (key !in w.log.sent) break; told = false }; n++ }; return n to (told && n > 0) }
@@ -114,7 +114,7 @@ object Nudges {
             out += Want("tomorrow/$day", at(w, day, m), at(w, day, minOf(m + 180, end)), Part.Tomorrow(day + 1, l, left != null || work != null), late = left != null) } }
         // At the table.
         val table = menu.filter { it.open && (it.meal != null || it.own != null) }
-        if (say("diet")) for (p in table) { val m = minute(p); if (!eaten(p, meals) && !quiet(r, m)) out += Want("eat/$day/${p.key ?: p.own!!.first}", at(w, day, m), at(w, day, m + 60), Part.Eat(day, p)) }
+        if (say("diet")) for (p in table) { val m = minute(p); if (!eaten(p, meals) && !quiet(r, m)) out += Want("eat/$day/${p.mark}", at(w, day, m), at(w, day, m + 60), Part.Eat(day, p)) }
         for ((type, k) in kinds) { val x = r.firstOrNull { it.kind == k } ?: continue; if (!say(k) || meals.any { it.type == type } || menu.any { it.slot.meal == type && (say("diet") || !it.open) }) continue; out += Want("$k/$day", at(w, day, x.minute), at(w, day, x.minute + 120), Part.Note(k)) }
         r.firstOrNull { it.kind == "water" }?.takeIf { say("water") }?.let { x -> val share = ((x.minute - 420) / 900.0).coerceIn(.1, 1.0); val enough = here && w.waterGoal != null && w.waterMl >= w.waterGoal * share; val just = here && w.lastWater != null && at(w, day, x.minute).toInstant().toEpochMilli() - w.lastWater < 3_600_000; if (!enough && !just) out += Want("water/$day", at(w, day, x.minute), at(w, day, x.minute + 120), Part.Note("water")) }
         r.firstOrNull { it.kind == "weight" }?.takeIf { say("weight") }?.let { x -> if (!(here && w.weighed)) out += Want("weight/$day", at(w, day, x.minute), at(w, day, x.minute + 240), Part.Note("weight")) }
@@ -147,7 +147,7 @@ object Nudges {
     /** Nothing in a message waits for an answer any more, so it can go. */
     fun settled(w: World, keys: List<String>): Boolean = keys.map(::plain).all { k -> val x = k.split('/'); val day = x.getOrNull(if (x[0] == "pill") 2 else 1)?.toIntOrNull() ?: return@all true
         when (x[0]) { "pill" -> { val p = w.pills.firstOrNull { it.first == x[1] }?.second; p == null || !runs(p, day) || answer(w.doses, x[1], day, x.drop(3).joinToString("/")) != null || day < w.today - 1 }
-            "eat" -> { val id = x.drop(2).joinToString("/"); val p = w.menu(day).firstOrNull { (it.key ?: it.own?.first) == id }; day < w.today || p == null || !p.open || eaten(p, w.meals.filter { it.day == day }) }
+            "eat" -> { val id = x.drop(2).joinToString("/"); val p = w.menu(day).firstOrNull { it.mark == id }; day < w.today || p == null || !p.open || eaten(p, w.meals.filter { it.day == day }) }
             "leave" -> { val go = w.ways.leaveHome(day); day < w.today || w.log.off == day || go == null || w.now > at(w, day, go + 60) && keys.none { it.startsWith("pill/") } }
             "breakfast", "lunch", "dinner" -> day < w.today || w.meals.any { m -> m.day == day && kinds[m.type] == x[0] }; "weight" -> day < w.today || w.weighed; "water" -> day < w.today || w.lastWater != null && w.lastWater > (w.log.sent[k] ?: Long.MAX_VALUE); else -> day < w.today } }
 

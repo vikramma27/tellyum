@@ -8,6 +8,7 @@ data class Planned(
     /** Still to be eaten on this day. */ val open get() = fate?.fate != Fate.SKIPPED && fate?.fate != Fate.MOVED
     /** What [Meal.plan] holds once this was eaten. A meal that was moved here is not the one that belongs here, even at the same moment of the day. */
     val tag get() = if (key == null) "own/" + own?.first.orEmpty() else if (from == null) key else "$key@$from"
+    /** [tag] inside the key of a reminder, where @ has another meaning. */ val mark get() = tag.replace('@', '~')
     val start get() = meal?.takeIf { it.slot == slot }?.start ?: slot.minute
 }
 
