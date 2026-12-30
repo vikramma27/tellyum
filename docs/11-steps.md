@@ -35,7 +35,7 @@ The messenger also uses Google's Recording API for the time in which the app is 
 | Own goal given up | goes on from there, 500 at most a week | `leavingAnOwnGoalGoesOnFromThere` |
 | Neither weight nor shape known | numbers for a middle body, no room added | `aShapeAloneIsEnoughForRoom` |
 | Very large day, minutes beyond a day | shown whole; the record stays valid for other phones | `aHugeDayStaysAValidRecord`, StepsTest n |
-| The chat without permission | says so, and offers to log a told walk | StepsTest o |
+| The chat without permission | says so instead of telling a nought, marks a number that is not whole, and offers to log a told walk | StepsTest o |
 | Tamil, dark, large text, small phone | pictures looked at | StepsTest n, h |
 | All data deleted | counting ends, nothing comes back | StepsTest e |
 

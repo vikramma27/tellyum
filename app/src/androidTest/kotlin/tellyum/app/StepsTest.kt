@@ -60,7 +60,7 @@ class StepsTest {
 
     @Test fun e_restartClearAndTakenBack() { byDay(); fresh { app.steps.begin(); chip.walk(900, 9); /* Nobody looks: the chip brings it. */ withTimeout(10_000) { while (app.steps.state.value.days[today()]?.count != 900) { chip.bundles.emit(Counted(chip.made.value)); delay(100) } } }; chip.made.value = 0; runBlocking { app.steps.look(true) }; chip.made.value = 20_900; runBlocking { app.steps.look(true) }; assertEquals("a slip of the chip", 900, steps().sumOf { it.count })
         chip.boots = 2; chip.start = -5 * 3_600_000L + 600_000; chip.made.value = 150; runBlocking { app.steps.look(true) }; assertEquals("after a restart the counter begins at nothing", 1050, steps().sumOf { it.count })
-        chip.allows = false; touch("You"); touch("Steps"); wait("Android no longer allows counting", true); shot("steps-23-taken-back"); chip.allows = true; chip.walk(100, 1); runBlocking { app.steps.look(true) }; assertEquals(1150, steps().sumOf { it.count })
+        chip.allows = false; touch("You"); touch("Steps"); wait("Android no longer allows counting", true); shot("steps-23-taken-back"); chip.allows = true; runBlocking { app.steps.look(true) }; chip.walk(100, 1); runBlocking { app.steps.look(true) }; assertEquals(1150, steps().sumOf { it.count })
         runBlocking { app.steps.end(); app.steps.begin(); chip.walk(100, 1); app.steps.look(true) }; assertEquals("stopped and begun again on the same day", 1250, steps().sumOf { it.count })
         runBlocking { app.store.clear() }; r.waitUntil(8000) { !app.steps.on }; runBlocking { app.steps.look(true) }; assertTrue("deleted is deleted", steps().isEmpty()) }
 
@@ -93,5 +93,6 @@ class StepsTest {
 
     @Test fun o_theChatClaimsNothingItCannotCount() { fresh(screen = false) { app.steps.begin() }; chip.allows = false
         fun say(s: String) = runBlocking { app.steps.answer(s) }.orEmpty()
-        assertTrue(say("I walked 5000 steps"), "Shall I log it" in say("I walked 5000 steps")); assertTrue(say("how many steps today"), "does not let me" in say("how many steps today")); assertNull(runBlocking { app.steps.answer("3 idli and sambar") }) }
+        assertTrue(say("I walked 5000 steps"), "Shall I log it" in say("I walked 5000 steps")); assertTrue(say("how many steps today"), "does not let me" in say("how many steps today")); assertNull(runBlocking { app.steps.answer("3 idli and sambar") })
+        chip.allows = true; runBlocking { app.steps.look(true) }; chip.walk(700, 7); runBlocking { app.steps.look(true) }; assertFalse("missing" in say("how many steps today")); chip.allows = false; val s = say("how many steps today"); assertTrue(s, "700 steps" in s && "newer steps are missing" in s) }
 }
