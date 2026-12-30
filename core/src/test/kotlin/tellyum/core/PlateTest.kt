@@ -62,4 +62,20 @@ class PlateTest {
     @Test fun aDoubtfulFoodSaysSo() { val f = Plate.place(listOf(spot(.0, .0, .5, .5, "chilli_chicken" to .3, "chicken_65" to .28, "pepper_chicken" to .2)))!!.result.parts.single(); assertTrue(f.food.sure < .7); assertEquals("chicken_65", f.others[0].id) }
 
     @Test fun nothingFoundIsNothing() { assertNull(Plate.place(emptyList())); assertNull(Plate.place(listOf(Plate.Spot(.1, .1, .1, .5, .9, listOf(FOODS["idli"]!! to .9)))))  }
+    /** The white bowl beside biryani is raita; alone on the table it may well be what it looks like. */
+    @Test fun thePlateHasCompany() {
+        val bowl = spot(.7, .1, .2, .2, "clam_chowder" to .5, "raita" to .3, "curd" to .1)
+        val meal = Plate.place(listOf(spot(.05, .2, .5, .6, "chicken_biryani" to .8, "mutton_biryani" to .1), bowl))!!.result.parts
+        assertEquals(setOf("chicken_biryani", "raita"), meal.map { it.food.food.id }.toSet()); assertTrue(meal.single { it.food.food.id == "raita" }.others.any { it.id == "clam_chowder" })
+        assertEquals("clam_chowder", Plate.place(listOf(bowl))!!.result.parts.single().food.food.id)
+        // Fried rice is eaten everywhere, and a doubtful curry decides nothing.
+        assertTrue(Plate.place(listOf(spot(.05, .2, .5, .6, "veg_fried_rice" to .9), bowl))!!.result.parts.any { it.food.food.id == "clam_chowder" })
+        assertTrue(Plate.place(listOf(spot(.05, .2, .5, .6, "sambar" to .3, "rasam" to .2), bowl))!!.result.parts.any { it.food.food.id == "clam_chowder" })
+    }
+    /** What finder and recogniser both doubt is not put on the list; what one of them is sure of is. */
+    @Test fun twoDoubtsAreNoFood() {
+        fun at(x: Double, sure: Double, vararg d: Pair<String, Double>) = Plate.Spot(x, .1, x + .2, .3, sure, d.map { FOODS[it.first]!! to it.second })
+        val got = Plate.place(listOf(at(.0, .9, "idli" to .9), at(.3, .35, "olives" to .1, "tomato" to .08), at(.6, .9, "lemon" to .12, "orange" to .1), at(.8, .35, "medu_vada" to .4)))!!.result.parts.map { it.food.food.id }.toSet()
+        assertEquals(setOf("idli", "lemon", "medu_vada"), got)
+    }
 }

@@ -53,11 +53,11 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
 
     /** The foods of a photo from its spots. Pieces of the same food are counted; the same gravy seen twice is one gravy; a frame around several foods that were found one by one is left out. */
     fun place(spots: List<Spot>): Placed? {
-        val seen = spots.withIndex().filter { it.value.dishes.isNotEmpty() && it.value.area > 0 }
+        val seen = company(spots).withIndex().filter { it.value.dishes.isNotEmpty() && it.value.area > 0 }
         // A big frame around others says what the plate is as a whole. It only counts when it says something the parts do not.
         val single = seen.filter { (i, a) -> val inside = seen.filter { (j, b) -> j != i && b.area < a.area * .6 && b.within(a) > .85 }; inside.size < 2 || a.dishes[0].second >= CLEAR && inside.none { it.value.dishes[0].first.id == a.dishes[0].first.id } && inside.sumOf { it.value.area } < a.area * .3 && !WHOLE.containsMatchIn(a.dishes[0].first.id) }
         val groups = LinkedHashMap<String, MutableList<IndexedValue<Spot>>>()
-        for (x in single.sortedByDescending { it.value.sure * it.value.dishes[0].second }) { val f = best(x.value, groups.keys); groups.getOrPut(f.id) { ArrayList() } += x }
+        for (x in single.sortedByDescending { it.value.sure * it.value.dishes[0].second }) { val f = best(x.value, groups.keys); if (f.id !in groups && x.value.sure < DIM && x.value.dishes[0].second < VAGUE) continue; groups.getOrPut(f.id) { ArrayList() } += x }
         val parts = ArrayList<Part>(); val at = ArrayList<Int>()
         for ((id, all) in groups) {
             // Two frames on nearly the same place are one piece, however the finder drew them.
@@ -72,6 +72,14 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
     /** Pieces that lie together are mostly the same thing: a doubtful spot joins a food that is on the plate already if that is nearly as likely. */
     private fun best(s: Spot, had: Set<String>): Food { val top = s.dishes[0]; if (top.second >= CLEAR) return top.first; return s.dishes.take(4).firstOrNull { it.first.id in had && it.second >= top.second * .6 }?.first ?: top.first }
     private const val CLEAR = .45
+    /** A frame the finder doubts, with a name the recogniser doubts, is more often a shadow or a pattern than food. */ private const val DIM = .5; private const val VAGUE = .15
+
+    /** A plate has company: the white bowl beside biryani is raita, not clam chowder. Beside a clear dish of an Indian meal, foods of other tables count a quarter. They stay in the list to choose from. */
+    private fun company(spots: List<Spot>): List<Spot> { if (spots.none { s -> s.sure >= .4 && s.dishes.firstOrNull()?.let { (f, p) -> p >= CLEAR && f.cat in HOME && f.id !in ANYWHERE } == true }) return spots
+        return spots.map { s -> Spot(s.left, s.top, s.right, s.bottom, s.sure, s.dishes.map { (f, p) -> f to if (f.cat == "western" || f.id in ELSEWHERE) p * .25 else p }.sortedByDescending { it.second }) } }
+    private val HOME = setOf("tiffin", "curry", "rice", "bread")
+    /** Eaten at other tables just as well. */ private val ANYWHERE = "chicken_fried_rice veg_fried_rice egg_fried_rice bread_white bread_wheat burger_bun naan".split(' ').toSet()
+    private val ELSEWHERE = "clam_chowder ceviche miso_soup jam milk pasta_cooked tomato_pasta sausage taco_chicken cappuccino coffee_black".split(' ').toSet()
     /** Names of whole plates; once the parts are found they say no more. */ private val WHOLE = Regex("meals|thali|combo|platter")
 
     /** What the second look found beyond the first: other foods, not another name for one that is listed. */
