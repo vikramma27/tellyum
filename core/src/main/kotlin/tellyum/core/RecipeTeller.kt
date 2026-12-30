@@ -32,12 +32,12 @@ sealed interface Did {
     data object Clear : Did
     data object Save : Did
 }
-class Turn(val told: Told, val did: List<Did>)
+class Grasped(val told: Told, val did: List<Did>)
 
 /** Understands a recipe told in everyday words, over several turns, without any model. It never adds what nobody said. */
 class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     /** Only things one cooks with, so that "rice" is the raw one. */
-    val raw = Foods(foods.builtIn.filter { it.isIngredient() } + Spices.missing(foods), foods.own.filter { it.isIngredient() }, NAMES)
+    val raw = Foods(foods.builtIn.filter { it.isIngredient() } + Spices.missing(foods), foods.own.filter { it.isIngredient() }, COOK_NAMES)
     fun food(id: String?): Food? = foods[id] ?: raw[id]
 
     private sealed interface T
@@ -54,37 +54,37 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     private class Piece(val from: Int, val to: Int, val raw: String, val colon: Boolean, val sentence: Int) { var w: List<String> = emptyList(); var step = false }
 
     // ---------- one turn
-    fun tell(now: Told, text: String): Turn {
-        val said = Numerals.digits(text.trim().take(1500)); if (said.isBlank()) return Turn(now, emptyList())
+    fun tell(now: Told, text: String): Grasped {
+        val said = Numerals.digits(text.trim().take(1500)); if (said.isBlank()) return Grasped(now, emptyList())
         val words = Words.split(said).filter { it != "," && it != "?" }; val k = words.joinToString(" "); val ask = now.want.what
-        if (k in UNDO) return Turn(now, listOf(Did.Undo)); if (k in CLEAR) return Turn(Told(), listOf(Did.Clear))
+        if (k in UNDO) return Grasped(now, listOf(Did.Undo)); if (k in CLEAR) return Grasped(Told(), listOf(Did.Clear))
         val yes = words.isNotEmpty() && words.any { it in YES } && words.all { it in YES || it in POLITE }; val no = !yes && words.isNotEmpty() && words.any { it in NO } && words.all { it in NO || it in POLITE }; val done = k in DONE || now.want.what == What.MORE && no
         if (done && ask != What.SAVE) return finish(now, now.copy(done = true), emptyList())
-        if (yes && ask == What.SAVE) return Turn(now.copy(last = emptyList()), listOf(Did.Save))
-        if (no && ask == What.SAVE) return Turn(now.copy(want = Want(What.CHANGE), last = emptyList()), emptyList())
+        if (yes && ask == What.SAVE) return Grasped(now.copy(last = emptyList()), listOf(Did.Save))
+        if (no && ask == What.SAVE) return Grasped(now.copy(want = Want(What.CHANGE), last = emptyList()), emptyList())
         if (ask == What.DOUBT && yes) return finish(now, now.copy(fine = now.fine + now.want.about), emptyList())
-        if (ask == What.DOUBT && no) return Turn(now.copy(want = Want(What.AMOUNT, now.want.about), last = emptyList()), emptyList())
+        if (ask == What.DOUBT && no) return Grasped(now.copy(want = Want(What.AMOUNT, now.want.about), last = emptyList()), emptyList())
         if (no && ask == What.ODD || k in SKIP && ask == What.ODD) return finish(now, now.copy(odd = now.odd.drop(1)), emptyList())
         if (k in SKIP || k in DUNNO) usual(now)?.let { return it }
-        if (yes || no || done) return Turn(now.copy(last = emptyList()), emptyList())
+        if (yes || no || done) return Grasped(now.copy(last = emptyList()), emptyList())
         if (ask == What.NAME) named(now, said, words)?.let { return it }
         return Run(now, said).go()
     }
     /** "I do not know": the app takes the usual and says so. */
-    private fun usual(now: Told): Turn? = when (now.want.what) {
+    private fun usual(now: Told): Grasped? = when (now.want.what) {
         What.AMOUNT -> now.pot.firstOrNull { it.item.id == now.want.about }?.let { p -> food(p.item.foodId)?.let { f -> val x = p.copy(item = common(f).item.copy(id = p.item.id), how = How.GUESS); finish(now, now.swap(x), listOf(Did.Added(x))) } }
         What.SERVES -> { val n = maxOf(1.0, (now.grams / 300).roundToInt().toDouble()); finish(now, now.copy(serves = n), listOf(Did.Serves(n, true))) }
         What.NAME -> { val i = now.items.filter { it.foodId != "water" }.maxByOrNull { it.grams } ?: now.items.first(); val s = i.name.substringBefore(',').substringBefore(" ("); finish(now, now.copy(name = s), listOf(Did.Named(s))) }
         else -> null }
-    private fun named(now: Told, said: String, w: List<String>): Turn? {
+    private fun named(now: Told, said: String, w: List<String>): Grasped? {
         val t = tokens(w, false); if (w.any { it in REMOVE || it in CHANGE } || w.any { Words.number(it) != null && it !in setOf("a", "one") } && t.any { it is F } && t.any { it is U || it is N }) return null
         val x = (lead(w, false) ?: w).filter { it !in POLITE || it == "my" }.ifEmpty { return null }; val s = pretty(said, x); return if (s.length > 80) null else finish(now, now.copy(name = s), listOf(Did.Named(s)))
     }
     private fun Told.swap(p: Put) = copy(pot = pot.map { if (it.item.id == p.item.id) p else it })
-    private fun finish(before: Told, t: Told, did: List<Did>): Turn {
+    private fun finish(before: Told, t: Told, did: List<Did>): Grasped {
         val old = before.items.associateBy { it.id }; val x = settle(t); val touched = x.items.filter { old[it.id] == null || old[it.id]!!.amount != it.amount || old[it.id]!!.unit != it.unit || old[it.id]!!.foodId != it.foodId }.map { it.id }
         val now = did.map { d -> if (d is Did.Added) x.pot.firstOrNull { it.item.id == d.put.item.id }?.let { Did.Added(it) } ?: d else d }
-        return Turn(x.copy(want = next(x), last = touched), now)
+        return Grasped(x.copy(want = next(x), last = touched), now)
     }
 
     /** What is still missing, one thing at a time. */
@@ -110,7 +110,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     fun add(t: Told, i: MealItem) = finish(t, t.copy(pot = t.pot + Put(i.copy(sure = null))), emptyList()).told
     fun forget(t: Told, word: String) = finish(t, t.copy(odd = t.odd.filter { it.word != word }), emptyList()).told
     /** The person showed what a word means. */
-    fun solve(t: Told, word: String, f: Food): Turn { val o = t.odd.firstOrNull { it.word == word } ?: return Turn(t, emptyList()); val p = if (o.amount == null && o.unit == null && o.size == null) bare(f) else weigh(f, Q(o.amount, o.unit, o.size), 1.0) ?: bare(f); return finish(t, t.copy(pot = t.pot + p, odd = t.odd - o), listOf(Did.Added(p))) }
+    fun solve(t: Told, word: String, f: Food): Grasped { val o = t.odd.firstOrNull { it.word == word } ?: return Grasped(t, emptyList()); val p = if (o.amount == null && o.unit == null && o.size == null) bare(f) else weigh(f, Q(o.amount, o.unit, o.size), 1.0) ?: bare(f); return finish(t, t.copy(pot = t.pot + p, odd = t.odd - o), listOf(Did.Added(p))) }
     fun with(t: Told, name: String = t.name, serves: Double? = t.serves, cooked: Double? = t.cooked, steps: List<String> = t.steps) = finish(t, t.copy(name = name, serves = serves, cooked = cooked, steps = steps), emptyList()).told
     /** Foods an unknown word may stand for. */
     fun maybe(word: String, limit: Int = 4) = raw.maybe(word, limit)
@@ -123,7 +123,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     private inner class Run(val before: Told, val text: String) {
         var t = before; val did = ArrayList<Did>(); var fix = false; /** Touched in this text, newest last. */ val mine = ArrayList<String>(); val ask = before.want
 
-        fun go(): Turn {
+        fun go(): Grasped {
             val l = pieces(text); for (p in l) { p.w = untimed(Words.split(prep(p.raw)).filter { it != "?" }); p.step = p.w.any(::verb) && lead(p.w, true) == null }
             // "Heat oil, add mustard, fry": the middle belongs to the steps too.
             for (i in l.indices) if (!l[i].step && l[i].w.any { it in PUTTING } && listOf(i - 1, i + 1).any { j -> l.getOrNull(j)?.let { it.step && it.sentence == l[i].sentence } == true }) l[i].step = true
@@ -342,12 +342,6 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     private companion object {
         fun s(x: String) = x.split(' ').toSet()
         fun m(vararg p: Pair<String, String>) = p.flatMap { (v, k) -> k.split(' ').map { it to v } }.toMap()
-        /** Names of raw things that mean a finished dish elsewhere in the app, or are missing there. */
-        val NAMES = listOf("rice_white_raw" to "rice;basmati rice;basmati;ponni rice;sona masoori;pachai arisi;பாஸ்மதி அரிசி;பாஸ்மதி;biryani rice;jeeraga samba;seeraga samba;சீரக சம்பா", "toor_dal_raw" to "dal;dhal;paruppu;parupu;பருப்பு;sambar dal;toor dal;tur dal;thur dal;தொவரம் பருப்பு", "urad_dal_raw" to "urad dal;uluthu;ulundhu;uluthamparuppu;ulutham paruppu;உளுத்தம்பருப்பு;உளுந்து பருப்பு", "chana_dal_raw" to "chana dal;channa dal;கடலை பருப்பு;கடலைபருப்பு", "moong_dal_raw" to "moong dal;mung dal;pasi paruppu;பாசிப்பருப்பு;பாசிபருப்பு;பாசி பருப்பு", "chicken_lean_raw" to "chicken;kozhi;கோழி;கோழி கறி;கோழிக்கறி;kozhi kari", "mutton_raw" to "mutton;ஆட்டுக்கறி", "egg_raw" to "eggs;முட்டைகள்",
-            "chilli_powder" to "red chilli powder;red chili powder;chilli flakes;dried red chilli;dry chilli;dry chillies;kashmiri chilli powder;மிளகாய் தூள்;மிளகாய்த்தூள்;மிளகாய் பொடி;milagai podi;red chillies;dry red chillies;dried red chillies", "coriander_seed" to "dhania powder;dhania;மல்லித்தூள்;மல்லி தூள்;மல்லி பொடி;malli podi;coriander seed", "turmeric" to "turmeric powder;மஞ்சள் பொடி;மஞ்சத்தூள்;மஞ்சள்தூள்;manjal podi;manjal", "cumin" to "cumin powder;jeera powder;jeera;ஜீரகம்;jeeragam;seeraga thool", "pepper" to "black pepper;pepper powder;peppercorns;milagu thool;மிளகுத்தூள்;மிளகு தூள்", "coriander_leaves" to "cilantro;fresh coriander;coriander;கொத்தமல்லி;கொத்தமல்லி இலை;கொத்தமல்லித்தழை;kothamalli thazhai", "mint_leaves" to "புதினா இலை;pudhina;puthina",
-            "ginger" to "ginger garlic;garlic ginger paste;ginger paste;inji poondu;inji poondu paste;inji poondu vizhudhu;இஞ்சி பூண்டு விழுது;இஞ்சி பூண்டு;இஞ்சி பூண்டு பேஸ்ட்", "garlic" to "garlic paste;பூண்டு விழுது", "sunflower_oil" to "vegetable oil;samayal ennai;ennai;yennai;ennei;yenna;எண்ணை;frying oil", "gingelly_oil" to "nallennai;nalla ennai;நல்லெண்ணை", "coconut_oil" to "thengai ennai;தேங்காய் எண்ணெய்", "groundnut_oil" to "kadalai ennai;peanut oil;கடலை எண்ணெய்", "coconut" to "grated coconut;thengai;தேங்காய் துருவல்;thengai thuruval;fresh coconut", "lemon_juice" to "lemon juice;lime juice;எலுமிச்சை சாறு;elumichai saaru", "besan" to "besan;gram flour;chickpea flour", "maida" to "maida;plain flour;flour", "rava" to "rava;semolina", "wheat_flour" to "atta;wheat flour", "ragi_flour" to "ragi flour", "chickpeas_boiled" to "boiled chickpeas",
-            "ladies_finger" to "ladies finger;okra;bhindi", "beans" to "french beans;green beans;பீன்ஸ்", "green_chilli" to "green chillies;green chilies;pachamilagai;பச்சமிளகாய்;பச்ச மிளகாய்;பச்சைமிளகாய்;chillies", "tomato" to "tomato puree;tomato paste", "raw_banana" to "vazhakkai;vaazhakkai;plantain;வாழைக்காய்", "cloves" to "clove", "curd" to "yogurt;yoghurt;thayir", "poppy_seed" to "poppy seeds;kasa kasa;gasagasa", "fennel" to "fennel seeds;saunf", "mushroom" to "kaalaan;kalan", "water" to "thanni;thani;thaneer;thanneer;தண்ணி;தண்ணீ;venneer", "sugar" to "seeni;சீனி;சக்கரை;chakkarai", "salt" to "kallu uppu;rock salt;கல்லுப்பு", "jaggery" to "vella;karupatti;கருப்பட்டி;palm sugar", "cashew" to "cashewnuts;cashew nuts;முந்திரிப்பருப்பு;mundhiri paruppu").flatMap { (id, l) -> l.split(';').map { it to id } }.toMap()
-
         val UNITS = m("pinch" to "pinch pinches சிட்டிகை சிட்டிக sittigai sitikai chittigai chitikai sittika chitika sitika", "handful" to "handfuls pidi பிடி கைப்பிடி kaipidi kaippidi", "leaf" to "leaf leaves இலை இலைகள் ilai elai elaigal ilaigal", "stick" to "stick sticks குச்சி kuchi kuchchi", "inch" to "inch inches இன்ச் அங்குலம் inchi", "sprig" to "sprig sprigs strand strands கொத்து kothu இணுக்கு inukku inuku", "bunch" to "bunch bunches bundle kattu கட்டு", "packet" to "packet packets pack packs pocket paaket pakket பாக்கெட் tin tins can cans box", "piece" to "nos thundu thundugal துண்டுகள் number", "oz" to "oz ounce ounces", "lb" to "lb lbs pound pounds", "tsp" to "tsp spoonu ஸ்பூனு karandy", "cup" to "kopai கோப்பை aazhakku ஆழாக்கு", "slice" to "slice slices", "l" to "litter")
         val EVERY_UNIT = UNITS.keys + Words.UNITS.keys
         val SIZES = m("small" to "small tiny little-sized chinna சின்ன சிறிய siriya", "medium" to "medium normal நடுத்தர naduthara", "large" to "large big huge பெரிய periya")
@@ -376,7 +370,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
         val CALLED = listOf("call it", "call this", "called", "name is", "named", "name it", "name this", "save it as", "save as", "peyar", "peru", "பெயர்", "பேரு", "பேர்", "title is").map { it.split(' ') }
         val THIS = listOf("recipe for", "recipe of", "recipe is", "how i make", "how to make", "how we make", "want to make", "want to cook", "going to make", "going to cook", "i am making", "i m making", "i make", "i made", "we make", "making", "lets make", "let us make", "make", "this is", "it is", "it s", "it", "cooking", "is").map { it.split(' ') }
         val MAKE_TA = s("seiya seyya seiyya seiyalam seiyanum seiven seimurai seymurai panna pannalam pannanum panren pannuven recipe செய்ய செய்யலாம் செய்முறை செய்யணும் செய்யப் பண்ண பண்றேன் பண்ணலாம் ரெசிபி")
-        val DONE = setOf("done", "that s all", "that is all", "thats all", "that s it", "that is it", "thats it", "nothing else", "nothing more", "no more", "no that s all", "no that is all", "no thats all", "finished", "all done", "i am done", "i m done", "that s everything", "that is everything", "no nothing else", "avlo dhan", "avlodhan", "avlo than", "avlothan", "avalavu dhan", "avvalavu dhan", "avvalavuthan", "avlo thaan", "podhum", "pothum", "mudinchuchu", "mudinjiduchu", "vera onnum illa", "vera edhuvum illa", "illa avlo dhan", "அவ்ளோதான்", "அவ்ளோ தான்", "அவ்வளவுதான்", "அவ்வளவு தான்", "போதும்", "முடிஞ்சது", "முடிஞ்சுது", "வேற ஒண்ணும் இல்ல", "வேற எதுவும் இல்ல", "வேறு எதுவும் இல்லை", "இல்ல அவ்ளோதான்")
+        val DONE = setOf("done", "that all", "that it", "that everything", "no that all", "that s all", "that is all", "thats all", "that s it", "that is it", "thats it", "nothing else", "nothing more", "no more", "no that s all", "no that is all", "no thats all", "finished", "all done", "i am done", "i m done", "that s everything", "that is everything", "no nothing else", "avlo dhan", "avlodhan", "avlo than", "avlothan", "avalavu dhan", "avvalavu dhan", "avvalavuthan", "avlo thaan", "podhum", "pothum", "mudinchuchu", "mudinjiduchu", "vera onnum illa", "vera edhuvum illa", "illa avlo dhan", "அவ்ளோதான்", "அவ்ளோ தான்", "அவ்வளவுதான்", "அவ்வளவு தான்", "போதும்", "முடிஞ்சது", "முடிஞ்சுது", "வேற ஒண்ணும் இல்ல", "வேற எதுவும் இல்ல", "வேறு எதுவும் இல்லை", "இல்ல அவ்ளோதான்")
         val UNDO = setOf("undo", "undo that", "undo it", "go back", "take that back", "back"); val CLEAR = setOf("start over", "start again", "clear everything", "clear all", "clear it", "begin again", "delete everything", "remove everything", "muthalirundhu", "முதலிருந்து", "எல்லாத்தையும் நீக்கு")
         val SKIP = setOf("skip", "skip it", "leave it", "forget it", "never mind", "nevermind", "vidu", "vitudu", "vittudu", "விடு", "விட்டுடு"); val DUNNO = setOf("i don t know", "i do not know", "do not know", "don t know", "dont know", "i dont know", "not sure", "i am not sure", "no idea", "the usual", "usual", "as usual", "you guess", "guess", "theriyala", "theriyadhu", "theriyathu", "தெரியல", "தெரியலை", "தெரியாது", "தெரியவில்லை", "vazhakkam pola", "வழக்கம் போல", "வழக்கம்போல")
         val AROMA = s("ginger garlic green_chilli coriander_leaves mint_leaves curry_leaves"); val COUNTS = s("sugar jaggery honey tamarind ketchup maple_syrup fruit_syrup condensed_milk choco_spread caramel_sauce chocolate_syrup")

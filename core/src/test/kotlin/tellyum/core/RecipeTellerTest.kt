@@ -31,6 +31,8 @@ class RecipeTellerTest {
 
     @Test fun theSealedRecipes() { val (g, n) = score("told-recipes.txt"); println("TOLD all: $g of $n"); assertTrue("at least 60 told recipes", n >= 60); assertTrue("$g of $n", g >= n * .9) }
 
+    @Test fun theSecondSet() { val (g, n) = score("told-recipes-2.txt"); println("TOLD second: $g of $n"); assertTrue("$g of $n", g >= n * .7) }
+
     @Test fun theOwnersOwnWords() { val (t, _) = talk("2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric"); assertEquals(listOf("water", "bay_leaf", "salt", "turmeric"), t.items.map { it.foodId }); assertEquals(500.0, t.items[0].grams, 1.0); assertEquals(9.0, t.items[3].grams, .1); assertTrue("a medium glass is a guess", t.pot[0].how.guessed); assertTrue(t.pot[2].how.guessed); assertEquals(What.MORE, t.want.what) }
 
     /** One question at a time, and nothing is saved without a clear yes. */
