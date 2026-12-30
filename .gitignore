@@ -24,3 +24,6 @@ eyes/pics/
 eyes/nets/
 *.npz
 __pycache__/
+# Apps of others, kept for study only
+*.apk
+!app/**/*.apk

@@ -37,9 +37,9 @@ class LostPhoneTest {
         val mail = "phone${System.nanoTime()}@example.com"; touch("You"); touch("Keep a copy"); touch("Sign in or sign up"); field("Mail address").performTextInput(mail); field("Password").performTextInput("a long password"); touch("Create account"); wait("Look into your mail")
         touch("I touched the link"); wait("Not confirmed yet", true)
         val l = URI("http://10.0.2.2:9099/emulator/v1/projects/demo-tellyum/oobCodes").toURL().readText(); val link = Regex("http[^\"]*mode=verifyEmail[^\"]*").findAll(l).last().value.replace(Regex("//[^/]*:9099"), "//10.0.2.2:9099"); URI(link).toURL().readText(); touch("I touched the link")
-        touch("Show my words"); wait("Write these down on paper"); val all = r.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text }.filter { Regex("[a-z]{3,8}").matches(it) }; assertEquals(12, all.size)
+        touch("Show my words"); wait("Keep these twelve words safe"); val all = r.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes().mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text }.filter { Regex("[a-z]{3,8}").matches(it) }; assertEquals(12, all.size)
         val words = all.filterIndexed { i, _ -> i % 2 == 0 } + all.filterIndexed { i, _ -> i % 2 == 1 }; assertNotNull("these are real words of the list", Phrase.entropy(words.joinToString(" ")))
-        touch("I wrote them down"); words.forEachIndexed { i, w -> val f = r.onAllNodes(hasSetTextAction() and hasContentDescription("Word ${i + 1}")); if (f.fetchSemanticsNodes().isNotEmpty()) f.onFirst().performTextInput(w) }; touch("Finish"); wait("Sync is on."); synced()
+        touch("I saved them"); words.forEachIndexed { i, w -> val f = r.onAllNodes(hasSetTextAction() and hasContentDescription("Word ${i + 1}")); if (f.fetchSemanticsNodes().isNotEmpty()) f.onFirst().performTextInput(w) }; touch("Finish"); wait("Sync is on."); synced()
         File(app.getExternalFilesDir(null), "paper.txt").writeText(mail + "\n" + words.joinToString(" ") + "\n" + diary()); shell("cp ${app.getExternalFilesDir(null)}/paper.txt /sdcard/paper.txt")
     }
 

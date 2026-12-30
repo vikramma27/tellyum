@@ -17,7 +17,7 @@ flowchart LR
 - **Password ≠ recovery words.** Resetting the password never touches the data and never opens it.
 
 ## Recovery experience
-The words are shown once when sync is turned on, in plain language: "These words are the only key to your diary. We do not have a copy." They are written down on paper; screenshots are blocked on that page, and three of the words are asked for before sync starts. While any signed-in phone still works, new words can be made there.
+The words are shown once when sync is turned on, in plain language: "These words are the only key to your diary. We do not have a copy." They can be copied with one touch (the owner decided so on 30 December 2026: typing twelve words is a hassle people skip) or written on paper; the copy is marked as sensitive, so that the keyboard does not show it, and leaves the clipboard after two minutes while the app runs. Whoever pastes them into a notes app trusts that app with them. Screenshots are blocked on that page, and three of the words are asked for before sync starts. While any signed-in phone still works, new words can be made there.
 
 ## Threat model
 | Threat | Protection | What remains |
