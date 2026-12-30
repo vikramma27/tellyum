@@ -5,6 +5,8 @@ suspend fun startParts(a: App) {
     // plan:
     a.companion.helpers += a.bend::talk; a.companion.after += a.bend::saved
     // pills:
+    Reminders.start(a); val pills = PillChat(a); a.companion.helpers.add { s, o -> pills.answer(s, o) }
     // steps:
     // places:
+    Places.plan(a); a.companion.helpers.add { s, _ -> wayAnswer(a, s) }
 }

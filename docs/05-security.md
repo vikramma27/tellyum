@@ -31,6 +31,8 @@ The words are shown once when sync is turned on, in plain language: "These words
 | A backup file or online record made to trip the app | Every record is checked for sane values before it is let in; sizes are limited | n/a |
 | Text in photos or messages giving the model orders | The model can only return a proposal in a fixed schema; the app checks it, the person confirms | A wrong proposal, visible before saving |
 | Numbers learnt from a confirmed photo | Kept in the diary database on this phone only; not synced, not in the backup file | Somebody who can read that database could tell which dishes were photographed |
+| Where somebody lives and works | Off until switched on, with an explanation before Android asks. Kept in a file of its own (`noBackupFilesDir/places.json`), never a record, so neither sync nor backup file can contain it. Only places and times of coming and going from eight weeks, no route. An own button and "delete everything" remove it | Somebody who can read the app's private files. Android's own location service, as set on the phone |
+| Medicines seen by others | Records are sealed like meals. A locked phone gets a message without content; the names can be left out altogether | A phone set to show everything on the lock screen, with names left on |
 | Logs | Release builds log no contents; a test searches the log for planted words | n/a |
 | A damaged database file | Android would delete it; the app keeps it, says so, and offers the way back through sync or a backup file | Entries that were never backed up may need an expert |
 | Android cloud backup leaking the database | Turned off; our own sealed backup replaces it | n/a |

@@ -64,7 +64,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("no way") }; val nav: Nav @
 
 @Composable private fun Inside(app: App, main: Main, n: Nav) {
     var welcome by remember { mutableStateOf<Boolean?>(null) }; LaunchedEffect(Unit) { welcome = withContext(Dispatchers.IO) { app.store.get("welcomed") == null && app.store.one(PROFILE) == null } }
-    val wish by main.wish.collectAsState(); LaunchedEffect(wish, welcome) { if (wish != null && welcome == false) { main.wish.value = null; if (wish == "weight") n.go(Page.Weight) else if (wish == "water") n.go(Page.Water) else if (wish == "diet") n.home() else n.tell = true } }
+    val wish by main.wish.collectAsState(); LaunchedEffect(wish, welcome) { if (wish != null && welcome == false) { main.wish.value = null; if (wish == "weight") n.go(Page.Weight) else if (wish == "water") n.go(Page.Water) else if (wish == "diet" || wish == "home") n.home() else if (wish == "pills") { n.tell = false; n.stack = listOf(Page.Today, Page.Pills) } else if (wish == "tomorrow") { n.tell = false; n.stack = listOf(Page.Today, Page.Week) } else n.tell = true } }
     // A plan that was shared to the app, or opened with it.
     val photo by main.photo.collectAsState(); LaunchedEffect(photo, welcome) { val u = photo; if (u != null && welcome == false) { main.photo.value = null; app.shot = u; n.tell = false; n.stack = listOf(Page.Today, Page.Look) } }
     val gift by main.gift.collectAsState(); LaunchedEffect(gift, welcome) { val u = gift; if (u != null && welcome == false) { main.gift.value = null; app.planDraft = null; app.desk.take(u); n.tell = false; n.stack = listOf(Page.Today, Page.DietAdd) } }

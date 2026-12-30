@@ -107,6 +107,8 @@ jobs:
           - { name: week, class: "tellyum.app.WeekTest", api: 34 }
           - { name: week-small-old, class: "tellyum.app.WeekTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: photo, class: "tellyum.app.PhotoTest", api: 34 }
+          - { name: nudge, class: "tellyum.app.NudgeTest", api: 34 }
+          - { name: nudge-small-old, class: "tellyum.app.NudgeTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: lost-phone, class: "tellyum.app.LostPhoneTest", api: 34, lost: "1" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

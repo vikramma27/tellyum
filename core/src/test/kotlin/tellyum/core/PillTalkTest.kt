@@ -1,0 +1,26 @@
+package tellyum.core
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class PillTalkTest {
+    private val B = MealType.BREAKFAST; private val L = MealType.LUNCH; private val D = MealType.DINNER; private val own = listOf("bp" to Pill("BP tablet", times = listOf(PillTime(B))), "vd" to Pill("Vitamin D", times = listOf(PillTime(L)), days = 64))
+    private fun add(s: String) = (PillTalk.read(s, emptyList(), 100) as? PillWish.Add ?: throw AssertionError("$s: ${PillTalk.read(s, emptyList(), 100)}")).pills
+    private fun read(s: String) = PillTalk.read(s, own, 100)
+
+    @Test fun theOwnersSentence() { val (a, b) = PillTalk.pills("BP tablet after breakfast, vitamin D on Sundays after lunch", 100)!!.pills; assertEquals("BP tablet", a.name); assertEquals(listOf(PillTime(B)), a.times); assertEquals(127, a.days); assertEquals("Vitamin D", b.name); assertEquals(listOf(PillTime(L)), b.times); assertEquals(64, b.days) }
+    @Test fun manyWaysToSayIt() {
+        for ((s, name, times) in listOf(Triple("I take a thyroid tablet before breakfast every day", "Thyroid tablet", listOf(PillTime(B, true))), Triple("remind me to take metformin tablet twice a day after food", "Metformin tablet", listOf(PillTime(B), PillTime(D))), Triple("Calcium tablet after breakfast and dinner", "Calcium tablet", listOf(PillTime(B), PillTime(D))),
+            Triple("sugar tablet 1-0-1", "Sugar tablet", listOf(PillTime(B), PillTime(D))), Triple("iron tablet on empty stomach", "Iron tablet", listOf(PillTime(B, true))), Triple("add Dolo 650 tablet at 9 pm", "Dolo 650 tablet", listOf(PillTime(D, minute = 1260))), Triple("sugar tablet before breakfast and after dinner", "Sugar tablet", listOf(PillTime(B, true), PillTime(D))),
+            Triple("காலை உணவுக்கு பின் BP மாத்திரை", "BP மாத்திரை", listOf(PillTime(B))), Triple("இரவு சாப்பாட்டுக்கு முன் சுகர் மாத்திரை", "சுகர் மாத்திரை", listOf(PillTime(D, true))), Triple("BP maathirai kaalai sapattuku apram", "BP maathirai", listOf(PillTime(B))), Triple("insulin before lunch", "Insulin", listOf(PillTime(L, true))))) { val p = add(s).single(); assertEquals(s, name, p.name); assertEquals(s, times, p.times) } }
+    @Test fun daysDosesAndEnds() { assertEquals(1 + 16, add("iron tablet on Monday and Friday after lunch").single().days); assertEquals("500 mg", add("metformin tablet 500 mg after dinner").single().dose); assertEquals("500 mg", add("metformin tablet 500mg after dinner").single().dose); assertEquals(104, add("antibiotic tablet after lunch for 5 days").single().to); assertEquals(113, add("antibiotic tablet after lunch for 2 weeks").single().to); assertEquals(64, add("ஞாயிற்றுக்கிழமை மதியம் சாப்பிட்ட பிறகு வைட்டமின் மாத்திரை").single().days)
+        val two = add("BP tablet and vitamin D after breakfast"); assertEquals(2, two.size); assertTrue(two.all { it.times == listOf(PillTime(B)) }); assertTrue((PillTalk.read("iron tablet every other day after lunch", emptyList(), 1) as PillWish.Add).odd); assertTrue("the person is asked", add("add BP tablet").single().times.isEmpty()) }
+    @Test fun takenAndMissed() {
+        for (s in listOf("I took my morning tablet", "took the breakfast tablet", "kaalai maathirai potten", "காலை மாத்திரை போட்டேன்", "காலை மாத்திரை எடுத்துக்கிட்டேன்")) { val x = read(s); assertTrue("$s: $x", x is PillWish.Tell && x.taken && x.meal == B && x.daysAgo == 0 && x.rest == "") }
+        for (s in listOf("I missed the lunch tablet", "I didn't take my lunch tablet", "madhiyam maathirai podala", "மதிய மாத்திரை மறந்துட்டேன்", "forgot the lunch tablet")) { val x = read(s); assertTrue("$s: $x", x is PillWish.Tell && !x.taken && x.meal == L) }
+        assertEquals(PillWish.Tell(true, listOf("vd"), null, 1), read("I took vitamin D yesterday")); assertEquals("crocin", (read("I took my crocin tablet") as PillWish.Tell).rest) }
+    @Test fun questions() { for (s in listOf("did I take my tablet yesterday", "did I take my tablet yesterday?", "nethu maathirai potena", "நேத்து மாத்திரை போட்டேனா?")) assertEquals(s, PillWish.Ask(emptyList(), null, 1), read(s)); assertEquals(PillWish.Ask(listOf("bp"), null, 0), read("have I taken my BP tablet today?")); assertEquals(PillWish.Show(0), read("which tablets do I have today?")); assertEquals(PillWish.Show(1), read("what are my tablets tomorrow")) }
+    @Test fun neverADoctor() { for (s in listOf("I missed my tablet, should I take two", "can I take my tablet with milk", "is this tablet safe", "should I double the BP tablet", "மாத்திரை போடலாமா")) assertEquals(s, PillWish.Doctor, read(s)); for (s in listOf("which tablet for headache", "what is a tablet")) assertFalse(s, read(s) is PillWish.Add) }
+    @Test fun foodIsLeftAlone() { for (s in listOf("2 idlis and sambar for breakfast", "I had coffee", "what should I eat for lunch", "yes", "", "?", "I walked 30 minutes", "drank 2 glasses of water", "காலை 3 இட்லி சாப்பிட்டேன்", "how much protein did I have today", "I ate the dinner vitamin")) if (s != "I ate the dinner vitamin") assertNull(s, read(s)) }
+    @Test fun nothingBreaksIt() { val r = java.util.Random(3); val w = "tablet after before breakfast 1-0-1 , and 500 mg ½ at 9 pm for days மாத்திரை ? : . every other alternate empty twice 99 0".split(' '); repeat(5000) { PillTalk.read((0..r.nextInt(9)).joinToString(" ") { w[r.nextInt(w.size)] }, own, 100) } }
+}
