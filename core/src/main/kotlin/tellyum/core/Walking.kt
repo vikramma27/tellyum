@@ -133,7 +133,7 @@ object Walking {
             if (far.size >= 4 && near.size >= 4) { val x = far.map { eaten.getValue(it.day) }; val y = near.map { eaten.getValue(it.day) }; fun spread(v: List<Double>) = v.average().let { m -> v.sumOf { (it - m) * (it - m) } / (v.size - 1) } / v.size
                 val d = x.average() - y.average(); val clear = abs(d) > 2 * sqrt(spread(x) + spread(y)) && abs(d) >= 50; add(Said(if (!clear) "food_same" else if (d > 0) "food_more" else "food_less", mid, (abs(d) / 10).roundToInt() * 10, both.size)) } }
         if (l.size >= 21) l.groupBy { Math.floorMod(it.day + 3, 7) }.filter { it.value.size >= 3 }.takeIf { it.size == 7 }?.mapValues { e -> e.value.map { it.count }.average() }?.let { m -> val top = m.maxBy { it.value }; if (top.value > 1.2 * m.values.average()) add(Said("weekday", top.key, top.value.roundToInt())) }
-        val h = l.filter { it.hours != null }; if (h.size >= 7) { val sum = (0..23).map { i -> h.sumOf { maxOf(0, it.hours!![i]) } }; val all = sum.sum(); val at = (0..22).maxBy { sum[it] + sum[it + 1] }; val share = if (all == 0) 0 else (sum[at] + sum[at + 1]) * 100 / all; if (share >= 25) add(Said("hours", at, share)) }
+        val h = l.filter { it.hours != null }; if (h.size >= 7) { val sum = (0..23).map { i -> h.sumOf { maxOf(0, it.hours!![i]) } }; val all = sum.sum(); val at = (0..22).maxWith(compareBy({ sum[it] + sum[it + 1] }, { sum[it] })); val share = if (all == 0) 0 else (sum[at] + sum[at + 1]) * 100 / all; if (share >= 25) add(Said("hours", at, share)) }
         val g = l.filter { it.goal > 0 }; if (g.size >= 5) { val n = g.count { it.count >= it.goal }; if (n * 3 >= g.size) add(Said("goal", n, g.size)) }
     }
 }
