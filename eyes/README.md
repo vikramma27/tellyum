@@ -11,7 +11,7 @@ Two small models do it: a **finder** that frames every food, and a **recogniser*
 | 3 | `fingerprints.py` | A fingerprint for each photo, to find the same photo twice |
 | 4 | `dishmap.py`, `classes.py` | Which class of which collection is which food of the app; decided by hand |
 | 5 | `split.py` | Sets photographers aside for the test. No photo of theirs is learnt from |
-| 6 | `check_names.py`, `cut_out.py`, `named_by_eye.py` | For photos searched by name: drops those whose name looks wrong, cuts single foods out of photos of whole meals, and keeps the ones confirmed by eye |
+| 6 | `check_names.py`, `check_rare_names.py`, `cut_out.py`, `named_by_eye.py` | For photos searched by name: drops those whose name looks wrong, cuts single foods out of photos of whole meals, and keeps the ones confirmed by eye |
 | 7 | `held_back.py`, `copies.py` | Holds the same photos back in every round, and looks for copies of test photos |
 | 8 | `index.py` | One list without doubles, without photos that carry two contradicting names, and without any test photo |
 | 9 | `names.py` | Turns every food's names into the first row of numbers for it |

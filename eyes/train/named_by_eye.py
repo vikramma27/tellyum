@@ -31,4 +31,21 @@ with zipfile.ZipFile('packs/hand.zip','w') as o, open('packs/hand.jsonl','w',enc
     for f,l in H.items():
         for i in l:
             assert i not in seen,(i,f,seen[i]); seen[i]=f; o.writestr(f'{f}/{i}.jpg',z.read(f'{i}.jpg')); j.write(json.dumps([f'{f}/{i}.jpg',str(d['k'][i])])+'\n')
-print({k:len(v) for k,v in H.items()},len(seen),'not among guesses:',[f for f in H if f not in ids])
+# The same from the later searches
+MORE={'wild4':{
+'chicken_manchurian':'99 101 104 111 108','kung_pao_chicken':'681 682 684 685 686 691','schezwan_chicken':'438 439 687 693',
+'chicken_fry_masala':'623 626 629 630 632 644 828 608','butter_chicken':'742 812 829 806 814 795',
+'chicken_tikka_masala':'947 949 950 954 965 969 973 974 979 989 992 996 997 998'},'wild3':{}}
+import os
+if os.path.exists('more.json'): MORE.update(json.load(open('more.json')))
+W2={json.loads(l)[0]:json.loads(l)[1] for l in open('packs/wild2.jsonl',encoding='utf8')}; taken={W2[str(d['k'][i])] for i in seen}
+with zipfile.ZipFile('packs/hand.zip','a') as o, open('packs/hand.jsonl','a',encoding='utf8') as j:
+    for w,M in MORE.items():
+        if not M: continue
+        e=np.load(f'cuts_{w}.npz'); y=zipfile.ZipFile(f'cuts_{w}.zip'); A={json.loads(l)[0]:json.loads(l)[1] for l in open(f'packs/{w}.jsonl',encoding='utf8')}
+        for f,l in M.items():
+            for i in N(l):
+                k=str(e['k'][i])
+                if w=='wild4' and A[k] in taken: continue
+                o.writestr(f'{f}/{w}-{i}.jpg',y.read(f'{i}.jpg')); j.write(json.dumps([f'{f}/{w}-{i}.jpg',k,w])+'\n'); H.setdefault(f,[]).append(i)
+print({k:len(v) for k,v in H.items()},sum(map(len,H.values())),'not among guesses:',[f for f in H if f not in ids])

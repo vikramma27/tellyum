@@ -4,6 +4,9 @@ from PIL import Image
 from dishmap import *
 from hashes import fp
 SP='work/'
+for _ in range(90):   # the photos named by eye may still be coming
+    if os.path.exists('hand.ready'): break
+    time.sleep(10)
 SKIP={'cluster','desibox','foodbdbox','india20box','indiaveg','trays','traysb','worldc','pakistan','archana','wild-old','flick','foodseg','uec256box','junkbox','portugal'}
 WEB={'archana'}
 SPL=json.load(open('split.json')); TW=set(SPL['who']); import re
