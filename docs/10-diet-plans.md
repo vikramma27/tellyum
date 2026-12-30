@@ -30,4 +30,14 @@ A plan is a proposal. Every planned meal can be eaten as it is, eaten in part, r
 `PlanReaderTest`: 780 invented plans in thirteen layouts, with changing names, times, foods, fonts and colours, plus 78 with turned pages; every meal of every day must come out word for word. `PlanTest` does the same on Android with a PDF the phone itself makes, and goes the whole way: read, check, start, eat, replace, look back. Real plans of real people are never part of this repository.
 
 `RecallTest` and `WeekTalkTest`: moves across weeks and past the end of a plan, double moves, undo, plans of several weeks, differences with unknown amounts, and sentences. The sentences come from three sealed sets, written by somebody who never saw the rules (390 in all). Counted the first time each set was used: 104 of 150, then 82 of 120, and after the rules had learnt from those two, 108 of 120 on the third (90 %). The first two now pass almost entirely, which proves little, because the rules were mended with them. In all three sets, none of the 60 ordinary sentences was taken for a wish about the plan; of 1,030 Tamil sentences written earlier, 2 were. What is not understood goes on to the rest of the app, and nothing is changed without a yes.
-`WeekTest` walks through the changes on a virtual phone.
+`WeekTest` walks through the changes on a virtual phone, also in Tamil, in the dark and on New Year's Eve.
+
+`PlanEdgeTest` holds the list of things that can go differently, one line for each, and prints every line with its result:
+
+- **Plans**: none; starts tomorrow; ended yesterday; two in a row, with a gap or a meal moved across the border; replaced in the middle of a week, with past days, own choices, skipped and moved meals; deleted; several menus to choose from.
+- **Moves**: twice, each step taken back; to another week and back; onto a day with the same meal; two meals that change places; with an own choice; eaten or skipped where it went; across the turn of the year.
+- **Diary**: eaten in part, then corrected or removed; put on another day; replaced once or twice and undone; skipped but then logged (a whole meal is asked about, a tea is not); one meal that fits two planned ones; one planned meal in two sittings; nothing logged.
+- **Days**: "last Thursday" on a Thursday; the day before yesterday; days still to come; 31 December and 1 January; 29 February.
+- **Words** in English, Tamil and Tanglish, and **portions**: a half, one and a half, "one full egg and another cut in two".
+
+Known and left: "4 servings of greens" is understood as a wish, but "greens" alone is no food in the list, and the app says so.
