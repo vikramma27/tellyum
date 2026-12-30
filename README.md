@@ -2,42 +2,60 @@
 
 Tell it what you ate, and the leaf fills. A food diary for Android with South Indian food at its heart, in English and Tamil. It works without internet, understands sentences, photos and speech on the phone itself, and never sends your diary anywhere that somebody else could read it.
 
-- **Yours:** the diary lives on the phone. No ads, no trackers, no statistics.
-- **Honest numbers:** nutrition is calculated from public tables, never invented by the AI. Unknown values are called unknown.
-- **You decide:** what the AI understands is shown first and saved only after your yes.
-- **Your diet plan inside:** give it the PDF from your dietitian; it becomes the day, and older plans stay to look back on.
-- **Safe to lose the phone:** optional sync is encrypted on the phone with a key made from twelve words, or keep an encrypted backup file.
+**[Download](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** · [Website](https://vikramma27.github.io/tellyum/) · [Guide](docs/guide.md) · [All documents](docs/README.md) · [What changed](docs/devlog.md)
+
+@@PICTURES@@
+
+## What it does
+
+| | |
+|---|---|
+| **Say it** | "3 idlis with sambar", "rendu dosai", "அரை தட்டு பிரியாணி". English, Tamil and the mix, typed or spoken |
+| **Photograph it** | One photo of a full plate becomes a list, each food by itself, counted, then *Is this right?* |
+| **Change it** | Every entry stays editable. "No, two vadas" is enough |
+| **Follow a plan** | The PDF from your dietitian becomes your day. Meals can be swapped, halved, moved, skipped. See the week ahead, and plan beside plate |
+| **Tell a recipe** | Talk while you cook; it keeps the pot and does the sums |
+| **Walk** | Steps from the phone's own counter, together with what you ate |
+| **Be reminded** | Meals, water, weigh-in, medicines, and what to take along when you leave home |
+| **Ask** | "What did I eat last Thursday?" |
+
+## What it promises
+
+- **Yours.** The diary lives on the phone. Photos and speech are understood there and never sent. No ads, trackers or statistics.
+- **Honest numbers.** Nutrition is calculated from public tables, never invented by the AI. An estimate is marked, an unknown value is called unknown.
+- **You decide.** What the app understood is shown first and saved only after your yes.
+- **Safe to lose the phone.** Optional sync is sealed on the phone with a key made from twelve words; or keep a locked backup file, without any account. [How that works](docs/privacy-and-recovery.md)
 
 ## Get it
 
-**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** (Android 9 or newer, 64-bit) or look at the [website](https://vikramma27.github.io/tellyum/) first. The phone asks once whether this installation is allowed, because it does not come from the Play Store. The app itself is complete without the AI; the AI and the voices are optional downloads inside it, from 60 to 530 MB each.
+**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** for Android 9 or newer, 64-bit. The phone asks once whether this installation is allowed, because it does not come from the Play Store. Updates install over the old version and keep everything. The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
 
-## What it knows
+## How well it works
 
-- 1,503 foods and dishes with their Tamil, English and Tanglish names. A word it does not know is asked about once and then remembered.
-- Photos of dishes: it shows the six likeliest names, you touch the right one, and it learns your plate. In tests the right one was among the six for 99 of 100 photos of common dishes.
-- How often each part is right, measured on things it had never seen: [docs/06-ai.md](docs/06-ai.md).
+Measured on things the app had never seen. Method, all numbers and the limits: [AI](docs/06-ai.md), [Photos](docs/12-photos.md).
 
-## Build it
+| | Right |
+|---|---|
+| Foods in everyday sentences (English, Tamil, mixed) | 96 % |
+| Food names known or offered, sealed list by somebody else | 97 % |
+@@PHOTOS@@
 
-You need JDK 21, Gradle 9.9.4, and the Android SDK 37.1 with NDK 28.2.13676358 and CMake 3.31.6. Open the folder in Android Studio, or:
+It knows @@FOODS@@ dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
 
+## How it is built
+
+```mermaid
+flowchart LR
+  S[Sentence] --> R["Written rules (:core)"]
+  V[Speech] --> E["Hearing, on the phone"] --> R
+  P[Photo] --> F["Finder and recogniser, on the phone"] --> Y
+  R --> Y{{Your yes}}
+  Y --> D[(Diary on the phone)]
+  L[(Food list)] --> R
+  L --> F
+  D --> T[Totals, plan and plate, trends, reminders]
+  D -. "sealed, only if you want" .-> C[(Sync or backup file)]
 ```
-gradle :core:test                                   # nutrition, sentences, encryption, sync
-gradle :app:testDebugUnitTest
-gradle :app:assembleDebug -Pabis=x86_64             # for an emulator
-gradle :app:assembleDebug                           # for a phone (arm64-v8a)
-```
-
-The first build compiles llama.cpp and whisper.cpp and takes several minutes. The AI and voice models are not part of the app; it downloads them when asked and checks every byte.
-
-### Accounts
-
-The released app has them. For your own build, accounts and sync need a free Firebase project of your own, with e-mail sign-in and Firestore. Put the rules from `cloud/firestore.rules` into it, then build with `-PcloudProject=… -PcloudKey=…`. Both values only name the project; they are not secrets. Without them the app hides accounts and offers the encrypted backup file.
-
-### Release
-
-The workflow *Release build* needs two repository secrets: `SIGNING_KEY`, a PKCS#12 file in Base64 with the alias `tellyum`, and `SIGNING_PASSWORD`. It also walks through the finished app on a virtual phone, with real downloads. Keep a copy of both secrets in a safe place: without them no update can ever be installed over an earlier version.
 
 ## Where things are
 
@@ -50,9 +68,11 @@ The workflow *Release build* needs two repository secrets: `SIGNING_KEY`, a PKCS
 | `food` | How the food list is made and checked |
 | `art` | How the dishes are drawn |
 | `bench` | How the AI and hearing models are measured |
-| `eyes` | How the app learnt to recognise dishes |
+| `eyes` | How the photo reader is trained and measured |
 | `site` | The landing page |
 | `cloud` | Access rules of the online database |
-| `docs` | Product, design, security, decisions |
+| `docs` | [Guide, design, measurements, security, decisions](docs/README.md) |
+
+To build, test or release it yourself: [docs/build-and-release.md](docs/build-and-release.md).
 
 Tellyum gives general information and is no medical advice. Third-party work is listed in [NOTICES.md](NOTICES.md).

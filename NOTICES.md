@@ -5,6 +5,7 @@ Tellyum is built with the work of others. Thank you.
 ## In the app
 
 - Food values: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, SR Legacy (April 2018). Public domain (CC0). Recipes were calculated from these values for this app.
+- Some Indian vegetables, fish, rice and pulses that the American list lacks: McCance and Widdowson's Composition of Foods Integrated Dataset 2021, Public Health England. Contains public sector information licensed under the Open Government Licence v3.0 (nationalarchives.gov.uk/doc/open-government-licence/version/3). The values were rounded, and fibre was added to the carbohydrate to match the American way of counting.
 - The big list of foods (`catalogue.tfc`): FoodData Central, SR Legacy (April 2018), Food and Nutrient Database for Dietary Studies (October 2024) and Branded Foods (October 2026). Public domain (CC0). Names were tidied, doubtful and repeated rows left out; the values are unchanged except for rounding. Names of brands belong to their owners and stand there only to tell one packet from another. No rows come from Open Food Facts or the Indian Food Composition Tables.
 - llama.cpp and ggml, Copyright the ggml authors. MIT.
 - whisper.cpp, Copyright the ggml authors. MIT.

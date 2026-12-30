@@ -16,12 +16,16 @@ object DayMenu {
     /** Everything meant to be eaten on [day], in the order of the day. Moved and skipped meals stay in the list, marked by their [Planned.fate]. [option]: which one, where the plan gives several whole days to choose from. */
     fun of(day: Int, diets: List<Pair<String, DietPlan>>, plans: List<Pair<String, Plan>>, fates: List<PlanFate>, option: Int = 0): List<Planned> {
         fun diet(d: Int) = Plans.on(diets, d)?.takeIf { (_, p) -> p.to == null || d <= p.to }
-        fun last(d: Int, tag: String) = fates.filter { it.day == d && it.plan == tag }.maxByOrNull { it.time }
+        // A plan that was replaced in the middle leaves the person's own wishes behind: Friday's lunch is still Friday's lunch.
+        fun older(tag: String, now: String) = '@' !in tag && '@' !in now && tag.substringAfter('/') == now.substringAfter('/') && tag != now && !now.startsWith("own/") && !tag.startsWith("own/")
+        fun last(d: Int, tag: String) = fates.filter { it.day == d && (it.plan == tag || it.fate == Fate.SKIPPED && older(it.plan, tag)) }.maxByOrNull { it.time }
         val mine = plans.filter { it.second.day == day }; val used = HashSet<String>(); val out = ArrayList<Planned>()
-        fun own(tag: String) = mine.firstOrNull { it.second.instead == tag && it.first !in used }?.also { used += it.first }
+        fun own(tag: String) = (mine.firstOrNull { it.second.instead == tag && it.first !in used } ?: mine.firstOrNull { x -> x.first !in used && x.second.instead?.let { older(it, tag) } == true })?.also { used += it.first }
         diet(day)?.let { (id, p) -> p.on(day).let { it.getOrNull(option) ?: it.firstOrNull() }?.meals.orEmpty().forEach { m -> val key = "$id/${m.slot.name}"; out += Planned(m.slot, key, m, own(key), last(day, key)) } }
         for (f in fates.filter { it.fate == Fate.MOVED && it.to == day && '@' !in it.plan }.distinctBy { it.day to it.plan }) {
-            if (last(f.day, f.plan) != f) continue; val m = diets.firstOrNull { it.first == f.plan.substringBefore('/') }?.second?.on(f.day)?.firstNotNullOfOrNull { d -> d.meals.firstOrNull { it.slot.name == f.plan.substringAfter('/') } } ?: continue
+            if (last(f.day, f.plan) != f || diet(f.day)?.first != f.plan.substringBefore('/')) continue; val same = diet(f.day)?.second?.on(f.day).orEmpty().mapNotNull { d -> d.meals.firstOrNull { it.slot.name == f.plan.substringAfter('/') } }
+            // Of several menus to choose from, the one that was chosen when it moved.
+            val m = same.firstOrNull { it.text.take(300) == f.note } ?: same.firstOrNull() ?: continue
             // To another moment of the same day is a move too; to the very same place is none.
             val slot = f.toSlot ?: m.slot; if (f.day == day && slot == m.slot) continue; val tag = "${f.plan}@${f.day}"; out += Planned(slot, f.plan, m, own(tag), last(day, tag), f.day) }
         for (x in mine) if (x.first !in used) out += Planned(Slot.entries.firstOrNull { it.meal == x.second.type } ?: Slot.EVENING, null, null, x, last(day, "own/${x.first}"))
@@ -38,12 +42,14 @@ typealias Write = Pair<String, Body?>
 object Bend {
     /** One record for one planned meal of one day, on whatever phone it is written. */
     fun id(day: Int, tag: String) = "fate:$day:" + tag.replace('/', ':').replace('@', '.').filter { it.isLetterOrDigit() && it.code < 128 || it in ":_.-" }.takeLast(66)
+    /** All records about one planned meal of a day; one of them may come from the plan before this one. */
+    fun ids(p: Planned, day: Int) = setOfNotNull(id(day, p.tag), p.fate?.takeIf { it.day == day }?.let { id(day, it.plan) })
     private fun fate(p: Planned, day: Int, f: Fate, now: Long, to: Int? = null, slot: Slot? = null) = PlanFate(day, p.tag, f, to, slot, (p.meal?.text ?: p.own?.second?.items?.joinToString { it.name }).orEmpty().take(300), now)
 
     fun skip(p: Planned, day: Int, now: Long): List<Write> = listOf(id(day, p.tag) to fate(p, day, Fate.SKIPPED, now))
     fun changed(p: Planned, day: Int, now: Long): List<Write> = listOf(id(day, p.tag) to fate(p, day, Fate.CHANGED, now))
     /** Back to how the plan has it: not skipped, not moved, not changed. */
-    fun clear(p: Planned, day: Int, plans: List<Pair<String, Plan>>, now: Long): List<Write> = if (p.fate?.fate == Fate.MOVED && p.meal != null) move(p, day, day, p.slot, plans, now) else listOf(id(day, p.tag) to null)
+    fun clear(p: Planned, day: Int, plans: List<Pair<String, Plan>>, now: Long): List<Write> = if (p.fate?.fate == Fate.MOVED && p.meal != null) move(p, day, day, p.slot, plans, now) else ids(p, day).map { it to null }
 
     /** To another day, or another moment. A meal that was moved before goes on from where it is; there is always one step from the plan to where it lies now. The person's own choice goes with it. [plans]: all of those, wherever they lie. */
     fun move(p: Planned, day: Int, to: Int, slot: Slot, plans: List<Pair<String, Plan>>, now: Long): List<Write> {

@@ -10,7 +10,7 @@ const db = JSON.parse(text);
 const errors = [], warnings = [];
 const byId = new Map(db.foods.map(f => [f.id, f]));
 const bad = (f, m) => errors.push(`${f.id}: ${m}`);
-const KEYS = new Set(['id', 'en', 'ta', 'alias', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe']);
+const KEYS = new Set(['id', 'en', 'ta', 'alias', 'other', 'said', 'cook', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe']);
 
 if (db.version !== 1 || !/^\d{4}-\d\d-\d\d$/.test(db.generated)) errors.push('header is wrong');
 if (byId.size !== db.foods.length) errors.push('duplicate ids');
@@ -35,7 +35,8 @@ for (const f of db.foods) {
   if (!f.units.length) bad(f, 'no units');
   for (const [u, g] of f.units) if (!UNITS.has(u) || !(g > 0 && g <= 1000)) bad(f, `unit ${u} ${g}`);
   if (!f.units.some(u => u[0] === f.def[0]) || !(f.def[1] > 0)) bad(f, 'default unit');
-  for (const a of new Set([f.en, f.ta, ...f.alias].map(norm))) {
+  if (f.cook && f.state === 'cooked' && f.id !== 'egg_boiled') bad(f, 'a cooked thing among the ingredients');
+  for (const a of new Set([f.en, f.ta, ...f.alias, ...(f.other ?? [])].map(norm))) {
     if (owner.has(a)) bad(f, `name "${a}" also in ${owner.get(a)}`);
     owner.set(a, f.id);
   }
@@ -51,7 +52,7 @@ for (const f of db.foods) {
   if (sat > fat + 0.1) bad(f, 'saturated above total fat');
   // 4/4/9, then the same with fibre at 2 kcal/g: USDA's own factors for fibre-rich, sour or very light foods sit lower than 4/4/9.
   const e = 4 * p + 4 * c + 9 * fat, lo = e - 2 * (fib ?? 0);
-  if (kcal > 25 && (kcal > e * 1.15 || kcal < lo * 0.85)) (f.src === 'recipe' ? errors : warnings).push(`${f.id}: energy ${kcal}, macros give ${Math.round(lo)}-${Math.round(e)}`);
+  if (kcal > 25 && (kcal > e * 1.15 || kcal < lo * 0.85)) (f.src === 'recipe' && f.prep !== 'dried' /* USDA counts little energy in leaves */ ? errors : warnings).push(`${f.id}: energy ${kcal}, macros give ${Math.round(lo)}-${Math.round(e)}`);
 
   if (f.src === 'recipe') {
     if (!f.recipe) { bad(f, 'no recipe'); continue; }
@@ -68,7 +69,7 @@ for (const f of db.foods) {
       if (DIETS.indexOf(x.diet) > DIETS.indexOf(f.diet)) bad(f, `diet ${f.diet} but ${i} is ${x.diet}`);
     }
     if (f.n[0] < 25 || f.n[7] > 2000) warnings.push(`${f.id}: look again: ${f.n[0]} kcal, sodium ${f.n[7]}`);
-  } else if (!/^fdc:\d+$/.test(f.src) || f.recipe) bad(f, `src ${f.src}`);
+  } else if (!/^(fdc:\d+|cofid:\d+-\d+)$/.test(f.src) || f.recipe) bad(f, `src ${f.src}`);
 }
 
 if (process.argv.includes('--table')) for (const f of db.foods) if (f.recipe) {
