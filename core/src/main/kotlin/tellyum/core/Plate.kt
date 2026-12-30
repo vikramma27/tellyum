@@ -25,16 +25,16 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
         val lines = runCatching { json.decodeFromString<Answer>(raw.substring(a, raw.lastIndexOf('}') + 1)).foods }.getOrNull() ?: LINE.findAll(raw).map { Line(it.groupValues[1], it.groupValues[2].toDoubleOrNull() ?: 1.0, it.groupValues[3].toDoubleOrNull() ?: 0.0) }.toList()
         val parts = ArrayList<Part>(); val odd = ArrayList<String>()
         for (l in lines.take(14)) {
-            val said = l.name.filter { !it.isISOControl() }.trim().take(60); val name = clean(said); if (name.isEmpty() || name in DISHWARE) continue
+            val whole = l.name.replace('_', ' ').filter { !it.isISOControl() }.trim().take(60); val said = whole.substringBefore(" or "); val second = whole.substringAfter(" or ", ""); val name = clean(said); if (name.isEmpty() || name in DISHWARE) continue
             val kind = KINDS.firstOrNull { it.vague.matches(name) }
-            val f = (kind?.pick(foods, seen, name) ?: foods.exact(name) ?: foods.made(name) ?: foods.near(name) ?: close(foods, name) ?: KINDS.firstOrNull { it.word.containsMatchIn(name) }?.pick(foods, seen, name))
+            val f = (kind?.pick(foods, seen, name, parts.map { it.food.food.id }) ?: foods.exact(name) ?: foods.made(name) ?: foods.near(name) ?: close(foods, name) ?: KINDS.firstOrNull { it.word.containsMatchIn(name) }?.pick(foods, seen, name, emptyList()))
             if (f == null) { if (said !in odd) odd += said; continue }
             val share = when { QUARTER.containsMatchIn(said) -> .25; HALF.containsMatchIn(said) -> .5; else -> 1.0 }
             val found = amount(f, l.count * share, l.grams, CUT.containsMatchIn(said) && f.cat == "vegetable") ?: continue
             val same = parts.indexOfFirst { it.food.food.id == f.id }
             // The same food named twice is one food; when it was counted, the counts belong together.
             if (same >= 0) { val o = parts[same]; if (found.unit == o.food.unit && found.unit in PIECES && said != o.said) Nutrition.grams(f, o.food.amount + found.amount, found.unit)?.let { parts[same] = Part(o.said, o.food.copy(amount = o.food.amount + found.amount, grams = it), o.others) }; continue }
-            parts += Part(said, found, others(f, name, foods, seen))
+            parts += Part(said, found, (listOfNotNull(clean(second).takeIf { it.isNotEmpty() }?.let { foods.exact(it) }) + others(f, name, foods, seen)).filter { it.id != f.id }.distinctBy { it.id }.take(4))
         }
         return if (parts.isEmpty() && odd.isEmpty()) null else Result(parts, odd)
     }
@@ -52,7 +52,7 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
         return Found(f, f.def.value, unit, usual, true, .8)
     }
 
-    fun clean(s: String) = Foods.norm(s.replace(BRACKETS, " ")).split(' ').filter { it !in EXTRA }.joinToString(" ").replace(OF, "").trim()
+    fun clean(s: String) = Foods.norm(s.replace(BRACKETS, " ").replace(Regex("(?i)hard[- ]?boiled"), "boiled")).replace(Regex(" \\d+$"), "").split(' ').filter { it !in EXTRA }.joinToString(" ").replace(OF, "").trim()
 
     /** The best hit of the search, if it holds the word that says what it is, which is the last one: "crispy fried okra" must not become fried rice. */
     private fun close(foods: Foods, name: String): Food? { val last = name.split(' ').lastOrNull { it.length > 2 } ?: return null; val stems = Words.stems(last) + last
@@ -61,17 +61,18 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
     /** A kind of food that a model often names no closer than this. */
     private class Kind(/** Names that say only the kind. */ val vague: Regex, /** Any name of this kind. */ val word: Regex, val cats: Set<String>, val usual: List<String>, val plain: Regex? = null) {
         fun has(f: Food) = f.cat in cats || f.id in usual
-        fun pick(foods: Foods, seen: List<Food>, name: String): Food? = (if (plain != null && plain.containsMatchIn(name)) null else seen.firstOrNull(::has)) ?: usual.firstNotNullOfOrNull { foods[it] }
+        /** [had]: what is on the plate already; a second curry is another curry. */
+        fun pick(foods: Foods, seen: List<Food>, name: String, had: List<String>): Food? = (if (plain != null && plain.containsMatchIn(name)) null else seen.firstOrNull { has(it) && it.id !in had }) ?: usual.firstNotNullOfOrNull { i -> foods[i]?.takeIf { it.id !in had } } ?: usual.firstNotNullOfOrNull { foods[it] }
     }
     private val KINDS = listOf(
         Kind(Regex("(white |plain |yellow |green |orange |brown |red |spiced |seasoned |mixed |variety |flavou?red |cooked |steamed |herb(ed)? |masala )*rice( dish)?"), Regex("\\brice\\b"), setOf("rice"), listOf("rice_cooked"), Regex("white|plain|steamed")),
         Kind(Regex("(crispy |fried |crunchy |thin |indian )*(cracker|crackers|wafer|wafers|papadum|poppadom|poppadum|pappadam|crisp|crisps|crispy snack|fried item|fried snack|snack)"), Regex("cracker|wafer|crisp"), emptySet(), listOf("appalam")),
         Kind(Regex("(indian |folded |round |thin |wheat |whole wheat )*(flatbread|flatbreads|flat bread)"), Regex("flat ?bread"), setOf("bread"), listOf("chapati")),
-        Kind(Regex("(brown |red |yellow |orange |spicy |thick |thin |indian |meat |vegetable |mixed )*(curry|gravy|curry sauce|stew)"), Regex("curry|gravy|stew"), setOf("curry"), listOf("veg_kurma", "sambar")),
+        Kind(Regex("(brown |red |yellow |orange |spicy |thick |thin |indian |meat |vegetable |mixed )*(curry|gravy|curry sauce|stew)"), Regex("curry|gravy|stew"), setOf("curry"), listOf("veg_kurma", "sambar", "chicken_curry")),
         Kind(Regex("(white |creamy |spiced )*(yogurt|yoghurt)( sauce| dip)?"), Regex("yogh?urt|raita"), setOf("dairy"), listOf("curd")),
     )
     private val PIECES = setOf("piece", "slice", "small", "medium", "large")
-    private val DISHWARE = setOf("plate", "bowl", "spoon", "fork", "banana leaf", "leaf", "hand", "cup", "glass", "tray", "food", "meal", "dish")
+    private val DISHWARE = setOf("plate", "bowl", "spoon", "fork", "banana leaf", "leaf", "hand", "cup", "glass", "tray", "food", "meal", "dish", /* Garnish and seasoning are part of the dish they lie on. */ "cilantro", "coriander", "coriander leaves", "mint", "mint leaves", "curry leaves", "spice", "spices", "herbs", "garnish", "spoonful", "batter", "seasoning")
     private val EXTRA = setOf("fresh", "cooked", "sliced", "slices", "slice", "homemade", "chopped", "garnish", "garnished", "traditional", "pieces", "piece", "halves", "half", "halved", "quarter", "quarters", "quartered", "whole", "some", "small", "large", "big", "cut", "side", "portion", "serving")
     private val CUT = Regex("(?i)\\b(sliced?s?|chopped|rings?|shredded|grated|fried|diced)\\b")
     private val OF = Regex("^(a |the )?(bowl|plate|cup|glass|slices?|heap|pile) of ")
