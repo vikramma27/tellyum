@@ -31,4 +31,8 @@
 
 **2026-12-30, steps** The step counter of the owner's messenger brought over: its way of counting, its formulas and its list of rare cases, with a look of Tellyum's own. New: the body shape, a goal that follows real weeks, eaten and walked together, and answers in the chat. Document 11.
 
+**2026-12-31, deleted is deleted** The full check on emulated phones found a rare fault: if the step counter wrote at the very moment somebody deleted everything, it went on counting. Now it writes only while its own entry still exists, checked in the same database step. A test deletes everything forty times while the phone is walking.
+
+**2026-12-31, photos of whole plates** @@DEVLOG@@
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.
