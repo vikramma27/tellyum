@@ -119,7 +119,7 @@ class WeekTalk(private val today: Int) {
         Kind.DATE, Kind.DOM -> dates(d).firstOrNull { it >= today } ?: today
         else -> today + d.a }
     /** The days of that name around today, a year each way. */
-    private fun dates(d: Mark): List<Int> { val t = LocalDate.ofEpochDay(today.toLong()); val l = if (d.kind == Kind.DATE) (-1..1).map { t.year + it to d.b } else (-13..13).map { t.plusMonths(it.toLong()).let { x -> x.year to x.monthValue } }
+    private fun dates(d: Mark): List<Int> { val t = LocalDate.ofEpochDay(today.toLong()); val l = if (d.kind == Kind.DATE) (if (d.a == 29 && d.b == 2) -8..8 else -1..1).map { t.year + it to d.b } else (-13..13).map { t.plusMonths(it.toLong()).let { x -> x.year to x.monthValue } }
         return l.mapNotNull { (y, m) -> runCatching { LocalDate.of(y, m, d.a).toEpochDay().toInt() }.getOrNull() }.sorted() }
     private fun back(d: Mark): Pair<Int, Int> = when (d.kind) { Kind.WEEK -> if (d.a >= 0) monday to today else monday + 7 * d.a to monday + 7 * d.a + 6; Kind.DAYS -> today - d.a + 1 to today
         Kind.WEEKEND -> { val sat = (monday + 5).let { if (it > today || d.a < 0) it - 7 else it }; sat to minOf(today, sat + 1) }

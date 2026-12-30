@@ -92,7 +92,7 @@ class WeekTest {
         val p = app.store.diets.value.single { it.first == "d" }.second; has(p.copy(day = t + 1), "d"); see("Your diet plan"); assertTrue(r.onAllNodesWithText("I ate this").fetchSemanticsNodes().isEmpty()); shot("53-starts-tomorrow")
         has(p.copy(to = t - 1), "d"); see("Your plan ran until"); shot("54-ended")
         has(p, "d"); path("Lunch, "); see("I ate this")
-        runBlocking { app.store.put(Plan(t + 1, MealType.LUNCH, listOf(food("chicken_biryani", 250.0, "g")), instead = "d/LUNCH")) }; has(p.copy(to = t - 1), "d"); has(p.copy(day = t, name = "The new plan", week = listOf(PlanDay(meals = listOf(Plans.meal(Slot.LUNCH, null, null, "2 dosa", foods))))), "e")
+        runBlocking { app.store.put(Plan(t + 1, MealType.LUNCH, listOf(food("chicken_biryani", 250.0, "g")), instead = "d/LUNCH")) }; has(p.copy(to = t - 1), "d"); has(p.copy(day = t, title = "The new plan", week = listOf(PlanDay(meals = listOf(Plans.meal(Slot.LUNCH, null, null, "2 dosa", foods))))), "e")
         see("The week ahead"); touch("The week ahead"); path("Tomorrow"); see("Your choice"); wait("Chicken biryani", true); wait("Dosa", true); shot("55-replaced") }
 
     /** New Year's Eve: a dinner goes to the next year, and is there the next morning. */
