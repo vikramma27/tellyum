@@ -7,9 +7,25 @@ on:
       font: { description: "Size of letters, such as 2.0", default: "" }
       small: { description: "A small old phone", type: boolean, default: false }
       voice: { description: "Also the voices, the listener and the photo reader, on both kinds of processor", type: boolean, default: false }
-permissions: { contents: read }
-concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}", cancel-in-progress: true }
+      update: { description: "The number of a release build: installs the published version and then this one over it", default: "" }
+permissions: { contents: read, actions: read }
+concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}", cancel-in-progress: true }
 jobs:
+  update:
+    if: inputs.update != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.update }}" }
+        run: |
+          mkdir -p shots; curl -fsSL --retry 5 -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/tellyum.apk"; gh run download "$RUN" -n tellyum-release -D new; mv new/tellyum.apk new.apk; sha256sum old.apk new.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, heap-size: 256M, disk-size: 8G, disable-animations: false, emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim, script: "adb shell settings put global hide_error_dialogs 1; adb shell svc power stayon true; adb shell am force-stop com.google.android.apps.nexuslauncher; adb logcat -c; sleep 15; python3 .github/update.py" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: shots-update, path: shots, retention-days: 7 }
   voice:
     if: inputs.voice
     # Phones have ARM processors, and the engine does its sums differently there.
