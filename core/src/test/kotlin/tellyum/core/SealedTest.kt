@@ -17,7 +17,7 @@ class SealedTest {
         val by = java.util.TreeMap<String, Sum>(); val total = Sum()
         for ((name, group, want, range) in lines("sealed-names.tsv")) { val r = Regex(want, RegexOption.IGNORE_CASE); val (lo, hi) = range.split('-').map { it.trim().toDouble() }
             fun right(f: Food) = r.containsMatchIn(text(f)) && f.n.kcal!! in lo * .9 - 2..hi * 1.1 + 2
-            val f = FOODS.exact(name) ?: FOODS.made(name); val list = (listOfNotNull(f) + FOODS.search(name, 6) + FOODS.maybe(name, 6)).distinctBy { it.id }
+            val f = FOODS.exact(name) ?: FOODS.made(name) ?: FOODS.wide(name); val list = (listOfNotNull(f) + FOODS.search(name, 6) + FOODS.maybe(name, 6)).distinctBy { it.id }
             for (s in listOf(total, by.getOrPut(group) { Sum() })) { s.all++; if (f != null && right(f)) s.known++ else if (f != null) s.wrong++; if (list.any(::right)) s.shown++; if (list.isEmpty()) s.none++ } }
         for ((g, s) in by + ("ALL" to total)) println("SEALED names $g: known at once ${share(s.known, s.all)}, among those shown ${share(s.shown, s.all)}, taken for something else ${s.wrong}, nothing to show ${s.none}")
         assertTrue(total.all >= 500)

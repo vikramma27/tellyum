@@ -15,7 +15,7 @@ internal object Amounts {
         // The hand as a measure
         r("$EDGE$HAND (?:கை|kai|பிடி|pidi|pudi)(?: ?(?:அளவு|நிறைய|பிடி|ப்பிடி|alavu|niraya|neraya|nirayya|pidi|pudi))?$END") to "$1 handful", r("$EDGE(?:கை நிறைய|kai niraya|kai neraya|kai alavu|கை அளவு)$END") to "1 handful",
         // One egg stays one, however it is cut, and a white has no yolk.
-        r(",?\\s+(?:cut|sliced|chopped|divided|split) (?:in|into|to) (?:\\w+)(?: (?:pieces|halves|parts|slices|half))?$END") to " ", r("$EDGE(eggs?)(?: with)? (?:without|no|minus|less)(?: the| any)? yolks?$END") to "$1 white",
+        r(",?\\s+(?:cut|sliced|chopped|divided|split) (?:in|into|to) (?:\\w+)(?: (?:pieces|halves|parts|slices|half))?$END") to " ", r("${EDGE}eggs?(?: with)? (?:without|no|minus|less)(?: the| any)? yolks?$END") to "egg white",
         r("$EDGE(omelette?s?|omlette?s?|ஆம்லெட்) (?:with|of|from|using|made with|made of) (\\w+) eggs?$END") to "$2 $1",
         r("${EDGE}cloves? (?:of )?(garlic|poondu|pundu|பூண்டு)$END") to "pieces $1", r("$EDGE(garlic|poondu|pundu|பூண்டு)((?: \\w+)?) (?:cloves?|pods?|pallu|pal|பல்லு|பல்)$END") to "$1$2 pieces", r("$EDGE(?:pallu|pal|பல்லு|பல்) (poondu|pundu|பூண்டு)$END") to "pieces $1",
     )
