@@ -150,10 +150,16 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
         fun read(text: String) = Foods(json.decodeFromString<FoodFile>(text).foods)
         private val gone = Regex("[^\\p{L}\\p{M}\\p{N}. ]+"); private val gaps = Regex("\\s+"); /** "தேங்காய்ச் சட்னி" and "தேங்காய் சட்னி" are the same name. */ private val joint = Regex("([கசதப])் \\1")
         fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace(gone, " ").replace(gaps, " ").replace(joint, " $1").trim().trim('.')
-        private val LATIN = listOf("zh" to "l", "sh" to "s", "th" to "t", "dh" to "d", "bh" to "b", "gh" to "g", "kh" to "k", "ph" to "f", "ck" to "k", "ee" to "i", "oo" to "u", "ou" to "u", "ae" to "e", "w" to "v").map { Regex(it.first) to it.second }
-        private val TWICE = Regex("([a-z])\\1+"); private val LAST = Regex("(?<=[a-z]{3})(?:ai|ay|ei|y)(?= |$)"); private val SAME = mapOf("biriyani" to "biryani", "briyani" to "biryani", "biriani" to "biryani", "beriyani" to "biryani", "barotta" to "parotta", "porotta" to "parotta", "kolambu" to "kulambu", "omelet" to "omelette", "omlet" to "omelette", "omlette" to "omelette", "idly" to "idli")
+        private val LATIN = listOf("zh" to "l", "sh" to "s", "th" to "t", "dh" to "d", "bh" to "b", "gh" to "g", "kh" to "k", "ph" to "f", "ck" to "k", "ee" to "i", "oo" to "u", "ou" to "u", "ae" to "e", "w" to "v")
+        // The first message sounds out every name there is, so these two do without patterns.
+        /** "ll" is "l". */ private fun single(s: String): String { if ((1 until s.length).none { s[it] == s[it - 1] && s[it] in 'a'..'z' }) return s; val b = StringBuilder(s.length); for (c in s) if (c !in 'a'..'z' || b.isEmpty() || b[b.length - 1] != c) b.append(c); return b.toString() }
+        /** "ai", "ay", "ei" and "y" at the end of a word of some length are "a". */
+        private fun ending(s: String): String = s.split(' ').joinToString(" ") { w -> val n = if (w.endsWith("ai") || w.endsWith("ay") || w.endsWith("ei")) 2 else 1
+            fun long(k: Int) = w.length >= k + 3 && (w.length - k - 3 until w.length - k).all { w[it] in 'a'..'z' }
+            if (n == 2 && long(2)) w.dropLast(2) + "a" else if (w.endsWith("y") && long(1)) w.dropLast(1) + "a" else w }
+        private val SAME = mapOf("biriyani" to "biryani", "briyani" to "biryani", "biriani" to "biryani", "beriyani" to "biryani", "barotta" to "parotta", "porotta" to "parotta", "kolambu" to "kulambu", "omelet" to "omelette", "omlet" to "omelette", "omlette" to "omelette", "idly" to "idli")
         private val TAMIL = mapOf('ழ' to 'ல', 'ள' to 'ல', 'ண' to 'ன', 'ந' to 'ன', 'ற' to 'ர', 'ே' to 'ெ', 'ோ' to 'ொ', 'ீ' to 'ி', 'ூ' to 'ு', 'ஷ' to 'ச', 'ஸ' to 'ச'); private val PAIR = Regex("([க-ஹ])்\\1")
-        fun sound(k: String): String { var s = k.split(' ').joinToString(" ") { SAME[it] ?: it }; for ((a, b) in LATIN) s = a.replace(s, b); s = LAST.replace(TWICE.replace(s, "$1"), "a"); return if (s.none { it in '஀'..'௿' }) s else PAIR.replace(s.map { TAMIL[it] ?: it }.joinToString(""), "$1") }
+        fun sound(k: String): String { var s = k.split(' ').joinToString(" ") { SAME[it] ?: it }; for ((a, b) in LATIN) s = s.replace(a, b); s = ending(single(s)); return if (s.none { it in '஀'..'௿' }) s else PAIR.replace(s.map { TAMIL[it] ?: it }.joinToString(""), "$1") }
         fun distance(a: String, b: String, most: Int): Int {
             if (kotlin.math.abs(a.length - b.length) > most) return most + 1
             var p = IntArray(b.length + 1) { it }; var c = IntArray(b.length + 1); var pp = IntArray(b.length + 1)
