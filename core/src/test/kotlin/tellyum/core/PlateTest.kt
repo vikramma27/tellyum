@@ -31,5 +31,16 @@ class PlateTest {
         val r = Plate.read(line(Triple("curry (left)", 1.0, 200), Triple("curry (right)", 1.0, 200)), FOODS, listOfNotNull(FOODS["sambar"], FOODS["chicken_curry"], FOODS["veg_kurma"]))!!; assertEquals("two bowls are two foods", 2, r.parts.size)
         val o = Plate.read(line(Triple("curd or raita", 1.0, 80)), FOODS)!!.parts.single(); assertEquals("curd", o.food.food.id); assertTrue(o.others.any { it.id == "raita" }) }
 
+    @Test fun lookAlikesAreOfferedLikeliestFirst() {
+        val p = Plate.read(line(Triple("tandoori chicken", 2.0, 200)), FOODS, listOfNotNull(FOODS["idli"], FOODS["chicken_65"], FOODS["pepper_chicken"]))!!.parts.single(); assertEquals("tandoori_chicken", p.food.food.id)
+        assertEquals(listOf("chicken_65", "pepper_chicken"), p.others.take(2).map { it.id }); assertTrue(p.others.any { it.id == "barbecue_chicken" }); assertTrue(p.others.size in 5..7)
+        // "Spicy chicken" says too little: then the recogniser decides.
+        assertEquals("chilli_chicken", Plate.read(line(Triple("spicy chicken", 1.0, 200)), FOODS, listOfNotNull(FOODS["chilli_chicken"]))!!.parts.single().food.food.id) }
+
+    @Test fun theSecondLookOnlyAddsOtherFoods() { val a = Plate.read(line(Triple("tandoori chicken", 2.0, 200), Triple("rice", 1.0, 200)), FOODS)!!; val b = Plate.read(line(Triple("grilled chicken", 2.0, 200), Triple("white rice", 1.0, 200), Triple("lemon", 1.0, 20)), FOODS)
+        assertEquals(listOf("lemon"), Plate.also(a, b).map { it.food.food.id }); assertTrue(Plate.also(a, null).isEmpty()) }
+
+    @Test fun everyLookAlikeExists() { val gone = listOf("tandoori_chicken", "chicken_curry", "mutton_chukka", "fish_fry", "paneer_tikka", "paneer_butter_masala", "gobi_65", "chicken_biryani", "veg_fried_rice").flatMap { Plate.alike(FOODS[it]!!) }.filter { FOODS[it] == null && it != "dragon_chicken" }; assertTrue("$gone", gone.isEmpty()) }
+
     @Test fun aStrangeWordIsKeptAndNotGuessed() { val r = Plate.read(line(Triple("glorpal", 1.0, 80)), FOODS)!!; assertTrue(r.parts.isEmpty()); assertEquals(listOf("glorpal"), r.unknown) }
 }

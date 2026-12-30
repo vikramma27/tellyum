@@ -13,7 +13,9 @@ object Plate {
     class Result(val parts: List<Part>, val unknown: List<String>)
 
     /** No example foods in here: small models repeat them instead of looking. */
-    const val ASK = "List every separate food in this photo of a meal, most of them Indian or South Indian. Look first, then name each one by its exact everyday dish name, with its kind if you can see it. Name only what is really in the photo. One entry for each kind of food; do not list the same food twice. count: how many pieces of it are there, with halves and cut pieces put together into whole ones (two halves of an egg are 1); for food that is not in pieces, such as rice or curry, 1. grams: your estimate of the weight of all of it. Leave out plates, spoons, hands and leaves used as plates."
+    const val ASK = "Break this photo of food into its parts: the main food, what lies on top of it, what lies next to it, and what is in the bowls. One entry for each different food, by its everyday name. count: number of whole pieces, 1 if it is not in pieces. grams: estimated weight."
+    /** Asked about the same picture afterwards. It finds things the first question missed, but names wrong ones too, so its extra finds are only offered. */
+    const val AGAIN = "Look at this photo of food from corner to corner. Which foods and drinks do you see, also small side dishes, sauces, vegetables and pieces lying at the rim? Give each its common name, and list each only once. count: number of whole pieces, 1 if it is not in pieces. grams: estimated weight."
     val GRAMMAR = """
 root ::= "{\"foods\": [" item (", " item){0,13} "]}"
 item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} ("." [0-9]{1,2})? ", \"grams\": " [0-9]{1,4} "}"
@@ -34,14 +36,26 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
             val same = parts.indexOfFirst { it.food.food.id == f.id }
             // The same food named twice is one food; when it was counted, the counts belong together.
             if (same >= 0) { val o = parts[same]; if (found.unit == o.food.unit && found.unit in PIECES && said != o.said) Nutrition.grams(f, o.food.amount + found.amount, found.unit)?.let { parts[same] = Part(o.said, o.food.copy(amount = o.food.amount + found.amount, grams = it), o.others) }; continue }
-            parts += Part(said, found, (listOfNotNull(clean(second).takeIf { it.isNotEmpty() }?.let { foods.exact(it) }) + others(f, name, foods, seen)).filter { it.id != f.id }.distinctBy { it.id }.take(4))
+            parts += Part(said, found, (listOfNotNull(clean(second).takeIf { it.isNotEmpty() }?.let { foods.exact(it) }) + others(f, name, foods, seen)).filter { it.id != f.id }.distinctBy { it.id }.take(7))
         }
         return if (parts.isEmpty() && odd.isEmpty()) null else Result(parts, odd)
     }
 
-    /** What else it could be: dishes of the same kind that the recogniser finds likely, then foods with a similar name. */
-    fun others(f: Food, name: String, foods: Foods, seen: List<Food>): List<Food> { val kind = KINDS.firstOrNull { it.has(f) }
-        return (seen.filter { if (kind != null) kind.has(it) else it.cat == f.cat }.take(3) + foods.maybe(name, 3) + foods.search(name, 3) + kind?.usual.orEmpty().mapNotNull { foods[it] }).filter { it.id != f.id }.distinctBy { it.id }.take(4) }
+    /** What the second look found beyond the first: other foods, not another name for one that is listed. */
+    fun also(first: Result, second: Result?): List<Part> { val had = first.parts.map { it.food.food }; return second?.parts.orEmpty().filter { p -> val f = p.food.food; had.none { it.id == f.id || alike(it).any { a -> a == f.id } } && first.parts.none { o -> o.others.any { it.id == f.id } && KINDS.any { k -> k.has(f) && k.has(o.food.food) } } }.take(5) }
+
+    /** Dishes that look much the same on a photo: colour, char and sauce differ, and sometimes only the taste. */
+    fun alike(f: Food): List<String> = FAMILIES.filter { f.id in it }.flatten().filter { it != f.id }.distinct()
+    private val FAMILIES = listOf(
+        "tandoori_chicken chicken_kebab barbecue_chicken chicken_grilled chicken_65 chilli_chicken pepper_chicken dragon_chicken schezwan_chicken garlic_chicken chicken_manchurian chicken_fry_masala chicken_roast chicken_lollipop fried_chicken andhra_chilli_chicken",
+        "chicken_curry butter_chicken chicken_tikka_masala chicken_kurma chettinad_chicken_curry andhra_chicken_curry kerala_chicken_curry mutton_kuzhambu mutton_roganjosh mutton_kurma",
+        "mutton_chukka pepper_chicken mutton_roast mutton_chops mutton_liver_fry", "fish_fry fish_tawa fish_grilled fish_65 jilebi_fish_fry",
+        "paneer_tikka paneer_65 chilli_paneer paneer_pakoda", "paneer_butter_masala paneer_tikka_masala kadai_paneer shahi_paneer matar_paneer paneer_kurma", "gobi_65 gobi_manchurian chilli_gobi mushroom_fry",
+        "chicken_biryani mutton_biryani veg_biryani egg_biryani prawn_biryani fish_biryani", "veg_fried_rice chicken_fried_rice egg_fried_rice prawn_fried_rice schezwan_chicken_rice").map { it.split(' ') }
+
+    /** What else it could be: look-alikes in the order the recogniser finds them likely, then other dishes of the same kind, then foods with a similar name. */
+    fun others(f: Food, name: String, foods: Foods, seen: List<Food>): List<Food> { val kind = KINDS.firstOrNull { it.has(f) }; val same = alike(f)
+        return (seen.filter { it.id in same } + same.mapNotNull { foods[it] } + seen.filter { if (kind != null) kind.has(it) else it.cat == f.cat }.take(3) + foods.maybe(name, 3) + foods.search(name, 3) + kind?.usual.orEmpty().mapNotNull { foods[it] }).filter { it.id != f.id }.distinctBy { it.id }.take(if (same.isEmpty()) 4 else 7) }
 
     /** Pieces are counted. For everything else the model's weight counts, unless it is out of all proportion to a usual helping. */
     fun amount(f: Food, count: Double, grams: Double, /** Sliced or chopped: the number says nothing. */ cut: Boolean = false): Found? {
@@ -65,6 +79,7 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
         fun pick(foods: Foods, seen: List<Food>, name: String, had: List<String>): Food? = (if (plain != null && plain.containsMatchIn(name)) null else seen.firstOrNull { has(it) && it.id !in had }) ?: usual.firstNotNullOfOrNull { i -> foods[i]?.takeIf { it.id !in had } } ?: usual.firstNotNullOfOrNull { foods[it] }
     }
     private val KINDS = listOf(
+        Kind(Regex("(spicy |red |crispy |marinated |spiced |indian |dry )*chicken( pieces?| dish| legs?| drumsticks?| wings?)*"), Regex("\\bchicken\\b"), emptySet(), "chicken_fry_masala tandoori_chicken chicken_kebab barbecue_chicken chicken_grilled chicken_65 chilli_chicken pepper_chicken schezwan_chicken garlic_chicken chicken_manchurian chicken_roast chicken_lollipop fried_chicken chicken_curry butter_chicken chicken_tikka_masala".split(' ')),
         Kind(Regex("(white |plain |yellow |green |orange |brown |red |spiced |seasoned |mixed |variety |flavou?red |cooked |steamed |herb(ed)? |masala )*rice( dish)?"), Regex("\\brice\\b"), setOf("rice"), listOf("rice_cooked"), Regex("white|plain|steamed")),
         Kind(Regex("(crispy |fried |crunchy |thin |indian )*(cracker|crackers|wafer|wafers|papadum|poppadom|poppadum|pappadam|crisp|crisps|crispy snack|fried item|fried snack|snack)"), Regex("cracker|wafer|crisp"), emptySet(), listOf("appalam")),
         Kind(Regex("(indian |folded |round |thin |wheat |whole wheat )*(flatbread|flatbreads|flat bread)"), Regex("flat ?bread"), setOf("bread"), listOf("chapati")),

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "llama.h"
+#include <functional>
 #include "mtmd.h"
 #include "mtmd-helper.h"
 #include "whisper.h"
@@ -31,6 +32,9 @@ size_t open_tail(const std::string & s) {
 
 struct Brain {
     llama_model * model = nullptr; llama_context * ctx = nullptr; mtmd_context * eyes = nullptr; std::atomic<bool> stop{false}; int batch = 256;
+    // The picture that is still in memory, so that a second question about it need not look at it again. pic_end: where its last part ends.
+    size_t pic = 0; std::string pic_head; llama_pos pic_end = -1;
+    void wipe() { llama_memory_clear(llama_get_memory(ctx), true); past.clear(); pic_end = -1; }
     std::vector<llama_token> past; // what the engine still remembers from the last call
     double first = 0, prompt_ms = 0, write_ms = 0; int prompt_n = 0, write_n = 0;
     ~Brain() { if (eyes) mtmd_free(eyes); if (ctx) llama_free(ctx); if (model) llama_model_free(model); }
@@ -63,24 +67,29 @@ JNIEXPORT jint JNICALL Java_tellyum_runtime_Native_write(JNIEnv * e, jobject, jl
         const llama_vocab * v = llama_model_get_vocab(b->model); std::string p = text(e, jprompt), g = text(e, jgrammar); double t0 = now(); int n_past = 0; const int room = (int) llama_n_ctx(b->ctx);
         if (rgb) {
             if (!b->eyes) return 4; if (w < 8 || hgt < 8 || e->GetArrayLength(rgb) != w * hgt * 3) return 4;
-            llama_memory_clear(llama_get_memory(b->ctx), true); b->past.clear();
             std::string px = text(e, rgb); mtmd_bitmap * bmp = mtmd_bitmap_init((uint32_t) w, (uint32_t) hgt, (const unsigned char *) px.data()); mtmd_input_chunks * ch = mtmd_input_chunks_init();
             mtmd_input_text it{}; it.text = p.c_str(); it.text_len = p.size(); it.add_special = true; it.parse_special = true; const mtmd_bitmap * l[] = { bmp };
             int r = mtmd_tokenize(b->eyes, ch, &it, l, 1); llama_pos np = 0; int res = 0;
-            if (r != 0) res = 4; else if ((int) mtmd_helper_get_n_tokens(ch) + most + 8 > room) res = 2; else if (mtmd_helper_eval_chunks(b->eyes, b->ctx, ch, 0, 0, b->batch, true, &np) != 0) res = b->stop ? 1 : 3; else b->prompt_n = (int) mtmd_helper_get_n_tokens(ch);
-            mtmd_input_chunks_free(ch); mtmd_bitmap_free(bmp); if (res) { llama_memory_clear(llama_get_memory(b->ctx), true); return res; } n_past = (int) np;
+            if (r != 0) res = 4; else if ((int) mtmd_helper_get_n_tokens(ch) + most + 8 > room) res = 2; else {
+                const size_t n = mtmd_input_chunks_size(ch), key = std::hash<std::string>{}(px) ^ ((size_t) w << 20) ^ (size_t) hgt; size_t last = 0; for (size_t i = 0; i < n; i++) if (mtmd_input_chunk_get_type(mtmd_input_chunks_get(ch, i)) != MTMD_INPUT_CHUNK_TYPE_TEXT) last = i;
+                const std::string head = p.substr(0, p.find(mtmd_default_marker())); size_t from = 0;
+                if (b->pic_end > 0 && b->pic == key && b->pic_head == head && last + 1 < n && llama_memory_seq_rm(llama_get_memory(b->ctx), 0, b->pic_end, -1)) { from = last + 1; np = b->pic_end; } else b->wipe();
+                for (size_t i = from; i < n && !res; i++) { if (mtmd_helper_eval_chunk_single(b->eyes, b->ctx, mtmd_input_chunks_get(ch, i), np, 0, b->batch, i + 1 == n, &np) != 0) res = b->stop ? 1 : 3; else if (i == last) { b->pic = key; b->pic_head = head; b->pic_end = np; } }
+                b->prompt_n = (int) mtmd_helper_get_n_tokens(ch);
+            }
+            mtmd_input_chunks_free(ch); mtmd_bitmap_free(bmp); if (res) { b->wipe(); return res; } n_past = (int) np;
         } else {
             int n = -llama_tokenize(v, p.c_str(), (int32_t) p.size(), nullptr, 0, true, true); if (n <= 0) return 3; std::vector<llama_token> t((size_t) n); llama_tokenize(v, p.c_str(), (int32_t) p.size(), t.data(), n, true, true); if (n + most + 8 > room) return 2;
             // The unchanged beginning of a conversation need not be read again.
             size_t same = 0; while (same < b->past.size() && same + 1 < t.size() && b->past[same] == t[same]) same++;
-            if (same == 0 || !llama_memory_seq_rm(llama_get_memory(b->ctx), 0, (llama_pos) same, -1)) { llama_memory_clear(llama_get_memory(b->ctx), true); same = 0; }
+            if (same == 0 || !llama_memory_seq_rm(llama_get_memory(b->ctx), 0, (llama_pos) same, -1)) { b->wipe(); same = 0; }
             b->past.resize(same);
-            for (size_t i = same; i < t.size(); i += (size_t) b->batch) { int k = (int) std::min((size_t) b->batch, t.size() - i); if (llama_decode(b->ctx, llama_batch_get_one(t.data() + i, k)) != 0) { b->past.clear(); llama_memory_clear(llama_get_memory(b->ctx), true); return b->stop ? 1 : 3; } b->past.insert(b->past.end(), t.begin() + (long) i, t.begin() + (long) i + k); }
+            for (size_t i = same; i < t.size(); i += (size_t) b->batch) { int k = (int) std::min((size_t) b->batch, t.size() - i); if (llama_decode(b->ctx, llama_batch_get_one(t.data() + i, k)) != 0) { b->wipe(); return b->stop ? 1 : 3; } b->past.insert(b->past.end(), t.begin() + (long) i, t.begin() + (long) i + k); }
             b->prompt_n = n - (int) same; n_past = n;
         }
         b->prompt_ms = now() - t0;
         llama_sampler * s = llama_sampler_chain_init(llama_sampler_chain_default_params());
-        if (!g.empty()) { llama_sampler * gs = llama_sampler_init_grammar(v, g.c_str(), "root"); if (!gs) { llama_sampler_free(s); return 5; } llama_sampler_chain_add(s, gs); }
+        if (!g.empty()) { llama_sampler * gs = llama_sampler_init_grammar(v, g.c_str(), "root"); if (!gs) { llama_sampler_free(s); b->wipe(); return 5; } llama_sampler_chain_add(s, gs); }
         if (temp <= 0) llama_sampler_chain_add(s, llama_sampler_init_greedy()); else { llama_sampler_chain_add(s, llama_sampler_init_top_k(20)); llama_sampler_chain_add(s, llama_sampler_init_top_p(0.9f, 1)); llama_sampler_chain_add(s, llama_sampler_init_temp(temp)); llama_sampler_chain_add(s, llama_sampler_init_dist(LLAMA_DEFAULT_SEED)); }
         jclass c = e->GetObjectClass(sink); jmethodID m = e->GetMethodID(c, "piece", "([B)Z"); std::string hold; int res = 0; double t1 = now();
         for (int i = 0; i < most; i++) {
@@ -90,8 +99,8 @@ JNIEXPORT jint JNICALL Java_tellyum_runtime_Native_write(JNIEnv * e, jobject, jl
             size_t tail = open_tail(hold); if (hold.size() > tail) { jbyteArray a = bytes(e, hold.substr(0, hold.size() - tail)); hold.erase(0, hold.size() - tail); jboolean go = e->CallBooleanMethod(sink, m, a); e->DeleteLocalRef(a); if (e->ExceptionCheck()) { res = 3; break; } if (!go) { res = 1; break; } }
             if (++n_past >= room) break; if (llama_decode(b->ctx, llama_batch_get_one(&k, 1)) != 0) { res = b->stop ? 1 : 3; break; } if (!rgb) b->past.push_back(k);
         }
-        b->write_ms = now() - t1; llama_sampler_free(s); if (rgb || res == 3) { llama_memory_clear(llama_get_memory(b->ctx), true); b->past.clear(); } return res;
-    } catch (...) { b->past.clear(); llama_memory_clear(llama_get_memory(b->ctx), true); return 3; }
+        b->write_ms = now() - t1; llama_sampler_free(s); if (res == 3) b->wipe(); return res;
+    } catch (...) { b->wipe(); return 3; }
 }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stop(JNIEnv *, jobject, jlong h) { if (h) ((Brain *) h)->stop = true; }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_close(JNIEnv *, jobject, jlong h) { delete (Brain *) h; }
