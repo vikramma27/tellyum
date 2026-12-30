@@ -11,11 +11,13 @@ Two small models do it: a **finder** that frames every food, and a **recogniser*
 | 3 | `fingerprints.py` | A fingerprint for each photo, to find the same photo twice |
 | 4 | `dishmap.py`, `classes.py` | Which class of which collection is which food of the app; decided by hand |
 | 5 | `split.py` | Sets photographers aside for the test. No photo of theirs is learnt from |
-| 6 | `index.py` | One list without doubles, without photos that carry two contradicting names, and without any test photo |
-| 7 | `names.py` | Turns every food's names into the first row of numbers for it |
-| 8 | `train_finder.py`, `train_names.py` | The training. A laptop card with 4 GB is enough |
-| 9 | `plates.py` | Scores the whole way, from photo to list of foods, on plates whose foods were written down by eye |
-| 10 | `export_finder.py`, `export_names.py` | The files for the phone, compared with the originals |
+| 6 | `check_names.py`, `cut_out.py`, `named_by_eye.py` | For photos searched by name: drops those whose name looks wrong, cuts single foods out of photos of whole meals, and keeps the ones confirmed by eye |
+| 7 | `held_back.py`, `copies.py` | Holds the same photos back in every round, and looks for copies of test photos |
+| 8 | `index.py` | One list without doubles, without photos that carry two contradicting names, and without any test photo |
+| 9 | `names.py` | Turns every food's names into the first row of numbers for it |
+| 10 | `train_finder.py`, `train_names.py` | The training. A laptop card with 4 GB is enough |
+| 11 | `plates.py`, `rules.py` | Scores the whole way, from photo to list of foods, on plates whose foods were written down by eye |
+| 12 | `export_finder.py`, `export_names.py` | The files for the phone, compared with the originals |
 
 The scripts expect the photos in `packs/` and work files in `work/`. Look into each before running it; downloads are large.
 
