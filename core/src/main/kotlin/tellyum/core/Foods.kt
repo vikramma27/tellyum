@@ -54,9 +54,9 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
     init {
         val m = LinkedHashMap<String, Food>()
         // Own foods first: a person's own name for something wins.
-        for (f in all) for (a in listOf(f.en, f.ta) + f.alias) { val k = norm(a); if (k.isNotEmpty()) m.putIfAbsent(k, f) }
+        for (f in all) for (a in listOf(f.en, f.ta) + f.alias) { val k = plain(a); if (k.isNotEmpty()) m.putIfAbsent(k, f) }
         // "Dosa, plain" is also simply "dosa", unless something else has that name.
-        for (f in builtIn) m.putIfAbsent(norm(f.id.replace('_', ' ')), f)
+        for (f in builtIn) m.putIfAbsent(plain(f.id.replace('_', ' ')), f)
         for ((name, id) in called) { val f = byId[id]; val k = norm(name); if (f != null && k.isNotEmpty()) m.putIfAbsent(k, f) }
         val own = m.size; for (f in builtIn) for (k in f.other) m.putIfAbsent(k, f)
         keys = m; val l = m.map { Entry(it.key, it.value) }; entries = l.subList(0, own); foreign = l.subList(own, l.size); longest = ((m.keys + mixed.keys).maxOfOrNull { k -> k.count { it == ' ' } + 1 } ?: 1).coerceAtMost(6)
@@ -151,7 +151,8 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
         private val SAME = mapOf("biriyani" to "biryani", "briyani" to "biryani", "biriani" to "biryani", "beriyani" to "biryani", "barotta" to "parotta", "porotta" to "parotta", "kolambu" to "kulambu", "omelet" to "omelette", "omlet" to "omelette", "omlette" to "omelette", "idly" to "idli")
         private val TAMIL = mapOf('ழ' to 'ல', 'ள' to 'ல', 'ண' to 'ன', 'ந' to 'ன', 'ற' to 'ர', 'ே' to 'ெ', 'ோ' to 'ொ', 'ீ' to 'ி', 'ூ' to 'ு', 'ஷ' to 'ச', 'ஸ' to 'ச'); private val PAIR = Regex("([க-ஹ])்\\1")
         fun sound(k: String): String { var s = k.split(' ').joinToString(" ") { SAME[it] ?: it }; for ((a, b) in LATIN) s = s.replace(a, b); s = ending(single(s)); return if (s.none { it in '஀'..'௿' }) s else PAIR.replace(s.map { TAMIL[it] ?: it }.joinToString(""), "$1") }
-        private val heard = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val heard = java.util.concurrent.ConcurrentHashMap<String, String>(); private val cleaned = java.util.concurrent.ConcurrentHashMap<String, String>()
+        /** [norm] for the names of the list, worked out once: every learnt word and every own food makes a new list of the same names. */ private fun plain(s: String) = cleaned.getOrPut(s) { norm(s) }
         fun distance(a: String, b: String, most: Int): Int {
             if (kotlin.math.abs(a.length - b.length) > most) return most + 1
             var p = IntArray(b.length + 1) { it }; var c = IntArray(b.length + 1); var pp = IntArray(b.length + 1)
