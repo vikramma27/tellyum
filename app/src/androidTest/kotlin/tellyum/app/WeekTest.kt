@@ -31,7 +31,9 @@ class WeekTest {
     private val foods get() = app.foods.value
     private fun food(id: String, n: Double, u: String) = Parser(foods).make(foods[id]!!, n, u, 1.0)!!.item()
     private fun plan() { fresh(); val l = listOf(Slot.BREAKFAST to "2 idli + sambar 1 cup", Slot.LUNCH to "curd rice 1 cup", Slot.EVENING to "5 almond", Slot.DINNER to "2 chapati + dal 100 g / 1 dosa").map { (s, t) -> Plans.meal(s, null, null, t, foods) }; runBlocking { app.store.put(Target(today() - 10, 1500, 70, 180, 50, 25, 2500)); app.store.put(DietPlan(today() - 3, today() + 24, "Meera's plan", kcal = 1500, week = listOf(PlanDay(meals = l))), "d") }; wait("Your plan") }
-    private fun meals() = runBlocking { app.store.list(today() - 30, today(), "meal") }.map { it.body as Meal }; private fun plans() = runBlocking { app.store.all<Plan>("plan").first() }.map { it.second }; private fun fates() = runBlocking { app.store.all<PlanFate>("fate").first() }.map { it.second }
+    private fun meals() = runBlocking { app.store.list(today() - 30, today(), "meal") }.map { it.body as Meal };
+        private fun plans() = runBlocking { app.store.all<Plan>("plan").first() }.map { it.second };
+        private fun fates() = runBlocking { app.store.all<PlanFate>("fate").first() }.map { it.second }
     private fun until(f: () -> Boolean) = try { r.waitUntil(10_000) { f() } } catch (e: Throwable) { missing("a state"); throw e }
     private fun path(s: String) { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(s, substring = true).fetchSemanticsNodes().isNotEmpty() }; r.onAllNodesWithContentDescription(s, substring = true).onFirst().performScrollTo().performClick(); r.waitForIdle() }
     private fun type(t: String) { r.onNode(hasSetTextAction()).performTextInput(t); icon("Send") }
