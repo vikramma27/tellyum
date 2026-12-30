@@ -17,7 +17,7 @@ internal object Amounts {
         // One egg stays one, however it is cut, and a white has no yolk.
         r(",?\\s+(?:cut|sliced|chopped|divided|split) (?:in|into|to) (?:\\w+)(?: (?:pieces|halves|parts|slices|half))?$END") to " ", r("${EDGE}eggs?(?: with)? (?:without|no|minus|less)(?: the| any)? yolks?$END") to "egg white",
         // "One full egg and another"
-        r("$EDGE(?:one|an?|1) ((?:\\w+ ){0,2}?\\w+)(?:,? and|,) another(?: one)?(?=\\s*(?:$|[,.;]|(?:for|in|at)\\s))") to "2 $1",
+        r("$EDGE(?:one|an?|1) ((?:\\w+ ){0,2}?\\w+)(?:,? and|,) another(?: one)?(?=\\s*(?:$|[,.;]|(?:for|in|at)\\s))") to "2 $1", r("${EDGE}another (?=\\p{L})(?!(?:one|two|three|four|five|six|half|quarter|few|couple)$END)") to "1 ",
         r("$EDGE(omelette?s?|omlette?s?|ஆம்லெட்) (?:with|of|from|using|made with|made of) (\\w+) eggs?$END") to "$2 $1",
         r("${EDGE}cloves? (?:of )?(garlic|poondu|pundu|பூண்டு)$END") to "pieces $1", r("$EDGE(garlic|poondu|pundu|பூண்டு)((?: \\w+)?) (?:cloves?|pods?|pallu|pal|பல்லு|பல்)$END") to "$1$2 pieces", r("$EDGE(?:pallu|pal|பல்லு|பல்) (poondu|pundu|பூண்டு)$END") to "pieces $1",
     )
