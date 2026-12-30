@@ -132,7 +132,7 @@ taro|169308|Seppankizhangu (taro)|சேப்பங்கிழங்கு|sep
 yam|170071|Yam (senaikizhangu)|சேனைக்கிழங்கு|senai kizhangu;senaikilangu;senai kilangu;elephant yam;suran;yam|vegetable|raw|raw|vegetable|vegan||cup 125,slice 50|cup 1|E|USDA true yam used in place of elephant yam.
 tapioca|169985|Tapioca (cassava), raw|மரவள்ளிக்கிழங்கு|maravalli kizhangu;maravallikilangu;kuchi kizhangu;cassava;kappa kizhangu;tapioca root;குச்சிக்கிழங்கு|vegetable|raw|raw|vegetable|vegan||cup 170,piece 80|piece 2||
 sweet_potato|168484|Sweet potato, boiled|வேகவைத்த சர்க்கரைவள்ளிக் கிழங்கு|sakkaravalli kizhangu;sakkarai valli kilangu;sweet potato;sarkaravalli kilangu;shakarkandi|vegetable|cooked|boiled|vegetable|vegan||small 75,medium 130,large 180,cup 180|medium 1||
-corn|169998|Sweet corn, raw|சோளம்|sweet corn raw;makka cholam;corn;maize;மக்காச்சோளம்|vegetable|raw|raw|vegetable|vegan||piece 100,cup 125|piece 1||
+corn|169998|Sweet corn, raw|மக்காச்சோளம்|சோளம்;sweet corn raw;makka cholam;corn;maize;மக்காச்சோளம்|vegetable|raw|raw|vegetable|vegan||piece 100,cup 125|piece 1||
 corn_boiled|169999|Sweet corn, boiled|வேகவைத்த சோளம்|sweet corn;boiled corn;corn on the cob;bhutta;ஸ்வீட் கார்ன்|vegetable|cooked|boiled|vegetable|vegan||piece 100,cup 125,katori 100|piece 1||
 mushroom|169251|Mushroom|காளான்|kaalan;kalan;mushroom;button mushroom|vegetable|raw|raw|vegetable|vegan||piece 15,cup 65|cup 1||
 mixed_veg_boiled|170472|Vegetables, boiled|வேகவைத்த காய்கறிகள்|vegetables;mixed vegetables;boiled vegetables;steamed vegetables;veggies;vegetable;காய்கறிகள்;காய்கறி|vegetable|cooked|boiled|poriyal|vegan||cup 160,katori 110,bowl 200,ladle 60|katori 1||Without oil. A poriyal has more.
@@ -303,7 +303,7 @@ mango_drink|167785|Mango drink (Maaza, Frooti type)|மாம்பழ ட்ர
 cola|174852|Cola|கோலா|coke;pepsi;coca cola;cola;thums up;soft drink;cool drinks;cooldrinks;campa cola|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250,medium 300|glass 1||
 lemon_soda|173205|Lemon-lime soft drink|லெமன் சோடா|sprite;7up;seven up;lemon soda;limca;7 up|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
 orange_soda|174854|Orange soft drink|ஆரஞ்சு சோடா|fanta;mirinda;torino;orange soda|drink|ready|carbonated|soda|vegan||glass 250,cup 205,small 250|glass 1||
-soda_water|174842|Soda water|சோடா|soda;club soda;goli soda plain;plain soda|drink|ready|carbonated|soda|vegan||glass 250,cup 200|glass 1||
+soda_water|174842|Soda water|சோடா தண்ணீர்|soda;club soda;goli soda plain;plain soda;சோடா|drink|ready|carbonated|soda|vegan||glass 250,cup 200|glass 1||
 energy_drink|174821|Energy drink|எனர்ஜி டிரிங்க்|energy drink;red bull;redbull;sting;monster|drink|ready|carbonated|soda|vegan||glass 250,small 250|small 1||
 malt_powder|174866|Malted drink powder (Horlicks, Boost type)|ஹார்லிக்ஸ்|horlicks;boost;bournvita;complan;malt powder;health drink powder;பூஸ்ட்;போர்ன்விட்டா|drink|raw|dried|powder|veg|gluten,milk,soy|tsp 5,tbsp 15|tbsp 1||USDA entry is chocolate malt powder; brands differ.
 malt_milk|174867|Malted drink with milk|ஹார்லிக்ஸ் பால்|horlicks milk;boost milk;bournvita milk;chocolate milk malt|drink|ready|hot|milk|veg|gluten,milk,soy|glass 257,cup 206,tumbler 155|glass 1||

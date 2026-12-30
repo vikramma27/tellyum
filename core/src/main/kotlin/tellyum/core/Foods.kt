@@ -108,7 +108,7 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
     }
 
     /** What a word can mean in a kitchen when it means more than one thing, or something else than at the table: likeliest first. "corn flour" is the starch or ground maize. */
-    fun choices(text: String): List<Food> = norm(text).let { q -> meant[q] ?: Words.stems(q).firstNotNullOfOrNull { meant[it] } ?: emptyList() }
+    fun choices(text: String): List<Food> = norm(text).let { q -> meant[q] ?: (if (q in keys) null else Words.stems(q).firstNotNullOfOrNull { meant[it] }) ?: emptyList() }
 
     /** For a recipe: only things one cooks with, best first. "bay" finds the bay leaf, "sambar" finds the powder and never the dish. A person's own foods come last. */
     fun ingredients(text: String, limit: Int = 20): List<Food> {

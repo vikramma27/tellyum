@@ -173,7 +173,7 @@ coffee;coffee powder;காபி தூள்;காபித் தூள்|c
 panang kizhangu;palmyra sprout;பனங்கிழங்கு|panang_kizhangu_raw
 ragi semiya;ragi vermicelli;ராகி சேமியா|ragi_semiya_raw
 ker sangri|sangri_dry
-jackfruit;pala;பலா|raw_jackfruit jackfruit
+jackfruit;pala;பலா|jackfruit raw_jackfruit
 papaya;பப்பாளி|papaya raw_papaya
 tomato puree;tomato paste|tomato_puree tomato
 thakkali vizhuthu;தக்காளி விழுது|tomato tomato_puree
