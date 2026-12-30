@@ -75,7 +75,7 @@ class WeekTalk(private val today: Int) {
             if (left.isNotEmpty() && ate && !advice && !will && !plan && one != null && slot == null) return food(w, used)?.let { f -> span(one) { a, b -> WeekWish.Count(f, a, b) } }
             if (left.isNotEmpty()) return null
             if ((ate || (slot != null || w.any { it in RECORD }) && one != null && !one.single) && !plan && !will && !advice) return eaten(one, slot)
-            if (one != null && one.single && (plan || !ate) && !(one.kind == Kind.OFF && one.a in 0..1) && (plan || one.kind != Kind.OFF || one.a > 0)) return if (plan && ate || one.q == Q.LAST || one.kind == Kind.OFF && one.a < 0) WeekWish.Say(past(one).first, slot) else WeekWish.Say(future(one), slot)
+            if (one != null && one.single && (plan || !ate) && !(one.kind == Kind.OFF && one.a in 0..1) && (plan || one.kind != Kind.OFF || one.a > 0)) return if (plan && ate || one.q == Q.LAST || one.kind == Kind.OFF && one.a < 0) WeekWish.Say(past(one).first, slot) else WeekWish.Say(if (one.kind == Kind.DATE) dates(one).minByOrNull { Math.abs(it - today) } ?: today else future(one), slot)
             return if (one != null && one.single && !plan && !will && !advice && over(one)) eaten(one, slot) else null
         }
         if (any(VERSUS) && left.isEmpty() && (plan || ate || one != null)) return span(one ?: Mark(0, Kind.OFF, 0), WeekWish::Compare)
@@ -84,9 +84,9 @@ class WeekTalk(private val today: Int) {
         if (left.isEmpty() && (will || order) && !not && !ask && slots.isNotEmpty() && days.all { it.single } && (days.size == 2 || slots.map { it.slot }.distinct().size == 2 && ("instead" in w || plan))) return moved(days, slots)
         // "Yesterday's lunch"
         if (left.isEmpty() && !plan && !will && !ate && !eat && !skip && !move && !not && days.size == 1 && slot != null && over(one!!) && w.size <= 7) return eaten(one, slot)
+        if (w[0] == "any" && (skip || move) && left.isEmpty() && slot == null && !order && !will) return span(one, WeekWish::Left)
         if (left.isEmpty() && (skip && !not || (not || w[0] == "no") && !skip && (eat || ate || w[0] == "no")) && !move && (slot != null || skip && one != null && w.any { it in MEAL })) {
             if (slots.size > 1 || days.size > 1 || one != null && !one.single) return null; val gone = ate || w.any { it in GONE } || w.any { SKIP_TA.matches(it) }; return WeekWish.Skip(one?.let { if (gone || over(it)) past(it).first else future(it) } ?: today, slot) }
-        if (w[0] == "any" && (skip || move) && left.isEmpty() && slot == null && !order && !will) return span(one, WeekWish::Left)
         if (w.any { it in WONT }) return null
         // "Any meals I moved or skipped in the past week"
         if ((skip || move) && left.isEmpty() && slot == null && !order && !will && one != null && !one.single) return span(one, WeekWish::Left)
