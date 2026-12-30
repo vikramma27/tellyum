@@ -43,7 +43,7 @@ Both cover both scripts, so a sentence that mixes them looks like one sentence. 
 Nothing is drawn while nothing moves. With "remove animations" on, everything simply appears.
 
 ## Icon
-A leaf from above on deep green with one golden serving on it: a meal and a sunrise. A one-colour version exists for themed icons.
+Two idlis and a folded dosa on a banana leaf: breakfast that smiles (since 1.1; before, a golden round on a leaf that nobody could name). A one-colour version exists for themed icons.
 
 ## Words
 Short and plain: "Log it", "Change", "Not in the list yet". Never "Oops", never guilt. Over target reads "180 over your target", with no red and no warning sign. English and Tamil both ship; the Tamil was written by the developer's tools and is marked for review by a native reader.

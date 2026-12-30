@@ -52,3 +52,6 @@ const ICON = (leaf, sun) => ({
   bump: `if(m<.5){vec2 q=p.xz;q.y+=.15;float z=abs(q.y),s=fan(q);return smoothstep(.4,.9,z)*(.05*pow(.5+.5*sin(s*6.2831853*.5),4.));}return .02*fbm(p*3.);`,
 });
 DISHES.icon = ICON(true, true); DISHES.icon_foreground = ICON(false, true); DISHES.icon_background = ICON(true, false);
+// ---------- app icon since 1.1: breakfast that smiles. One idli on its own (the two eyes are the same one), the folded dosa is the mouth; icon.py puts them on the leaf ----------
+DISHES.icon_idli = { ...DISHES.idli, w: 640, h: 640, half: 4.6, el: 80, target: [0, 1.2, 0], bound: [4.4, 3, 4.4], scene: `U(idl(p-vec3(0,1.22,0)),F(0),0.);` };
+DISHES.icon_dosa = { ...DISHES.dosa, w: 1024, h: 1024 };
