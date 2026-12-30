@@ -21,4 +21,6 @@
 
 **2026-12-30, release 1.0.0** One test failed now and then on the small old phone. Repeated with the phone's processor kept busy, it showed a real flaw: with a small screen and large text, a slow keyboard could cover the whole conversation after sending. Fixed, then 64 of 64 loaded rounds passed. The published file is the one that was tested: built from the commit of the tag v1.0.0, nine virtual phones green, and walked through by the robot.
 
+**2026-12-30, foods and amounts** The hand-made list grew to 1,986 foods, with a list of 180,000 USDA foods and packets behind it that is searched on the disk. Halves, pieces, packets, spoons and handfuls are understood. On a sealed test written by somebody else, sentences fully right went from 81 to 92 %, names shown from 88 to 97 %. South Indian snacks known at once gained least: 72 to 78 %.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, the first account with a real mail address, and the Tamil texts read by a native reader.

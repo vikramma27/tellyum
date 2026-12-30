@@ -35,4 +35,9 @@ class CatalogueTest {
         for (x in q) { val t = System.nanoTime(); repeat(5) { big.search(x) }; val ms = (System.nanoTime() - t) / 5e6; println("CATALOGUE time \"$x\" ${"%.1f".format(java.util.Locale.ROOT, ms)} ms"); assertTrue("$x took $ms ms", ms < 400) }
         val t = System.nanoTime(); SHELF_FILE.let { Catalogue.open(it).close() }; println("CATALOGUE opens in ${"%.1f".format(java.util.Locale.ROOT, (System.nanoTime() - t) / 1e6)} ms")
     }
+
+    /** Only told, not judged: the hand-made list is read at every start, so its growth since 1.0.0 (1,503 foods) costs time. */
+    @Test fun startTime() { val all = Foods::class.java.getResourceAsStream("/foods.json")!!.bufferedReader().readText(); val file = json.decodeFromString<FoodFile>(all); val old = json.encodeToString(FoodFile.serializer(), file.copy(foods = file.foods.take(1503)))
+        fun ms(s: String): Double { repeat(15) { Foods.read(s) }; return List(15) { val t = System.nanoTime(); Foods.read(s); (System.nanoTime() - t) / 1e6 }.sorted()[7] }
+        println("CATALOGUE start: ${file.foods.size} foods ${"%.1f".format(java.util.Locale.ROOT, ms(all))} ms, 1503 foods ${"%.1f".format(java.util.Locale.ROOT, ms(old))} ms") }
 }
