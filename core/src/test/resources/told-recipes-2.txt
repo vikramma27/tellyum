@@ -1,0 +1,35 @@
+# A second set, written after the first one had been scored and before any rule was changed: messier, more like real speech.
+# The format is that of told-recipes.txt.
+# --- English
+So first I take two cups of rice, then I add four cups of water, and a bit of salt => rice_white_raw 2 cup; water 4 cup; salt ~
+okay it's called pepper chicken, I need one kilo of chicken, three onions, two spoons of pepper and some oil => name=Pepper chicken; chicken_lean_raw 1 kg; onion 3 #; pepper 2 tsp; sunflower_oil ~
+two or three green chillies, a small piece of ginger and half a bunch of coriander => green_chilli ~; ginger ~; coriander_leaves ~
+100 grams of butter, 2 cups of maida, 1 cup of sugar, 3 eggs and half a teaspoon of baking powder => butter 100 g; maida 2 cup; sugar 1 cup; egg_raw 3 #; baking_powder 0.5 tsp
+I used 2 big potatoes, 1 cup of green peas, 1 teaspoon cumin seeds and 3 tablespoons of ghee => potato 2 #; green_peas 1 cup; cumin 1 tsp; ghee 3 tbsp
+1 cup toor dal and 2 tomatoes >> oh and add half a teaspoon of turmeric too => toor_dal_raw 1 cup; tomato 2 #; turmeric 0.5 tsp
+1 cup toor dal, 2 tomatoes, 1 onion >> sorry I meant 4 tomatoes => toor_dal_raw 1 cup; tomato 4 #; onion 1 #
+1 cup rice, 5 cups water >> actually take out the water => rice_white_raw 1 cup
+1 cup rice, 2 onions >> it's for six people => rice_white_raw 1 cup; onion 2 #; serves=6
+1 cup rice, 2 onions >> double everything => rice_white_raw 2 cup; onion 4 #
+3 cups milk, 4 tablespoons sugar, 2 pinches of saffron >> a little less sugar => milk 3 cup; sugar 3 tbsp; saffron 2 pinch
+1 cup rice, 1 tsp salt >> replace the rice with rava => rava 1 cup; salt 1 tsp
+Half a coconut, 4 dried red chillies, small piece of tamarind, salt => coconut 150 g; chilli_powder 4 #; tamarind ~; salt ~
+Soak 1 cup of urad dal overnight. Grind it with 2 green chillies. Deep fry in oil. => urad_dal_raw 1 cup; green_chilli 2 #; sunflower_oil ?; steps
+It makes 5 servings and after cooking it weighs 1.5 kg. I put 2 cups of rice and 500 grams of beans => serves=5; cooked=1500; rice_white_raw 2 cup; beans 500 g
+# --- Tanglish
+modhalla rendu cup arisi eduthukonga, appuram naalu cup thanni oothunga => rice_white_raw 2 cup; water 4 cup
+kaal kilo kathirikai, oru periya vengayam, konjam puli, rendu spoon kuzhambu thool => brinjal 0.25 kg; onion 1 #; tamarind ~; sambar_powder/odd 2 tsp
+oru cup rava, onnarai cup thanni, uppu thevaikku => rava 1 cup; water 1.5 cup; salt ~
+anju per saapidalam. oru kilo mutton, arai cup thayir => serves=5; mutton_raw 1 kg; curd 0.5 cup
+oru cup paal, moonu spoon sakkarai >> sakkarai rendu spoon podhum => milk 1 cup; sugar 2 tsp
+rendu thakkali, oru vengayam >> thakkaliya eduthudu => onion 1 #
+moonu muttai, oru vengayam, oru pachai milagai, oru sittigai uppu >> peru muttai poriyal => egg_raw 3 #; onion 1 #; green_chilli 1 #; salt 1 pinch; name=Muttai poriyal
+100 gram paneer, oru kudamilagai, rendu tablespoon ennai => paneer 100 g; capsicum 1 #; sunflower_oil 2 tbsp
+# --- Tamil
+முதல்ல ரெண்டு கப் அரிசி எடுத்துக்கோங்க, அப்புறம் நாலு கப் தண்ணி ஊத்துங்க => rice_white_raw 2 cup; water 4 cup
+கால் கிலோ கத்திரிக்காய், ஒரு பெரிய வெங்காயம், கொஞ்சம் புளி => brinjal 0.25 kg; onion 1 #; tamarind ~
+ஒரு கப் ரவை, ஒன்றரை கப் தண்ணீர், உப்பு தேவைக்கு => rava 1 cup; water 1.5 cup; salt ~
+இது அஞ்சு பேருக்கு. ஒரு கிலோ மட்டன், அரை கப் தயிர், ரெண்டு ஸ்பூன் இஞ்சி பூண்டு விழுது => serves=5; mutton_raw 1 kg; curd 0.5 cup; ginger 2 tsp
+மூணு முட்டை, ஒரு வெங்காயம் >> முட்டை நாலு => egg_raw 4 #; onion 1 #
+ரெண்டு தக்காளி, ஒரு வெங்காயம் >> தக்காளியை எடுத்துடு => onion 1 #
+ஒரு கப் பால், மூணு ஸ்பூன் சர்க்கரை, ரெண்டு ஏலக்காய் >> பேரு பால் பாயசம் => milk 1 cup; sugar 3 tsp; cardamom 2 #; name=பால் பாயசம்
