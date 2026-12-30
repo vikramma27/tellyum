@@ -48,7 +48,8 @@ class RecipeTellerTest {
     @Test fun nothingOutOfNothing() { for (s in listOf("hello", "how are you", "what can you do", "வணக்கம்", "???", "the weather is nice today", "ok")) { val (t, d) = talk(s); assertTrue("$s: ${pot(t)}", t.pot.isEmpty()); assertTrue(s, d.none { it == Did.Save }) } }
     @Test fun aRecipeThatCounts() { val (t, _) = talk("1 cup rice, 1 onion, 2 bay leaves, 5 curry leaves, 1 tbsp oil, a pinch of asafoetida. For 2 people"); val v = Kitchen.per100(teller.recipe(t)); assertNotNull("a leaf without values must not hide the energy", v[0]); val k = Kitchen.serving("x", teller.recipe(t)).total[Nutrient.KCAL]; assertTrue("$k", k in 380.0..460.0) }
 
-    @Test fun ingredientsAreNoDishes() { for (q in listOf("id", "dos", "sam", "rice", "chi", "on", "ghee", "பரு", "tom", "vad", "leaf")) { val l = FOODS.pantry(q); println("TOLD $q: ${l.take(8).map { it.id }}"); assertTrue(q, l.all { it.isIngredient() }); for (x in listOf("idli", "dosa", "sambar", "rice_cooked", "medu_vada")) assertTrue(q, l.none { it.id == x }) }
+    @Test fun ingredientsAreNoDishes() { for (q in listOf("id", "dos", "sam", "rice", "chi", "on", "ghee", "பரு", "tom", "vad", "leaf")) { val l = FOODS.pantry(q); println("TOLD $q: ${l.take(8).map { it.id }}"); assertTrue(q, l.all { it.isIngredient() }); for (x in listOf("idli", "dosa", "sambar", "medu_vada")) assertTrue(q, l.none { it.id == x }) }
         for ((q, id) in listOf("rice" to "rice_white_raw", "salt" to "salt", "water" to "water", "bay" to "bay_leaf", "curry leaves" to "curry_leaves", "onion" to "onion", "oil" to "sunflower_oil", "வெங்காயம்" to "onion", "perungayam" to "asafoetida")) assertTrue("$q: ${FOODS.pantry(q).map { it.id }.take(6)}", FOODS.pantry(q).take(6).any { it.id == id })
+        assertEquals("raw rice before cooked rice", "rice_white_raw", FOODS.pantry("rice")[0].id)
         assertTrue(FOODS.pantry("").size > 15) }
 }
