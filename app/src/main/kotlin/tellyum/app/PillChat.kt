@@ -7,7 +7,7 @@ import java.time.ZonedDateTime
 /** Medicines in the conversation. Answers from what is written down, and never what to take. */
 class PillChat(private val a: App) {
     private var waiting: Pair<Long, List<Pill>>? = null
-    private fun line(p: Pill) = p.name + (if (p.dose.isEmpty()) "" else ", ${p.dose}") + ": " + pillWhen(p)
+    private fun line(p: Pill) = p.name + (if (p.dose.isEmpty()) "" else ", ${p.dose}") + ": " + pillWhen(p).replaceFirstChar { it.lowercase() }
 
     suspend fun answer(text: String, origin: Origin): String? { val own = a.store.pills.value; val t = today(); val old = waiting?.takeIf { System.currentTimeMillis() - it.first < 5 * 60_000 }?.second; waiting = null
         if (old != null && a.companion.cards.value.isEmpty()) {

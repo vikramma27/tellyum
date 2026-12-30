@@ -18,7 +18,7 @@ import java.time.ZonedDateTime
 import kotlin.coroutines.resume
 
 /**
- * Home and work, in a file of their own that no backup, no sync and no log ever sees. Only two places and times of coming and going are kept,
+ * Home and work, in a file of their own that no backup, no sync and no log ever sees. Only places that may be home or work, and times of coming and going, are kept,
  * never a trail. Off until somebody switches it on; typed times work without any of it.
  */
 object Places {

@@ -21,4 +21,6 @@
 
 **2026-12-30, release 1.0.0** One test failed now and then on the small old phone. Repeated with the phone's processor kept busy, it showed a real flaw: with a small screen and large text, a slow keyboard could cover the whole conversation after sending. Fixed, then 64 of 64 loaded rounds passed. The published file is the one that was tested: built from the commit of the tag v1.0.0, nine virtual phones green, and walked through by the robot.
 
-Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, the first account with a real mail address, and the Tamil texts read by a native reader.
+**2026-12-30, reminders that think ahead** One part without any Android in it decides what to say and when; it was run through eight simulated weeks, once with punctual alarms and once with alarms 40 minutes late. That found a tablet that could get lost: after an early dinner its own usual time counted as the next dose. Medicines with ticks, a weekly pill box and four weeks of history; answers from the message itself. Home and work, typed or learnt on the phone, never synced. The app asks for exact alarms and works without them, less punctually.
+
+Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.
