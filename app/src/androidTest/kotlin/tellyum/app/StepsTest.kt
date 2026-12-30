@@ -91,5 +91,7 @@ class StepsTest {
     @Test fun n_aHugeDayTamilAndDark() { Assume.assumeTrue(LocalTime.now().hour >= 6); fun night(on: Boolean) { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("cmd uimode night " + if (on) "yes" else "no").close(); Thread.sleep(1500) }
         night(true); try { fresh(true) { app.store.put(Prefs(tamil = true), PREFS); app.steps.begin(); chip.walk(52_000, 290); app.steps.look(true) }; assertEquals(52_000, steps().sumOf { it.count }); wait("52,000 அடிகள்"); down("52,000 அடிகள்"); shot("steps-42-huge-dark-today"); touch("நீங்கள்"); touch("அடிகள்"); wait("52,000"); Thread.sleep(2500); shot("steps-43-huge-dark-page"); down("சாப்பிட்டதும் நடந்ததும்"); lift(); shot("steps-44-dark-together"); touch("உடல்வாகு"); wait("எந்தப் பொம்மை உங்களைப் போல இருக்கிறது?"); shot("steps-45-dark-dolls") } finally { night(false) } }
 
-    @Test fun o_theChatClaimsNothingItCannotCount() { fresh(screen = false) { app.steps.begin() }; chip.allows = false; fun say(s: String) = runBlocking { app.steps.answer(s) }.orEmpty(); assertTrue(say("I walked 5000 steps"), "Shall I log it" in say("I walked 5000 steps")); assertTrue(say("how many steps today"), "does not let me" in say("how many steps today")); assertNull(runBlocking { app.steps.answer("3 idli and sambar") }) }
+    @Test fun o_theChatClaimsNothingItCannotCount() { fresh(screen = false) { app.steps.begin() }; chip.allows = false
+        fun say(s: String) = runBlocking { app.steps.answer(s) }.orEmpty()
+        assertTrue(say("I walked 5000 steps"), "Shall I log it" in say("I walked 5000 steps")); assertTrue(say("how many steps today"), "does not let me" in say("how many steps today")); assertNull(runBlocking { app.steps.answer("3 idli and sambar") }) }
 }

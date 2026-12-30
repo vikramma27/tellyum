@@ -107,7 +107,7 @@ object Walking {
      */
     fun id(day: Int, device: String) = java.security.MessageDigest.getInstance("SHA-256").digest("steps:$day:$device".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     /** The record for the diary. */
-    fun record(day: Int, h: Hours, goal: Int, w: Walker, moves: Moves? = null) = Steps(day, h.count, goal, (0..23).sumOf { kcal(h.steps[it], h.seconds[it], w) }.roundToInt(), (0..23).sumOf { metres(h.steps[it], h.seconds[it], w) }.let { (it / 10).roundToInt() / 100.0 }, (h.seconds.sum() / 60.0).roundToInt().coerceAtMost(1440), h.steps, moves?.let { held(it, w) })
+    fun record(day: Int, h: Hours, goal: Int, w: Walker, moves: Moves? = null) = Steps(day, h.count, goal, (0..23).sumOf { kcal(h.steps[it], h.seconds[it], w) }.roundToInt().coerceAtMost(100_000), (0..23).sumOf { metres(h.steps[it], h.seconds[it], w) }.let { (it / 10).roundToInt() / 100.0 }, (h.seconds.sum() / 60.0).roundToInt().coerceAtMost(1440), h.steps, moves?.let { held(it, w) })
     /** What the energy goal already holds of walking, in kcal. A day keeps its own, so that a new weight or level changes no old day. */
     private fun held(m: Moves, w: Walker) = (included(m) * step(w) * 0.1 * w.kg / 1000 * 5).roundToInt()
     /** Several phones of one person were mostly carried together. Adding them up would count a step twice, so the one that counted most speaks for the day. */
