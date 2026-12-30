@@ -2,6 +2,7 @@ name: Spoken food sentences
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
     paths: ["bench/spoken.*", ".github/workflows/spoken.yml"]
 permissions: { contents: read }
 concurrency: { group: "spoken-${{ github.ref }}", cancel-in-progress: true }
