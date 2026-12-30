@@ -17,6 +17,7 @@ class RecipeTellerTest {
             w.startsWith("cooked=") -> { cooked = true; if (t.cooked != w.drop(7).toDouble()) bad += "cooked ${t.cooked}" }
             w == "steps" -> { steps = true; if (t.steps.isEmpty()) bad += "no steps" }
             w == "save" -> { save = true; if (did.none { it == Did.Save }) bad += "not saved" }
+            w.startsWith("dish=") -> { odd++; if (t.odd.none { it.word == w.drop(5) }) bad += "does not ask about ${w.drop(5)}" }
             w.startsWith("odd=") -> { odd++; if (t.odd.none { it.word == w.drop(4) }) bad += "odd ${t.odd}" }
             else -> { val p = w.split(' '); val ids = p[0].split('/'); val i = left.indexOfFirst { it.item.foodId in ids }
                 if (i < 0) { if ("odd" in ids && t.odd.isNotEmpty()) odd++ else bad += "no ${p[0]}" } else { val x = left.removeAt(i); val u = p.getOrNull(2)
@@ -32,6 +33,9 @@ class RecipeTellerTest {
     @Test fun theSealedRecipes() { val (g, n) = score("told-recipes.txt"); println("TOLD all: $g of $n"); assertTrue("at least 60 told recipes", n >= 60); assertTrue("$g of $n", g >= n * .9) }
 
     @Test fun theSecondSet() { val (g, n) = score("told-recipes-2.txt"); println("TOLD second: $g of $n"); assertTrue("$g of $n", g >= n * .7) }
+
+    @Test fun theNames() { val (g, n) = score("told-names.txt"); println("TOLD names: $g of $n"); assertTrue("at least 100 names", n >= 100); assertTrue("$g of $n", g >= n * .9) }
+    @Test fun theThirdRecipes() { val (g, n) = score("told-recipes-3.txt"); println("TOLD third: $g of $n"); assertTrue("at least 30 recipes", n >= 30); assertTrue("$g of $n", g >= n * .9) }
 
     @Test fun theOwnersOwnWords() { val (t, _) = talk("2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric"); assertEquals(listOf("water", "bay_leaf", "salt", "turmeric"), t.items.map { it.foodId }); assertEquals(500.0, t.items[0].grams, 1.0); assertEquals(9.0, t.items[3].grams, .1); assertTrue("a medium glass is a guess", t.pot[0].how.guessed); assertTrue(t.pot[2].how.guessed); assertEquals(What.MORE, t.want.what) }
 
