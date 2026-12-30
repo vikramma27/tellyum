@@ -31,7 +31,7 @@ import tellyum.core.Target
 
 /** Pictures of dishes, kept while the app is open. */
 object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
-    @Composable fun get(name: String): ImageBitmap? { val c = LocalContext.current; return produceState(have[name], name) { if (value == null) value = withContext(Dispatchers.IO) { load(c, name) ?: load(c, "plate") } }.value }
+    @Composable fun get(name: String): ImageBitmap? { val c = LocalContext.current; return key(name) { produceState(have[name], name) { if (value == null) value = withContext(Dispatchers.IO) { load(c, name) ?: load(c, "plate") } }.value } }
     private fun load(c: android.content.Context, n: String): ImageBitmap? = have[n] ?: runCatching { c.assets.open("dishes/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()?.also { have.put(n, it) } }
 @Composable fun Dish(look: String, size: Dp, m: Modifier = Modifier) { val b = Art.get(look); Box(m.size(size)) { if (b != null) Image(b, null, Modifier.fillMaxSize()) } }
 
