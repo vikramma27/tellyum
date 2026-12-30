@@ -114,7 +114,7 @@ rusk_milk|bun in milk;paal bun;bread and milk;bread with milk;milk bread soaked;
 ors|ORS / salt sugar water;ஓ.ஆர்.எஸ். கரைசல்;oral rehydration solution;ors juice;ஓஆர்எஸ்;உப்பு சர்க்கரைத் தண்ணீர்
 overnight_oats|oats with banana;banana oats;oats with fruits;oats bowl;oats with nuts;ஊறவைத்த ஓட்ஸ்
 chia_pudding|chia seeds with milk;chia curd bowl;சியா விதை புட்டிங்
-sabja_water|Sabja seeds in water;சப்ஜா விதை தண்ணீர்;sabja vidhai;basil seed water;சப்ஜா
+sabja_water|Sabja seeds in water;சப்ஜா விதை தண்ணீர்;basil seed water;சப்ஜா
 sathu_maavu|sathumaavu powder;homemade cerelac powder;ஹெல்த் மிக்ஸ்
 whey_shake_water|scoop of protein
 manchow_soup|hot sour veg soup

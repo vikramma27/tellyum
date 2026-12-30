@@ -13,7 +13,8 @@ object Words {
         fun p(u: String, s: String) = s.split(' ').forEach { put(it, u) }
         p("g", "g gm gms gram grams கிராம் kiraam"); p("kg", "kg kgs kilo kilos kilogram kilograms கிலோ"); p("ml", "ml mls millilitre millilitres milliliter milliliters மில்லி milli மிலி"); p("l", "l litre litres liter liters லிட்டர் லிட்டரு littar")
         p("piece", "piece pieces pc pcs nos துண்டு thundu"); p("cup", "cup cups கப் kap"); p("bowl", "sombu chombu சொம்பு bowl bowls கிண்ணம் kinnam"); p("katori", "katori katoris கிண்ணி"); p("plate", "plate plates தட்டு thattu பிளேட்"); p("ladle", "ladle ladles scoop scoops கரண்டி karandi")
-        p("tbsp", "tbsp tablespoon tablespoons"); p("tsp", "tsp teaspoon teaspoons spoon spoons ஸ்பூன் spoonu"); p("glass", "glass glasses கிளாஸ் கண்ணாடி glassu"); p("tumbler", "tumbler tumblers டம்ளர் tamlar thambler"); p("slice", "slice slices"); p("handful", "handful கைப்பிடி kaipidi")
+        p("tbsp", "tbsp tablespoon tablespoons"); p("tsp", "tsp teaspoon teaspoons spoon spoons ஸ்பூன் spoonu"); p("glass", "glass glasses கிளாஸ் கண்ணாடி glassu"); p("tumbler", "tumbler tumblers டம்ளர் tamlar thambler"); p("slice", "slice slices"); p("handful", "handful handfuls கைப்பிடி kaipidi kaippidi")
+        p("pinch", "pinch pinches சிட்டிகை சிட்டிக sittigai sitigai chittigai chitigai sittika chittika"); p("leaf", "leaf leaves இலை இலைகள் ilai ilaigal"); p("sprig", "sprig sprigs stalk stalks கொத்து kothu koththu"); p("bunch", "bunch bunches கட்டு kattu"); p("packet", "packet packets pkt pack packs பாக்கெட் pocket paakettu pakettu pakket"); p("bottle", "bottle bottles பாட்டில் paattil battil"); p("can", "tin டின்")
         p("small", "small சின்ன chinna சிறிய"); p("medium", "medium"); p("large", "large big பெரிய periya")
     }
     val MEALS: Map<String, MealType> = HashMap<String, MealType>().apply {

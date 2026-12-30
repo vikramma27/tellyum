@@ -1,0 +1,57 @@
+# Whole spices, masala and other things that go into a pot. Same fields as direct.txt.
+# A pinch is about 1/16 of a teaspoon. Very light things are given by leaf, piece or sprig because nobody weighs them.
+bay_leaf|170917|Bay leaf (biryani leaf)|பிரியாணி இலை|bay leaf;bay leaves;biryani leaf;briyani leaf;biriyani leaf;biryani ilai;briyani ilai;biriyani ilai;brinji ilai;brinji leaf;tej patta;tejpatta;tejpata;pattai ilai;பிரிஞ்சி இலை;பிரியாணி இலைகள்;பே லீஃப்|condiment|raw|dried|vegetable|vegan||leaf 0.3,tsp 0.6|leaf 1||
+curry_leaves|168416|Curry leaves|கறிவேப்பிலை|curry leaf;curry leaves;karuveppilai;kariveppilai;karivepillai;karuvepilai;karuvepillai;kari veppilai;kadi patta;kari patta;kari ilai;கருவேப்பிலை;கறிவேப்பிள்ளை;கருவேப்பிள்ளை|vegetable|raw|raw|vegetable|vegan||sprig 2,leaf 0.15,tbsp 2,cup 20,handful 8|sprig 1|E|USDA has no curry leaves; drumstick leaves, also dark green and small, are used.
+star_anise|171316|Star anise|அன்னாசிப்பூ|star anise;annasi poo;annachi poo;annasi mokku;anasi poo;chakra phool;chakri phool;natchathira sombu;அன்னாசி மொக்கு;நட்சத்திர சோம்பு|condiment|raw|dried|powder|vegan||piece 1.2,tsp 2|piece 1|E|USDA has no star anise; anise seed, with the same scent, is used.
+kalpasi|170917|Kalpasi (stone flower)|கல்பாசி|kalpasi;kal pasi;kalpaasi;stone flower;black stone flower;dagad phool;dagad ful;pathar phool;கல் பாசி|condiment|raw|dried|vegetable|vegan||piece 0.5,tsp 0.6,tbsp 1.8,pinch 0.1|piece 1|E|USDA has no stone flower; dried bay leaf is used. A pot needs less than a gram.
+marathi_mokku|171321|Marathi mokku|மராட்டி மொக்கு|marathi mokku;maratti mokku;marati moggu;maratha moggu;marathi moggu;kapok buds;மராத்தி மொக்கு|condiment|raw|dried|powder|vegan||piece 1,tsp 2|piece 1|E|USDA has no kapok buds; cloves are used.
+black_cardamom|170919|Black cardamom|கருப்பு ஏலக்காய்|black cardamom;badi elaichi;periya elakkai;karuppu elakkai;பெரிய ஏலக்காய்|condiment|raw|dried|powder|vegan||piece 1.2,tsp 2|piece 1||
+nutmeg|171326|Nutmeg|ஜாதிக்காய்|nutmeg;jathikai;jathikkai;jadhikkai;jaathikaai;jaiphal;ஜாதிக்காய்ப் பொடி|condiment|raw|dried|powder|vegan||pinch 0.15,tsp 2.2,piece 5|pinch 1||
+mace|170927|Mace (jathipathiri)|ஜாதிபத்திரி|mace;jathipathiri;jathipathri;jadhi pathiri;jathi pathri;javitri;ஜாதிப்பத்திரி|condiment|raw|dried|powder|vegan||piece 0.5,tsp 1.7,pinch 0.1|piece 1||
+saffron|170934|Saffron|குங்குமப்பூ|saffron;kungumapoo;kungumappoo;kunguma poo;kesar;saffron strands;குங்குமப் பூ|condiment|raw|dried|powder|vegan||pinch 0.05,tsp 0.7|pinch 1||
+ajwain|170918|Omam (ajwain)|ஓமம்|omam;ajwain;ajvain;ajwan;carom seeds;oma vidhai;ஓம விதை|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.3,pinch 0.15|tsp 0.5|E|USDA has no ajwain; caraway, a close relative, is used.
+shahi_jeera|170918|Shahi jeera (black cumin)|ஷாஜீரா|shahi jeera;shahjeera;sha jeera;shajeera;kala jeera;caraway;caraway seeds;சாஜீரா;ஷாஹி ஜீரா|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.3,pinch 0.15|tsp 0.5||
+kalonji|170923|Karunjeeragam (kalonji)|கருஞ்சீரகம்|karunjeeragam;karun jeeragam;karunjeerakam;kalonji;nigella;nigella seeds;black seed;onion seeds|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.3,pinch 0.15|tsp 0.5|E|USDA has no nigella; cumin is used.
+kasuri_methi|170921|Kasuri methi (dried fenugreek leaves)|கசூரி மேத்தி|kasuri methi;kasoori methi;kasthuri methi;kasturi methi;dried fenugreek leaves;dry methi leaves;காய்ந்த வெந்தயக்கீரை|condiment|raw|dried|vegetable|vegan||tsp 0.6,tbsp 1.8,pinch 0.1|tsp 1|E|USDA has no dried fenugreek leaves; dried coriander leaves are used.
+amchur|167763|Amchur (dry mango powder)|மாங்காய்த் தூள்|amchur;aamchur;amchoor;dry mango powder;mango powder;mangai thool|condiment|raw|dried|powder|vegan||tsp 2.5,tbsp 7.5,pinch 0.2|tsp 0.5|E|USDA has no dried unripe mango; tamarind, as sour, is used.
+asafoetida|171327|Asafoetida (perungayam)|பெருங்காயம்|perungayam;perungaayam;perunkayam;asafoetida;asafetida;hing;heeng;perungaya thool;பெருங்காயத் தூள்;காயம்|condiment|raw|dried|powder|vegan|gluten|pinch 0.2,tsp 2.4|pinch 1|E|USDA has no asafoetida; onion powder is used. The powder sold is mostly flour.
+dry_ginger|170926|Dry ginger (sukku)|சுக்கு|sukku;chukku;dry ginger;dry ginger powder;ginger powder;sonth;saunth;sukku podi;சுக்குப் பொடி;சுக்குத் தூள்|condiment|raw|dried|powder|vegan||tsp 1.8,tbsp 5.4,piece 4,pinch 0.15|tsp 0.5||
+long_pepper|170931|Thippili (long pepper)|திப்பிலி|thippili;thipili;tippili;long pepper;pippali;arisi thippili;அரிசித் திப்பிலி|condiment|raw|dried|powder|vegan||piece 0.3,tsp 2.3|piece 2|E|USDA has no long pepper; black pepper, a close relative, is used.
+white_pepper|170933|White pepper|வெள்ளை மிளகு|white pepper;vellai milagu;white pepper powder;safed mirch;வெள்ளை மிளகுத் தூள்|condiment|raw|dried|powder|vegan||tsp 2.4,tbsp 7,pinch 0.15|tsp 0.25||
+dry_chilli|170932|Dry red chilli, whole|காய்ந்த மிளகாய்|kaintha milagai;kaanja milagai;kanja milagai;kaanja molaga;vara milagai;varamilagai;vatha milagai;vathal milagai;red chilli whole;dry red chilli;dry chilli;dried chilli;dried red chilli;gundu milagai;byadgi chilli;guntur chilli;lal mirch;வர மிளகாய்;வரமிளகாய்;வத்தல் மிளகாய்;குண்டு மிளகாய்|condiment|raw|dried|vegetable|vegan||piece 0.8,tsp 1.8|piece 2||
+kashmiri_chilli|171329|Kashmiri chilli powder|காஷ்மீரி மிளகாய்த் தூள்|kashmiri chilli powder;kashmiri chilli;kashmiri mirch;kashmiri red chilli powder;paprika;paprika powder;காஷ்மீரி மிளகாய்|condiment|raw|ground|powder|vegan||tsp 2.3,tbsp 6.8,pinch 0.15|tsp 1||
+chilli_flakes|170932|Chilli flakes|சில்லி ஃப்ளேக்ஸ்|chilli flakes;chili flakes;chilly flakes;red pepper flakes;red chilli flakes;crushed red chilli;சில்லி பிளேக்ஸ்|condiment|raw|ground|powder|vegan||tsp 1.8,tbsp 5.4,pinch 0.15,piece 1|tsp 0.5||
+garlic_powder|171325|Garlic powder|பூண்டுத் தூள்|garlic powder;poondu thool;poondu powder;garlic pwd|condiment|raw|ground|powder|vegan||tsp 3.1,tbsp 9.7,pinch 0.2|tsp 0.5||
+onion_powder|171327|Onion powder|வெங்காயத் தூள்|onion powder;vengaya thool;vengaya powder|condiment|raw|ground|powder|vegan||tsp 2.4,tbsp 6.9,pinch 0.15|tsp 0.5||
+oregano|171328|Oregano, dried|ஓரிகானோ|oregano;origano;italian seasoning;mixed herbs;pizza seasoning;ஆரிகனோ|condiment|raw|dried|vegetable|vegan||tsp 1,tbsp 3,pinch 0.1,piece 1|tsp 0.5||
+basil_dried|171317|Basil, dried|காய்ந்த பேசில்|dried basil;dry basil;basil dried|condiment|raw|dried|vegetable|vegan||tsp 0.7,tbsp 2.1,pinch 0.05|tsp 0.5||
+thyme|170938|Thyme, dried|தைம்|thyme;dried thyme|condiment|raw|dried|vegetable|vegan||tsp 1,tbsp 2.7,pinch 0.1|tsp 0.5||
+rosemary|171333|Rosemary, dried|ரோஸ்மேரி|rosemary;dried rosemary|condiment|raw|dried|vegetable|vegan||tsp 1.2,tbsp 3.3,pinch 0.1|tsp 0.5||
+parsley_dried|170930|Parsley, dried|பார்ஸ்லி|parsley;dried parsley;parsley flakes|condiment|raw|dried|vegetable|vegan||tsp 0.5,tbsp 1.6,pinch 0.05|tsp 0.5||
+sage|170935|Sage, dried|சேஜ் இலை|sage;dried sage|condiment|raw|dried|vegetable|vegan||tsp 0.7,tbsp 2,pinch 0.05|tsp 0.5||
+allspice|171315|Allspice|சர்வசுகந்தி|allspice;all spice;kabab chini;sarvasugandhi|condiment|raw|ground|powder|vegan||tsp 1.9,tbsp 6,pinch 0.1|tsp 0.25||
+anise_seed|171316|Anise seed|அனிஸ் விதை|anise;anise seed;aniseed;vilayati saunf|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.7,pinch 0.15|tsp 0.5||
+dill_seed|170925|Dill seed|சதகுப்பை|dill seed;dill seeds;sathakuppai;sadhakuppai;suva seeds|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.6,pinch 0.15|tsp 0.5||
+curry_powder|170924|Madras curry powder|கறிப் பொடி|madras curry powder;kari thool;கறித் தூள்|condiment|raw|ground|powder|vegan||tsp 2,tbsp 6.3,pinch 0.15|tsp 1||
+baking_powder|172805|Baking powder|பேக்கிங் பவுடர்|baking powder;baking pwd|condiment|raw|ground|powder|vegan||tsp 5,tbsp 13.5,pinch 0.3|tsp 1||
+vanilla|173471|Vanilla essence|வெனிலா எசன்ஸ்|vanilla essence;vanilla extract;vanilla;essence|condiment|raw|extracted|oil|vegan||tsp 4.2,tbsp 13|tsp 0.5||
+gelatin|169599|Gelatine powder|ஜெலட்டின்|gelatin;gelatine;gelatin powder;unflavoured gelatin|condiment|raw|dried|powder|meat||tsp 2.5,tbsp 7|tsp 1||
+agar|170090|Agar powder|அகர் பொடி|agar powder;chinagrass;agar;kadalpaasi|condiment|raw|dried|powder|vegan||tsp 2,tbsp 6,piece 5|tsp 1||
+tea_powder|173230|Tea powder|டீத் தூள்|tea powder;tea leaves;tea dust;tea thool;theyilai;chai patti;3 roses;தேயிலை;டீ தூள்|condiment|raw|dried|powder|vegan||tsp 1,tbsp 3|tsp 1|E|Counts what goes over into the water, not the leaves that stay in the strainer.
+arrowroot|170684|Arrowroot flour|கூவைக்கிழங்கு மாவு|arrowroot;arrowroot powder;arrowroot flour;kuva podi;koova podi;ஆரோரூட் மாவு;ஆரோரூட்|grain|raw|ground|powder|vegan||tbsp 8,cup 110,tsp 2.7|tbsp 1||
+watermelon_seed|169407|Watermelon seed kernels (magaz)|தர்பூசணி விதை|watermelon seeds;watermelon seed;tharpoosani vidhai;magaz;magaj;melon seeds;charmagaz;char magaz;vellari vidhai;cucumber seeds;வெள்ளரி விதை;வெள்ளரி விதைகள்|nut|raw|dried|nuts|vegan||tbsp 7,handful 28,tsp 2.3,cup 100|tbsp 1||
+sabja_seed|170554|Sabja seeds (basil seeds), dry|சப்ஜா விதை|sabja;sabja seeds;sabja vidhai;basil seeds;tukmaria;thiruneetru pachilai vidhai;திருநீற்றுப் பச்சிலை விதை|nut|raw|dried|nuts|vegan||tsp 4,tbsp 12|tsp 1|E|USDA has no basil seeds; chia, which swells the same way, is used.
+hemp_seed|170148|Hemp seeds, hulled|ஹெம்ப் விதை|hemp seeds;hemp seed;hemp hearts|nut|raw|hulled|nuts|vegan||tbsp 10,tsp 3.3,handful 28|tbsp 1||
+pumpkin_seed_roasted|170557|Pumpkin seeds, roasted|வறுத்த பூசணி விதை|roasted pumpkin seeds;roasted pumpkin seed;varutha poosani vidhai;salted pumpkin seeds|nut|ready|roasted|nuts|vegan||tbsp 8,handful 28,tsp 2.7,cup 95|tbsp 1||
+sunflower_seed_roasted|170563|Sunflower seeds, roasted|வறுத்த சூரியகாந்தி விதை|roasted sunflower seeds;roasted sunflower seed;salted sunflower seeds;varutha suriyakanthi vidhai|nut|ready|roasted|nuts|vegan||tbsp 8,handful 28,tsp 2.7|tbsp 1||
+buckwheat|170286|Buckwheat|பக்வீட்|buckwheat;kuttu;kuttu dana;பாப்பரை|grain|raw|raw|rice|vegan||cup 145,tbsp 10|cup 0.5||
+buckwheat_flour|170687|Buckwheat flour (kuttu)|பக்வீட் மாவு|buckwheat flour;kuttu atta;kuttu ka atta|grain|raw|ground|powder|vegan||cup 105,tbsp 8|cup 1||
+wheat_whole|169721|Whole wheat grains|முழு கோதுமை|wheat;whole wheat;godhumai;gothumai;gehu;samba godhumai;wheat grains;கோதுமை;சம்பா கோதுமை|grain|raw|raw|rice|vegan|gluten|cup 165,handful 40|cup 0.5||
+oat_bran|168872|Oat bran|ஓட்ஸ் தவிடு|oat bran;oats bran|grain|raw|raw|powder|vegan|gluten|tbsp 6,cup 80|tbsp 2||
+wheat_bran|169722|Wheat bran|கோதுமைத் தவிடு|wheat bran;godhumai thavidu|grain|raw|raw|powder|vegan|gluten|tbsp 4,cup 50|tbsp 2||
+rice_noodles_dry|169742|Rice noodles, dry|அரிசி நூடுல்ஸ் (உலர்ந்தது)|rice noodles;rice noodles dry;dry rice noodles;rice vermicelli;arisi semiya;rice sticks;அரிசி சேமியா;அரிசி நூடுல்ஸ்|grain|raw|dried|noodles|vegan||cup 60,handful 30|cup 1||
+moth_beans_raw|172425|Moth beans (naripayaru), uncooked|நரிப்பயறு|naripayaru;nari payaru;moth beans;matki;moth dal|legume|raw|raw|dal|vegan||cup 165,handful 40,tbsp 12|cup 0.5||
+flax_oil|167702|Flaxseed oil|ஆளி விதை எண்ணெய்|flaxseed oil;linseed oil;flax oil|oil|ready|pressed|oil|vegan||tsp 4.5,tbsp 13.6|tsp 1||
+canola_oil|172336|Canola oil|கனோலா எண்ணெய்|canola oil;rapeseed oil;canola|oil|ready|pressed|oil|vegan||tsp 4.5,tbsp 13.6|tsp 1||
+corn_oil|167737|Vegetable oil blend|கலப்பு எண்ணெய்|vegetable oil;blended oil;corn oil;veg oil|oil|ready|pressed|oil|vegan||tsp 4.5,tbsp 13.6|tsp 1||
+lard|171401|Lard|பன்றிக் கொழுப்பு|lard;pork fat|oil|ready|rendered|oil|meat||tsp 4.3,tbsp 12.8|tsp 1||
