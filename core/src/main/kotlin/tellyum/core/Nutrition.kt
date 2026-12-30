@@ -38,10 +38,14 @@ object Nutrition {
             "g" -> amount; "kg" -> amount * 1000
             "ml" -> amount * (food.gramsOf("cup")?.div(CUP_ML) ?: if (food.cat == "drink" || food.cat == "dairy") 1.0 else return null)
             "l" -> return grams(food, amount * 1000, "ml")
-            else -> amount * (food.gramsOf(unit) ?: return null)
+            else -> amount * (food.gramsOf(unit) ?: kin(food, unit) ?: return null)
         }
         return g.takeIf { it <= MAX_GRAMS }
     }
+
+    /** A spoon follows from a cup of the same food, and a pinch from a spoon: 1 tbsp = 15 ml, 1 tsp = 5 ml, a pinch = 1/16 tsp. */
+    private fun kin(f: Food, unit: String): Double? { val spoon = f.gramsOf("tsp") ?: f.gramsOf("tbsp")?.div(3) ?: f.gramsOf("cup")?.div(CUP_ML / 5)
+        return when (unit) { "tsp" -> spoon; "tbsp" -> spoon?.times(3); "pinch" -> spoon?.div(16); "cup" -> f.gramsOf("tbsp")?.times(CUP_ML / 15); "handful" -> f.gramsOf("cup")?.div(4).takeIf { f.cat in setOf("nut", "snack", "grain", "legume", "vegetable", "fruit") }; "leaf" -> f.gramsOf("piece"); "piece" -> f.gramsOf("leaf") ?: f.gramsOf("medium"); "medium" -> f.gramsOf("piece"); "glass" -> f.gramsOf("cup")?.times(250 / CUP_ML).takeIf { f.cat == "drink" || f.cat == "dairy" }; "tumbler" -> f.gramsOf("cup")?.times(.75).takeIf { f.cat == "drink" || f.cat == "dairy" }; else -> null } }
 
     /** Values per 100 g of a cooked dish. [yieldGrams] is the weight after cooking. A value missing in a noticeable ingredient is missing in the dish. */
     fun recipe(parts: List<Pair<Food, Double>>, yieldGrams: Double): Values {

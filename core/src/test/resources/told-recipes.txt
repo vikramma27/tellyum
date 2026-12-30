@@ -25,7 +25,7 @@ I want to make tomato rasam. 3 tomatoes, some tamarind, 1 tsp pepper, 1 tsp cumi
 2 spoons of glorpal and 1 cup of rice => rice_white_raw 1 cup; odd=glorpal
 onions and tomatoes => onion ?; tomato ?
 onions >> two => onion 2 #
-1 kg mutton, half a cup of curd, 2 tbsp ginger garlic paste, 5 cups basmati rice >> it feeds ten => mutton_raw 1 kg; curd 0.5 cup; ginger 2 tbsp; rice_white_raw 5 cup; serves=10
+1 kg mutton, half a cup of curd, 2 tbsp ginger garlic paste, 5 cups basmati rice >> it feeds ten => mutton_raw 1 kg; curd 0.5 cup; ginger/ginger_garlic_paste 2 tbsp; rice_white_raw 5 cup; serves=10
 one and a half cups of rava, 3 cups of water, 2 carrots, 10 cashews => rava 1.5 cup; water 3 cup; carrot 2 #; cashew 10 #
 1 cup rice, 1 onion >> that's all >> 3 >> Onion rice >> yes => rice_white_raw 1 cup; onion 1 #; serves=3; name=Onion rice; save
 1 cup rice, 1 onion >> that's all >> 3 >> Onion rice >> no, 2 onions => rice_white_raw 1 cup; onion 2 #; serves=3; name=Onion rice

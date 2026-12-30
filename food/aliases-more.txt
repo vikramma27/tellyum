@@ -49,7 +49,6 @@ mushroom_fry|kaalan milagu varuval
 cauliflower_poriyal|கோபி மசாலா
 mutton_soup|goat trotter soup
 keerai_soup|moringa leaf soup
-kovakkai_poriyal|tindora
 mixed_veg_poriyal|kai poriyal
 palakkai_poriyal|pala pinju poriyal
 mixed_veg_boiled|வேகவைத்த காய்கறி;boiled veggies
@@ -100,7 +99,6 @@ sarkara_varatti|சர்க்கரை உப்பேரி
 moong_fry|வறுத்த பாசிப்பருப்பு
 peanut_roasted|வறுத்த கடலை;salted peanuts
 chana_sundal|kondakadalai sundal
-pattani_sundal|marina sundal
 mochai_sundal|mochai avichathu
 corn_chaat|மசாலா கார்ன்
 cucumber|kakdi

@@ -33,6 +33,26 @@ object PortionSerializer : KSerializer<Portion> {
     /** Unknown is not the same as safe: null when the diet of an own food was not given. */
     fun suits(diet: Diet): Boolean? = if (diet == Diet.ANY) true else if (this.diet.isEmpty()) null else when (diet) { Diet.VEGAN -> this.diet == "vegan"; Diet.VEG -> this.diet in setOf("vegan", "veg"); Diet.EGG -> this.diet in setOf("vegan", "veg", "egg"); Diet.FISH -> this.diet != "meat"; Diet.ANY -> true }
 }
+
+/** Things that go into a pot: raw grains, vegetables, oil, spices, milk, meat, water, salt. Not idli or sambar. */
+fun Food.isIngredient(): Boolean = when {
+    id in Pot.NO -> false
+    id in Pot.ALSO -> true
+    cat in setOf("oil", "nut", "vegetable", "fruit", "legume", "grain", "condiment", "meat", "fish", "egg") && state == "raw" -> true
+    cat == "oil" -> true
+    cat == "nut" -> state == "ready"
+    else -> false
+}
+private object Pot {
+    private fun s(x: String) = x.trim().split(Regex("\\s+")).toSet()
+    /** Raw or an oil, but eaten as it is. */
+    val NO = s("fish_oil almond_butter")
+    /** Not raw, and still something one cooks with. */
+    val ALSO = s("""water milk milk_toned milk_skim milk_buffalo milk_goat milk_powder condensed_milk curd curd_lowfat greek_yogurt cream sour_cream whipped_cream cream_cheese parmesan paneer chenna khoya cheese_cheddar cheese_slice cheese_mozzarella buttermilk
+        rice_cooked rice_parboiled_cooked rice_brown_cooked millet_cooked quinoa_cooked pasta_cooked potato_boiled sweet_potato corn_boiled mixed_veg_boiled chickpeas_boiled moong_boiled butter_beans_boiled peas_boiled roasted_gram tofu egg_boiled
+        pori aval cornflakes instant_noodles_raw noodles_dry noodles_plain_dry bread_white bread_wheat bread_crumbs puff_pastry papad_raw vadam coconut_milk raisins dates figs_dried apricot_dried prunes cranberry_dried nungu fish_dry tuna_canned sausage coffee_instant malt_powder cocoa soy_protein whey_protein
+        honey soy_sauce ketchup mayonnaise vinegar mustard_sauce chilli_sauce bbq_sauce pasta_sauce maple_syrup chocolate_syrup fruit_syrup tahini olives olives_black jam idli_podi rasam_powder curry_masala_powder vengaya_vadagam mor_milagai""")
+}
 @Serializable data class FoodFile(val version: Int, val generated: String = "", val foods: List<Food>)
 
 /** The list of foods with everything needed to find one: spellings, Tamil forms, plurals, slips of the finger. */
@@ -88,6 +108,14 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
         }
         for (v in Words.stems(q)) keys[v]?.let { score.merge(it, 95, ::maxOf) }
         return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Int>> { it.value + minOf(12, (often[it.key.id] ?: 0) * 3) + if (it.key.conf == "yours") 3 else 0 }.thenBy { it.key.en.length }).take(limit).map { it.key }
+    }
+
+    /** For a recipe: only things one cooks with, best first. "bay" finds the bay leaf, "sambar" finds the powder and never the dish. A person's own foods come last. */
+    fun ingredients(text: String, limit: Int = 20): List<Food> {
+        val q = norm(text); if (q.isEmpty()) return emptyList(); val l = search(text, Int.MAX_VALUE)
+        // "3 bay leaves" and "rice, washed" name the thing among other words.
+        val named = listOfNotNull(exact(q)) + if (l.any { it.isIngredient() }) emptyList() else q.split(' ').filter { it.length > 2 && it !in Words.STOP && it !in Common.WORDS && it !in Words.UNITS }.let { w -> (listOfNotNull(near(q)) + w.mapNotNull { exact(it) }) }
+        return ((named + l).filter { it.isIngredient() } + l.filter { it.conf == "yours" }).distinctBy { it.id }.take(limit)
     }
 
     /** For a name nobody knows: foods that sound like it or share a word with it, to choose from. Never taken without asking. */

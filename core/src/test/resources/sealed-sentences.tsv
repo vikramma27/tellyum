@@ -1,0 +1,236 @@
+2 idlis and a small cup of sambar	en	idl[iy] @ 60-110 ; s[ae]mb @ 70-160
+3 idlis with coconut chutney	en	idl[iy] @ 90-165 ; (cocon|theng).*chut @ ?
+250 g biryani	en	b[iy]r[iy]*ani @ 250-250
+half plate biryani	en	b[iy]r[iy]*ani @ 100-230
+full plate chicken biryani and one boiled egg	en	b[iy]r[iy]*ani @ 250-480 ; egg @ 44-62
+2 pieces of egg white	en	egg.*white|white.*egg @ 52-76
+one full egg and two halves of egg white	en	egg(?!.*white) @ 44-62 ; egg.*white|white.*egg @ 26-40
+4 halves of boiled egg	en	egg @ 88-124
+half a boiled egg	en	egg @ 22-31
+one and a half boiled eggs	en	egg @ 66-93
+3 egg whites and 1 whole egg	en	egg.*white|white.*egg @ 80-114 ; egg(?!.*white) @ 44-62
+two egg omelette	en	om+[ae]?l+e?t+ @ 85-150
+half an apple	en	apple @ 60-110
+quarter of a papaya	en	papaya @ 100-300
+three quarters of a chapati	en	chap+a[t]+h?i|roti @ 22-42
+one and a half chapatis with dal	en	chap+a[t]+h?i|roti @ 45-84 ; dh?al|lentil|parup @ ?
+two and a half dosas	en	dos @ 150-300
+1/2 cup curd	en	curd|yogh?urt|dahi|thay @ 80-140
+1 1/2 cups of cooked rice	en	rice @ 195-330
+½ cup oats	en	oat @ 35-60
+1½ glasses of milk	en	milk @ 270-400
+200ml milk	en	milk @ 195-210
+150g grilled chicken breast	en	chicken @ 150-150
+100 grams paneer and 2 rotis	en	pan+[ei]+r @ 100-100 ; roti|chap+a[t]+h?i|phulka @ 60-110
+a handful of roasted peanuts	en	peanut|groundnut|kadala @ 20-45
+a handful of almonds	en	almond|badam @ 20-42
+5-6 almonds	en	almond|badam @ 5-9
+10 almonds and 4 walnuts	en	almond|badam @ 10-15 ; walnut|akhrot @ 10-34
+a pinch of salt in buttermilk, one glass	en	butter ?milk|mor\b|chaas @ 180-300 ; salt @ 0-2
+a pinch of turmeric in a glass of warm milk	en	turmer|manj|haldi @ 0-1 ; milk @ 180-300
+two medium glasses of water	en	WATER @ 360-560
+drank 500 ml water	en	WATER @ 500-500
+one litre of water before lunch	en	WATER @ 1000-1000
+a small cup of filter coffee	en	coff|kaapi|kapi @ 70-160
+a big bowl of tomato soup	en	tom.*soup|soup.*tom @ 250-480
+one tablespoon of ghee over rice	en	ghee|\bnei\b @ 11-17 ; rice @ ?
+2 tablespoons peanut butter on 2 slices of bread	en	(peanut|groundnut).*butter @ 28-42 ; bread @ 44-80
+1 teaspoon sugar	en	sugar @ 3-6
+2 teaspoons of chia seeds in a glass of water	en	chia @ 5-12 ; WATER @ 180-300
+two ladles of sambar and one cup rice	en	s[ae]mb @ 90-220 ; rice @ 130-220
+3 bay leaves	en	bay|brinji @ 0-3
+2 cloves of garlic	en	garlic|poondu @ 4-14
+four cloves	en	clove(?!.*garlic)|kiram|lavang @ 0-2
+one packet of maggi	en	mag+i|noodle @ 60-330
+half packet of Marie biscuits	en	marie|bisc @ 25-150
+4 Marie biscuits with tea	en	marie|bisc @ 18-34 ; tea|chai @ ?
+a dozen grapes	en	grape @ 36-120
+half a dozen bananas over the weekend	en	banana @ 480-840
+a couple of samosas	en	samosa @ 90-240
+a couple of dates and a cup of green tea	en	\bdates?\b|peri|khaj @ 10-40 ; green tea|tea @ 140-260
+2 or 3 murukkus	en	murukk?u|chakli @ 16-90
+one slice of pizza	en	pizza @ 70-150
+3 slices of bread with butter	en	bread @ 66-120 ; butter @ ?
+half a slice of plum cake	en	cake @ 15-60
+quarter plate of fried rice	en	fried ?rice @ 45-125
+three quarter cup of upma	en	up+u?ma @ 95-180
+quarter cup cashews	en	cashew|kaju|munth @ 25-45
+one masala dosa for 80 rupees	en	masala? ?dos @ 100-260
+had chicken 65 at 8 pm	en	chicken.?65 @ ?
+one plate of chicken 65 and a coke 250ml	en	chicken.?65 @ 100-260 ; cola|coke @ 245-260
+at 7.30 I ate 4 pooris with potato masala	en	p[ou]+ri(?!.*mas) @ 80-160 ; potato|uru|al[ou]+ @ ?
+bought tea for 12 rupees and two medu vadas	en	tea|chai @ ? ; [vw]ad @ 70-140
+rice, sambar, rasam, curd and beans poriyal	en	rice @ ? ; s[ae]mb @ ? ; rasa+m @ ? ; curd|yogh?urt|dahi|thay @ ?
+I had pongal and vada for breakfast	en	pongal @ ? ; [vw]ad @ ?
+one cup of rice, a ladle of dal and some cabbage	en	rice @ 130-220 ; dh?al|lentil|parup @ 45-110 ; cabb @ ?
+one parotta with chicken salna	en	paro[t]+a @ 55-120 ; salna|(chicken).*(curry|gravy) @ ?
+2 parottas and half plate kothu parotta	en	paro[t]+a(?!.*kot) @ 110-240 ; kot+h?u @ 80-230
+ate 200 grams of curd rice	en	curd.*rice|thay.*sa+d @ 200-200
+a mango, medium size	en	mango @ 130-300
+one big banana	en	banana @ 100-180
+one small banana and one boiled egg	en	banana @ 40-105 ; egg @ 44-62
+half a cup of pomegranate seeds	en	pomeg|mathul|anar @ 65-120
+1 cup watermelon cubes	en	water ?mel|thar @ 130-220
+a quarter of a watermelon slice	en	water ?mel @ 40-120
+two pieces of fried fish	en	fish @ 100-240
+three pieces of mutton in gravy	en	mutton|lamb|goat @ 60-200
+one chicken leg piece, tandoori	en	tand|chicken @ 70-200
+one bowl of vegetable salad and 30 g peanuts	en	salad @ 100-280 ; peanut|groundnut|kadala @ 30-30
+a fistful of puffed rice	en	puffed|pori|murmura @ 5-25
+one fistful of groundnuts	en	peanut|groundnut|kadala @ 20-50
+2 tbsp honey	en	honey @ 32-46
+half a teaspoon of cumin seeds	en	cumin|jeera|see?r[ao]g @ 1-2
+1 tsp mustard seeds, 2 green chillies	en	mustard|kadug @ 2-6 ; chill?i|milag @ 5-30
+half a lemon squeezed in a glass of water	en	lemon|lime|elum @ 10-50 ; WATER @ 180-300
+skipped the rice, only had one bowl of rasam	en	rasa+m @ 130-300
+no sugar today, just a cup of black coffee	en	coff|kaapi @ 140-260
+my son ate the burger, I had a cup of corn	en	corn @ 110-220
+I did not eat the cake, only two biscuits	en	bisc|cookie @ 10-36
+my wife had ice cream and I had one guava	en	guava|koyya @ 80-220
+one glass of sugarcane juice at the bus stand	en	(sugar ?cane|karumb).*|cane @ 180-320
+350 ml beer and a small packet of chips	en	beer @ 350-350 ; chip|wafer|crisp @ 10-60
+one can of diet coke	en	cola|coke|diet @ 295-360
+half litre of buttermilk	en	butter ?milk|chaas|mor\b @ 500-500
+one scoop of vanilla ice cream	en	ice ?cream @ 45-90
+1 scoop whey protein with 300 ml milk	en	whey|protein @ 24-42 ; milk @ 300-300
+two puris and a quarter cup of chole	en	p[ou]+ri @ 40-80 ; chol[ea]|chan+a|chick @ 38-70
+6 pani puris	en	pa+ni ?p|gol ?gap|puchk @ 60-210
+vada pav 2	en	[vw]ada ?pa[vo] @ 200-380
+one paneer kathi roll	en	kat+h?i|roll|wrap|frank @ 120-300
+1 cup dal makhani, 2 butter naan	en	makh?an|dh?al @ 160-270 ; na+n @ 140-280
+sushi 6 pieces	en	sushi|maki @ 90-260
+a bowl of oats with 1 tablespoon of flax seeds and half a banana	en	oat|porridge @ 150-380 ; flax|linseed @ 7-13 ; banana @ 40-75
+one third of a cup of raisins	en	raisin|kish?mish|dr(y|ied) grape @ 35-65
+three gulab jamuns and a glass of lassi	en	gulab|jam[ou]n @ 90-210 ; las+i @ 180-320
+2 soft boiled eggs, 1 toast, 1 cup tea	en	egg @ 88-124 ; toast|bread @ 20-42 ; tea|chai @ 140-260
+7 cashews and 3 dried figs	en	cashew|kaju|munth @ 7-14 ; fig|athi|anj @ 18-66
+a tender coconut	en	tender|elan|coconut water|ilan @ 180-500
+half kilo grapes	en	grape @ 500-500
+1.5 cups of popcorn	en	pop ?corn @ 9-24
+an orange and a handful of pumpkin seeds	en	orange @ 90-200 ; pumpkin @ 15-42
+இரண்டு இட்லி ஒரு வடை	ta	idl[iy] @ 60-110 ; [vw]ad @ 35-70
+மூன்று இட்லி சாம்பார்	ta	idl[iy] @ 90-165 ; s[ae]mb @ ?
+அரை பிளேட் பிரியாணி	ta	b[iy]r[iy]*ani @ 100-230
+கால் பிளேட் சிக்கன் பிரியாணி	ta	b[iy]r[iy]*ani @ 55-120
+முக்கால் கப் சாதம்	ta	rice @ 95-165
+ஒன்றரை கப் சாதம் ரசம்	ta	rice @ 195-330 ; rasa+m @ ?
+இரண்டரை சப்பாத்தி	ta	chap+a[t]+h?i|roti @ 75-140
+ஒன்றரை தோசை தேங்காய் சட்னி	ta	dos @ 90-180 ; (cocon|theng).*chut @ ?
+அரை முட்டை	ta	egg|mutt @ 22-31
+வேகவைத்த முட்டை இரண்டு	ta	egg|mutt @ 88-124
+மூன்று முட்டை வெள்ளைக்கரு	ta	egg.*white|white.*egg @ 80-114
+ஒரு முழு முட்டை, இரண்டு முட்டை வெள்ளைக்கரு	ta	egg(?!.*white) @ 44-62 ; egg.*white|white.*egg @ 52-76
+ஒரு கைப்பிடி வேர்க்கடலை	ta	peanut|groundnut|kadala @ 20-50
+ஒரு கை பாதாம்	ta	almond|badam @ 18-45
+அஞ்சு பாதாம் ரெண்டு பேரீச்சம்பழம்	ta	almond|badam @ 5-8 ; \bdates?\b|peri|khaj @ 10-40
+ஒரு சிட்டிகை உப்பு	ta	salt|upp?u @ 0-2
+ஒரு சிட்டிகை மஞ்சள் தூள், ஒரு டம்ளர் பால்	ta	turmer|manj|haldi @ 0-1 ; milk @ 140-260
+ஒரு டம்ளர் மோர்	ta	butter ?milk|mor\b|chaas @ 140-260
+இரண்டு டம்ளர் தண்ணீர்	ta	WATER @ 280-520
+ஒரு லிட்டர் தண்ணீர் குடித்தேன்	ta	WATER @ 1000-1000
+200 மில்லி பால்	ta	milk @ 195-210
+100 கிராம் பன்னீர்	ta	pan+[ei]+r @ 100-100
+கால் கிலோ திராட்சை	ta	grape|drak @ 250-250
+ஒரு கரண்டி சாம்பார், ஒரு கப் சாதம்	ta	s[ae]mb @ 45-110 ; rice @ 130-220
+இரண்டு கரண்டி தயிர்	ta	curd|yogh?urt|dahi|thay @ 80-210
+ஒரு டீஸ்பூன் நெய்	ta	ghee|\bnei\b @ 4-7
+இரண்டு டேபிள்ஸ்பூன் தேன்	ta	honey @ 32-46
+டீயும் ரெண்டு பஜ்ஜியும்	ta	tea|chai @ ? ; ba?jj?i|bhaj @ 50-140
+ஒரு டீ, ஒரு மசால் வடை	ta	tea|chai @ 80-220 ; [vw]ad @ 30-70
+காலை 8 மணிக்கு பொங்கல் வடை	ta	pongal @ ? ; [vw]ad @ ?
+பத்து ரூபாய்க்கு ஒரு சமோசா	ta	samosa @ 40-120
+இரண்டு பரோட்டா சிக்கன் குழம்பு	ta	paro[t]+a @ 110-240 ; (chicken|ko[zl]h?i).*(curry|gravy|ku[zl]h?) @ ?
+சாதம் மீன் குழம்பு முட்டைக்கோஸ் பொரியல்	ta	rice @ ? ; (fish|meen).*(curry|gravy|ku[zl]h?) @ ? ; cabb @ ?
+இரண்டு துண்டு வறுத்த மீன்	ta	fish @ 100-240
+நான்கு பூரி கிழங்கு மசாலா	ta	p[ou]+ri(?!.*mas) @ 80-160 ; potato|uru|al[ou]+ @ ?
+அரை ஆப்பிள்	ta	apple @ 60-110
+ஒரு வாழைப்பழம்	ta	banana @ 60-140
+இரண்டு வாழைப்பழம் ஒரு கொய்யா	ta	banana @ 120-280 ; guava|koyya @ 80-220
+கால் பங்கு பப்பாளி	ta	papaya @ 100-300
+ஒரு கிண்ணம் சுண்டல்	ta	sundal|chan+a|chick @ 100-250
+முருக்கு இரண்டு	ta	murukk?u|chakli @ 16-60
+ஒரு பாக்கெட் பிஸ்கட்	ta	bisc @ 35-220
+காபி மட்டும் குடித்தேன்	ta	coff|kaapi @ ?
+சாதம் சாப்பிடவில்லை, இரண்டு சப்பாத்தி மட்டும்	ta	chap+a[t]+h?i|roti @ 60-110
+கேழ்வரகு கூழ் ஒரு சொம்பு	ta	ragi|kezh?v|ko+[zl]h|finger @ 300-1000
+ஒரு சின்ன கப் கேசரி	ta	kesari|sheera @ 60-140
+ஒரு பெரிய கிண்ணம் பழைய சாதம்	ta	pa[zl]h?a|ferment|water.*rice|rice @ 250-500
+இடியாப்பம் மூன்று தேங்காய்ப்பால் அரை கப்	ta	idiy|string|sevai @ 90-240 ; (cocon|theng).*(milk|pa+l) @ 80-130
+ரெண்டு பல் பூண்டு	ta	garlic|poondu @ 4-14
+முந்திரி பத்து	ta	cashew|kaju|munth @ 11-20
+ஒரு இளநீர்	ta	tender|elan|coconut water|ilan @ 180-500
+அரை லிட்டர் பால்	ta	milk @ 490-520
+தயிர் சாதம் அரை பிளேட், ஊறுகாய்	ta	curd.*rice|thay.*sa+d @ 90-230 ; pickle|oorug|achar @ ?
+நேத்து ராத்திரி ரெண்டரை பரோட்டா	ta	paro[t]+a @ 137-300
+மட்டன் பிரியாணி 300 கிராம், முட்டை ஒன்று	ta	b[iy]r[iy]*ani @ 300-300 ; egg(?!.*b) @ 44-62
+ஒரு அடை அவியல்	ta	\badai @ 60-150 ; avi[ya]+l @ ?
+rendu idli oru vadai saptten	tanglish	idl[iy] @ 60-110 ; [vw]ad @ 35-70
+idli 3 sambar	tanglish	idl[iy] @ 90-165 ; s[ae]mb @ ?
+idly 4 chutney oru karandi	tanglish	idl[iy] @ 120-220 ; chut @ 30-100
+arai plate biriyani	tanglish	b[iy]r[iy]*ani @ 100-230
+kaal plate mutton biryani	tanglish	b[iy]r[iy]*ani @ 55-120
+mukkaal cup sadam	tanglish	rice @ 95-165
+onnara chapathi kurma	tanglish	chap+a[t]+h?i|roti @ 45-84 ; k[uo]+rma @ ?
+rendara dosai saptaen	tanglish	dos @ 150-300
+onnarai cup sadham rasam konjam	tanglish	rice @ 195-330 ; rasa+m @ ?
+rendu parotta salna	tanglish	paro[t]+a @ 110-240 ; salna|curry|gravy @ ?
+oru kai kadalai	tanglish	peanut|groundnut|kadala|gram|chan+a @ 20-50
+oru kaipidi munthiri	tanglish	cashew|kaju|munth @ 20-50
+sittigai uppu	tanglish	salt|upp?u @ 0-2
+oru sittigai perungayam	tanglish	asafo|perun|hing @ 0-1
+oru tumbler paal	tanglish	milk @ 140-260
+oru chinna tumbler coffee	tanglish	coff|kaapi @ 70-170
+rendu tumbler thanni kudichen	tanglish	WATER @ 280-520
+oru litre thanni	tanglish	WATER @ 1000-1000
+200ml paal 2 biscuit	tanglish	milk @ 195-210 ; bisc|cookie @ 10-36
+rendu muttai vellai karu	tanglish	egg.*white|white.*egg @ 52-76
+oru full muttai rendu vella karu	tanglish	egg(?!.*white) @ 44-62 ; egg.*white|white.*egg @ 52-76
+avicha muttai 2	tanglish	egg|mutt @ 88-124
+arai muttai	tanglish	egg|mutt @ 22-31
+moonu half boil	tanglish	half ?(boil|fry)|egg|bull @ 130-190
+oru omelette rendu bread	tanglish	om+[ae]?l+e?t+ @ 45-130 ; bread @ 44-80
+kaal kilo chicken varuval	tanglish	chicken @ 250-250
+arai kilo thiratchai	tanglish	grape|drak @ 500-500
+100 gram paneer	tanglish	pan+[ei]+r @ 100-100
+oru karandi sambar oru cup sadam rendu appalam	tanglish	s[ae]mb @ 45-110 ; rice @ 130-220 ; app?al|pap+ad @ 8-40
+rendu karandi thayir	tanglish	curd|yogh?urt|dahi|thay @ 80-210
+oru spoon nei potta pongal oru plate	tanglish	ghee|\bnei\b @ 4-17 ; pongal @ 180-380
+tea kadaila oru tea oru masal vadai	tanglish	tea|chai @ 80-220 ; [vw]ad @ 30-70
+10 rubaikku oru bajji	tanglish	ba?jj?i|bhaj @ 25-75
+kaalaila 9 manikku ven pongal vadai	tanglish	pongal @ ? ; [vw]ad @ ?
+chicken 65 oru plate, fried rice arai plate	tanglish	chicken.?65 @ 100-260 ; fried ?rice @ 90-240
+chicken 65 saptaen	tanglish	chicken.?65 @ ?
+gobi 65 half plate	tanglish	gobi|caul @ 45-130
+murukku naalu	tanglish	murukk?u|chakli @ 32-120
+oru packet lays	tanglish	lay|chip|wafer @ 10-60
+oru kinnam sundal	tanglish	sundal|chan+a|chick @ 100-250
+kothu parota one full plate	tanglish	kot+h?u @ 200-450
+poori 4 kizhangu	tanglish	p[ou]+ri(?!.*mas) @ 80-160 ; potato|uru|al[ou]+ @ ?
+badam 5 pista 10	tanglish	almond|badam @ 5-8 ; pista @ 5-13
+rendu moonu bajji	tanglish	ba?jj?i|bhaj @ 50-225
+oru vaazhapazham oru glass paal	tanglish	banana @ 60-140 ; milk @ 150-300
+arai apple	tanglish	apple @ 60-110
+kaal papaya	tanglish	papaya @ 100-300
+maambazham oru thundu	tanglish	mango @ 25-150
+sadam vendam nu sollitu rendu chapathi saptaen	tanglish	chap+a[t]+h?i|roti @ 60-110
+thambi parotta saptaan, naan oru dosai	tanglish	dos @ 60-130
+sadam meen kuzhambu rendu thundu meen varuval	tanglish	rice @ ? ; (fish|meen).*(curry|gravy|ku[zl]h?) @ ? ; (fish|meen).*(fr|varu)|fish @ 100-240
+sadham saambaar poriyal thayir	tanglish	rice @ ? ; s[ae]mb @ ? ; pori[ya]+l @ ? ; curd|yogh?urt|dahi|thay @ ?
+ragi koozh oru sombu chinna vengayam 5	tanglish	ragi|kezh?v|ko+[zl]h|finger @ 300-1000 ; onion|shall|veng @ 20-65
+rendu pal poondu	tanglish	garlic|poondu @ 4-14
+kambu dosai 2 kaara chutney 2 spoon	tanglish	dos @ 120-250 ; chut @ 10-42
+idiyappam 3 theng paal arai cup	tanglish	idiy|string|sevai @ 90-240 ; (cocon|theng).*(milk|pa+l) @ 80-130
+oru elaneer	tanglish	tender|elan|coconut water|ilan @ 180-500
+filter kaapi 150 ml	tanglish	coff|kaapi @ 150-150
+nethu night 2 1/2 parotta	tanglish	paro[t]+a @ 137-300
+puttu oru cup kadala curry arai cup	tanglish	put+u @ 90-220 ; kadala|chan+a|chick @ 75-140
+kuzhi paniyaram 6 pcs	tanglish	pani?y[ae]ram|paddu|appe @ 90-260
+semiya upma mukkaal plate	tanglish	sem[iy]+a|vermic|up+u?ma @ 110-260
+mutton sukka 150g rendu parotta	tanglish	mutton|suk+a|chuk+a @ 150-150 ; paro[t]+a @ 110-240
+goli soda onnu, pori oru kai	tanglish	soda @ 150-320 ; pori|puffed|murmura @ 4-25
+veg puffs onnu tea onnu	tanglish	puff @ 55-130 ; tea|chai @ 80-220
+oru dozen kaadai muttai	tanglish	quail|ka+dai @ 100-145
+adhirasam onnu mysore pak arai thundu	tanglish	a[dt]h?irasa|ariselu @ 25-70 ; mysore? ?pa @ 10-35
+oru tablespoon ellu	tanglish	sesame|ell?u|til\b @ 7-13
+samba sadam oru periya kinnam	tanglish	rice @ 200-420
+karumbu juice oru glass 20 rubai	tanglish	cane|karumb @ 180-320

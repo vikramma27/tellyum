@@ -37,7 +37,7 @@ class Grasped(val told: Told, val did: List<Did>)
 /** Understands a recipe told in everyday words, over several turns, without any model. It never adds what nobody said. */
 class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     /** Only things one cooks with, so that "rice" is the raw one. */
-    val raw = Foods(foods.builtIn.filter { it.isIngredient() } + Spices.missing(foods), foods.own.filter { it.isIngredient() }, COOK_NAMES)
+    val raw = foods.forCooking()
     fun food(id: String?): Food? = foods[id] ?: raw[id]
 
     private sealed interface T
