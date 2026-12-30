@@ -80,8 +80,8 @@ object Recall {
     fun day(day: Int, menu: List<Planned>, meals: List<Pair<String, Meal>>, foods: Foods): DayRecall {
         val mine = meals.filter { it.second.day == day }.sortedBy { it.second.time }; val tags = menu.associateBy { it.tag }; val tied = LinkedHashMap<String, ArrayList<Pair<String, Meal>>>(); val extras = ArrayList<Pair<String, Meal>>(); val ask = ArrayList<Pair<Pair<String, Meal>, List<Planned>>>()
         fun tie(p: Planned, m: Pair<String, Meal>) { tied.getOrPut(p.tag) { ArrayList() } += m }
-        for (m in mine) { val t = m.second.plan ?: continue; val p = tags[t]; if (p != null) tie(p, m) else extras += m }
-        for (m in mine) { if (m.second.plan != null) continue; val l = match(m.second, menu.filter { it.tag !in tied && it.open }, foods); when (l.size) { 0 -> extras += m; 1 -> tie(l[0], m); else -> ask += m to l.distinct() } }
+        for (m in mine) { val t = m.second.plan ?: continue; val p = tags[t] ?: menu.firstOrNull { '@' !in t && '/' in t && it.key != null && it.from == null && it.slot.name == t.substringAfter('/') }; if (p != null) tie(p, m) else extras += m }
+        for (m in mine) { if (m.second.plan != null) continue; val l = match(m.second, menu.filter { it.tag !in tied && it.open }, foods); when (l.size) { 0 -> { val left = match(m.second, menu.filter { it.tag !in tied && it.fate?.fate == Fate.SKIPPED && it.slot.meal != MealType.OTHER }, foods).takeIf { x -> x.size == x.distinct().size }.orEmpty(); /* Skipped, and then a whole meal after all: was it that one? */ if (left.isEmpty()) extras += m else ask += m to left }; 1 -> tie(l[0], m); else -> ask += m to l.distinct() } }
         val sides = menu.map { p -> val l = tied[p.tag].orEmpty(); val b = basis(p, foods, l.flatMap { it.second.items }); val w = went(p, b, l.map { it.second }); Side(day, p, w, b, l) }
         return DayRecall(day, sides, extras, ask)
     }
@@ -100,6 +100,10 @@ object Recall {
     class Sum(val item: MealItem, val amount: Double, val unit: String, val times: Int)
     fun sums(items: List<MealItem>): List<Sum> { val g = ArrayList<ArrayList<MealItem>>(); for (i in items) if (i.foodId !in AIR) (g.firstOrNull { same(it[0], i) } ?: ArrayList<MealItem>().also { g.add(it) }).add(i)
         return g.map { l -> val u = l[0].unit; if (l.all { it.unit == u }) Sum(l[0], l.sumOf { it.amount }, u, l.size) else Sum(l[0], l.sumOf { it.grams }, "g", l.size) }.sortedByDescending { it.times } }
+
+    /** Is it time to offer a look at the week? On its first day to everybody, later only to those with a plan and no choice of their own yet. [away]: the first day of the week in which the offer was sent away. */
+    fun offer(day: Int, away: String?, days: List<DayRecall>): Boolean { val first = monday(day); if (away == "$first") return false; return day == first || days.any { it.sides.isNotEmpty() } && days.none { d -> d.sides.any { it.p.own != null || it.p.from != null } } }
+    fun monday(day: Int) = day - (java.time.LocalDate.ofEpochDay(day.toLong()).dayOfWeek.value - 1)
 
     /** How well a stretch of days followed the plan. */
     class Kept(val planned: Int, val asPlanned: Int, val partly: Int, val changed: Int, val skipped: Int, val moved: Int, val open: Int)

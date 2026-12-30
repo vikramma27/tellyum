@@ -40,6 +40,8 @@ object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
 /** Tells the frame whether the dark wood lies under the clock at the moment. */
 @Composable fun LightClock(key: String, sc: ScrollState, edge: Dp) { val n = nav; val px = with(LocalDensity.current) { edge.toPx() }; LaunchedEffect(sc, px) { snapshotFlow { sc.value < px }.collect { n.tops[key] = it } }; DisposableEffect(key) { onDispose { n.tops.remove(key) } } }
 @Composable fun wide() = LocalDensity.current.fontScale > 1.3f
+/** Two things in one line would squeeze each other: large letters, or a narrow phone. */
+@Composable fun narrow() = wide() || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350
 
 /** Where the dishes stand on the leaf, best places first: x and y from 0 to 1, and a size. The big thing lies near the diner, small bowls along the top, drinks beside the leaf. */
 private val PLACES = listOf(Triple(.46f, .70f, .40f), Triple(.44f, .27f, .31f), Triple(.68f, .28f, .30f), Triple(.74f, .68f, .33f), Triple(.24f, .44f, .27f), Triple(.24f, .73f, .25f), Triple(.60f, .48f, .25f), Triple(.87f, .45f, .25f))
