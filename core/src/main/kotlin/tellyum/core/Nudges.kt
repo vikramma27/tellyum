@@ -102,7 +102,7 @@ object Nudges {
                 val food = menu.filter { it.open && (it.meal != null || it.own != null) && !eaten(it, meals) && minute(it) in go + 1..back && it.slot.meal in setOf(MealType.MORNING_SNACK, MealType.LUNCH) }
                 pulled = take.map { it.key }.toSet(); if (take.isNotEmpty() || carry.isNotEmpty() || food.isNotEmpty()) out += Want("leave/$day", at(w, day, start), end, Part.Leave(day, go, carry.map(::full), food), early = 0, more = take.map { if (it.key in w.log.sent) it.key + "+" else it.key }) } }
 
-        for (d in open) { val m = due(d); val first = at(w, day, m); val next = d.pill.times.map { minute(it, menu, r) }.filter { it > m }.minOrNull(); val until = at(w, day, minOf(m + PATIENCE, next ?: Int.MAX_VALUE)); val sent = w.log.sent[d.key]; val wish = w.log.later[d.key]
+        for (d in open) { val m = due(d); val first = at(w, day, m); val next = d.pill.times.filter { it.key != d.time.key }.map { minute(it, menu, r) }.filter { it > m }.minOrNull(); val until = at(w, day, minOf(m + PATIENCE, next ?: Int.MAX_VALUE)); val sent = w.log.sent[d.key]; val wish = w.log.later[d.key]
             if (wish != null) { val t = Instant.ofEpochMilli(wish).atZone(now.zone); val k = "${d.key}@$wish"; out += Want(k, t, t.plusMinutes(180), Part.Take(listOf(full(d)), true), late = true, early = 5, first = first); continue }
             if (d.key in pulled || "hush/${d.key}" in w.log.sent) continue
             if (sent == null) out += Want(d.key, first, until, Part.Take(listOf(full(d)), false), late = true, early = if (d.time.before && d.time.minute == null) NEAR else 10)

@@ -44,6 +44,9 @@ class NudgesTest {
     @Test fun differentMealsStayApart() { val p = Phone { n, l -> World(n, pills = listOf(bp, noon), log = l) }; p.look(t(d0, 6)); p.look(t(d0, 13, 50)); assertEquals("a phone that was off: both, each with its own buttons, the late one first", listOf("noon"), p.said.last().second.pills.map { it.id }); assertTrue(p.said.all { it.second.pills.size == 1 }) }
     @Test fun aMealEatenEarly() { val w = World(t(d0, 7, 30), pills = listOf(bp), meals = listOf(meal(d0, MealType.BREAKFAST, 7, 25)), log = NudgeLog(last = t(d0, 7, 29).toInstant().toEpochMilli())); assertEquals(t(d0, 7, 40).toInstant(), Nudges.look(w).next) }
 
+    /** Dinner was early, so its tablet comes earlier, too; an alarm that is late must not lose it. */
+    @Test fun earlyDinnerLateAlarm() { val x = "x" to Pill("X", times = listOf(PillTime(MealType.DINNER))); val w = World(t(d0, 20, 35), menu = menu, pills = listOf(x), meals = listOf(meal(d0, MealType.DINNER, 19, 40)), reminders = listOf(Reminder("tomorrow", 0, false)), log = NudgeLog(last = t(d0, 19, 40).toInstant().toEpochMilli())); assertEquals(listOf("x"), Nudges.look(w).now.single().pills.map { it.id }) }
+
     @Test fun waterAndWeight() { val r = listOf(Reminder("water", 960), Reminder("weight", 420, days = 1)); fun look(ml: Int, last: Long?, weighed: Boolean, h: Int) = Nudges.look(World(t(d0, h, 1), waterMl = ml, waterGoal = 2000, lastWater = last, weighed = weighed, reminders = r)).now.flatMap { it.parts }
         assertEquals(1, look(500, null, false, 16).size); assertTrue("drank enough", look(1500, null, false, 16).isEmpty()); assertTrue("just had some", look(300, t(d0, 15, 40).toInstant().toEpochMilli(), false, 16).isEmpty()); assertEquals(listOf(Part.Note("weight")), look(0, null, false, 7)); assertTrue(look(0, null, true, 7).isEmpty()) }
 
