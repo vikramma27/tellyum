@@ -50,14 +50,14 @@ class Bending(private val app: App) {
     /** This meal was eaten for that planned one, or for none of them. */
     suspend fun tie(id: String, tag: String): Undo { val m = store.one(id)?.body as? Meal ?: return {}; val undo = write(listOf(id to m.copy(plan = tag))); saved(id, m.copy(plan = tag)); return undo }
     /** What was written for a planned meal goes from the diary. */
-    suspend fun uneat(s: Side) = write(s.meals.map { it.first to null } + listOfNotNull(if (s.p.fate?.fate == Fate.CHANGED) Bend.id(s.day, s.p.tag) to null else null) + listOfNotNull(s.p.own?.takeIf { it.second.eaten }?.let { (k, o) -> k to o.copy(eaten = false) }))
+    suspend fun uneat(s: Side) = write(s.meals.map { it.first to null } + (if (s.p.fate?.fate == Fate.CHANGED) Bend.ids(s.p, s.day).map { it to null } else emptyList()) + listOfNotNull(s.p.own?.takeIf { it.second.eaten }?.let { (k, o) -> k to o.copy(eaten = false) }))
 
     /** After every meal: finds the planned meal it belongs to, writes that down, and says how the two compare. */
     suspend fun saved(id: String, m: Meal): String? { val f = foods; val r = days(m.day, m.day).single(); val ask = r.ask.firstOrNull { it.first.first == id }?.second
         if (ask != null) { val p = ask.singleOrNull(); if (p != null && app.companion.accepting) app.companion.cards.value += Card.Do(tr("Was this the planned ${slotName(p.slot).lowercase()}?", "இது திட்டமிட்ட ${slotName(p.slot)} தானா?"), { tie(id, Recall.ALONE) }) { tie(id, p.tag); tr("All right, it counts for ${slotName(p.slot).lowercase()}.", "சரி, ${slotName(p.slot)} எனக் கணக்கிடுகிறேன்.") }
             return if (p != null) tr("Was this the planned ${slotName(p.slot).lowercase()} (${p.words(f)})?", "இது திட்டமிட்ட ${slotName(p.slot)} தானா (${p.words(f)})?") else tr("Which planned meal was this? You can say it on the first page.", "இது எந்தத் திட்ட உணவு? முதல் பக்கத்தில் சொல்லலாம்.") }
         val s = r.sides.firstOrNull { x -> x.meals.any { it.first == id } } ?: return null; val w = ArrayList<Write>(); if (m.plan != s.p.tag) w += id to m.copy(plan = s.p.tag)
-        if (s.went == Went.CHANGED || s.went == Went.PARTLY) { if (s.p.fate?.fate != Fate.CHANGED) w += Bend.changed(s.p, m.day, now()) } else if (s.p.fate != null && s.p.fate?.fate != Fate.MOVED) w += Bend.id(m.day, s.p.tag) to null
+        if (s.went == Went.CHANGED || s.went == Went.PARTLY) { if (s.p.fate?.fate != Fate.CHANGED) w += Bend.changed(s.p, m.day, now()) } else if (s.p.fate != null && s.p.fate?.fate != Fate.MOVED) w += Bend.ids(s.p, m.day).map { it to null }
         s.p.own?.let { (k, o) -> if (!o.eaten) w += k to o.copy(eaten = true) }; if (w.isNotEmpty()) write(w)
         if (!s.deviates || s.meals.size > 1) return null; val g = Gap.of(s.plan.total, s.ate, Nutrient.KCAL); return tr("The plan had ${s.p.words(f)}. ", "திட்டத்தில்: ${s.p.words(f)}. ") + when (g) { Gap.Unknown -> tr("How far apart they are cannot be told from the amounts.", "அளவுகளிலிருந்து வித்தியாசத்தைச் சொல்ல முடியாது."); Gap.Same -> tr("Both have about the same energy.", "இரண்டிலும் ஏறக்குறைய ஒரே ஆற்றல்."); else -> tr("This is ${gapWords(g, Nutrient.KCAL)}.", "இது ${gapWords(g, Nutrient.KCAL)}.") } }
 

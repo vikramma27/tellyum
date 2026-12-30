@@ -78,7 +78,7 @@ object Nudges {
     /** All medicines of a day in the order of the day. */
     fun day(pills: List<Pair<String, Pill>>, day: Int, menu: List<Planned>, reminders: List<Reminder>) = pills.filter { runs(it.second, day) }.flatMap { (id, p) -> p.times.distinctBy { it.key }.map { Due(id, p, it, day) } }.sortedBy { minute(it.time, menu, reminders) }
 
-    fun eaten(p: Planned, meals: List<Meal>): Boolean = p.own?.second?.eaten == true || meals.any { if (it.plan != null) it.plan == p.tag else p.slot.meal != MealType.OTHER && it.type == p.slot.meal }
+    fun eaten(p: Planned, meals: List<Meal>): Boolean = meals.any { if (it.plan != null) it.plan == p.tag else p.slot.meal != MealType.OTHER && it.type == p.slot.meal }
 
     /** Days in a row without the medicine. A day without an answer only counts when the app had asked. */
     fun missed(w: World, d: Due): Pair<Int, Boolean> { var n = 0; var told = true; for (k in d.day - 1 downTo d.day - 14) { if (!runs(d.pill, k)) continue; val a = answer(w.doses, d.id, k, d.time.key); if (a?.taken == true) break; if (a == null) { val key = "pill/${d.id}/$k/${d.time.key}"; if (key !in w.log.sent) break; told = false }; n++ }; return n to (told && n > 0) }

@@ -80,8 +80,8 @@ object Recall {
     fun day(day: Int, menu: List<Planned>, meals: List<Pair<String, Meal>>, foods: Foods): DayRecall {
         val mine = meals.filter { it.second.day == day }.sortedBy { it.second.time }; val tags = menu.associateBy { it.tag }; val tied = LinkedHashMap<String, ArrayList<Pair<String, Meal>>>(); val extras = ArrayList<Pair<String, Meal>>(); val ask = ArrayList<Pair<Pair<String, Meal>, List<Planned>>>()
         fun tie(p: Planned, m: Pair<String, Meal>) { tied.getOrPut(p.tag) { ArrayList() } += m }
-        for (m in mine) { val t = m.second.plan ?: continue; val p = tags[t]; if (p != null) tie(p, m) else extras += m }
-        for (m in mine) { if (m.second.plan != null) continue; val l = match(m.second, menu.filter { it.tag !in tied && it.open }, foods); when (l.size) { 0 -> extras += m; 1 -> tie(l[0], m); else -> ask += m to l.distinct() } }
+        for (m in mine) { val t = m.second.plan ?: continue; val p = tags[t] ?: menu.firstOrNull { '@' !in t && '/' in t && it.key != null && it.from == null && it.slot.name == t.substringAfter('/') }; if (p != null) tie(p, m) else extras += m }
+        for (m in mine) { if (m.second.plan != null) continue; val l = match(m.second, menu.filter { it.tag !in tied && it.open }, foods); when (l.size) { 0 -> { val left = match(m.second, menu.filter { it.tag !in tied && it.fate?.fate == Fate.SKIPPED && it.slot.meal != MealType.OTHER }, foods).takeIf { x -> x.size == x.distinct().size }.orEmpty(); /* Skipped, and then a whole meal after all: was it that one? */ if (left.isEmpty()) extras += m else ask += m to left }; 1 -> tie(l[0], m); else -> ask += m to l.distinct() } }
         val sides = menu.map { p -> val l = tied[p.tag].orEmpty(); val b = basis(p, foods, l.flatMap { it.second.items }); val w = went(p, b, l.map { it.second }); Side(day, p, w, b, l) }
         return DayRecall(day, sides, extras, ask)
     }

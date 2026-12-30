@@ -53,7 +53,7 @@ class RecallTest {
         val no = look(b, mon, ate(mon, MealType.LUNCH, item("tea", 1.0, "tumbler"), plan = Recall.ALONE)); assertTrue("asked once", no.ask.isEmpty()); assertEquals(1, no.extras.size)
         val two = look(b, mon, ate(mon, MealType.LUNCH, item("curd_rice", 1.0, "cup"), plan = "d/LUNCH"), ate(mon, MealType.LUNCH, item("dosa", 2.0, "piece"), time = 2)); assertEquals("the place is taken", 1, two.extras.size); assertEquals(Went.AS_PLANNED, two.side(Slot.LUNCH).went)
         b.write(Bend.move(b.at(mon + 1, Slot.LUNCH), mon + 1, mon, Slot.LUNCH, b.plans, 1)); val which = look(b, mon, ate(mon, MealType.LUNCH, item("chicken_biryani", 250.0, "g"))); assertEquals("two lunches wait: which one?", 2, which.ask.single().second.size)
-        b.write(Bend.skip(b.day(mon).first { it.slot == Slot.BREAKFAST }, mon, 2)); assertEquals("a skipped meal is not filled by itself", 1, look(b, mon, ate(mon, MealType.BREAKFAST, item("dosa", 2.0, "piece"))).extras.size) }
+        b.write(Bend.skip(b.day(mon).first { it.slot == Slot.BREAKFAST }, mon, 2)); val late = look(b, mon, ate(mon, MealType.BREAKFAST, item("dosa", 2.0, "piece"))); assertEquals("a skipped meal is not filled by itself", Went.SKIPPED, late.side(Slot.BREAKFAST).went); assertEquals("but it is asked", listOf("d/BREAKFAST"), late.ask.single().second.map { it.tag }) }
     @Test fun aRemovedMealOpensItsPlaceAgain() { val b = Book(diets); b.write(Bend.changed(b.at(mon, Slot.LUNCH), mon, 1)); assertEquals(Went.OPEN, look(b, mon).side(Slot.LUNCH).went) }
 
     private fun t(k: Double, gap: Boolean = false) = Total(listOf(k) + List(7) { 0.0 }, listOf(gap) + List(7) { false })
