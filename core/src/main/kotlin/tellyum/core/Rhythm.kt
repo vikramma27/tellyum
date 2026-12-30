@@ -82,3 +82,22 @@ object Rhythm {
         val follows = t.on && t.work != null && now.toInstant().toEpochMilli() - t.seen in 0..3 * 3_600_000L; val there = t.at == "work" || m.any { !it.home && it.came }
         return Ways({ usual(t, it, true, today) }, { usual(t, it, false, today) }, gone = follows && (there || t.at != "home" && out != null && out.home && !out.came && usual(t, today, true, today)?.let { abs(it - out.minute) <= 45 } == true), leftWork = if (t.on && t.at != "work") left(t, today, false)?.takeIf { x -> usual(t, today, false, today)?.let { x >= it - 180 } ?: (x >= 900) } else null, atWork = if (follows) there else null) }
 }
+
+/** "I leave the office at 5 pm", "I am at home today". */
+sealed interface WayWish {
+    data class Go(val home: Boolean, val minute: Int, /** Weekdays, Monday first. */ val days: Int) : WayWish
+    /** Does not go out to work today. */ data object Off : WayWish
+    companion object {
+        private val off = Regex("\\b(not going to|no) (the )?(office|work)\\b.*\\btoday\\b|\\btoday\\b.*\\b(not going to|no) (the )?(office|work)\\b|\\bon leave today\\b|\\btoday (i am|i'm|im) on leave\\b|\\b(work|working) from home today\\b|\\btoday\\b.*\\bwork(ing)? from home\\b|(இன்று|இன்னைக்கு|இன்னிக்கு).*(ஆபீஸ் போகல|ஆபீஸ் இல்ல|வேலைக்கு போகல|லீவு|லீவ்)|(innaiku|inniku).*(office (pogala|pola|illa)|leave)")
+        private val go = Regex("\\b(leave|start|set off|kelambuven|kilambuven|kelamburen|kilamburen)\\b|கிளம்பு"); private val time = Regex("(\\d{1,2})(?:[:.](\\d\\d))?\\s*(am|pm|மணி|mani)?")
+        fun of(text: String): WayWish? { val s = text.lowercase().replace("’", "'").replace(Regex("(?<=\\b[ap])\\.m\\b\\.?"), "m").trim(); if (off.containsMatchIn(s)) return Off; if ('?' in s || !go.containsMatchIn(s) || Regex("^(when|what|do|did|should|can|is|how)\\b").containsMatchIn(s)) return null
+            val office = Regex("\\b(office|work|job)\\b|ஆபீஸ|அலுவலக|வேலை").containsMatchIn(s); val house = Regex("\\b(home|house|veedu|veetla|veetula)\\b|வீட").containsMatchIn(s); if (!office && !house) return null
+            // "leave for work" is the way out of the house, "leave work" the way back.
+            val home = Regex("\\b(for|to) (the |my )?(office|work|job)\\b|(ஆபீஸுக்கு|ஆபீஸ்க்கு|வேலைக்கு|officeku|office ku)").containsMatchIn(s) || house && !Regex("\\b(for|to) (my )?home\\b|வீட்டுக்கு|veetuku").containsMatchIn(s) && !Regex("(office|work) ?(la )?(irundhu|irunthu)|(ஆபீஸ்|வேலை)\\S* ?(இருந்து|லிருந்து)").containsMatchIn(s)
+            if (!home && !office) return null; val t = time.findAll(s).firstOrNull { it.groupValues[1].toInt() in 0..23 } ?: return null; val h = t.groupValues[1].toInt(); val min = t.groupValues[2].toIntOrNull() ?: 0; if (min > 59) return null
+            val x = when { t.groupValues[3] == "am" -> h % 12; t.groupValues[3] == "pm" -> h % 12 + 12; h > 12 -> h; home -> if (h < 4) h + 12 else h; else -> if (h in 1..11) h + 12 else h }
+            val names = listOf("monday|திங்கள்", "tuesday|செவ்வாய்", "wednesday|புதன்", "thursday|வியாழன்", "friday|வெள்ளி", "saturday|சனி", "sunday|ஞாயிறு"); val d = names.foldIndexed(0) { i, a, n -> if (Regex(n).containsMatchIn(s)) a or (1 shl i) else a }; return Go(home, x * 60 + min, if (d == 0) 31 else d) }
+    }
+}
+/** A typed time for some weekdays; what was typed for the other way stays. */
+fun Track.say(home: Boolean, minute: Int, days: Int, today: Int): Track = copy(hand = hand + (1..7).filter { days shr (it - 1) and 1 == 1 }.associateWith { d -> val old = hand[d] ?: Hand(Rhythm.learnt(this, d, true, today), Rhythm.learnt(this, d, false, today)); if (home) old.copy(home = minute) else old.copy(work = minute) })
