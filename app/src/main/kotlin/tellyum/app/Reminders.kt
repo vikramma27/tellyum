@@ -58,7 +58,7 @@ object Reminders {
     private fun channel(c: Context, pills: Boolean) = (if (pills) PILLS else PLAIN).also { id -> val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(id, if (pills) tr("Medicines", "மருந்துகள்") else tr("Reminders", "நினைவூட்டல்கள்"), if (pills) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT).apply { lockscreenVisibility = Notification.VISIBILITY_PRIVATE }) }
     private fun open(c: Context, k: String) = PendingIntent.getActivity(c, k.hashCode(), Intent(c, Main::class.java).setAction("tellyum.tell.$k").putExtra("tell", k), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    private fun act(c: Context, what: String, tag: String, keys: List<String>) = PendingIntent.getBroadcast(c, 0, Intent(c, Answered::class.java).setAction(what).setData(Uri.fromParts("nudge", tag, null)).putExtra("tag", tag).putExtra(KEYS, keys.toTypedArray()), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun act(c: Context, what: String, tag: String, keys: List<String>) = PendingIntent.getBroadcast(c, 0, Intent(c, Answered::class.java)./* Somebody is waiting: not behind the work of other apps. */ addFlags(Intent.FLAG_RECEIVER_FOREGROUND).setAction(what).setData(Uri.fromParts("nudge", tag, null)).putExtra("tag", tag).putExtra(KEYS, keys.toTypedArray()), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     private fun button(c: Context, s: String, p: PendingIntent) = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.icon_mono), s, p).build()
     private fun note(c: Context, pills: Boolean, title: String, text: String): Notification.Builder { val ch = channel(c, pills)
         fun plain(t: String, x: String) = Notification.Builder(c, ch).setSmallIcon(R.drawable.icon_mono).setContentTitle(t).setContentText(x).setAutoCancel(true).setOnlyAlertOnce(false)
@@ -132,7 +132,8 @@ object NudgeWords {
         return l[0].first to (listOf(l[0].second) + l.drop(1).map { (a, b) -> "$a${if (a.last() in "?.!") " " else ": "}$b" }).filter { it.isNotBlank() }.joinToString("\n") }
 }
 
-private fun BroadcastReceiver.work(c: Context, f: suspend (App) -> Unit) { val p = goAsync(); val a = c.applicationContext as App; a.scope.launch { try { withTimeoutOrNull(9000) { a.started.first { it }; f(a) } } finally { p.finish() } } }
+/** Android gives a receiver ten seconds. When they are over it is told that we are done, but the work goes on: a tick that was touched is never dropped halfway. */
+private fun BroadcastReceiver.work(c: Context, f: suspend (App) -> Unit) { val p = goAsync(); val a = c.applicationContext as App; val job = a.scope.launch { a.started.first { it }; f(a) }; a.scope.launch { try { withTimeoutOrNull(8000) { job.join() } } finally { p.finish() } } }
 class Alarm : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val k = i.action ?: return; work(c) { a -> if (k == "where") Places.look(a) else Reminders.look(a) } } }
 /** A button of a message was touched. */
 class Answered : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val k = i.action ?: return; val tag = i.getStringExtra("tag") ?: return; val keys = i.getStringArrayExtra("keys")?.toList().orEmpty(); work(c) { a -> Reminders.answered(a, k, tag, keys) } } }
