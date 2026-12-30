@@ -51,4 +51,16 @@ class PhotoTest {
         c.drawBitmap(art("table"), null, Rect(0, 0, 900, 700), p); c.drawBitmap(art("idli"), null, Rect(20, 180, 460, 620), p); c.drawBitmap(art("sambar"), null, Rect(470, 20, 800, 350), p); c.drawBitmap(art("vada"), null, Rect(480, 330, 860, 690), p)
         val t = System.nanoTime(); val l = runBlocking { app.plates.look(b) }!!; android.util.Log.i("Photo", "plate in ${(System.nanoTime() - t) / 1_000_000} ms: ${l.items.map { "${it.name} ${it.amount} ${it.unit}" }} unknown ${l.unknown}")
         assertTrue("${l.items.map { it.name }}", l.items.size + l.unknown.size >= 2); assertEquals("each only once", l.items.size, l.items.map { it.foodId }.toSet().size) }
+
+    private fun reader() { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
+        val pack = app.models.of(Pack.Kind.EYES)!!; if (!app.models.has(pack.kind)) app.models.fetch(pack, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } } }
+
+    /** Odd pictures: nothing on them, very small, very long, almost black. None may end in an error or an invented meal. */
+    @Test fun oddPictures() { reader(); fun plain(w: Int, h: Int, k: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(k) }
+        for ((n, b) in listOf("white" to plain(800, 600, Color.WHITE), "black" to plain(800, 600, Color.BLACK), "one dot" to plain(1, 1, Color.GRAY), "a strip" to plain(2000, 12, Color.GRAY))) { val l = runBlocking { app.plates.look(b) }; android.util.Log.i("Photo", "$n: ${l?.items?.map { it.name }}"); assertTrue("$n: ${l?.items?.map { it.name }}", l == null || l.items.all { it.confidence < .7 }) }
+        val dark = drawn("idli").let { b -> val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setScale(.25f, .25f, .25f, 1f) }) }); o }; runBlocking { app.plates.look(dark) } }
+
+    /** The big reader of an older version leaves the phone by itself, and nothing else does. */
+    @Test fun theOldReaderIsCleanedAway() { runBlocking { withTimeout(30_000) { app.started.first { it } } }; val root = app.models.file(app.models.of(Pack.Kind.EYES)!!, "x").parentFile!!.parentFile!!; val old = File(root, "plate").apply { mkdirs() }; File(old, "text.gguf").writeText("old"); val kept = File(root, "qwen").apply { mkdirs() }
+        runBlocking { app.models.start() }; assertFalse(old.exists()); assertTrue(kept.exists()) }
 }
