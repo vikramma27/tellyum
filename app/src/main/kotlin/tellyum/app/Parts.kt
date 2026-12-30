@@ -7,6 +7,7 @@ suspend fun startParts(a: App) {
     // pills:
     Reminders.start(a); val pills = PillChat(a); a.companion.helpers.add { s, o -> pills.answer(s, o) }
     // steps:
+    a.steps.start(); a.companion.helpers += { t, _ -> a.steps.answer(t) }; a.companion.room = { day -> a.steps.foot(day)?.room ?: 0 }
     // places:
     Places.plan(a); a.companion.helpers.add { s, _ -> wayAnswer(a, s) }
 }

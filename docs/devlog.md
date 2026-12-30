@@ -27,4 +27,6 @@
 
 **2026-12-30, reminders that think ahead** One part without any Android in it decides what to say and when; it was run through eight simulated weeks, once with punctual alarms and once with alarms 40 minutes late. That found a tablet that could get lost: after an early dinner its own usual time counted as the next dose. Medicines with ticks, a weekly pill box and four weeks of history; answers from the message itself. Home and work, typed or learnt on the phone, never synced. The app asks for exact alarms and works without them, less punctually.
 
+**2026-12-30, steps** The step counter of the owner's messenger brought over: its way of counting, its formulas and its list of rare cases, with a look of Tellyum's own. New: the body shape, a goal that follows real weeks, eaten and walked together, and answers in the chat. Document 11.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.

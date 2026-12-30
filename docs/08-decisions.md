@@ -64,3 +64,9 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **Home and work are learnt from rare, cheap looks.** *For geofences:* prompt. *Against:* they need Google Play services. *For satellites:* precise. *Against:* battery. → **`LocationManager`, at most every 20 minutes, only when the phone is awake anyway; satellites only while somebody waits after touching "I am at home now"; typed times count more than learnt ones**
 
 **A day without a tick is not called missed.** Nobody knows what happened. → **"I have no tick" until the person said it was missed; the app never says what to do about it**
+
+**Steps: the phone's own chip, looked at now and then.** *Against Health Connect and Google's recording service:* another app or Google Play services. *Against a permanent service:* a lasting notification and battery. *For looking:* the chip counts while the app is closed, and it is how this owner's messenger does it. *Limit:* some phones give a resting app no number; then the steps between two looks are spread evenly over their time, and only a real phone shows how often. → **`TYPE_STEP_COUNTER`, a look each quarter of an hour with an alarm that wakes no sleeping phone** (document 11)
+
+**Several phones: the one that counted most speaks for the day.** *Against adding up:* phones carried together would count each step twice. *Limit:* whoever changes phones in the middle of a day gets too few. → **Too few now and then rather than twice**
+
+**Walking adds room only beyond what the goal already holds.** The energy goal is resting need times an activity level, and that level already means some walking. → **2,500, 5,000, 7,500 or 10,000 steps by level are taken as included; a switch turns the rest off**

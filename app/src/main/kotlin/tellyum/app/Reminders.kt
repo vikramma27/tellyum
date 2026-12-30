@@ -137,4 +137,4 @@ class Alarm : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent
 /** A button of a message was touched. */
 class Answered : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val k = i.action ?: return; val tag = i.getStringExtra("tag") ?: return; val keys = i.getStringArrayExtra("keys")?.toList().orEmpty(); work(c) { a -> Reminders.answered(a, k, tag, keys) } } }
 /** After a restart, an update, a new time zone, or when exact alarms were allowed: Android has forgotten the alarms. */
-class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { work(c) { a -> Reminders.look(a); Places.plan(a) } } }
+class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { work(c) { a -> Reminders.look(a); Places.plan(a); a.steps.look() } } }

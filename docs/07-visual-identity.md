@@ -4,6 +4,8 @@ In Tamil homes a meal is served on a banana leaf, seen from above, dish by dish.
 
 Nothing else in the app pretends to be a leaf. Lists are lists, buttons are buttons.
 
+**The road.** Steps have a picture of their own: a red-earth road through paddy fields, with a painted clay doll, as they stand on the steps of a kolu, that has come as far as the person has. Every kilometre has its yellow-headed stone, and at the goal hang banana plants and mango leaves as at the door of a feast. The sky is the sky of the hour. Pulled back with a finger, the road shows the day again. The dolls and the pieces of the road come from the same renderer as the dishes (`art/walk.js`).
+
 ## Layout principles
 - Top of Today: the leaf scene. Right under it the one number that matters, then protein, carbs, fat, fibre as four plain bars, then the meals.
 - One main button per screen. No card inside a card; groups are separated by space and thin lines.
@@ -36,6 +38,7 @@ Both cover both scripts, so a sentence that mixes them looks like one sentence. 
 | Opening the app in the morning | The leaf unrolls once (700 ms) |
 | Logging | Each dish drops onto the leaf, settles, a soft tick in the hand |
 | Hot food logged within 20 minutes | Three wisps of steam, then stillness |
+| Opening the steps | The doll walks the last stretch of its road, then turns to the person |
 | Time of day | The light on the table changes colour, not animated |
 | Tell panel | Follows the finger; closes with a throw |
 | Onboarding | The first leaf is laid and filled while questions are answered |
