@@ -43,7 +43,8 @@ Measured on things the app had never seen. Method, all numbers and the limits: [
 |---|---|
 | Foods in everyday sentences (English, Tamil, mixed) | 96 % |
 | Food names known or offered, sealed list by somebody else | 97 % |
-@@PHOTOS@@
+| Foods on photos of whole plates, sealed exam: named at once | 83 % |
+| The same, right name at once or one touch away | 95 % |
 
 It knows 2,244 dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
 

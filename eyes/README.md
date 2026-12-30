@@ -16,8 +16,10 @@ Two small models do it: a **finder** that frames every food, and a **recogniser*
 | 8 | `index.py` | One list without doubles, without photos that carry two contradicting names, and without any test photo |
 | 9 | `names.py` | Turns every food's names into the first row of numbers for it |
 | 10 | `train_finder.py`, `train_names.py` | The training. A laptop card with 4 GB is enough |
-| 11 | `plates.py`, `rules.py` | Scores the whole way, from photo to list of foods, on plates whose foods were written down by eye |
-| 12 | `export_finder.py`, `export_names.py` | The files for the phone, compared with the originals |
+| 11 | `plates.py`, `rules.py`, `company.py` | Scores the whole way, from photo to list of foods, on plates whose foods were written down by eye |
+| 12 | `blend.py`, `measure.py` | Mixes two rounds, and measures the recogniser alone, South Indian dishes apart |
+| 13 | `export_finder.py`, `fold_finder.py`, `export_names.py`, `shrink_test.py`, `pack.py` | The files for the phone, compared with the originals, and put into the app |
+| 14 | `exam.py` | The sealed exam, once |
 
 The scripts expect the photos in `packs/` and work files in `work/`. Look into each before running it; downloads are large.
 

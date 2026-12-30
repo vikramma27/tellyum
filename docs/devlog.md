@@ -33,6 +33,6 @@
 
 **2026-12-31, deleted is deleted** The full check on emulated phones found a rare fault: if the step counter wrote at the very moment somebody deleted everything, it went on counting. Now it writes only while its own entry still exists, checked in the same database step. A test deletes everything forty times while the phone is walking.
 
-**2026-12-31, photos of whole plates** @@DEVLOG@@
+**2026-12-31, photos of whole plates** A finder and a recogniser of our own, learnt in two rounds from about 330,000 photos, replace the one-dish reader. On a sealed exam of 25 plates, 83 % of the foods were named at once and 95 % at once or one touch away. Late finds: stored in 4 bits a third of the answers changed, so it is 8 bits; and the finder used a sum the engine of the app cannot do, which no test had shown, so now one does, on both kinds of processor. Look-alike dry chicken dishes stay hard. Document 12.
 
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.

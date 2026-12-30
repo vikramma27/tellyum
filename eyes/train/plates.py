@@ -5,8 +5,8 @@ SP='work/plates/'; DEV=os.environ.get('DEV','cpu'); torch.set_num_threads(4)
 from transformers import DFineForObjectDetection,AutoModel
 fin=DFineForObjectDetection.from_pretrained(sys.argv[1]).to(DEV).eval(); net=AutoModel.from_pretrained('google/siglip2-base-patch16-224',dtype=torch.float32).vision_model.to(DEV).eval()
 F={x['id']:x for x in json.load(open('foods.json',encoding='utf8'))['foods']}
-if sys.argv[2]=='base':
-    b=open(SP+'../wt-next/app/src/main/assets/menu.bin','rb').read(); _,d,n=struct.unpack('>iii',b[:12]); p=12; ids=[];W=[];B=[]
+if sys.argv[2] in ('base','ship'):
+    b=open('ship/menu.bin' if sys.argv[2]=='ship' else SP+'../wt-next/app/src/main/assets/menu.bin','rb').read(); _,d,n=struct.unpack('>iii',b[:12]); p=12; ids=[];W=[];B=[]
     for _ in range(n):
         k=struct.unpack('>H',b[p:p+2])[0]; p+=2; ids.append(b[p:p+k].decode()); p+=k; q,c=struct.unpack('>ff',b[p:p+8]); p+=8; W.append(np.frombuffer(b[p:p+d],np.int8)*c); p+=d; B.append(q)
     W=np.array(W,np.float32);B=np.array(B,np.float32)
@@ -33,6 +33,9 @@ def look(ims):
     x=torch.from_numpy(np.stack(v)).permute(0,3,1,2).to(DEV).float()/127.5-1; e=torch.nn.functional.normalize(run(x).float(),dim=1).reshape(len(ims),2,-1).sum(1); return torch.nn.functional.normalize(e,dim=1).cpu().numpy()
 def run(x):
     with torch.autocast(DEV,torch.bfloat16,enabled=DEV=='cuda'): return net(pixel_values=x).pooler_output
+if sys.argv[2]=='ship':   # the very files the phone gets
+    import onnxruntime as ort; _o=ort.SessionOptions(); _o.intra_op_num_threads=4; _e=ort.InferenceSession('ship/'+os.environ.get('EYES','eyes.onnx'),_o,providers=['CPUExecutionProvider'])
+    def run(x): x=x.float().cpu().numpy(); return torch.from_numpy(np.concatenate([_e.run(None,{'pixel_values':x[i:i+1]})[0] for i in range(len(x))]))
 def soft(s): s=s-s.max(1,keepdims=True); e=np.exp(s); return e/e.sum(1,keepdims=True)
 def crop(im,a,m=.06): w,h=a[2]-a[0],a[3]-a[1]; return im.crop((int(max(0,a[0]-w*m)),int(max(0,a[1]-h*m)),int(min(im.width,a[2]+w*m))+1,int(min(im.height,a[3]+h*m))+1))
 if __name__=='__main__':
