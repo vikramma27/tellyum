@@ -11,7 +11,7 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | B Devices, export, restore | core/Sync.kt, app/ui/Account.kt | SyncTest `backupFile`; journey g | proven |
 | C Today | app/ui/Today.kt | journey b, d | proven |
 | D Conversation, confirm, several turns | core/Parser.kt, app/ai/Companion.kt | ParserTest; journey b, h, i | proven for the written rules; the model's part is measured in 06 |
-| E Photo flow, corrections | app/ai/Sight.kt, app/ui/Tell.kt, eyes/ | PhotoTest (download, share, choose, log, learn); journeys l, o | proven; limited to what 06 measured: 85 % first answer, 99 % among six |
+| E Photo flow, corrections | app/ai/Sight.kt, app/ai/Plates.kt, core/Plate.kt, app/ui/Tell.kt, eyes/ | PlateTest; PhotoTest (download, share, whole plate, odd pictures, log, learn) | limited to what [12](12-photos.md) measured |
 | F Food list, names, sources | food/, core/Foods.kt | food/check.mjs; ParserTest `everyNameIsFound`, `theBriefsFoodsAreThere` | proven |
 | G Calculator | core/Nutrition.kt | CoreTest `proportion`, `recipeWaterAndGaps`, `labels`, `badAmounts` | proven |
 | H Diary, day, week, month | app/ui/Diary.kt | journey c, d, e | built |
@@ -38,6 +38,10 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | 10 Screens and states | app/ui | screenshots from each run, two reviews | built |
 | Owner: diet plan PDFs, new and old | core/Plan*.kt, core/DietPlan.kt, app/data/PlanDesk.kt, app/ui/Diet.kt | PlanReaderTest, 13 tests with 858 invented plans; PlanTest a to d | built |
 | Owner: weigh-in day chosen, Wednesday at first | app/Reminders.kt, app/ui/You.kt | PlanTest `e_weightDay` | built |
+| Owner: plans that bend, week ahead, plan and plate, questions about past days | core/Plan*.kt, app/ui/Diet.kt, Week.kt, Compare.kt | PlanEdgeTest (98 listed cases with the other plan tests), WeekTest | proven on virtual phones |
+| Owner: recipes told in one's own words | core/RecipeTeller.kt, app/ui/RecipeTalk.kt | RecipeTest and the core tests of [recipes](recipes.md) | proven on virtual phones; real speech through a microphone was not tried |
+| Owner: steps, body shape, goal that follows the weeks | core/Walking.kt, app/ui/Steps.kt, [11](11-steps.md) | StepsTest | proven on virtual phones; never compared with steps really walked |
+| Owner: logged meals can be changed later | app/ui/Diary.kt | journey c, PhotoTest | proven |
 | 12 Licences | NOTICES.md, licences/ | licence audit | proven |
 | 13 Performance | AI and voice page, *Test this phone* | none on a real phone | not measured |
 
