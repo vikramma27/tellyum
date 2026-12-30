@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runners.MethodSorters
+import tellyum.app.ui.slotName
 import tellyum.core.*
 import java.io.File
 
