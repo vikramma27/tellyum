@@ -8,6 +8,8 @@ Everything you write, say or photograph is kept or handled on your phone. Voice 
 
 A diet plan you add is read on the phone. The original PDF stays there and is not part of the backup or the sync; what was read from it belongs to your diary like a meal does.
 
+If you turn on the step counter, the app reads the number of steps from a chip in your phone. It uses no location and keeps only how many steps each hour had, and the body shape you may pick. Both belong to your diary like a meal does. Nothing is counted before you turn it on, and you can stop it at any time.
+
 ## If you create an account
 
 An account is optional. It needs a mail address and a password, which are handled by Google Firebase Authentication. Google processes them, together with technical data such as your internet address, to run the service. Your diary is encrypted on your phone before it is sent to Google Cloud Firestore, to a database in Mumbai, India. The key comes from twelve words that only you have. The operator of the app and Google can see how many entries exist, how large they are and when they changed, but not what is in them, nor the name of your phone.

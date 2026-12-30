@@ -5,5 +5,6 @@ suspend fun startParts(a: App) {
     // plan:
     // pills:
     // steps:
+    a.steps.start(); a.companion.helpers += { t, _ -> a.steps.answer(t) }; a.companion.room = { day -> a.steps.foot(day)?.room ?: 0 }
     // places:
 }

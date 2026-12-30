@@ -31,4 +31,4 @@ class Alarm : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent
     // Already written down: stay quiet.
     val m = when (k) { "breakfast" -> MealType.BREAKFAST; "lunch" -> MealType.LUNCH; "dinner" -> MealType.DINNER; else -> null }; val done = m != null && a.store.list(day, day, "meal").any { (it.body as Meal).type == m }
     if (!done && l.any { it.kind == k && it.on }) Reminders.show(c, k); Reminders.plan(c, l, plans) } } }
-class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { work(c) { a -> Reminders.plan(c, a.store.prefs.value.reminders, a.store.diets.value) } } }
+class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { work(c) { a -> Reminders.plan(c, a.store.prefs.value.reminders, a.store.diets.value); a.steps.look() } } }

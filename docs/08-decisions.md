@@ -56,3 +56,9 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **Diet plans are read by rules, not by the AI.** *For the model:* no code per layout. *Against:* the measured model invents foods, and a plan for somebody unwell must come out word for word. → **A reader that looks at the geometry of the page; the person checks before it counts** (document 10)
 
 **The original PDF stays on the phone.** *For syncing it:* there after a lost phone. *Against:* large, and more private than anything else. → **Only what was read is synced, sealed like the rest**
+
+**Steps: the phone's own chip, looked at now and then.** *Against Health Connect and Google's recording service:* another app or Google Play services. *Against a permanent service:* a lasting notification and battery. *For looking:* the chip counts while the app is closed, and it is how this owner's messenger does it. *Limit:* some phones give a resting app no number; then the steps between two looks are spread evenly over their time, and only a real phone shows how often. → **`TYPE_STEP_COUNTER`, a look each quarter of an hour with an alarm that wakes no sleeping phone** (document 11)
+
+**Several phones: the one that counted most speaks for the day.** *Against adding up:* phones carried together would count each step twice. *Limit:* whoever changes phones in the middle of a day gets too few. → **Too few now and then rather than twice**
+
+**Walking adds room only beyond what the goal already holds.** The energy goal is resting need times an activity level, and that level already means some walking. → **2,500, 5,000, 7,500 or 10,000 steps by level are taken as included; a switch turns the rest off**
