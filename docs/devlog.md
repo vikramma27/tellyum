@@ -23,4 +23,6 @@
 
 **2026-12-30, foods and amounts** The hand-made list grew to 1,987 foods, with a list of 180,000 USDA foods and packets behind it that is searched on the disk. Halves, pieces, packets, spoons and handfuls are understood. On a sealed test written by somebody else, sentences fully right went from 81 to 92 %, names shown from 88 to 97 %. South Indian snacks known at once gained least: 72 to 78 %.
 
+**2026-12-30, plans that bend** Every planned meal can be replaced, eaten in part, moved, skipped and put back. New pages: the week ahead, and plan and plate. Questions about past days and changes to coming ones are understood in the talk. On sentences the rules had never seen: 69 %, then 68 %, then 90 % on a third set, and no ordinary sentence was mistaken for a change of plan.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, the first account with a real mail address, and the Tamil texts read by a native reader.

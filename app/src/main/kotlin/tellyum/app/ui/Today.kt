@@ -31,7 +31,7 @@ import tellyum.core.Target
 
 /** Pictures of dishes, kept while the app is open. */
 object Art { private val have = android.util.LruCache<String, ImageBitmap>(48)
-    @Composable fun get(name: String): ImageBitmap? { val c = LocalContext.current; return produceState(have[name], name) { if (value == null) value = withContext(Dispatchers.IO) { load(c, name) ?: load(c, "plate") } }.value }
+    @Composable fun get(name: String): ImageBitmap? { val c = LocalContext.current; return key(name) { produceState(have[name], name) { if (value == null) value = withContext(Dispatchers.IO) { load(c, name) ?: load(c, "plate") } }.value } }
     private fun load(c: android.content.Context, n: String): ImageBitmap? = have[n] ?: runCatching { c.assets.open("dishes/$n.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()?.also { have.put(n, it) } }
 @Composable fun Dish(look: String, size: Dp, m: Modifier = Modifier) { val b = Art.get(look); Box(m.size(size)) { if (b != null) Image(b, null, Modifier.fillMaxSize()) } }
 
@@ -77,7 +77,7 @@ private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "wate
     Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().verticalScroll(sc), horizontalAlignment = Alignment.CenterHorizontally) {
         Box { LeafScene(meals) { n.go(Page.MealInfo(it)) }; Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) { val h = hour(); val hi = when (h) { in 4..11 -> tr("Good morning", "காலை வணக்கம்"); in 12..16 -> tr("Good afternoon", "மதிய வணக்கம்"); else -> tr("Good evening", "மாலை வணக்கம்") }; Text(if (profile.name.isBlank()) hi else "$hi, ${profile.name}", Modifier.semantics { heading() }, color = Color.White, style = Type.heading) } }
         Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 28.dp), Arrangement.spacedBy(22.dp)) {
-            if (list != null) { PlanNow(day, meals.map { it.second }); CompareCard(day); WeekCard(day); PillCard(day); StepCard(day) }
+            if (list != null) { PlanNow(day); CompareCard(day); WeekCard(day); PillCard(day); StepCard(day) }
             if (list != null && meals.isEmpty() && !planned) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Heading(tr("What was the first thing you ate?", "முதலில் என்ன சாப்பிட்டீர்கள்?")); Quiet(tr("Say it the way you would tell a friend, like “3 idlis with sambar”.", "நண்பரிடம் சொல்வது போலச் சொல்லுங்கள்: “3 இட்லி, சாம்பார்”.")); Main(tr("Tell", "சொல்லுங்கள்")) { n.tell = true } }
             else Energy(total, goal)
             if (goal == null && list != null) Entry(tr("Set your goals", "இலக்குகளை அமைக்கவும்"), tr("Takes a minute. You can also go without.", "ஒரு நிமிடம் போதும். இல்லாமலும் பயன்படுத்தலாம்."), Icon.GOAL) { n.go(Page.Goals) }
@@ -86,7 +86,7 @@ private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "wate
                 Column(Modifier.weight(1f).fillMaxHeight().tap(shape = RoundedCornerShape(22.dp)) { n.go(Page.Water) }.background(ink.raised).padding(16.dp), Arrangement.spacedBy(8.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Text(tr("Water", "தண்ணீர்"), Modifier.weight(1f), style = Type.small, color = ink.quiet); Round(Icon.PLUS, tr("Add a glass", "ஒரு கிளாஸ் சேர்"), fill = ink.lake.copy(alpha = .16f), c = ink.lake) { n.run { val id = s.put(Water(day, System.currentTimeMillis(), prefs.glassMl)); n.say(tr("${prefs.glassMl} ml of water", "${prefs.glassMl} மி.லி தண்ணீர்"), tr("Undo", "திரும்பப் பெறு")) { s.delete(id) } } } }; Text(tr("${num(water / 1000.0, 2)} l", "${num(water / 1000.0, 2)} லி"), style = Type.title); Bar(if (goal != null) water / goal.waterMl.toFloat() else 0f, ink.lake); if (goal != null) Quiet(tr("of ${num(goal.waterMl / 1000.0, 2)} l", "இலக்கு ${num(goal.waterMl / 1000.0, 2)} லி")) }
                 Column(Modifier.weight(1f).fillMaxHeight().tap(shape = RoundedCornerShape(22.dp)) { n.go(Page.Moves) }.background(ink.raised).padding(16.dp), Arrangement.spacedBy(8.dp)) { Row(Modifier.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically) { Text(tr("Movement", "உடல் இயக்கம்"), Modifier.weight(1f), style = Type.small, color = ink.quiet); Sign(Icon.WALK, ink.turmeric) }; Text(tr("${moves.sumOf { it.minutes }} min", "${moves.sumOf { it.minutes }} நிமி"), style = Type.title); Quiet(moves.lastOrNull()?.let { moveName(it.kind) } ?: tr("Add a walk", "நடையைச் சேர்")) } }
             if (meals.isNotEmpty()) Column { Heading(tr("Meals", "உணவுகள்"), Modifier.padding(bottom = 6.dp)); meals.sortedBy { it.second.type.ordinal * 100_000_000_000_000 + it.second.time }.forEach { (id, m) -> MealRow(m) { n.go(Page.MealInfo(id)) } } }
-        } }; ClockGround(sc, leafHeight() - 40.dp) } }
+        } }; ClockGround(sc, leafHeight() - 40.dp); BendSheets() } }
 @Composable fun rememberToday(): Int { var d by remember { mutableIntStateOf(today()) }; androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { d = today(); onPauseOrDispose { } }; LaunchedEffect(Unit) { while (true) { delay(60_000); d = today() } }; return d }
 
 /** Once the picture on top has scrolled away, the clock stands on plain ground and nothing slides under it. */

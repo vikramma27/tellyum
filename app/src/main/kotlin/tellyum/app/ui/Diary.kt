@@ -38,7 +38,7 @@ import androidx.compose.ui.text.drawText
             if (day != t) Soft(tr("Back to today", "இன்றைக்குத் திரும்பு")) { n.day = t }
             if (rec == null) return@Column
             if (meals.isEmpty()) Empty(tr("Nothing written for this day", "இந்த நாளுக்கு எதுவும் இல்லை"), tr("You can add it later too. A gap is just a gap.", "பிறகும் சேர்க்கலாம்."), Icon.BOOK, action = tr("Add a meal", "உணவைச் சேர்")) { n.go(Page.Search()) }
-            else { Slim(Nutrition.of(meals.flatMap { it.second.items }), s.targetOn(day)); meals.sortedWith(compareBy({ it.second.type }, { it.second.time })).forEach { (id, m) -> Served(m) { n.go(Page.MealInfo(id)) } }; Soft(tr("Add to this day", "இந்த நாளில் சேர்"), icon = Icon.PLUS) { n.go(Page.Search()) } }
+            else { Slim(Nutrition.of(meals.flatMap { it.second.items }), s.targetOn(day)); CompareCard(day); meals.sortedWith(compareBy({ it.second.type }, { it.second.time })).forEach { (id, m) -> Served(m) { n.go(Page.MealInfo(id)) } }; Soft(tr("Add to this day", "இந்த நாளில் சேர்"), icon = Icon.PLUS) { n.go(Page.Search()) } }
             val w = l.sumOf { (it.body as? Water)?.ml ?: 0 }; if (w > 0) Entry(tr("Water", "தண்ணீர்"), "", Icon.DROP, tr("${num(w)} ml", "${num(w)} மி.லி")) { n.go(Page.Water) }
             l.forEach { r -> val a = r.body as? Activity; if (a != null) Entry(a.name.ifEmpty { moveName(a.kind) }, tr("${a.minutes} minutes", "${a.minutes} நிமிடங்கள்"), Icon.WALK, a.kcal?.let { "$it kcal" }.orEmpty()) { n.go(Page.Moves) } }
             l.forEach { r -> val a = r.body as? Weight; if (a != null) Entry(tr("Weight", "எடை"), "", Icon.SCALE, kilos(a.kg, s.prefs.value.pounds)) { n.go(Page.Weight) } } } } }
