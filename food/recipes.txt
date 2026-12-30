@@ -4,7 +4,7 @@
 # Oil in deep-fried food is the oil ABSORBED. Flags: hing = asafoetida used (adds gluten); veg = not vegan even though no ingredient says so; est = mark as estimated; +x = extra allergen.
 # Unit sets: @curry @rice @poriyal @chutney @drink @sundal @podi are defined in build.mjs.
 # --- spice mixes and podi
-sambar_powder|Sambar powder|சாம்பார் பொடி|sambar podi;sambar thool;kuzhambu milagai thool;kulambu thool;sambhar masala|condiment|raw|roasted|powder|hing|@podi|tbsp 1|390|2|chilli_powder 100,coriander_seed 170,toor_dal_raw 40,chana_dal_raw 40,pepper 15,cumin 20,fenugreek_seed 10,turmeric 10|
+sambar_powder|Sambar powder|சாம்பார் பொடி|sambar podi;sambar thool;sambhar masala|condiment|raw|roasted|powder|hing|@podi|tbsp 1|390|2|chilli_powder 100,coriander_seed 170,toor_dal_raw 40,chana_dal_raw 40,pepper 15,cumin 20,fenugreek_seed 10,turmeric 10|
 garam_masala|Garam masala|கரம் மசாலா|garam masala;garam masala thool;masala powder;கரம் மசாலாத் தூள்|condiment|raw|roasted|powder||tsp 2,tbsp 6|tsp 1|101|2|coriander_seed 40,cumin 20,pepper 10,cinnamon 10,cloves 5,cardamom 8,fennel 10|
 idli_podi|Idli podi (gunpowder)|இட்லி பொடி|idly podi;milagai podi;milagaai podi;gun powder;gunpowder;dosai podi;இட்லி மிளகாய்ப் பொடி;மிளகாய்ப் பொடி;podi;பொடி|condiment|ready|roasted|powder|hing|@podi|tbsp 1|198|5|urad_dal_raw 100,chana_dal_raw 60,chilli_powder 20,sesame 15,salt 12,gingelly_oil 3|Dry powder only; add the oil you mix in separately.
 paruppu_podi|Paruppu podi|பருப்புப் பொடி|parupu podi;dal powder;paruppu powder|condiment|ready|roasted|powder|hing|@podi|tbsp 1|142|6|toor_dal_raw 100,chana_dal_raw 30,chilli_powder 8,pepper 4,salt 8|

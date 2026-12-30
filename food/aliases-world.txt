@@ -20,8 +20,8 @@ ragi_paniyaram|Millet paniyaram;சோளப் பணியாரம்;cholam 
 millet_curd_rice|Millet curd rice;சிறுதானிய தயிர் சாதம்;kuthiraivali curd rice;millet curd rice;samai curd rice;samai thayir sadam;varagu curd rice;thinai curd rice;kuthiraivali thayir sadam;kambu curd rice;சாமை தயிர் சாதம்;வரகு தயிர் சாதம்;தினை தயிர் சாதம்;குதிரைவாலி தயிர் சாதம்
 barbecue_chicken|Al faham chicken;அல் ஃபஹாம் சிக்கன்;al faham;alfaham;alfahm;al faham chicken;alfaham chicken;al fahm;peri peri alfaham;grilled chicken arabian;அல்ஃபாம்;அல்பாம் சிக்கன்
 tomato_pasta|Pasta in tomato sauce;பாஸ்தா அராபியாட்டா;penne arrabbiata;arrabbiata;arabiata pasta;arrabiata pasta;tomato pasta;penne pasta;pasta pomodoro;marinara pasta;pesto pasta;ravioli
-thalaikari|Goat head curry;தலைக்கறி;goat head;goat head curry;thalaikari;thalai kari;thala kari;aattu thalai;aattu thalai kari;தலைக் கறி;ஆட்டுத் தலைக்கறி
-raisins|black raisins;golden raisins
+thalaikari|Goat head curry;தலைக்கறி;goat head curry;thalaikari;thalai kari;thala kari;aattu thalai kari;தலைக் கறி;ஆட்டுத் தலைக்கறி
+raisins|golden raisins
 mixed_nuts|dry fruits;dry fruit mix;dry fruits and nuts;mixed dry fruits
 coconut_dry|dried coconut;coconut flakes
 peanut_roasted|honey roasted peanuts;roasted peanuts salted
@@ -37,7 +37,7 @@ orange_juice|tropicana;minute maid;b natural
 sports_drink|glucon d;glucose drink
 fried_chicken|kfc bucket;kfc hot wings
 parotta|roti canai;roti prata;canai
-jaggery|palm sugar;coconut sugar
+jaggery|coconut sugar
 yeast|nutritional yeast
 soy_milk|oat milk;rice milk
 almond_drink|cashew milk;coconut milk drink
@@ -47,7 +47,6 @@ chicken_leg_raw|chicken leg
 chicken_raw|country chicken;nattu kozhi;naatu kozhi;broiler chicken;broiler kozhi
 mutton_raw|mutton leg;mutton chops raw;mutton leg piece
 duck_raw|duck;vaathu;vathu
-fish_dry|nethili karuvadu;dry prawn;dry prawns;dried shrimp;dried prawns
 nendran_ripe|nendran;nenthiram pazham;nendran banana
 banana|robusta;robusta banana;green banana ripe;cavendish banana
 grapes|green grapes;red grapes;seedless grapes

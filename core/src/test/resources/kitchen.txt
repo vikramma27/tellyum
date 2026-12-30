@@ -1,0 +1,768 @@
+# What Indian kitchens cook with: English|romanised|Tamil|food(s) it may mean. The search while cooking has to show one of them first for each name.
+toor dal|thuvaram paruppu|துவரம் பருப்பு|toor_dal_raw
+moong dal|pasi paruppu|பாசிப் பருப்பு|moong_dal_raw
+whole moong|pachai payaru|பச்சைப் பயறு|green_gram_raw
+urad dal|ulutham paruppu|உளுத்தம் பருப்பு|urad_dal_raw
+black urad dal whole|karuppu ulundhu|கருப்பு உளுந்து|black_urad
+chana dal|kadalai paruppu|கடலைப் பருப்பு|chana_dal_raw
+roasted gram|pottukadalai|பொட்டுக்கடலை|roasted_gram
+masoor dal|mysore paruppu|மைசூர் பருப்பு|masoor_dal_raw
+black chickpeas|kondai kadalai|கொண்டைக்கடலை|chickpeas_raw
+white chickpeas|vellai kondai kadalai|வெள்ளைக் கொண்டைக்கடலை|white_chickpeas_raw
+horse gram|kollu|கொள்ளு|kollu_raw
+black eyed peas|karamani|காராமணி|karamani_raw
+field beans|mochai|மொச்சை|mochai_raw
+hyacinth beans|avarakkai|அவரைக்காய்|avarakkai
+dry green peas|pattani|பட்டாணி|dried_peas_raw green_peas
+rajma|kidney beans|ராஜ்மா|rajma_raw
+moth beans|matki|நரிப்பயறு|moth_beans_raw
+soya beans|soya|சோயா பீன்ஸ்|soya_bean_raw soya_chunks_raw
+soya chunks|meal maker|மீல் மேக்கர்|soya_chunks_raw
+green gram sprouts|mulai kattiya payaru|முளைகட்டிய பயறு|moong_sprouts
+double beans|butter beans|டபுள் பீன்ஸ்|butter_beans_raw
+cowpea white|thatta payaru|தட்டைப்பயறு|karamani_raw
+raw rice|pacharisi|பச்சரிசி|rice_white_raw
+parboiled rice|puzhungal arisi|புழுங்கல் அரிசி|rice_parboiled_raw
+idli rice|idli arisi|இட்லி அரிசி|rice_parboiled_raw
+ponni rice|ponni arisi|பொன்னி அரிசி|rice_white_raw
+basmati rice|basmati|பாஸ்மதி அரிசி|rice_white_raw
+seeraga samba rice|seeraga samba|சீரக சம்பா|samba_rice_raw
+matta rice|kerala red rice|மட்டை அரிசி|matta_rice_raw
+brown rice|kaikuthal arisi|கைக்குத்தல் அரிசி|rice_brown_raw
+mapillai samba|mapillai samba rice|மாப்பிள்ளை சம்பா|mappillai_samba_raw
+black rice|karuppu kavuni|கருப்பு கவுனி|black_kavuni_raw
+broken rice|noi arisi|நொய் அரிசி|broken_rice
+beaten rice|aval|அவல்|aval
+red beaten rice|sigappu aval|சிகப்பு அவல்|red_aval
+puffed rice|pori|பொரி|pori
+ragi flour|kezhvaragu maavu|கேழ்வரகு மாவு|ragi_flour
+ragi|kezhvaragu|கேழ்வரகு|ragi_raw
+pearl millet|kambu|கம்பு|kambu_raw
+sorghum|cholam|சோளம்|cholam_raw
+foxtail millet|thinai|தினை|thinai_raw
+little millet|samai|சாமை|samai_raw
+kodo millet|varagu|வரகு|varagu_raw
+barnyard millet|kuthiraivali|குதிரைவாலி|kuthiraivali_raw
+proso millet|panivaragu|பனிவரகு|proso_millet
+browntop millet|korale|குலசாமை|korale_raw
+barley|barley arisi|பார்லி|barley_raw
+wheat|godhumai|கோதுமை|wheat_whole
+wheat flour|godhumai maavu|கோதுமை மாவு|wheat_flour
+broken wheat|godhumai ravai|கோதுமை ரவை|broken_wheat
+maida|maida maavu|மைதா|maida
+rava|ravai|ரவை|rava
+roasted rava|varutha ravai|வறுத்த ரவை|rava
+rice flour|arisi maavu|அரிசி மாவு|rice_flour
+gram flour|kadalai maavu|கடலை மாவு|besan
+urad flour|ulundhu maavu|உளுந்து மாவு|urad_flour
+corn flour|cornflour|சோள மாவு|corn_flour cholam_flour
+kambu flour|kambu maavu|கம்பு மாவு|kambu_flour
+jowar flour|chola maavu|சோள மாவு|cholam_flour
+health mix|sathu maavu|சத்து மாவு|sathu_maavu
+vermicelli|semiya|சேமியா|semiya_raw
+rice sevai dry|idiyappam maavu|இடியாப்ப மாவு|rice_sevai_dry rice_flour
+sago|javvarisi|ஜவ்வரிசி|sago_raw
+oats|oats|ஓட்ஸ்|oats_raw
+quinoa|quinoa|குயினோவா|quinoa_raw
+arrowroot flour|koova maavu|கூவைக்கிழங்கு மாவு|arrowroot
+idli batter|idli maavu|இட்லி மாவு|idli_batter
+dosa batter|dosa maavu|தோசை மாவு|dosa_batter
+brinjal|kathirikai|கத்தரிக்காய்|brinjal
+ladies finger|vendakkai|வெண்டைக்காய்|ladies_finger
+drumstick|murungakkai|முருங்கைக்காய்|drumstick
+bitter gourd|pavakkai|பாகற்காய்|bitter_gourd
+snake gourd|pudalangai|புடலங்காய்|snake_gourd
+ridge gourd|peerkangai|பீர்க்கங்காய்|ridge_gourd
+bottle gourd|suraikkai|சுரைக்காய்|bottle_gourd
+ash gourd|vellai poosanikai|வெண்பூசணிக்காய்|ash_gourd
+yellow pumpkin|parangikai|பரங்கிக்காய்|pumpkin
+ivy gourd|kovakkai|கோவைக்காய்|kovakkai
+sponge gourd|nurai peerkangai|மெழுகு பீர்க்கங்காய்|sponge_gourd
+pointed gourd|parwal|பர்வல்|parwal
+spine gourd|kantola|பழுபாகற்காய்|kantola
+chayote|chow chow|சௌசௌ|chow_chow
+cluster beans|kothavarangai|கொத்தவரங்காய்|cluster_beans
+broad beans|avarakkai|அவரைக்காய்|avarakkai
+green beans|beans|பீன்ஸ்|beans
+long beans|karamani kai|காராமணிக்காய்|long_beans
+raw banana|vazhakkai|வாழைக்காய்|raw_banana
+banana flower|vazhaipoo|வாழைப்பூ|banana_flower
+banana stem|vazhaithandu|வாழைத்தண்டு|banana_stem
+raw jackfruit|palakkai|பலாக்காய்|raw_jackfruit
+jackfruit seeds|palakottai|பலாக்கொட்டை|jackfruit_seed_raw
+raw mango|maangai|மாங்காய்|raw_mango
+raw papaya|pappali kai|பப்பாளிக்காய்|raw_papaya
+turkey berry|sundakkai|சுண்டைக்காய்|sundakkai
+dried turkey berry|sundakkai vathal|சுண்டைக்காய் வற்றல்|sundakkai_vathal_raw
+black nightshade berries|manathakkali|மணத்தக்காளி|manathakkali_berry manathakkali_leaves
+manathakkali vathal|dried nightshade berries|மணத்தக்காளி வற்றல்|manathakkali_vathal_raw
+elephant yam|senai kizhangu|சேனைக்கிழங்கு|yam
+taro|seppankizhangu|சேப்பங்கிழங்கு|taro
+small elephant yam|karunai kizhangu|கருணைக்கிழங்கு|karunai_kizhangu
+purple yam|rasavalli kizhangu|ராசவள்ளிக்கிழங்கு|purple_yam
+chinese potato|siru kizhangu|சிறுகிழங்கு|koorka
+tapioca|maravalli kizhangu|மரவள்ளிக்கிழங்கு|tapioca
+sweet potato|sakkaravalli kizhangu|சர்க்கரைவள்ளிக்கிழங்கு|sweet_potato_raw
+palmyra sprout|panang kizhangu|பனங்கிழங்கு|panang_kizhangu_raw
+potato|urulai kizhangu|உருளைக்கிழங்கு|potato
+onion|vengayam|வெங்காயம்|onion
+small onion|chinna vengayam|சின்ன வெங்காயம்|shallot
+spring onion|vengaya thaal|வெங்காயத்தாள்|spring_onion
+tomato|thakkali|தக்காளி|tomato
+carrot|carrot|கேரட்|carrot
+beetroot|beetroot|பீட்ரூட்|beetroot
+radish|mullangi|முள்ளங்கி|radish
+turnip|shalgam|டர்னிப்|turnip
+knol khol|kohlrabi|நூக்கல்|kohlrabi
+cabbage|muttaikose|முட்டைக்கோஸ்|cabbage
+cauliflower|cauliflower|காலிஃபிளவர்|cauliflower
+broccoli|broccoli|ப்ரோக்கோலி|broccoli
+capsicum|kudai milagai|குடைமிளகாய்|capsicum
+cucumber|vellarikkai|வெள்ளரிக்காய்|cucumber
+madras cucumber|sambar cucumber|தோசைக்காய்|madras_cucumber
+green peas|pachai pattani|பச்சைப் பட்டாணி|green_peas
+sweet corn|makka cholam|மக்காச்சோளம்|corn
+baby corn|baby corn|பேபி கார்ன்|baby_corn
+mushroom|kaalan|காளான்|mushroom
+ginger|inji|இஞ்சி|ginger
+garlic|poondu|பூண்டு|garlic
+green chilli|pachai milagai|பச்சை மிளகாய்|green_chilli
+lotus root|thamarai thandu|தாமரைத் தண்டு|lotus_root
+tinda|indian round gourd|டிண்டா|tinda
+spinach|palak keerai|பசலைக்கீரை|spinach
+arai keerai|arai keerai|அரைக்கீரை|amaranth_leaves
+siru keerai|siru keerai|சிறுகீரை|amaranth_leaves
+mulai keerai|amaranth leaves|முளைக்கீரை|amaranth_leaves
+thandu keerai|thandu keerai|தண்டுக்கீரை|amaranth_leaves
+murungai keerai|drumstick leaves|முருங்கைக்கீரை|drumstick_leaves
+manathakkali keerai|nightshade leaves|மணத்தக்காளி கீரை|manathakkali_leaves
+ponnanganni keerai|ponnanganni|பொன்னாங்கண்ணி|ponnanganni_raw
+vallarai keerai|vallarai|வல்லாரை|vallarai_leaves
+agathi keerai|agathi|அகத்திக்கீரை|agathi_leaves
+pulicha keerai|gongura|புளிச்சக்கீரை|sorrel
+venthaya keerai|methi leaves|வெந்தயக்கீரை|fenugreek_leaves
+paruppu keerai|purslane|பருப்புக்கீரை|purslane_raw
+mudakathan keerai|mudakathan|முடக்கத்தான்|mudakathan_leaves
+karisalankanni|karisalankanni keerai|கரிசலாங்கண்ணி|karisalankanni_leaves
+thoothuvalai|thuthuvalai|தூதுவளை|thoothuvalai_leaves
+pirandai|pirandai|பிரண்டை|pirandai_raw
+kodi pasalai|malabar spinach|கொடிப்பசலை|malabar_spinach
+sukkan keerai|sour spinach|சுக்கான் கீரை|sukkan_keerai
+mustard leaves|sarson|கடுகுக்கீரை|mustard_leaves mustard_seed
+colocasia leaves|seppan ilai|சேப்பங்கீரை|taro_leaves_raw
+radish leaves|mullangi keerai|முள்ளங்கிக்கீரை|radish_leaves
+curry leaves|karuveppilai|கறிவேப்பிலை|curry_leaves
+coriander leaves|kothamalli|கொத்தமல்லி|coriander_leaves
+mint leaves|pudina|புதினா|mint_leaves
+dill leaves|sathakuppai|சதகுப்பை|dill_leaves dill_seed
+betel leaf|vetrilai|வெற்றிலை|betel_leaf
+karpooravalli|omavalli|கற்பூரவள்ளி|karpooravalli_leaves
+turmeric powder|manjal thool|மஞ்சள் தூள்|turmeric
+red chilli powder|milagai thool|மிளகாய்த் தூள்|chilli_powder
+dry red chilli|kaintha milagai|காய்ந்த மிளகாய்|dry_chilli
+kashmiri chilli powder|kashmiri milagai|காஷ்மீரி மிளகாய்|kashmiri_chilli
+coriander seeds|dhaniya|தனியா|coriander_seed
+coriander powder|malli thool|மல்லித் தூள்|coriander_seed
+cumin seeds|seeragam|சீரகம்|cumin
+fennel seeds|sombu|சோம்பு|fennel
+mustard seeds|kadugu|கடுகு|mustard_seed
+fenugreek seeds|vendhayam|வெந்தயம்|fenugreek_seed
+black pepper|milagu|மிளகு|pepper
+asafoetida|perungayam|பெருங்காயம்|asafoetida
+cloves|kirambu|கிராம்பு|cloves
+cinnamon|pattai|பட்டை|cinnamon
+cardamom|elakkai|ஏலக்காய்|cardamom
+black cardamom|badi elaichi|கருப்பு ஏலக்காய்|black_cardamom
+star anise|annasi poo|அன்னாசிப்பூ|star_anise
+bay leaf|biryani leaf|பிரியாணி இலை|bay_leaf
+nutmeg|jathikkai|ஜாதிக்காய்|nutmeg
+mace|jathipathri|ஜாதிபத்திரி|mace
+stone flower|kalpasi|கல்பாசி|kalpasi
+marathi moggu|kapok buds|மராட்டி மொக்கு|marathi_mokku
+carom seeds|omam|ஓமம்|ajwain
+nigella seeds|karunjeeragam|கருஞ்சீரகம்|kalonji
+shahi jeera|caraway|சாஹி ஜீரா|shahi_jeera
+poppy seeds|kasa kasa|கசகசா|poppy_seed
+dry ginger powder|sukku|சுக்கு|dry_ginger
+long pepper|thippili|திப்பிலி|long_pepper
+saffron|kungumapoo|குங்குமப்பூ|saffron
+kasuri methi|kasuri methi|கசூரி மேத்தி|kasuri_methi
+dry mango powder|amchur|ஆம்சூர்|amchur
+black salt|karuppu uppu|கருப்பு உப்பு|black_salt
+salt|uppu|உப்பு|salt
+sambar powder|sambar podi|சாம்பார் பொடி|sambar_powder
+rasam powder|rasam podi|ரசப்பொடி|rasam_powder
+garam masala|garam masala|கரம் மசாலா|garam_masala
+kuzhambu powder|kuzhambu milagai thool|குழம்பு மிளகாய்த்தூள்|kuzhambu_powder
+chicken masala powder|chicken masala|சிக்கன் மசாலா பொடி|curry_masala_powder
+mutton masala powder|mutton masala|மட்டன் மசாலா பொடி|mutton_masala_powder
+fish masala powder|meen masala|மீன் மசாலா பொடி|fish_masala_powder
+biryani masala|biryani masala|பிரியாணி மசாலா|biryani_masala
+chaat masala|chaat masala|சாட் மசாலா|chaat_masala
+chana masala powder|chole masala|சன்னா மசாலா பொடி|chole_masala_powder
+pav bhaji masala|pav bhaji masala|பாவ் பாஜி மசாலா|pav_bhaji_masala
+panch phoron|panch phoron|பாஞ்ச் போரன்|panch_phoron
+goda masala|goda masala|கோடா மசாலா|goda_masala
+idli podi|milagai podi|இட்லி பொடி|idli_podi chilli_powder
+paruppu podi|paruppu podi|பருப்புப் பொடி|paruppu_podi
+ginger garlic paste|inji poondu vizhuthu|இஞ்சி பூண்டு விழுது|ginger_garlic_paste
+tamarind|puli|புளி|tamarind
+kokum|kokum|கோகம்|kokum
+kodampuli|malabar tamarind|குடம்புளி|kokum
+grated coconut|thengai thuruval|தேங்காய்த் துருவல்|coconut
+dry coconut|koppara thengai|கொப்பரைத் தேங்காய்|coconut_dry
+coconut milk|thengai paal|தேங்காய்ப் பால்|coconut_milk
+sesame oil|nallennai|நல்லெண்ணெய்|gingelly_oil
+groundnut oil|kadalai ennai|கடலை எண்ணெய்|groundnut_oil
+coconut oil|thengai ennai|தேங்காய் எண்ணெய்|coconut_oil
+sunflower oil|sunflower oil|சூரியகாந்தி எண்ணெய்|sunflower_oil
+rice bran oil|thavidu ennai|தவிட்டு எண்ணெய்|rice_bran_oil
+mustard oil|kadugu ennai|கடுகு எண்ணெய்|mustard_oil
+palm oil|palm oil|பாமாயில்|palm_oil
+castor oil|vilakkennai|விளக்கெண்ணெய்|castor_oil
+ghee|nei|நெய்|ghee
+butter|vennai|வெண்ணெய்|butter
+vanaspati|dalda|வனஸ்பதி|vanaspati
+groundnut|verkadalai|வேர்க்கடலை|peanut
+cashew|mundhiri|முந்திரி|cashew
+almond|badam|பாதாம்|almond
+walnut|walnut|வால்நட்|walnut
+pistachio|pista|பிஸ்தா|pista
+sesame seeds|ellu|எள்|sesame
+black sesame|karuppu ellu|கருப்பு எள்|black_sesame
+flax seeds|aali vidhai|ஆளி விதை|flax
+chia seeds|chia|சியா விதை|chia
+basil seeds|sabja|சப்ஜா விதை|sabja_seed
+sunflower seeds|sunflower seeds|சூரியகாந்தி விதை|sunflower_seed
+pumpkin seeds|poosani vidhai|பூசணி விதை|pumpkin_seed
+melon seeds|magaz|முலாம் விதை|watermelon_seed
+raisins|ular dratchai|உலர் திராட்சை|raisins
+dates|pericham pazham|பேரீச்சம்பழம்|dates
+dried figs|athi pazham|உலர் அத்திப்பழம்|figs_dried fig
+charoli|chironji|சாரப்பருப்பு|charoli
+makhana|thamarai vidhai|தாமரை விதை|makhana
+sugar|sakkarai|சர்க்கரை|sugar
+jaggery|vellam|வெல்லம்|jaggery
+country sugar|nattu sakkarai|நாட்டுச் சர்க்கரை|country_sugar
+palm jaggery|karupatti|கருப்பட்டி|palm_jaggery
+palm candy|panang kalkandu|பனங்கற்கண்டு|palm_candy
+rock sugar|kalkandu|கற்கண்டு|rock_candy
+honey|then|தேன்|honey
+milk|paal|பால்|milk
+buffalo milk|erumai paal|எருமைப் பால்|milk_buffalo
+curd|thayir|தயிர்|curd
+buttermilk|mor|மோர்|buttermilk
+paneer|paneer|பன்னீர்|paneer
+khoya|kova|கோவா|khoya
+cream|paal aadai|பாலாடை|cream
+condensed milk|milkmaid|கண்டென்ஸ்டு மில்க்|condensed_milk
+milk powder|paal powder|பால் பவுடர்|milk_powder
+cheese|cheese|சீஸ்|cheese_cheddar
+tofu|tofu|டோஃபு|tofu
+hung curd|chakka|கெட்டித் தயிர்|greek_yogurt
+chicken|kozhi|கோழி|chicken_lean_raw
+country chicken|nattu kozhi|நாட்டுக்கோழி|chicken_raw
+chicken breast|chicken breast|சிக்கன் பிரெஸ்ட்|chicken_breast
+mutton|aattu iraichi|ஆட்டிறைச்சி|mutton_raw
+mutton liver|aattu eeral|ஆட்டு ஈரல்|mutton_liver_raw
+chicken liver|kozhi eeral|கோழி ஈரல்|chicken_liver_raw
+goat brain|moolai|மூளை|brain_raw
+goat intestine|kudal|குடல்|tripe_raw
+goat trotters|aattukaal|ஆட்டுக்கால்|goat_trotters
+mutton keema|kothu kari|கொத்துக்கறி|mutton_mince_raw
+beef|maattu iraichi|மாட்டிறைச்சி|beef_raw
+pork|panri iraichi|பன்றி இறைச்சி|pork_raw
+quail|kaadai|காடை|quail_raw
+egg|muttai|முட்டை|egg_raw
+egg white|muttai vellai|முட்டை வெள்ளை|egg_white
+duck egg|vaathu muttai|வாத்து முட்டை|egg_duck
+country egg|nattu kozhi muttai|நாட்டுக்கோழி முட்டை|egg_country
+quail egg|kaadai muttai|காடை முட்டை|egg_quail
+seer fish|vanjaram|வஞ்சிரம்|fish_vanjaram_raw
+sardine|mathi|மத்தி|fish_sardine_raw
+mackerel|ayala|அயிலை|fish_ayala_raw
+anchovy|nethili|நெத்திலி|anchovy_raw
+pomfret|vavval|வௌவால்|pomfret_raw
+red snapper|sankara|சங்கரா|snapper_raw
+barracuda|sheela|ஷீலா|sheela_raw
+rohu|rohu|ரோகு|fish_rohu_raw
+catla|katla|கட்லா|fish_catla_raw
+tilapia|jilebi meen|ஜிலேபி மீன்|fish_tilapia_raw
+catfish|keluthi|கெளுத்தி|catfish_raw
+murrel|viral|விரால்|murrel_raw
+trevally|paarai|பாறை|trevally_raw
+pearl spot|karimeen|கரிமீன்|karimeen_raw
+tuna|soorai|சூரை|tuna_raw
+hilsa|ilish|உள்ளம்|hilsa_raw
+threadfin|kaala meen|காலா மீன்|kaala_meen_raw
+milkfish|paal meen|பால் மீன்|milkfish_raw
+silver belly|kaara podi|காரப்பொடி|silver_belly_raw
+ribbon fish|vaalai|வாளை|vaalai_raw
+shark|sura|சுறா|shark_raw
+ray fish|thirukkai|திருக்கை|thirukkai_raw
+prawns|eral|இறால்|prawn_raw
+crab|nandu|நண்டு|crab_raw
+squid|kanava|கணவாய்|squid_raw
+dried fish|karuvadu|கருவாடு|fish_dry
+dried anchovy|nethili karuvadu|நெத்திலிக் கருவாடு|nethili_karuvadu_raw
+dried prawns|chenna kunni|சென்னாக்குன்னி|dried_prawns
+clams|matti|மட்டி|clam_raw
+banana|vazhaipazham|வாழைப்பழம்|banana
+mango|maambazham|மாம்பழம்|mango
+jackfruit|palapazham|பலாப்பழம்|raw_jackfruit jackfruit
+guava|koyya|கொய்யா|guava
+papaya|pappali|பப்பாளி|papaya
+sapota|sapota|சப்போட்டா|sapota
+custard apple|seetha pazham|சீத்தாப்பழம்|custard_apple
+pomegranate|mathulai|மாதுளை|pomegranate
+gooseberry|nellikai|நெல்லிக்காய்|nelli
+jamun|naaval pazham|நாவல் பழம்|naval
+wood apple|vilam pazham|விளாம்பழம்|wood_apple
+ice apple|nungu|நுங்கு|nungu
+star fruit|star fruit|நட்சத்திரப் பழம்|starfruit
+lemon|elumichai|எலுமிச்சை|lemon
+lemon juice|elumichai saaru|எலுமிச்சைச் சாறு|lemon_juice
+sweet lime|sathukudi|சாத்துக்குடி|sweet_lime
+citron|narthangai|நார்த்தங்காய்|citron
+pineapple|annasi pazham|அன்னாசிப்பழம்|pineapple
+tender coconut water|elaneer|இளநீர்|tender_coconut_water
+passion fruit|passion fruit|பேஷன் பழம்|passion_fruit
+ber fruit|elandhai pazham|இலந்தைப்பழம்|ber
+baking soda|soda uppu|சோடா உப்பு|baking_soda
+baking powder|baking powder|பேக்கிங் பவுடர்|baking_powder
+yeast|yeast|ஈஸ்ட்|yeast
+vinegar|vinegar|வினிகர்|vinegar
+soy sauce|soy sauce|சோயா சாஸ்|soy_sauce
+appalam|appalam|அப்பளம்|papad_raw
+vadam|vathal|வடகம்|sago_vadam_raw sundakkai_vathal_raw vengaya_vadagam
+mor milagai|curd chilli|மோர் மிளகாய்|mor_milagai
+vadagam|thalippu vadagam|தாளிப்பு வடகம்|vengaya_vadagam
+agar agar|kadal paasi|கடல்பாசி|kadal_paasi
+rose water|panneer rose|ரோஜா பன்னீர்|rose_water
+badam pisin|almond gum|பாதாம் பிசின்|edible_gum
+sharbat nannari|nannari|நன்னாரி|nannari_syrup
+sattu|sattu powder|பொட்டுக்கடலை மாவு|sattu_flour
+water chestnut flour|singhara atta|சிங்காடா மாவு|singhara_flour
+buckwheat flour|kuttu atta|குட்டு மாவு|buckwheat_flour
+amaranth seeds|rajgira|ராஜ்கிரா|rajgira
+bajra flour|bajra atta|கம்பு மாவு|kambu_flour
+bamboo shoot|moongil kuruthu|மூங்கில் குருத்து|bamboo_shoot
+bamboo rice|moongil arisi|மூங்கில் அரிசி|bamboo_rice
+whole masoor|masoor whole|முழு மைசூர் பருப்பு|masoor_whole
+whole toor|muzhu thuvarai|முழுத் துவரை|toor_whole
+whole white urad|muzhu ulundhu|முழு உளுந்து|urad_dal_raw
+split black urad|urad chilka|தோல் உளுந்து|urad_chilka black_urad
+split green gram|moong chilka|தோல் பாசிப்பருப்பு|moong_chilka
+small horse beans|val dal|வால் பருப்பு|val_dal
+fresh pigeon peas|pachai thuvarai|பச்சைத் துவரை|toor_fresh
+green chickpeas|hara chana|பச்சைக் கொண்டைக்கடலை|green_chickpeas
+fresh field beans|pachai mochai|பச்சை மொச்சை|mochai_fresh
+white beans|navy beans|வெள்ளை பீன்ஸ்|navy_beans_raw
+black beans|black beans|கருப்பு பீன்ஸ்|black_beans_raw
+chitra rajma|pinto beans|சித்ரா ராஜ்மா|pinto_beans_raw
+adzuki beans|red chori|சிவப்புத் தட்டைப்பயறு|adzuki_raw
+black soybean|bhatt|கருப்பு சோயா|black_soybean
+soya granules|soya mince|சோயா துகள்|soya_granules
+winged bean|siragu avarai|சிறகு அவரை|winged_bean
+sword bean|thambattangai|தம்பட்டங்காய்|sword_bean
+moong flour|pasi payaru maavu|பாசிப்பயறு மாவு|moong_flour
+horse gram flour|kollu maavu|கொள்ளு மாவு|kollu_flour
+soya flour|soya maavu|சோயா மாவு|soya_flour
+sona masoori rice|sona masuri|சோனா மசூரி அரிசி|samba_rice_raw
+gobindobhog rice|gobindobhog|கோபிந்தபோக் அரிசி|gobindobhog_rice
+wayanad kaima rice|jeerakasala|ஜீரகசாலா அரிசி|kaima_rice
+kullakar rice|kullakar|குள்ளக்கார் அரிசி|red_rice_raw
+karunguruvai rice|karunguruvai|கருங்குறுவை அரிசி|red_rice_raw
+poongar rice|poongar|பூங்கார் அரிசி|red_rice_raw
+kattuyanam rice|kattuyanam|காட்டுயானம் அரிசி|red_rice_raw
+thooyamalli rice|thooyamalli|தூயமல்லி அரிசி|samba_rice_raw
+red rice|sigappu arisi|சிகப்பு அரிசி|red_rice_raw
+sticky rice|glutinous rice|ஒட்டும் அரிசி|sticky_rice_raw
+jasmine rice|thai rice|ஜாஸ்மின் அரிசி|jasmine_rice
+samba wheat|samba godhumai|சம்பா கோதுமை|wheat_whole
+samba rava|samba godhumai ravai|சம்பா கோதுமை ரவை|broken_wheat
+rice rava|arisi ravai|அரிசி ரவை|rice_rava
+ragi rava|ragi ravai|ராகி ரவை|ragi_rava
+corn rava|chola ravai makka|சோள ரவை|jowar_rava cornmeal
+ragi vermicelli|ragi semiya|ராகி சேமியா|ragi_semiya_raw
+rice vermicelli|arisi semiya|அரிசி சேமியா|rice_noodles_dry
+thin beaten rice|nylon aval|மெல்லிய அவல்|aval
+corn flour maize|makka cholam maavu|மக்காச்சோள மாவு|corn_flour_whole
+barley flour|barley maavu|பார்லி மாவு|barley_flour
+multigrain flour|multigrain atta|பல தானிய மாவு|multigrain_flour
+tapioca flour|maravalli maavu|மரவள்ளி மாவு|tapioca_flour
+thinai flour|thinai maavu|தினை மாவு|thinai_flour
+varagu flour|varagu maavu|வரகு மாவு|varagu_flour
+samai flour|samai maavu|சாமை மாவு|samai_flour
+rye|rye flour|ரை மாவு|rye_flour
+puffed ragi|ragi pori|ராகி பொரி|puffed_millet
+puffed sorghum|jowar dhani|சோளப் பொரி|puffed_millet
+wheat vermicelli|seviyan|கோதுமை சேமியா|semiya_raw
+adai batter|adai maavu|அடை மாவு|adai_batter
+appam batter|appam maavu|ஆப்ப மாவு|appam_batter
+green brinjal|pachai kathirikai|பச்சைக் கத்தரிக்காய்|brinjal
+red onion|sigappu vengayam|சிவப்பு வெங்காயம்|onion
+green tomato|thakkali kai|தக்காளிக்காய்|green_tomato
+red radish|sigappu mullangi|சிவப்பு முள்ளங்கி|red_radish
+bajji chilli|bajji milagai|பஜ்ஜி மிளகாய்|bajji_chilli
+fresh red chilli|pazhutha milagai|பழுத்த மிளகாய்|red_chilli_fresh
+bird eye chilli|kanthari milagai|காந்தாரி மிளகாய்|kanthari
+king chilli|bhut jolokia|பூத் ஜோலோகியா மிளகாய்|kanthari
+green garlic|poondu thaal|பூண்டுத்தாள்|green_garlic
+armenian cucumber|kakdi|காக்டி வெள்ளரி|armenian_cucumber cucumber
+fresh water chestnut|singhara|சிங்காடா|water_chestnut
+sangri beans|ker sangri|கேர் சாங்கிரி|sangri_dry
+taro stem|seppan thandu|சேப்பந்தண்டு|taro_stem
+moringa flower|murungai poo|முருங்கைப்பூ|moringa_flower
+agathi flower|agathi poo|அகத்திப்பூ|agathi_flower
+neem flower|veppam poo|வேப்பம்பூ|neem_flower
+pumpkin flower|poosani poo|பூசணிப்பூ|pumpkin_flower
+fresh turmeric|pachai manjal|பச்சை மஞ்சள்|turmeric_fresh
+mango ginger|maa inji|மா இஞ்சி|mango_ginger
+button mushroom|mottu kaalan|மொட்டுக் காளான்|mushroom
+oyster mushroom|sippi kaalan|சிப்பிக் காளான்|oyster_mushroom
+milky mushroom|paal kaalan|பால் காளான்|milky_mushroom
+shiitake mushroom|shiitake|ஷிடாகே காளான்|shiitake
+yellow yam|kaachil|காச்சில்|purple_yam
+sugar beet greens|beetroot keerai|பீட்ரூட் கீரை|beet_greens
+fermented bamboo shoot|khorisa|புளித்த மூங்கில் குருத்து|bamboo_shoot_fermented
+fiddlehead fern|dhekia|பெரணிக் கீரை|fiddlehead
+bathua|chakravarthi keerai|சக்கரவர்த்திக் கீரை|bathua
+water spinach|vallal keerai|வள்ளல் கீரை|water_spinach
+cowpea leaves|karamani keerai|காராமணிக்கீரை|cowpea_leaves
+chickpea leaves|kadalai keerai|கடலைக்கீரை|chickpea_leaves
+sweet potato leaves|sakkaravalli keerai|சர்க்கரைவள்ளிக் கீரை|sweet_potato_leaves
+red amaranth|sigappu keerai|சிவப்புக் கீரை|red_amaranth
+turnip greens|turnip keerai|டர்னிப் கீரை|turnip_greens
+lettuce|salad keerai|லெட்டூஸ்|lettuce
+parsley|parsley|பார்ஸ்லி|parsley_fresh parsley_dried
+celery|celery|செலரி|celery
+basil leaves|tulasi|துளசி|tulsi_leaves
+lemongrass|elumichai pul|எலுமிச்சைப் புல்|lemongrass
+vadanarayanan keerai|vathanarayana keerai|வாதநாராயணன் கீரை|vathanarayana_leaves
+mukkirattai keerai|mookirattai keerai|மூக்கிரட்டைக் கீரை|mookirattai_leaves
+puthina dry|dried mint|காய்ந்த புதினா|dried_mint
+sprouted fenugreek leaves|samudra methi|சிறு வெந்தயக்கீரை|fenugreek_leaves
+gongura red|sour leaves|புளிச்சை|sorrel
+anardana|pomegranate seed powder|காய்ந்த மாதுளை விதை|anardana
+radhuni|wild celery seed|ராதுனி|celery_seed
+celery seeds|celery seed|செலரி விதை|celery_seed
+tirphal|sichuan pepper|திர்பல்|tirphal
+lesser galangal|chitharathai|சித்தரத்தை|chitharathai
+cubeb pepper|vaal milagu|வால்மிளகு|cubeb
+nagkesar|sirunagapoo|சிறுநாகப்பூ|nagkesar
+liquorice|athimadhuram|அதிமதுரம்|liquorice
+white pepper|vellai milagu|வெள்ளை மிளகு|white_pepper
+yellow mustard|manjal kadugu|மஞ்சள் கடுகு|yellow_mustard_seed
+garlic powder|poondu thool|பூண்டுத் தூள்|garlic_powder
+rock salt|indhuppu|இந்துப்பு|rock_salt
+black salt powder|kala namak|கருப்பு உப்பு|black_salt
+citric acid|elumichai uppu|எலுமிச்சை உப்பு|citric_acid
+msg|ajinomoto|அஜினமோட்டோ|msg
+cumin powder|seeraga podi|சீரகப் பொடி|cumin
+pepper powder|milagu podi|மிளகுப் பொடி|pepper
+fennel powder|sombu podi|சோம்புப் பொடி|fennel
+fenugreek powder|vendhaya podi|வெந்தயப் பொடி|fenugreek_seed
+gunduur chilli|guntur milagai|குண்டூர் மிளகாய்|yellow_chilli_guntur
+byadgi chilli|byadgi milagai|பியாட்கி மிளகாய்|byadgi_chilli
+meat masala|kari masala podi|கறி மசாலாப் பொடி|mutton_masala_powder
+egg masala|muttai masala podi|முட்டை மசாலாப் பொடி|curry_masala_powder
+chettinad masala|chettinad masala powder|செட்டிநாடு மசாலாப் பொடி|chettinad_masala_powder
+bisi bele bath powder|bisibelebath powder|பிசிபேளாபாத் பொடி|bisibelebath_powder
+puliyodarai powder|puliyodarai podi|புளியோதரைப் பொடி|puliyodarai_powder
+puliyodarai paste|pulikachal|புளிக்காய்ச்சல்|pulikachal
+vangi bath powder|vangi bath podi|வாங்கிபாத் பொடி|vangi_bath_powder
+malvani masala|malvani masala|மால்வானி மசாலா|malvani_masala
+kanda lasun masala|kolhapuri masala|கோலாப்பூரி மசாலா|kolhapuri_masala
+rajma masala|rajma masala powder|ராஜ்மா மசாலா|rajma_masala_powder
+pani puri masala|pani puri masala powder|பானிபூரி மசாலா|pani_puri_masala
+tea masala|chai masala|டீ மசாலா|tea_masala
+coconut podi|thengai podi|தேங்காய்ப் பொடி|coconut_podi
+peanut podi|verkadalai podi|வேர்க்கடலைப் பொடி|peanut_podi
+garlic podi|poondu idli podi|பூண்டு இட்லிப் பொடி|garlic_podi
+flaxseed podi|aali vidhai podi|ஆளி விதைப் பொடி|flaxseed_podi
+moringa podi|murungai keerai podi|முருங்கைக்கீரைப் பொடி|moringa_powder
+moringa powder|murungai ilai podi|முருங்கை இலைப் பொடி|moringa_powder
+tamarind paste|puli karaisal|புளிக்கரைசல்|tamarind_paste
+ginger paste|inji vizhuthu|இஞ்சி விழுது|ginger
+garlic paste|poondu vizhuthu|பூண்டு விழுது|garlic
+tomato puree|thakkali vizhuthu|தக்காளி விழுது|tomato_puree tomato
+coconut paste|thengai vizhuthu|தேங்காய் விழுது|coconut
+dried cluster beans|kothavarangai vathal|கொத்தவரங்காய் வற்றல்|veg_vathal_raw
+dried ladies finger|vendakkai vathal|வெண்டைக்காய் வற்றல்|veg_vathal_raw
+dried bitter gourd|pavakkai vathal|பாகற்காய் வற்றல்|veg_vathal_raw
+dried brinjal|kathirikai vathal|கத்தரிக்காய் வற்றல்|brinjal_vathal_raw
+dried mango|maanga vathal|மாங்காய் வற்றல்|mango_vathal
+mithukku vathal|mithukkanga vathal|மிதுக்கு வற்றல்|veg_vathal_raw
+rice vadam|arisi vadam|அரிசி வடாம்|rice_vadam_raw
+sago vadam|javvarisi vadam|ஜவ்வரிசி வடாம்|sago_vadam_raw
+dal vadi|mangodi|பருப்பு வடி|dal_vadi
+onion vadagam|vengaya vadagam|வெங்காய வடகம்|vengaya_vadagam
+fried onion|birista|வறுத்த வெங்காயம்|fried_onion
+dried coconut slices|copra|கொப்பரை|coconut_dry
+baby mango pickle|maavadu|மாவடு|mango_pickle
+safflower oil|kusuma ennai|குசும்பா எண்ணெய்|safflower_oil
+cottonseed oil|paruthi vidhai ennai|பருத்தி விதை எண்ணெய்|cottonseed_oil
+cow ghee|pasu nei|பசு நெய்|ghee
+palmolein|pamolein|பாமோலின்|palm_oil
+date jaggery|nolen gur|பேரீச்சை வெல்லம்|palm_jaggery
+jaggery syrup|vella paagu|வெல்லப் பாகு|jaggery_syrup
+brown sugar|brown sugar|பழுப்பு சர்க்கரை|brown_sugar
+powdered sugar|podi sakkarai|பொடித்த சர்க்கரை|powdered_sugar
+gulkand|rose petal jam|குல்கந்து|gulkand
+glucose powder|glucose|குளுக்கோஸ்|glucose_powder
+goat milk|aattu paal|ஆட்டுப் பால்|milk_goat
+cow milk|pasum paal|பசும்பால்|milk
+chhena|chenna|சென்னா|chenna
+whey|paneer thanneer|பன்னீர் தண்ணீர்|whey_fluid
+curd low fat|kozhuppu kuraindha thayir|கொழுப்பு குறைந்த தயிர்|curd_lowfat
+colostrum|seempaal|சீம்பால்|colostrum
+soya milk|soya paal|சோயா பால்|soy_milk
+almond milk|unsweetened almond milk|இனிப்பில்லாத பாதாம் பால்|almond_milk_plain
+goat head|aattu thalai|ஆட்டுத்தலை|goat_head
+goat blood|aattu ratham|ஆட்டு இரத்தம்|goat_blood_raw
+goat kidney|aattu kidney|ஆட்டுச் சிறுநீரகம்|kidney_raw
+goat lungs|nuraieeral|நுரையீரல்|lung_raw
+goat spleen|manneeral|மண்ணீரல்|spleen_raw
+goat heart|aattu idhayam|ஆட்டு இதயம்|heart_raw
+goat bone|aattu elumbu|ஆட்டு எலும்பு|goat_ribs
+goat ribs|nenjelumbu|நெஞ்செலும்பு|goat_ribs
+chicken gizzard|kozhi gizzard|கோழி இரைப்பை|gizzard_raw
+chicken feet|kozhi paadham|கோழிப் பாதம்|chicken_feet_raw
+chicken mince|chicken keema raw|கோழி கொத்துக்கறி|chicken_mince_raw
+duck meat|vaathu kari|வாத்துக்கறி|duck_raw
+turkey|vaan kozhi|வான்கோழி|turkey_raw
+rabbit|muyal kari|முயல் கறி|rabbit_raw
+buffalo meat|erumai kari|எருமை இறைச்சி|buffalo_raw
+pork fat|panri kozhuppu|பன்றிக் கொழுப்பு|lard
+sausage|sausage|சாசேஜ்|sausage
+barramundi|koduva|கொடுவா|seabass_raw
+grouper|kalava|களவா|grouper_raw
+emperor fish|vilai meen|விளைமீன்|emperor_raw
+grey mullet|madavai|மடவை|mullet_raw
+red mullet|navarai|நவரை|navarai_raw
+cobia|kadal viral|கடல் விரால்|cobia_raw
+queen fish|kattai paarai|கட்டாப் பாறை|trevally_raw
+half beak|mural|முரல்|mural_raw
+flat fish|naakku meen|நாக்கு மீன்|sole_raw
+croaker|kathalai|கத்தாழை|croaker_raw
+parrot fish|kili meen|கிளிமீன்|kili_meen_raw
+eel|vilangu meen|விலாங்கு மீன்|eel_raw
+bombay duck fresh|bombil|பம்பாய் வாத்து மீன்|bombil_raw
+dried bombay duck|vangaravasi karuvadu|வங்கராவாசிக் கருவாடு|bombil_dry
+mrigal|mrigal carp|மிருகால்|fish_kendai_raw
+grass carp|pul kendai|புல் கெண்டை|fish_kendai_raw
+common carp|kendai|கெண்டை|fish_kendai_raw
+pangasius|basa|பாசா|basa_raw
+climbing perch|panaiyeri kendai|பனையேறிக் கெண்டை|climbing_perch_raw
+stinging catfish|singhi|தேளி மீன்|river_catfish_raw
+pabda|pabda catfish|பப்டா மீன்|river_catfish_raw
+loach|ayira meen|அயிரை|ayira_raw
+sail fish|mayil meen|மயில் மீன்|sailfish_raw
+yellow fin tuna|kera|கேரை|kera_raw
+skipjack|varichoorai|வரிச்சூரை|skipjack_raw
+black pomfret|karuppu vavval|கருப்பு வவ்வால்|black_pomfret_raw
+white pomfret|vellai vavval|வெள்ளை வவ்வால்|pomfret_raw
+salmon|salmon|சால்மன்|salmon_raw
+mussels|kallumakkaya|கல்லுமேல்காய்|mussel_raw
+oyster|aali|ஆளி|oyster_raw
+lobster|singi eral|சிங்கி இறால்|lobster_raw
+octopus|saakku kanavai|சாக்குக் கணவாய்|octopus_raw
+cuttlefish|ottu kanavai|ஓட்டுக் கணவாய்|cuttlefish_raw
+snail|nathai|நத்தை|snail_raw
+mud crab|kali nandu|களி நண்டு|mud_crab_raw
+shrimp paste|eral vizhuthu|இறால் விழுது|shrimp_paste
+dried shark|sura karuvadu|சுறாக் கருவாடு|shark_dry
+dried ribbon fish|vaalai karuvadu|வாளைக் கருவாடு|seer_dry
+dried seer|vanjaram karuvadu|வஞ்சிரக் கருவாடு|seer_dry
+fish roe|meen sinai|மீன் சினை|roe_raw
+bael fruit|vilva pazham|வில்வப்பழம்|bael
+bilimbi|pulichakkai|புளிச்சக்காய்|bilimbi
+hog plum|ambazhanga|அம்பழங்காய்|hog_plum
+kaffir lime|gondhoraj|கஃபிர் எலுமிச்சை|kaffir_lime
+lime|naatu elumichai|பச்சை எலுமிச்சை|lemon
+phalsa|phalsa berry|பால்சா பழம்|phalsa
+elephant apple|ou tenga|உவா|elephant_apple
+raw dates|pachai pericham|பச்சைப் பேரீச்சை|dates_medjool
+dry dates|kharik|காய்ந்த பேரீச்சை|dry_dates
+black raisins|karuppu dratchai|கருப்பு உலர் திராட்சை|black_raisins
+dried apricot|khubani|உலர் ஆப்ரிகாட்|apricot_dried
+persimmon|japani pazham|சீமைப் பனிச்சை|persimmon
+longan|longan|லாங்கன்|longan
+fig fresh|athi pazham fresh|அத்திப்பழம்|fig
+niger seeds|uchellu|உச்செள்ளு|niger_seed
+lotus seeds|thamarai kottai|தாமரைக் கொட்டை|makhana lotus_seed_raw
+chilgoza|pine nuts|பைன் கொட்டை|pine_nuts
+apricot kernel|khubani seed|ஆப்ரிகாட் பருப்பு|apricot_kernel
+hazelnut|hazelnut|ஹேசல்நட்|hazelnut
+hemp seeds|bhang seeds|சணல் விதை|hemp_seed
+perilla seeds|bhanjira|பெரில்லா விதை|perilla_seed
+nendran banana raw|nendrangai|நேந்திரங்காய்|raw_banana
+palm sprout flour|odiyal maavu|ஒடியல் மாவு|palm_sprout_flour
+rice bran|thavidu|தவிடு|rice_bran
+dried rose petals|rose petals|ரோஜா இதழ்|rose_petals_dry
+popcorn kernels|popcorn seed|பாப்கார்ன் சோளம்|popcorn_seed
+coffee powder|kaapi thool|காபித் தூள்|coffee_ground
+tea leaves|theyilai|தேயிலை|tea_powder
+cocoa powder|cocoa|கோகோ பவுடர்|cocoa
+peanut butter|verkadalai vennai|வேர்க்கடலை வெண்ணெய்|peanut_butter
+tomato sauce|ketchup|தக்காளி சாஸ்|ketchup
+bread crumbs|rotti thool|ரொட்டித் தூள்|bread_crumbs
+water|thanneer|தண்ணீர்|water
+# Other names in use, one line each: American, Hindi, Telugu, Malayalam, Kannada
+eggplant|eggplant|eggplant|brinjal
+aubergine|aubergine|aubergine|brinjal
+baingan|baingan|baingan|brinjal
+vankaya|vankaya|vankaya|brinjal
+vazhuthananga|vazhuthananga|vazhuthananga|brinjal
+badanekai|badanekai|badanekai|brinjal
+kathirikai|kathirikai|kathirikai|brinjal
+kathirikkai|kathirikkai|kathirikkai|brinjal
+கத்தரிக்காய்|கத்தரிக்காய்|கத்தரிக்காய்|brinjal
+okra|okra|okra|ladies_finger
+bhindi|bhindi|bhindi|ladies_finger
+bendakaya|bendakaya|bendakaya|ladies_finger
+vendakka|vendakka|vendakka|ladies_finger
+bendekai|bendekai|bendekai|ladies_finger
+vendakkai|vendakkai|vendakkai|ladies_finger
+vendaikai|vendaikai|vendaikai|ladies_finger
+வெண்டைக்காய்|வெண்டைக்காய்|வெண்டைக்காய்|ladies_finger
+aloo|aloo|aloo|potato
+batata|batata|batata|potato
+bangaladumpa|bangaladumpa|bangaladumpa|potato
+urulaikizhangu|urulaikizhangu|urulaikizhangu|potato
+urulai|urulai|urulai|potato
+உருளைக்கிழங்கு|உருளைக்கிழங்கு|உருளைக்கிழங்கு|potato
+pyaz|pyaz|pyaz|onion
+ullipaya|ullipaya|ullipaya|onion
+savala|savala|savala|onion
+eerulli|eerulli|eerulli|onion
+vengayam|vengayam|vengayam|onion
+vengaayam|vengaayam|vengaayam|onion
+வெங்காயம்|வெங்காயம்|வெங்காயம்|onion
+tamatar|tamatar|tamatar|tomato
+ramulaka|ramulaka|ramulaka|tomato
+tomatoes|tomatoes|tomatoes|tomato
+thakkali|thakkali|thakkali|tomato
+thakkaali|thakkaali|thakkaali|tomato
+தக்காளி|தக்காளி|தக்காளி|tomato
+karela|karela|karela|bitter_gourd
+kakarakaya|kakarakaya|kakarakaya|bitter_gourd
+kayppakka|kayppakka|kayppakka|bitter_gourd
+hagalakai|hagalakai|hagalakai|bitter_gourd
+pavakkai|pavakkai|pavakkai|bitter_gourd
+pagarkai|pagarkai|pagarkai|bitter_gourd
+பாகற்காய்|பாகற்காய்|பாகற்காய்|bitter_gourd
+lauki|lauki|lauki|bottle_gourd
+sorakaya|sorakaya|sorakaya|bottle_gourd
+churakka|churakka|churakka|bottle_gourd
+sorekai|sorekai|sorekai|bottle_gourd
+suraikkai|suraikkai|suraikkai|bottle_gourd
+surakkai|surakkai|surakkai|bottle_gourd
+சுரைக்காய்|சுரைக்காய்|சுரைக்காய்|bottle_gourd
+turai|turai|turai|ridge_gourd
+beerakaya|beerakaya|beerakaya|ridge_gourd
+peechinga|peechinga|peechinga|ridge_gourd
+heerekai|heerekai|heerekai|ridge_gourd
+peerkangai|peerkangai|peerkangai|ridge_gourd
+peerkankai|peerkankai|peerkankai|ridge_gourd
+பீர்க்கங்காய்|பீர்க்கங்காய்|பீர்க்கங்காய்|ridge_gourd
+gajar|gajar|gajar|carrot
+gajjari|gajjari|gajjari|carrot
+carrots|carrots|carrots|carrot
+carrot|carrot|carrot|carrot
+கேரட்|கேரட்|கேரட்|carrot
+adrak|adrak|adrak|ginger
+allam|allam|allam|ginger
+shunti|shunti|shunti|ginger
+inji|inji|inji|ginger
+enji|enji|enji|ginger
+இஞ்சி|இஞ்சி|இஞ்சி|ginger
+lahsun|lahsun|lahsun|garlic
+vellulli|vellulli|vellulli|garlic
+veluthulli|veluthulli|veluthulli|garlic
+bellulli|bellulli|bellulli|garlic
+poondu|poondu|poondu|garlic
+vellaipoondu|vellaipoondu|vellaipoondu|garlic
+பூண்டு|பூண்டு|பூண்டு|garlic
+haldi|haldi|haldi|turmeric
+pasupu|pasupu|pasupu|turmeric
+arishina|arishina|arishina|turmeric
+manjal|manjal|manjal|turmeric
+manjalpodi|manjalpodi|manjalpodi|turmeric
+மஞ்சள் தூள்|மஞ்சள் தூள்|மஞ்சள் தூள்|turmeric
+zeera|zeera|zeera|cumin
+jeelakarra|jeelakarra|jeelakarra|cumin
+jeerakam|jeerakam|jeerakam|cumin
+jeerige|jeerige|jeerige|cumin
+seeragam|seeragam|seeragam|cumin
+jeeragam|jeeragam|jeeragam|cumin
+சீரகம்|சீரகம்|சீரகம்|cumin
+rai|rai|rai|mustard_seed
+avalu|avalu|avalu|mustard_seed
+sasive|sasive|sasive|mustard_seed
+kaduku|kaduku|kaduku|mustard_seed
+mustard|mustard|mustard|mustard_seed
+கடுகு|கடுகு|கடுகு|mustard_seed
+heeng|heeng|heeng|asafoetida
+hing|hing|hing|asafoetida
+inguva|inguva|inguva|asafoetida
+ingu|ingu|ingu|asafoetida
+perungayam|perungayam|perungayam|asafoetida
+peringayam|peringayam|peringayam|asafoetida
+பெருங்காயம்|பெருங்காயம்|பெருங்காயம்|asafoetida
+imli|imli|imli|tamarind
+chintapandu|chintapandu|chintapandu|tamarind
+hunase|hunase|hunase|tamarind
+puli|puli|puli|tamarind
+புளி|புளி|புளி|tamarind
+arhar|arhar|arhar|toor_dal_raw
+kandipappu|kandipappu|kandipappu|toor_dal_raw
+துவரம் பருப்பு|துவரம் பருப்பு|துவரம் பருப்பு|toor_dal_raw
+minapappu|minapappu|minapappu|urad_dal_raw
+uzhunnu|uzhunnu|uzhunnu|urad_dal_raw
+ulundhu|ulundhu|ulundhu|urad_dal_raw
+urad|urad|urad|urad_dal_raw
+உளுந்து|உளுந்து|உளுந்து|urad_dal_raw
+nariyal|nariyal|nariyal|coconut
+kobbari|kobbari|kobbari|coconut
+nalikeram|nalikeram|nalikeram|coconut
+thengai|thengai|thengai|coconut
+thenga|thenga|thenga|coconut
+தேங்காய்|தேங்காய்|தேங்காய்|coconut
+moongphali|moongphali|moongphali|peanut
+verusenaga|verusenaga|verusenaga|peanut
+kadlekai|kadlekai|kadlekai|peanut
+groundnuts|groundnuts|groundnuts|peanut
+nilakadalai|nilakadalai|nilakadalai|peanut
+verkadalai|verkadalai|verkadalai|peanut
+நிலக்கடலை|நிலக்கடலை|நிலக்கடலை|peanut
+kaju|kaju|kaju|cashew
+jeedipappu|jeedipappu|jeedipappu|cashew
+cashews|cashews|cashews|cashew
+mundhiri|mundhiri|mundhiri|cashew
+munthiri|munthiri|munthiri|cashew
+முந்திரி|முந்திரி|முந்திரி|cashew
+bellam|bellam|bellam|jaggery
+vellam|vellam|vellam|jaggery
+jaggery|jaggery|jaggery|jaggery
+வெல்லம்|வெல்லம்|வெல்லம்|jaggery
+dahi|dahi|dahi|curd
+perugu|perugu|perugu|curd
+mosaru|mosaru|mosaru|curd
+thairu|thairu|thairu|curd
+thayir|thayir|thayir|curd
+curd|curd|curd|curd
+தயிர்|தயிர்|தயிர்|curd
+jhinga|jhinga|jhinga|prawn_raw
+royyalu|royyalu|royyalu|prawn_raw
+chemmeen|chemmeen|chemmeen|prawn_raw
+shrimp|shrimp|shrimp|prawn_raw
+eral|eral|eral|prawn_raw
+iral|iral|iral|prawn_raw
+இறால்|இறால்|இறால்|prawn_raw
+surmai|surmai|surmai|fish_vanjaram_raw
+vanjaram|vanjaram|vanjaram|fish_vanjaram_raw
+neymeen|neymeen|neymeen|fish_vanjaram_raw
+vanjiram|vanjiram|vanjiram|fish_vanjaram_raw
+வஞ்சிரம் மீன்|வஞ்சிரம் மீன்|வஞ்சிரம் மீன்|fish_vanjaram_raw

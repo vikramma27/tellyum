@@ -16,7 +16,7 @@ heart_raw|172527|Goat heart, raw|ஆட்டு இதயம்|aattu idhayam;g
 lung_raw|174359|Goat lung, raw|ஆட்டு நுரையீரல்|aattu nuraieeral;goat lung;lamb lung;nurai eeral|meat|raw|raw|meat_piece|meat||piece 30,cup 100|cup 1|E|USDA lamb lung used in place of goat lung.
 tripe_raw|170599|Goat tripe (boti), raw|ஆட்டுக் குடல்|aattu kudal;boti;kudal;tripe;goat intestine;goat tripe;போட்டி;குடல்|meat|raw|raw|meat_piece|meat||cup 140,handful 40|cup 1|E|USDA beef tripe used in place of goat tripe and intestine.
 snapper_raw|173698|Sankara (red snapper), raw|சங்கரா மீன் (பச்சை)|sankara meen raw;red snapper;snapper;sankara|fish|raw|raw|fish_fry|fish|fish|piece 100,slice 100|piece 1||
-pomfret_raw|171951|Pomfret (vavval), raw|வவ்வால் மீன் (பச்சை)|vavval;pomfret raw;vaval meen;vaval;white pomfret;black pomfret|fish|raw|raw|fish_fry|fish|fish|piece 110,slice 100|piece 1|E|USDA butterfish, from the same family group, used in place of pomfret.
+pomfret_raw|cofid:16-125|White pomfret (vavval), raw|வவ்வால் மீன் (பச்சை)|vavval;pomfret raw;vaval meen;vaval;white pomfret|fish|raw|raw|fish_fry|fish|fish|piece 110,slice 100|piece 1||
 anchovy_raw|174182|Nethili (anchovy), raw|நெத்திலி மீன்|nethili;nethili meen;anchovy;netholi;nethali;நெத்திலி|fish|raw|raw|fish_fry|fish|fish|piece 8,cup 140,handful 40|cup 1||
 shark_raw|173697|Sura (shark), raw|சுறா மீன்|sura;sura meen;shark;paal sura;pal sura;சுறா|fish|raw|raw|fish_fry|fish|fish|piece 80,slice 80|piece 1||
 catfish_raw|174186|Keluthi (catfish), raw|கெளுத்தி மீன் (பச்சை)|keluthi;catfish;cat fish;kezhuthi meen;கெளுத்தி|fish|raw|raw|fish_fry|fish|fish|piece 90,slice 90|piece 1||

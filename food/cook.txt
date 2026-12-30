@@ -1,0 +1,88 @@
+# The foods one cooks with. A food whose id stands here is an ingredient; every other food is a dish or something eaten and drunk as it is.
+# The search while writing a recipe shows only these. A raw food has to stand here or under "not", so that nobody forgets to decide.
+# Pulses
+white_chickpeas_raw green_gram_raw moong_chilka urad_chilka masoor_whole toor_whole toor_fresh green_chickpeas mochai_fresh val_dal navy_beans_raw black_beans_raw
+pinto_beans_raw adzuki_raw black_soybean butter_beans_raw soya_granules moong_flour kollu_flour soya_flour urad_flour sattu_flour kollu_raw jackfruit_seed_raw
+black_urad chickpeas_raw moth_beans_raw urad_dal_raw toor_dal_raw moong_dal_raw chana_dal_raw masoor_dal_raw roasted_gram besan rajma_raw karamani_raw
+mochai_raw dried_peas_raw soya_bean_raw moong_sprouts tofu soya_chunks_raw
+# Vegetables, greens, roots
+winged_bean sword_bean sponge_gourd parwal kantola tinda long_beans raw_jackfruit raw_papaya purple_yam karunai_kizhangu panang_kizhangu_raw
+madras_cucumber armenian_cucumber bamboo_shoot bamboo_shoot_fermented green_tomato red_radish bajji_chilli red_chilli_fresh kanthari green_garlic water_chestnut taro_stem
+turmeric_fresh mango_ginger manathakkali_berry shiitake moringa_flower agathi_flower pumpkin_flower neem_flower malabar_spinach sukkan_keerai mustard_leaves radish_leaves
+agathi_leaves manathakkali_leaves vallarai_leaves mudakathan_leaves thoothuvalai_leaves karisalankanni_leaves pirandai_raw karpooravalli_leaves tulsi_leaves mookirattai_leaves vathanarayana_leaves dill_leaves
+bathua water_spinach cowpea_leaves chickpea_leaves sweet_potato_leaves red_amaranth turnip_greens beet_greens fiddlehead fenugreek_leaves lemongrass yellow_chilli_guntur
+byadgi_chilli ponnanganni_raw milky_mushroom sorrel purslane_raw pumpkin_leaves_raw taro_leaves_raw red_capsicum yellow_capsicum jalapeno zucchini red_cabbage
+celery asparagus leek parsley_fresh kale artichoke brussels_sprouts oyster_mushroom baby_corn cherry_tomato koorka banana_flower
+banana_stem kovakkai sundakkai herb_leaves curry_leaves onion shallot tomato potato carrot beans cluster_beans
+avarakkai brinjal ladies_finger drumstick drumstick_leaves spinach amaranth_leaves cabbage cauliflower beetroot radish turnip
+kohlrabi capsicum green_chilli bitter_gourd bottle_gourd snake_gourd ridge_gourd ash_gourd pumpkin chow_chow cucumber green_peas
+raw_banana taro yam tapioca corn mushroom broccoli lettuce spring_onion lotus_root ginger garlic
+coriander_leaves mint_leaves sweet_potato_raw
+# Grains and flours
+matta_rice_raw red_rice_raw mappillai_samba_raw black_kavuni_raw bamboo_rice broken_rice rice_rava gobindobhog_rice kaima_rice sticky_rice_raw jasmine_rice red_aval
+ragi_raw thinai_raw samai_raw varagu_raw kuthiraivali_raw korale_raw jowar_rava ragi_rava rajgira rajgira_flour singhara_flour barley_flour
+rye_flour tapioca_flour corn_flour_whole rice_bran puffed_millet rice_sevai_dry ragi_semiya_raw popcorn_seed palm_sprout_flour varagu_flour samai_flour kuthiraivali_flour
+cornmeal couscous_dry quinoa_raw black_rice_raw samba_rice_raw proso_millet kambu_flour thinai_flour arrowroot buckwheat buckwheat_flour wheat_whole
+oat_bran wheat_bran rice_noodles_dry rice_white_raw rice_parboiled_raw rice_brown_raw rice_flour wheat_flour maida rava semiya_raw broken_wheat
+aval ragi_flour kambu_raw millet_raw cholam_flour cholam_raw corn_flour sago_raw barley_raw oats_raw idli_batter dosa_batter
+adai_batter appam_batter multigrain_flour sathu_maavu
+# Spices, masalas, podis, dried things, sweeteners, sauces, as bought
+black_salt rock_salt celery_seed anardana tirphal chitharathai cubeb nagkesar yellow_mustard_seed rose_petals_dry dried_mint rose_water
+nannari_syrup kadal_paasi country_sugar palm_jaggery palm_candy powdered_sugar corn_syrup jaggery_syrup whey_fluid almond_milk_plain glucose_powder citric_acid
+msg colostrum coffee_ground brown_sugar rock_candy psyllium edible_gum kokum liquorice bay_leaf star_anise kalpasi
+marathi_mokku black_cardamom nutmeg mace saffron ajwain shahi_jeera kalonji kasuri_methi amchur asafoetida dry_ginger
+long_pepper white_pepper dry_chilli kashmiri_chilli chilli_flakes garlic_powder onion_powder oregano basil_dried thyme rosemary parsley_dried
+sage allspice anise_seed dill_seed curry_powder baking_powder vanilla gelatin agar tea_powder olives olives_black
+tahini mustard_sauce bbq_sauce chilli_sauce pasta_sauce maple_syrup chocolate_syrup fruit_syrup yeast baking_soda salt sugar
+jaggery honey tamarind lemon_juice turmeric chilli_powder coriander_seed cumin pepper mustard_seed fenugreek_seed fennel
+cinnamon cardamom cloves poppy_seed soy_sauce ketchup mayonnaise jam vinegar cocoa kuzhambu_powder goda_masala
+chettinad_masala_powder bisibelebath_powder vangi_bath_powder puliyodarai_powder pulikachal malvani_masala kolhapuri_masala pani_puri_masala tea_masala rajma_masala_powder flaxseed_podi moringa_powder
+tamarind_paste sundakkai_vathal_raw manathakkali_vathal_raw veg_vathal_raw brinjal_vathal_raw mango_vathal sago_vadam_raw rice_vadam_raw dal_vadi fried_onion garlic_podi sangri_dry
+coconut_podi idli_podi garam_masala sambar_powder paruppu_podi mor_milagai mango_pickle karuveppilai_podi peanut_podi rasam_powder curry_masala_powder vengaya_vadagam
+chaat_masala ginger_garlic_paste biryani_masala kitchen_king_masala pav_bhaji_masala fish_masala_powder mutton_masala_powder chole_masala_powder tandoori_masala_powder panch_phoron ellu_podi kollu_podi
+kimchi pickle_cucumber lemon_pickle garlic_pickle mixed_pickle nellikai_oorugai narthangai_oorugai tomato_puree
+# Oils and fats
+castor_oil safflower_oil cottonseed_oil heart_oil flax_oil canola_oil corn_oil lard gingelly_oil sunflower_oil groundnut_oil coconut_oil
+palm_oil mustard_oil olive_oil rice_bran_oil soybean_oil ghee butter butter_unsalted vanaspati margarine
+# Meat
+goat_trotters goat_head goat_ribs goat_blood_raw chicken_mince_raw mutton_mince_raw chicken_feet_raw buffalo_raw pigeon_raw duck_raw quail_raw turkey_raw
+rabbit_raw pork_raw beef_lean_raw chicken_wing_raw gizzard_raw mutton_liver_raw brain_raw spleen_raw kidney_raw heart_raw lung_raw tripe_raw
+chicken_leg_raw chicken_raw chicken_lean_raw chicken_breast chicken_liver_raw mutton_raw lamb_raw beef_raw sausage
+# Fish and sea food
+fish_ayala_raw fish_kendai_raw fish_catla_raw murrel_raw trevally_raw karimeen_raw hilsa_raw kaala_meen_raw milkfish_raw silver_belly_raw vaalai_raw thirukkai_raw
+sheela_raw black_pomfret_raw grouper_raw emperor_raw mullet_raw navarai_raw cobia_raw mural_raw sole_raw kili_meen_raw kizhanga_raw eel_raw
+bombil_raw basa_raw river_catfish_raw climbing_perch_raw ayira_raw kera_raw sailfish_raw octopus_raw cuttlefish_raw snail_raw mud_crab_raw dried_prawns
+nethili_karuvadu_raw bombil_dry shark_dry seer_dry shrimp_paste skipjack_raw salmon_raw snapper_raw pomfret_raw anchovy_raw shark_raw catfish_raw
+seabass_raw tuna_raw croaker_raw roe_raw clam_raw mussel_raw lobster_raw oyster_raw cod_raw fish_vanjaram_raw fish_sardine_raw fish_rohu_raw
+fish_tilapia_raw fish_dry tuna_canned prawn_raw crab_raw squid_raw
+# Fruit
+citron bilimbi hog_plum kaffir_lime phalsa elephant_apple dry_dates persimmon longan kumquat black_raisins bael
+sweet_lime kodukkapuli wood_apple palm_fruit nendran_ripe grapes_black raw_mango nungu dragon_fruit rambutan durian rose_apple
+pomelo grapefruit soursop ramphal breadfruit mulberry cape_gooseberry karonda star_gooseberry green_apple peach apricot
+apricot_dried prunes cherry blueberry blackberry raspberry passion_fruit honeydew dates_medjool cranberry_dried jackfruit lemon
+dates figs_dried banana mango apple orange kamala_orange papaya guava pomegranate grapes watermelon
+muskmelon pineapple sapota custard_apple nelli naval ber fig pear plum strawberry kiwi
+lychee avocado starfruit tender_coconut_flesh red_banana yelakki_banana hill_banana green_cavendish imam_pasand banganapalli malgova kilimooku
+mangosteen blueberries_dried
+# Nuts and seeds
+charoli niger_seed perilla_seed black_sesame apricot_kernel lotus_seed_raw macadamia brazil_nut almond_roasted cashew_roasted pista_roasted watermelon_seed
+sabja_seed hemp_seed pumpkin_seed_roasted sunflower_seed_roasted hazelnut pecan pine_nuts coconut coconut_milk coconut_dry peanut peanut_roasted
+peanut_butter cashew almond pista walnut sesame flax chia sunflower_seed pumpkin_seed makhana mixed_nuts
+raisins mixed_seeds almond_butter
+# Eggs
+egg_country egg_raw egg_white egg_yolk egg_boiled egg_duck egg_quail
+# Bread
+bread_crumbs bread_white bread_wheat
+# Liquids and powders
+soy_protein water coffee_instant tender_coconut_water malt_powder soy_milk whey_protein buttermilk soda_water
+# Milk and what is made of it
+sour_cream whipped_cream cream_cheese parmesan chenna milk milk_toned milk_skim milk_buffalo milk_goat milk_powder condensed_milk
+curd curd_lowfat greek_yogurt cream paneer cheese_cheddar cheese_slice cheese_mozzarella khoya
+# Bought ready to cook with
+pori puff_pastry papad_raw betel_leaf
+# Pasta and noodles, dry
+instant_noodles_raw noodles_dry noodles_plain_dry
+# Sweet things as bought
+gulkand
+# Raw or dry, but nothing to cook with
+not: cut_cucumber infant_formula baby_cereal spirulina

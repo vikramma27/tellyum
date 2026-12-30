@@ -72,7 +72,7 @@ bread_omelette|பிரட் ஆம்லெட்;bread omlette
 egg_podimas|முட்டை பொடிமாஸ் மசாலா;muttai burji;egg scramble indian
 egg_fried|sunny side up;omelette half boil;poached egg;one side egg
 egg_duck|vathu muttai;vaathu muttai raw
-egg_raw|நாட்டுக்கோழி முட்டை;naatu kozhi muttai;country egg;nattu kozhi muttai;brown egg
+egg_raw|naatu kozhi muttai;brown egg
 chicken_65|சிக்கன் வறுவல்;சிக்கன் பகோடா;boneless chicken fry
 tandoori_chicken|thandoori;thandoori chicken;half tandoori chicken
 pepper_chicken|chicken pepper fry;chicken pepper masala;chettinad pepper chicken;மிளகு கோழி

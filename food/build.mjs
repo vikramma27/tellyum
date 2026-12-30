@@ -48,6 +48,9 @@ const want = new Map(direct.map(r => [r[1], { n: {} }]));
 table('food.csv', ['fdc_id', 'data_type', 'description'], ([id, t, d]) => { if (want.has(id) && t === 'sr_legacy_food') want.get(id).d = d; });
 table('food_nutrient.csv', ['fdc_id', 'nutrient_id', 'amount'], ([id, k, a]) => { if (want.has(id) && a !== '') want.get(id).n[k] = Number(a); });
 
+// cofid.txt: rows of the British table, already in our order of nutrients. Empty: not known.
+for (const [code, d, ...v] of rows('cofid.txt', 10)) { const x = want.get(`cofid:${code}`); if (x) { x.d = d; NUTRIENTS.forEach((k, i) => { if (v[i] !== '') x.n[k] = Number(v[i]); }); } }
+
 const foods = new Map();
 const add = f => { if (foods.has(f.id)) fail(`duplicate id ${f.id}`); foods.set(f.id, f); };
 const sortAllergens = s => ALLERGENS.filter(a => s.has(a));
@@ -59,12 +62,12 @@ const make = (id, en, ta, alias, cat, state, prep, look, diet, allergens, u, def
 
 for (const [id, fdc, en, ta, alias, cat, state, prep, look, diet, al, u, def, est, note] of direct) {
   const src = want.get(fdc);
-  if (!src.d) { fail(`${id}: FDC ${fdc} not found`); continue; }
+  if (!src.d) { fail(`${id}: no row ${fdc} in the sources`); continue; }
   for (const a of list(al, ',')) if (!ALLERGENS.includes(a)) fail(`${id}: allergen ${a}`);
   const f = make(id, en, ta, alias, cat, state, prep, look, diet, sortAllergens(new Set(list(al, ','))), u, def, note);
   f.n = NUTRIENTS.map((k, i) => round(src.n[k] ?? null, i));
   if (f.n[0] === null) fail(`${id}: no energy value`);
-  f.src = `fdc:${fdc}`;
+  f.src = fdc.startsWith('cofid:') ? fdc : `fdc:${fdc}`;
   f.conf = est === 'E' ? 'estimated' : 'measured';
   add(f);
 }
@@ -120,9 +123,35 @@ for (const f of foods.values()) {
   }
 }
 
-if (show) for (const f of foods.values()) console.log([f.id, f.src === 'recipe' ? '' : `${f.src} ${want.get(f.src.slice(4)).d}`, f.n.join(' '), f.conf].join(' | '));
+// cook.txt: which foods are ingredients. maybe.txt: what a word means in a kitchen, likeliest first. names*.txt: other languages, never used to guess at a slip of the finger.
+const text = f => fs.readFileSync(path.join(here, f), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+const not = new Set();
+for (const l of text('cook.txt')) for (const id of l.replace(/^not:/, '').trim().split(/\s+/)) {
+  if (l.startsWith('not:')) { not.add(id); continue; }
+  const f = foods.get(id); if (!f) fail(`cook: no food ${id}`); else if (f.cook) fail(`cook: ${id} twice`); else f.cook = true;
+}
+for (const f of foods.values()) if (f.state === 'raw' && !f.cook && !not.has(f.id)) fail(`cook: is ${f.id} an ingredient?`);
+const said = new Set();
+for (const [words, ids] of rows('maybe.txt', 2)) for (const w of new Set(list(words, ';').map(norm))) {
+  if (said.has(w)) fail(`maybe: "${w}" twice`); said.add(w);
+  ids.split(' ').forEach((id, i) => { const f = foods.get(id); if (!f?.cook) fail(`maybe: ${id} is no ingredient`); else (f.said ??= {})[w] = i; });
+}
+for (const [id, more] of files('names').flatMap(f => rows(f, 2))) {
+  const f = foods.get(id); if (!f) { fail(`names: no food ${id}`); continue; }
+  for (const n of new Set(list(more, ';').map(norm))) {
+    if (owner.get(n) === id || said.has(n)) continue;
+    if (owner.has(n)) {
+      // A dish keeps its name at the table; in the kitchen the word means the raw thing.
+      if (foods.get(owner.get(n)).cook) fail(`names: "${n}" for ${id} is already ${owner.get(n)}`); else { said.add(n); (f.said ??= {})[n] = 0; }
+      continue;
+    }
+    owner.set(n, id); (f.other ??= []).push(n);
+  }
+}
+
+if (show) for (const f of foods.values()) console.log([f.id, f.src === 'recipe' ? '' : `${f.src} ${want.get(f.src.replace('fdc:', '')).d}`, f.n.join(' '), f.conf].join(' | '));
 if (errors.length) { console.error(errors.join('\n')); console.error(`${errors.length} errors, nothing written`); process.exit(1); }
-const order = ['id', 'en', 'ta', 'alias', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe'];
+const order = ['id', 'en', 'ta', 'alias', 'other', 'said', 'cook', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe'];
 const line = f => JSON.stringify(Object.fromEntries(order.filter(k => f[k] !== undefined).map(k => [k, f[k]])));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `{"version":1,"generated":"2026-12-29","foods":[\n${[...foods.values()].map(line).join(',\n')}\n]}\n`);

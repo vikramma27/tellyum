@@ -43,4 +43,11 @@ class CatalogueTest {
 
     @Test fun chickenDishesThatLookAlikeStayApart() { val own = mapOf("tandoori chicken" to "tandoori_chicken", "grilled chicken" to "chicken_grilled", "bbq chicken" to "barbecue_chicken", "dragon chicken" to "dragon_chicken", "chilli chicken" to "chilli_chicken", "pepper chicken" to "pepper_chicken", "schezwan chicken" to "schezwan_chicken", "garlic chicken" to "garlic_chicken", "chicken 65" to "chicken_65", "chicken manchurian" to "chicken_manchurian", "டிராகன் சிக்கன்" to "dragon_chicken")
         own.forEach { (name, id) -> assertEquals(name, listOf(id), Parser(FOODS).read(if (name[0] < '\u0b80') "I ate $name" else name).filterIsInstance<Act.Eat>().flatMap { it.items }.map { it.food.id }) } }
+
+    /** The quick way of sounding a word out gives what the patterns gave, for every name there is, and how long the whole table takes. */
+    @Test fun soundsAsBefore() { val latin = listOf("zh" to "l", "sh" to "s", "th" to "t", "dh" to "d", "bh" to "b", "gh" to "g", "kh" to "k", "ph" to "f", "ck" to "k", "ee" to "i", "oo" to "u", "ou" to "u", "ae" to "e", "w" to "v").map { Regex(it.first) to it.second }; val twice = Regex("([a-z])\\1+"); val last = Regex("(?<=[a-z]{3})(?:ai|ay|ei|y)(?= |$)")
+        fun slow(k: String): String { var s = k; for ((a, b) in latin) s = a.replace(s, b); return last.replace(twice.replace(s, "$1"), "a") }
+        val names = (FOODS.all.flatMap { listOf(it.en) + it.alias }.map { Foods.norm(it) } + listOf("aaay", "abay", "abcay", "abcy", "ab1ay", "abcdaiy", "ay", "y", "", "dosai podi", "vadaay", "a  bcday", "kaaapi")).filter { k -> k.none { it in '\u0b80'..'\u0bff' } && k.split(' ').none { it in setOf("biriyani", "briyani", "biriani", "beriyani", "barotta", "porotta", "kolambu", "omelet", "omlet", "omlette", "idly") } }.distinct()
+        for (k in names) assertEquals(k, slow(k), Foods.sound(k)); fun ms(f: (String) -> String): Double { repeat(3) { names.forEach { f(it) } }; val t = System.nanoTime(); names.forEach { f(it) }; return (System.nanoTime() - t) / 1e6 }
+        println("CATALOGUE sounds: ${names.size} names, patterns ${"%.1f".format(java.util.Locale.ROOT, ms(::slow))} ms, now ${"%.1f".format(java.util.Locale.ROOT, ms(Foods::sound))} ms") }
 }
