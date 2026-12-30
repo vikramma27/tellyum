@@ -5,7 +5,7 @@ fun Foods.pantry(text: String, limit: Int = 40): List<Food> { if (Foods.norm(tex
 private val USUAL = listOf("onion", "tomato", "rice_white_raw", "toor_dal_raw", "sunflower_oil", "salt", "water", "green_chilli", "garlic", "ginger", "potato", "coconut", "turmeric", "chilli_powder", "mustard_seed", "cumin", "curry_leaves", "coriander_leaves", "tamarind", "urad_dal_raw", "ghee", "egg_raw", "chicken_lean_raw", "curd", "milk", "wheat_flour", "rava", "sugar")
 
 /** Only things one cooks with, under the names they have in a kitchen: "rice" is the raw one, whatever it is at the table. */
-fun Foods.forCooking(): Foods { val names = COOK_NAMES.mapKeys { Foods.norm(it.key) }; fun theirs(f: Food, n: String) = names[Foods.norm(n)].let { it == null || it == f.id }
+fun Foods.forCooking(): Foods { val names = COOK_NAMES.mapKeys { it.key.lowercase() }; fun theirs(f: Food, n: String) = names[n.lowercase()].let { it == null || it == f.id }
     return Foods(builtIn.filter { it.isIngredient() }.map { f -> if (f.alias.all { theirs(f, it) }) f else f.copy(alias = f.alias.filter { theirs(f, it) }) }, own.filter { it.isIngredient() || it.conf == "yours" }, COOK_NAMES) }
 
 /** Names of raw things that mean something else at the table, or are missing in the list. */

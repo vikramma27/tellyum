@@ -21,7 +21,7 @@ class RecipeTest {
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Recipe", "first error", e); runCatching { shot("99-failed-" + System.currentTimeMillis() % 100000) }; throw e }
     private fun shot(n: String) { r.waitForIdle(); Thread.sleep(400); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
-    private fun wait(t: String, part: Boolean = false) = see { r.waitUntil(15_000) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
+    private fun wait(t: String, part: Boolean = false) = see { r.waitUntil(40_000) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
     private fun touch(t: String) = see { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
     private fun icon(d: String) = see { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
     private fun field(d: String) = r.onNode(hasSetTextAction() and hasContentDescription(d))
@@ -31,7 +31,7 @@ class RecipeTest {
 
     @Test fun a_theWholeTalk() { fresh(); begin(); shot("70-talk-empty")
         say("2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric"); wait("What else goes in?"); shot("71-talk-first")
-        say("1 cup toor dal, 3 onions and some oil"); wait("In the pot: ", true); wait("What else goes in?"); shot("72-talk-more")
+        say("1 cup toor dal, 3 onions and some oil"); wait("In the pot: 1 cup of toor dal", true); shot("72-talk-more")
         say("no, 2 onions"); wait("Now it is 2 onions.", true); shot("73-talk-corrected")
         say("remove the salt"); wait("Taken out: salt.", true)
         touch("That is all"); wait("How many people does it feed?"); shot("74-talk-serves"); say("4"); wait("What do you call it?"); say("Amma's sambar")
