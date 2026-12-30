@@ -32,6 +32,7 @@ class PhotoTest {
 
     @Test fun fromThePhotoToTheDiary() {
         runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
+        app.models.of(Pack.Kind.PLATE)!!.let { if (app.models.has(it.kind)) { app.models.remove(it); runBlocking { withTimeout(20_000) { app.models.state.first { s -> s[it.id]?.got == Got.NO } } } } } // the small recogniser alone is what this test is about
         val pack = app.models.of(Pack.Kind.EYES)!!; app.models.fetch(pack, true); runBlocking { withTimeout(240_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
         val seen = runBlocking { app.sight.look(drawn("idli")) }; val t = System.nanoTime(); runBlocking { app.sight.look(drawn("idli")) }; android.util.Log.i("Photo", "looked in ${(System.nanoTime() - t) / 1_000_000} ms"); assertEquals(768, seen.picture.size); val six = seen.dishes.take(Seen.SHOWN).map { it.first.id }; assertTrue("$six", "idli" in six)
         val u = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "meal.jpg"); put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg") })!!; app.contentResolver.openOutputStream(u)!!.use { drawn("idli").compress(Bitmap.CompressFormat.JPEG, 90, it) }
