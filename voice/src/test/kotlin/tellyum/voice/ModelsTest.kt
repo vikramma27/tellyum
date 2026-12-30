@@ -67,7 +67,7 @@ class ModelsTest {
         val start = System.nanoTime()
         val seen = checkNotNull(eyes.see(listOf(picture)))
         println("seen in ${(System.nanoTime() - start) / 1_000_000} ms")
-        val should = floatArrayOf(0.0340f, 0.0356f, -0.0147f, 0.0231f, -0.0323f, 0.0298f, -0.0044f, 0.0098f, -0.0009f, 0.0623f, 0.0331f, -0.0214f, -0.0143f, -0.0427f, 0.0189f, -0.0244f)
+        val should = floatArrayOf(0.0360f, 0.0107f, -0.0143f, 0.0297f, -0.0437f, -0.0031f, -0.0086f, 0.0211f, -0.0220f, 0.0566f, 0.0275f, 0.0025f, 0.0148f, -0.0287f, -0.0067f, -0.0347f)
         assertArrayEquals(should, FloatArray(16) { seen[it * 48] }, 0.004f)
         assertEquals(null, eyes.see(listOf(picture)) { true })
     }

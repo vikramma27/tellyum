@@ -145,13 +145,13 @@
   },
   "eyes": {
     "folder": "eyes",
-    "bytes": 78493206,
+    "bytes": 124204618,
     "files": [
       {
         "path": "eyes.onnx",
         "url": "https://github.com/vikramma27/tellyum/releases/download/photo-reader-trial/eyes.onnx",
-        "bytes": 63129034,
-        "sha256": "4f62485ca38f6414cb0abf01182d47eb7db9eaddd0e55488998bbcefa90cec26",
+        "bytes": 108840446,
+        "sha256": "34d6c714753f9e2b52420916325c15ac80d6806a09fab77de6b9128728b0f24d",
         "licence": "Apache-2.0",
         "attribution": "SigLIP 2 base by Google (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use"
       },
