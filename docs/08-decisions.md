@@ -56,3 +56,9 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **Diet plans are read by rules, not by the AI.** *For the model:* no code per layout. *Against:* the measured model invents foods, and a plan for somebody unwell must come out word for word. → **A reader that looks at the geometry of the page; the person checks before it counts** (document 10)
 
 **The original PDF stays on the phone.** *For syncing it:* there after a lost phone. *Against:* large, and more private than anything else. → **Only what was read is synced, sealed like the rest**
+
+**Exact alarms are asked for, not taken.** *Evidence:* `USE_EXACT_ALARM` comes without asking, but the Play Store keeps it for alarm clocks and calendars. *Against asking:* one more step; without it Android may be up to an hour late. → **`SCHEDULE_EXACT_ALARM`; reminders also work without it, only less punctual**
+
+**Home and work are learnt from rare, cheap looks.** *For geofences:* prompt. *Against:* they need Google Play services. *For satellites:* precise. *Against:* battery. → **`LocationManager`, at most every 20 minutes, only when the phone is awake anyway; satellites only while somebody waits after touching "I am at home now"; typed times count more than learnt ones**
+
+**A day without a tick is not called missed.** Nobody knows what happened. → **"I have no tick" until the person said it was missed; the app never says what to do about it**
