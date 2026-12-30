@@ -84,8 +84,10 @@ object Plans {
     class Look(val days: Int, val written: Int, /** Planned meals on the written days, and how many of them were eaten as planned. */ val meals: Int, val kept: Int, val average: Total?, val waterMl: Int?, val minutes: Int, val firstKg: Double?, val lastKg: Double?)
     fun look(id: String, p: DietPlan, records: List<Body>, until: Int): Look {
         val end = minOf(until, p.to ?: until); val q = Insights.period(records, p.day, maxOf(p.day, end)); val meals = records.filterIsInstance<Meal>().filter { it.day in p.day..end }; val on = q.logged.map { it.day }
+        // Something else in the place of a planned meal is written there too, but it is not the plan.
+        val other = records.filterIsInstance<PlanFate>().filter { it.fate == Fate.CHANGED }.map { it.day to it.plan }.toSet()
         val w = records.filterIsInstance<Weight>().filter { it.day in p.day - 3..end }.sortedBy { it.time }
-        return Look(end - p.day + 1, on.size, on.sumOf { d -> p.on(d).firstOrNull()?.meals?.size ?: 0 }, meals.filter { it.plan?.startsWith("$id/") == true }.distinctBy { it.day to it.plan }.size, q.average, q.waterDays.takeIf { it.isNotEmpty() }?.let { l -> l.sumOf { it.waterMl } / l.size }, q.days.sumOf { it.minutes }, w.firstOrNull()?.kg, w.lastOrNull()?.kg)
+        return Look(end - p.day + 1, on.size, on.sumOf { d -> p.on(d).firstOrNull()?.meals?.size ?: 0 }, meals.filter { it.plan?.startsWith("$id/") == true && (it.day to it.plan) !in other }.distinctBy { it.day to it.plan }.size, q.average, q.waterDays.takeIf { it.isNotEmpty() }?.let { l -> l.sumOf { it.waterMl } / l.size }, q.days.sumOf { it.minutes }, w.firstOrNull()?.kg, w.lastOrNull()?.kg)
     }
 
     /** Every dish of a week, the first choice of each, for the shopping list. */
