@@ -21,17 +21,21 @@ import kotlin.math.sqrt
 }
 
 /** The counter as this phone remembers it between two looks. [days]: those that may still change; [fresh]: those the diary has not got yet. */
-@Serializable data class Counter(val on: Boolean = false, val look: StepLook? = null, val days: Map<Int, Hours> = emptyMap(), val fresh: Set<Int> = emptySet(), /** When the diary got it last. */ val wrote: Long = 0, /** A reading below the last look: a slip of the chip, or the counter began anew. The next looks tell. */ val odd: StepLook? = null) {
+@Serializable data class Counter(val on: Boolean = false, val look: StepLook? = null, val days: Map<Int, Hours> = emptyMap(), val fresh: Set<Int> = emptySet(), /** When the diary got it last. */ val wrote: Long = 0, /** A reading below the last look: a slip of the chip, or the counter began anew. The next looks tell. */ val odd: StepLook? = null, /** The first look that gave the same number as the last one. */ val calm: StepLook? = null) {
     /** Look and numbers change together: a phone that goes out in between counts nothing twice. */
     fun note(new: StepLook): Counter {
-        val old = look ?: return copy(look = new, odd = null)
+        val old = look ?: return copy(look = new, odd = null, calm = new)
         // Some chips say 0 or an old number for a moment. Taken for a new beginning, everything since the start of the phone would count again. So a smaller number counts nothing
         // yet; only when the counter goes on from there, at least a minute later and still below the last look, has it begun anew.
         if (new.boot == old.boot && new.up >= old.up && new.count < old.count) { val o = odd?.takeIf { it.boot == new.boot && it.up <= new.up }
             if (o == null || new.count < o.count) return copy(odd = new); if (new.count == o.count || new.up - o.up < 60_000) return copy(odd = o) }
+        // The chip reports in bundles: a look may have got a number that was some minutes old, and the steps of those minutes come all at once with the next one. They are no jump then,
+        // but belong to the time since the number last changed.
+        val from = calm?.takeIf { it.boot == new.boot && old.boot == new.boot && it.count == old.count && it.up < old.up && new.count > old.count && new.count - old.count > Walking.most((new.up - old.up) / 1000.0) }
+            ?.let { val back = minOf(old.up - it.up, Walking.LATE); old.copy(up = old.up - back, at = old.at - back) } ?: old
         val d = HashMap(days); val f = HashSet(fresh)
-        Walking.between(old, new).forEach { s -> Walking.spread(s) { day, h, n, time -> d[day] = (d[day] ?: Hours()).plus(h, n, time); f += day } }
-        return copy(look = new, days = d, fresh = f, odd = null)
+        Walking.between(from, new).forEach { s -> Walking.spread(s) { day, h, n, time -> d[day] = (d[day] ?: Hours()).plus(h, n, time); f += day } }
+        return copy(look = new, days = d, fresh = f, odd = null, calm = if (new.boot == old.boot && new.count == old.count) calm ?: old else new)
     }
     /** The diary has everything now. A day stays while steps may still be added to it. */
     fun written(today: Int, at: Long = 0) = copy(days = days.filterKeys { it >= today - 1 }, fresh = emptySet(), wrote = at)
@@ -50,6 +54,8 @@ data class OnFoot(val steps: Int, val km: Double, val kcal: Int, val minutes: In
 object Walking {
     /** Steps a minute at an easy pace: Tudor-Locke and others, Br J Sports Med 2018;52:776. Who made fewer in an hour stood still for a part of it. */ const val EASY = 100.0
     private const val HOUR = 3600.0; private const val FAR = 60 * 86_400_000L
+
+    /** How old a number of the chip may be: a bundle of ten minutes, and some time for the phone to bring it. */ internal const val LATE = 900_000L
 
     /** More than anybody walks in so many seconds: five steps a second for an hour, three in the long run. */
     fun most(seconds: Double) = 5 * (minOf(seconds, HOUR) + 10) + 3 * (seconds - HOUR).coerceAtLeast(0.0)

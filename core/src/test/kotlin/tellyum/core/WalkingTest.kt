@@ -88,4 +88,6 @@ class WalkingTest {
 
     @Test fun backFromTheDiaryTheDayGoesOn() { val h = Hours().plus(6, 3000, 1800).plus(9, 1000, 600); val w = Walking.walker(Profile(heightCm = 160.0), 60.0); val r = Walking.record(9, h, 7000, w); assertEquals(h, Hours.of(r)); assertEquals(4500, Hours.of(r)!!.plus(10, 500, 300).count); assertNull(Hours.of(r.copy(hours = null))) }
     @Test fun theNameOfARecordTellsNothing() { val a = Walking.id(20_500, "phone-a"); assertEquals(a, Walking.id(20_500, "phone-a")); assertTrue(Regex("[0-9a-f]{32}").matches(a)); assertEquals(3, setOf(a, Walking.id(20_501, "phone-a"), Walking.id(20_500, "phone-b")).size) }
+    @Test fun aBundleThatComesLateIsNoJump() { val c = walk(look(0, "${d}T08:00"), look(500, "${d}T08:10"), look(500, "${d}T08:20")); assertEquals("a number ten minutes old, then all of it", 1500, c.note(look(1500, "${d}T08:20").let { it.copy(up = it.up + 1000, at = it.at + 1000) }).on(d))
+        assertEquals("nobody walks that much in the time", 500, c.note(look(9000, "${d}T08:21")).on(d)); val night = walk(look(0, "${d}T00:00"), look(0, "${d}T04:00"), look(0, "${d}T08:00")); assertEquals("a quiet night makes no jump believable", 0, night.note(look(20_000, "${d}T08:01")).on(d)) }
 }
