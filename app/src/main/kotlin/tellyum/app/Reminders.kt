@@ -31,7 +31,7 @@ object Reminders {
     suspend fun change(a: App, f: (NudgeLog) -> NudgeLog) = one.withLock { keep(a, f(log(a))) }
 
     suspend fun world(a: App, now: ZonedDateTime, log: NudgeLog): World { val s = a.store; val t = now.toLocalDate().toEpochDay().toInt(); val plans = s.list(t - 1, t + 8, "plan").map { it.id to it.body as Plan }; val menus = HashMap<Int, List<Planned>>(); val water = s.list(t, t, "water").map { it.body as Water }
-        return World(now, { d -> menus.getOrPut(d) { DayMenu.of(d, s.diets.value, plans, s.fates.value) } }, s.pills.value, s.list(t - 15, t, "dose").map { it.body as Dose }, s.list(t - 1, t, "meal").map { it.body as Meal }, water.sumOf { it.ml }, s.targetOn(t)?.waterMl, water.maxOfOrNull { it.time }, s.list(t, t, "weight").isNotEmpty(), s.prefs.value.reminders, log, Rhythm.ways(Places.track(a), now)) }
+        return World(now, { d -> menus.getOrPut(d) { DayMenu.of(d, s.diets.value, plans, s.fates.value.map { it.second }) } }, s.pills.value, s.list(t - 15, t, "dose").map { it.body as Dose }, s.list(t - 1, t, "meal").map { it.body as Meal }, water.sumOf { it.ml }, s.targetOn(t)?.waterMl, water.maxOfOrNull { it.time }, s.list(t, t, "weight").isNotEmpty(), s.prefs.value.reminders, log, Rhythm.ways(Places.track(a), now)) }
 
     /** Says what is due, takes away what was answered, and plans the next look. Safe to call at any time. */
     suspend fun look(a: App, now: ZonedDateTime = ZonedDateTime.now()) = one.withLock { val ms = now.toInstant().toEpochMilli(); val nm = a.getSystemService(NotificationManager::class.java)
