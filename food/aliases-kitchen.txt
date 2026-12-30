@@ -1,0 +1,107 @@
+# Names that kitchens in Tamil Nadu and the rest of India use for foods in the other tables.
+black_urad|black urad dal whole;whole black urad;karuppu ulundhu muzhu
+chickpeas_raw|black chickpeas;கொண்டைக்கடலை;desi chana;brown chana
+dried_peas_raw|dry green peas;dried green peas;காய்ந்த பச்சைப் பட்டாணி
+karamani_raw|cowpea white;white cowpea;வெள்ளைக் காராமணி
+urad_dal_raw|whole white urad;muzhu ulundhu;gota urad;முழு உளுந்து
+samba_rice_raw|சீரக சம்பா;சோனா மசூரி அரிசி;thooyamalli;thooyamalli rice;தூயமல்லி அரிசி;தூயமல்லி;kolam rice
+broken_wheat|godhumai ravai;samba godhumai ravai;சம்பா கோதுமை ரவை
+wheat_whole|samba wheat;khapli wheat;emmer wheat
+rava|varutha ravai;வறுத்த ரவை;roasted rava
+cholam_flour|chola maavu;சோள மாவு
+quinoa_raw|குயினோவா
+arrowroot|koova maavu;koovai kizhangu maavu;கூவை மாவு
+aval|nylon aval;thin beaten rice;thin poha;மெல்லிய அவல்
+cornmeal|corn rava;chola ravai makka
+semiya_raw|கோதுமை சேமியா
+rice_noodles_dry|rice vermicelli noodles;arisi semiya noodles
+ash_gourd|vellai poosanikai;வெண்பூசணிக்காய்;வெள்ளைப் பூசணிக்காய்
+sweet_potato|சர்க்கரைவள்ளிக்கிழங்கு
+cauliflower|காலிஃபிளவர்;காலிஃப்ளவர்
+brinjal|green brinjal;pachai kathirikai;பச்சைக் கத்தரிக்காய்;வரிக் கத்தரிக்காய்
+onion|red onion;sigappu vengayam;சிவப்பு வெங்காயம்
+mushroom|mottu kaalan;மொட்டுக் காளான்
+pumpkin|sigappu poosani
+spinach|palak keerai;பாலக்கீரை
+lettuce|salad keerai
+coriander_leaves|கொத்தமல்லி
+taro_leaves_raw|patra leaves;alu leaves;சேப்பங்கீரை
+sorrel|gongura red;sour leaves;roselle leaves;புளிச்சை
+chilli_powder|red chilli powder
+kashmiri_chilli|kashmiri milagai
+shahi_jeera|சாஹி ஜீரா
+amchur|ஆம்சூர்
+cumin|seeraga podi;சீரகப் பொடி
+pepper|மிளகுப் பொடி
+fennel|sombu podi;சோம்புப் பொடி
+fenugreek_seed|fenugreek powder;vendhaya podi;வெந்தயப் பொடி;methi powder
+rasam_powder|ரசப்பொடி
+curry_masala_powder|சிக்கன் மசாலா பொடி;egg masala powder;muttai masala podi;முட்டை மசாலாப் பொடி
+mutton_masala_powder|மட்டன் மசாலா பொடி;கறி மசாலாப் பொடி
+fish_masala_powder|மீன் மசாலா பொடி
+chole_masala_powder|சன்னா மசாலா பொடி
+panch_phoron|பாஞ்ச் போரன்
+ginger|inji vizhuthu;ginger paste;இஞ்சி விழுது
+garlic|poondu vizhuthu;garlic paste;பூண்டு விழுது
+ginger_garlic_paste|inji poondu vizhuthu;இஞ்சி பூண்டு பேஸ்ட்
+karuveppilai_podi|curry leaf powder
+coconut|coconut paste;thengai vizhuthu;தேங்காய் விழுது
+coconut_dry|koppara thengai;dried coconut slices;கொப்பரை
+tomato|tomato puree;thakkali vizhuthu;தக்காளி விழுது
+rice_bran_oil|thavidu ennai
+palm_oil|pamolein;palm olein;பாமோலின்
+ghee|pasu nei;பசு நெய்
+lard|panri kozhuppu
+watermelon_seed|முலாம் விதை;melon seeds
+raisins|ular dratchai
+lotus_seed_raw|lotus seeds
+makhana|thamarai vidhai
+pine_nuts|பைன் கொட்டை
+hemp_seed|bhang seeds;சணல் விதை
+sesame|white sesame;vellai ellu;வெள்ளை எள்
+peanut_butter|verkadalai vennai;வேர்க்கடலை வெண்ணெய்
+bread_crumbs|rotti thool;ரொட்டித் தூள்
+brown_sugar|பழுப்பு சர்க்கரை
+rock_candy|rock sugar
+khoya|kova
+greek_yogurt|chakka;கெட்டித் தயிர்;thick curd
+curd_lowfat|kozhuppu kuraindha thayir
+chicken_lean_raw|கோழி
+chicken_raw|நாட்டுக்கோழி;நாட்டுக் கோழி
+chicken_breast|சிக்கன் பிரெஸ்ட்
+brain_raw|மூளை
+beef_raw|maattu iraichi;மாட்டிறைச்சி
+quail_raw|காடை
+gizzard_raw|kozhi gizzard;கோழி இரைப்பை
+kidney_raw|ஆட்டுச் சிறுநீரகம்
+lung_raw|goat lungs
+duck_raw|வாத்துக்கறி
+turkey_raw|vaan kozhi;வான்கோழி
+goat_ribs|goat bone;aattu elumbu;mutton bones;ஆட்டு எலும்பு
+sausage|சாசேஜ்
+fish_vanjaram_raw|வஞ்சிரம்
+fish_sardine_raw|மத்தி;சாளை
+pomfret_raw|வௌவால்;வவ்வால்;vellai vavval;வெள்ளை வவ்வால்
+snapper_raw|சங்கரா
+tuna_raw|சூரை
+seabass_raw|கொடுவா
+croaker_raw|கத்தாழை;கத்தாளை
+mussel_raw|கல்லுமேல்காய்
+oyster_raw|aali;ஆளி
+salmon_cooked|சால்மன்
+mango|maambazham;maampazham
+passion_fruit|பேஷன் பழம்
+ber|ber fruit
+fig|athi pazham fresh
+lemon|naatu elumichai;பச்சை எலுமிச்சை
+raw_banana|nendran banana raw;nendrangai;நேந்திரங்காய்
+dates_medjool|raw dates;pachai pericham;பச்சைப் பேரீச்சை
+baking_soda|சோடா உப்பு
+mango_pickle|baby mango pickle
+buckwheat_flour|குட்டு மாவு
+makhana|தாமரை விதை
+rice_flour|idiyappam maavu;idiyappam flour;இடியாப்ப மாவு
+nannari_syrup|நன்னாரி
+sattu_drink|sattu
+lemon_juice_drink|nannari
+semiya_raw|wheat vermicelli

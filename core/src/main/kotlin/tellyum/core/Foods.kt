@@ -51,7 +51,7 @@ private object Pot {
     val ALSO = s("""water milk milk_toned milk_skim milk_buffalo milk_goat milk_powder condensed_milk curd curd_lowfat greek_yogurt cream sour_cream whipped_cream cream_cheese parmesan paneer chenna khoya cheese_cheddar cheese_slice cheese_mozzarella buttermilk
         rice_cooked rice_parboiled_cooked rice_brown_cooked millet_cooked quinoa_cooked pasta_cooked potato_boiled sweet_potato corn_boiled mixed_veg_boiled chickpeas_boiled moong_boiled butter_beans_boiled peas_boiled roasted_gram tofu egg_boiled
         pori aval cornflakes instant_noodles_raw noodles_dry noodles_plain_dry bread_white bread_wheat bread_crumbs puff_pastry papad_raw vadam coconut_milk raisins dates figs_dried apricot_dried prunes cranberry_dried nungu fish_dry tuna_canned sausage coffee_instant malt_powder cocoa soy_protein whey_protein
-        honey soy_sauce ketchup mayonnaise vinegar mustard_sauce chilli_sauce bbq_sauce pasta_sauce maple_syrup chocolate_syrup fruit_syrup tahini olives olives_black jam idli_podi rasam_powder curry_masala_powder vengaya_vadagam mor_milagai""")
+        honey soy_sauce ketchup mayonnaise vinegar mustard_sauce chilli_sauce bbq_sauce pasta_sauce maple_syrup chocolate_syrup fruit_syrup tahini olives olives_black jam idli_podi rasam_powder curry_masala_powder vengaya_vadagam mor_milagai gulkand soya_chunks paruppu_podi peanut_podi karuveppilai_podi tender_coconut_water soy_milk betel_leaf mango_pickle dates_medjool""")
 }
 @Serializable data class FoodFile(val version: Int, val generated: String = "", val foods: List<Food>)
 

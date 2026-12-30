@@ -16,6 +16,20 @@ class IngredientTest {
         for (s in listOf("rice", "sambar", "chicken", "a", "idli", "curry", "tomato")) assertTrue(s, FOODS.ingredients(s, 30).all { it.isIngredient() })
         assertTrue(FOODS.ingredients("sambar", 5).any { it.id == "sambar_powder" }); assertTrue(FOODS.ingredients("", 5).isEmpty()); assertEquals(3, FOODS.ingredients("ma", 3).size)
     }
+    /** kitchen.txt: 610 things that Indian kitchens cook with. Nothing in it may drop out, and each name has to bring its own food first. */
+    @Test fun theWholeKitchen() {
+        val wrong = ArrayList<String>(); var names = 0; val lines = javaClass.getResource("/kitchen.txt")!!.readText().lines().filter { it.isNotBlank() && it[0] != '#' }
+        for (l in lines) {
+            val w = l.split('|'); val may = w[3].split(' ')
+            for (id in may) if (FOODS[id]?.isIngredient() != true) wrong += "$id: not there, or nothing to cook with"
+            for (n in w.take(3).distinct()) { names++; val got = FOODS.pantry(n, 5).firstOrNull()?.id; if (got !in may) wrong += "$n: $got, not ${w[3]}" }
+        }
+        println("KITCHEN ${lines.size} things, $names names, ${wrong.size} wrong"); assertTrue("${lines.size}", lines.size >= 610); assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+    /** The same names in the diary still mean what lies on the plate. */
+    @Test fun atTheTableTheyAreDishes() {
+        for (s in listOf("mackerel", "hilsa", "thinai", "kabuli chana", "goat trotters", "pirandai", "mudakathan keerai", "murrel")) { val f = Parser(FOODS).read("I had $s for lunch").filterIsInstance<Act.Eat>().firstOrNull()?.items?.firstOrNull()?.food; assertNotNull(s, f); assertNotEquals("$s: ${f!!.id}", "raw", f.state) }
+    }
     @Test fun spicesHaveSmallUnits() {
         for (s in "bay_leaf curry_leaves cinnamon cloves cardamom star_anise kalpasi nutmeg mace asafoetida turmeric cumin mustard_seed fennel fenugreek_seed pepper salt dry_chilli saffron ajwain".split(' ')) { val f = FOODS[s]!!; assertTrue(s, f.units.any { it.name in setOf("pinch", "leaf", "piece", "sprig") }); assertNotNull(s, Nutrition.grams(f, 1.0, "tsp") ?: Nutrition.grams(f, 1.0, "leaf")); assertTrue(s, Nutrition.grams(f, f.def.value, f.def.name)!! < 8) }
         assertEquals(15.0, Nutrition.grams(FOODS["ginger_garlic_paste"]!!, 1.0, "tbsp")!!, .01); assertNull("nobody eats a spoon of dosa", Nutrition.grams(FOODS["dosa"]!!, 1.0, "tbsp"))

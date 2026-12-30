@@ -48,6 +48,9 @@ const want = new Map(direct.map(r => [r[1], { n: {} }]));
 table('food.csv', ['fdc_id', 'data_type', 'description'], ([id, t, d]) => { if (want.has(id) && t === 'sr_legacy_food') want.get(id).d = d; });
 table('food_nutrient.csv', ['fdc_id', 'nutrient_id', 'amount'], ([id, k, a]) => { if (want.has(id) && a !== '') want.get(id).n[k] = Number(a); });
 
+// cofid.txt: rows of the British table, already in our order of nutrients. Empty: not known.
+for (const [code, d, ...v] of rows('cofid.txt', 10)) { const x = want.get(`cofid:${code}`); if (x) { x.d = d; NUTRIENTS.forEach((k, i) => { if (v[i] !== '') x.n[k] = Number(v[i]); }); } }
+
 const foods = new Map();
 const add = f => { if (foods.has(f.id)) fail(`duplicate id ${f.id}`); foods.set(f.id, f); };
 const sortAllergens = s => ALLERGENS.filter(a => s.has(a));
@@ -59,12 +62,12 @@ const make = (id, en, ta, alias, cat, state, prep, look, diet, allergens, u, def
 
 for (const [id, fdc, en, ta, alias, cat, state, prep, look, diet, al, u, def, est, note] of direct) {
   const src = want.get(fdc);
-  if (!src.d) { fail(`${id}: FDC ${fdc} not found`); continue; }
+  if (!src.d) { fail(`${id}: no row ${fdc} in the sources`); continue; }
   for (const a of list(al, ',')) if (!ALLERGENS.includes(a)) fail(`${id}: allergen ${a}`);
   const f = make(id, en, ta, alias, cat, state, prep, look, diet, sortAllergens(new Set(list(al, ','))), u, def, note);
   f.n = NUTRIENTS.map((k, i) => round(src.n[k] ?? null, i));
   if (f.n[0] === null) fail(`${id}: no energy value`);
-  f.src = `fdc:${fdc}`;
+  f.src = fdc.startsWith('cofid:') ? fdc : `fdc:${fdc}`;
   f.conf = est === 'E' ? 'estimated' : 'measured';
   add(f);
 }
@@ -120,7 +123,7 @@ for (const f of foods.values()) {
   }
 }
 
-if (show) for (const f of foods.values()) console.log([f.id, f.src === 'recipe' ? '' : `${f.src} ${want.get(f.src.slice(4)).d}`, f.n.join(' '), f.conf].join(' | '));
+if (show) for (const f of foods.values()) console.log([f.id, f.src === 'recipe' ? '' : `${f.src} ${want.get(f.src.replace('fdc:', '')).d}`, f.n.join(' '), f.conf].join(' | '));
 if (errors.length) { console.error(errors.join('\n')); console.error(`${errors.length} errors, nothing written`); process.exit(1); }
 const order = ['id', 'en', 'ta', 'alias', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe'];
 const line = f => JSON.stringify(Object.fromEntries(order.filter(k => f[k] !== undefined).map(k => [k, f[k]])));
