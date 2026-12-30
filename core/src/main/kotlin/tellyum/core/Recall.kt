@@ -109,8 +109,8 @@ object Recall {
     /** Is this dish what somebody means by [name]? "Biryani" is every biryani; "chicken biryani" only that one. */
     fun means(name: String, i: MealItem, foods: Foods): Boolean {
         val k = Foods.sound(Foods.norm(name)).trim(); if (k.isEmpty()) return false; val f = foods[i.foodId]; val w = listOf(k) + Words.stems(Foods.norm(name)).filter { it.length > 2 }.map { Foods.sound(it) }
-        val names = (listOf(i.name, i.ta) + if (f == null) emptyList() else listOf(f.en, f.ta) + f.alias).filter { it.isNotEmpty() }.map { " " + Foods.sound(Foods.norm(it)) + " " }
-        return f != null && foods.exact(name)?.id == f.id || w.any { x -> names.any { " $x " in it } }
+        val main = listOfNotNull(i.name, i.ta, f?.en, f?.ta).filter { it.isNotEmpty() }.map { " " + Foods.sound(Foods.norm(it)) + " " }; val all = main + f?.alias.orEmpty().map { " " + Foods.sound(Foods.norm(it)) + " " }
+        return f != null && foods.exact(name)?.id == f.id || w.any { x -> /* A rice idli is an idli and no rice; an egg curry holds eggs. */ all.any { it.endsWith(" $x ") } || main.any { it.startsWith(" $x ") } }
     }
 
     /** Dishes to add so that the days hold [want] of a food in all: spread over the days that have the least of it. */

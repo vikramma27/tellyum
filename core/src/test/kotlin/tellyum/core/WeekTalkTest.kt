@@ -38,10 +38,13 @@ class WeekTalkTest {
         for (s in listOf("2 idlis and sambar for breakfast", "I had biryani yesterday", "3 dosa", "yes", "no", "log it", "same as yesterday", "how much protein did I have today", "how many calories yesterday", "I walked 30 minutes", "my weight is 70 kg", "what's for lunch", "can I eat pickle", "I like biryani", "what should I eat tonight", "log yesterday's lunch again", "a glass of water", "I ate what was planned", "Why is fibre good for me?", "summary of this week", "I had 2 dosas on the way home")) assertNull("$s -> ${show(WeekTalk(wed).read(s))}", WeekTalk(wed).read(s)) }
 
     /** Written by somebody who never saw the rules. The numbers are printed as they are; docs/10-diet-plans.md names the first ones. */
-    @Test fun sealed() { val l = read("/week-sealed.tsv").map { it.split('\t') }; val bad = ArrayList<String>(); val by = java.util.TreeMap<String, IntArray>()
+    @Test fun sealed() = score("week-sealed", FLOOR)
+    /** Written after the rules had been mended with the first set, again by somebody who saw neither. */
+    @Test fun sealedAgain() = score("week-sealed2", FLOOR2)
+    private fun score(file: String, floor: Int) { val l = read("/$file.tsv").map { it.split('\t') }; val bad = ArrayList<String>(); val by = java.util.TreeMap<String, IntArray>()
         for ((s, want) in l) { val got = show(WeekTalk(wed).read(s)); val a = want.trim().split(' '); val b = got.split(' '); fun rest(x: List<String>): List<String> { return x.filter { it.matches(Regex("\\d{4}-.*|-|[A-Z_]{5,}")) } }
             val food = if (a[0] in setOf("last", "count", "want", "aim", "had")) a.drop(1).filter { it !in rest(a) } else emptyList(); val ok = a[0] == b[0] && rest(a) == rest(b).let { if (a[0] == "last") emptyList() else it } && food.all { f -> b.any { it.startsWith(f.take(4)) } }
             by.getOrPut(a[0]) { IntArray(2) }.let { it[1]++; if (ok) it[0]++ }; if (!ok) bad += "$s\n   want: $want\n   got:  $got" }
-        println("WeekTalk sealed: ${l.size - bad.size} of ${l.size}; " + by.entries.joinToString { "${it.key} ${it.value[0]}/${it.value[1]}" }); bad.forEach(::println); java.io.File("build/reports/tests").apply { mkdirs() }.resolve("week-sealed.txt").writeText("${l.size - bad.size} of ${l.size}\n" + by.entries.joinToString("\n") { "${it.key} ${it.value[0]}/${it.value[1]}" } + "\n" + bad.joinToString("\n")); assertTrue(l.size >= 100); assertTrue("${bad.size} of ${l.size} wrong", (l.size - bad.size) * 100 >= l.size * FLOOR) }
-    private companion object { /** Raised once the first honest numbers are known; it only keeps later changes from making it worse. */ const val FLOOR = 0 }
+        println("WeekTalk $file: ${l.size - bad.size} of ${l.size}; " + by.entries.joinToString { "${it.key} ${it.value[0]}/${it.value[1]}" }); bad.forEach(::println); java.io.File("build/reports/tests").apply { mkdirs() }.resolve("$file.txt").writeText("${l.size - bad.size} of ${l.size}\n" + by.entries.joinToString("\n") { "${it.key} ${it.value[0]}/${it.value[1]}" } + "\n" + bad.joinToString("\n")); assertTrue(l.size >= 100); assertTrue("${bad.size} of ${l.size} wrong", (l.size - bad.size) * 100 >= l.size * floor) }
+    private companion object { /** Raised once the first honest numbers are known; it only keeps later changes from making it worse. */ const val FLOOR = 0; const val FLOOR2 = 0 }
 }
