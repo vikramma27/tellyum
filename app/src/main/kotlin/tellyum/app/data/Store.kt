@@ -40,10 +40,10 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun one(id: String, any: Boolean = false): Record? = withContext(Dispatchers.IO) { dao.find(id)?.let(::record)?.takeIf { any || !it.deleted } }
 
     // ---------- reading
-    inline fun <reified T : Body> all(type: String): Flow<List<Pair<String, T>>> = dao.flow(type).map { l -> l.mapNotNull { r -> record(r)?.let { x -> (x.body as? T)?.let { x.id to it } } } }.flowOn(Dispatchers.Default)
-    fun days(from: Int, to: Int, types: List<String> = listOf("meal", "water", "weight", "activity")): Flow<List<Record>> = dao.flow(types, from, to).map { l -> l.mapNotNull(::record) }.flowOn(Dispatchers.Default)
+    inline fun <reified T : Body> all(type: String): Flow<List<Pair<String, T>>> = dao.flow(type).map { l -> l.mapNotNull { r -> record(r)?.let { x -> (x.body as? T)?.let { x.id to it } } } }.flowOn(Dispatchers.IO)
+    fun days(from: Int, to: Int, types: List<String> = listOf("meal", "water", "weight", "activity")): Flow<List<Record>> = dao.flow(types, from, to).map { l -> l.mapNotNull(::record) }.flowOn(Dispatchers.IO)
     suspend fun list(from: Int, to: Int, vararg types: String): List<Record> = withContext(Dispatchers.IO) { dao.between(types.toList(), from, to).mapNotNull(::record) }
-    fun messages(n: Int = 200) = dao.messages(n).map { l -> l.mapNotNull(::record).mapNotNull { r -> (r.body as? Message)?.let { r.id to it } }.sortedBy { it.second.time } }.flowOn(Dispatchers.Default)
+    fun messages(n: Int = 200) = dao.messages(n).map { l -> l.mapNotNull(::record).mapNotNull { r -> (r.body as? Message)?.let { r.id to it } }.sortedBy { it.second.time } }.flowOn(Dispatchers.IO)
 
     private val loading = java.util.Collections.synchronizedList(ArrayList<CompletableDeferred<Unit>>())
     private fun <T> keep(f: Flow<T>, first: T): StateFlow<T> { val d = CompletableDeferred<Unit>(); loading += d; val s = MutableStateFlow(first); scope.launch { f.catch { broken.value = true; d.complete(Unit) }.collect { s.value = it; d.complete(Unit) } }; return s }
