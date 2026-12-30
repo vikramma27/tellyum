@@ -21,6 +21,7 @@ class StepsTest {
         override val there get() = on
         override fun allowed() = allows
         override fun boot() = boots
+        /** The clock of the phone, set to another day. */ var days = 0; override fun now() = System.currentTimeMillis() + days * 86_400_000L
         override fun up() = System.currentTimeMillis() - from + start
         override fun counts() = made.map { Counted(it) }
         /** What the chip brings by itself, only when the test says so. */ val bundles = MutableSharedFlow<Counted>()
@@ -28,7 +29,7 @@ class StepsTest {
         /** So many steps in so many minutes, which have just gone by. */
         fun walk(n: Int, minutes: Int) { start += minutes * 60_000L; made.value += n } }
     @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
-    private fun fresh(ta: Boolean = false, before: suspend () -> Unit = {}) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.steps.source = chip; app.steps.end(); app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1"); app.store.set("steps/no", null) }; before() }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = ta; app.companion.cards.value = emptyList() }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
+    private fun fresh(ta: Boolean = false, screen: Boolean = true, before: suspend () -> Unit = {}) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.steps.source = chip; app.steps.end(); app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1"); app.store.set("steps/no", null) }; before() }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = ta; app.companion.cards.value = emptyList() }; if (screen) a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Journey", "first error", e); runCatching { shot("steps-error") }; throw e }
     private fun shot(n: String) { runCatching { r.waitForIdle() }; Thread.sleep(500); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
@@ -40,7 +41,7 @@ class StepsTest {
     private fun steps() = runBlocking { app.store.list(0, 99_999, "steps").map { it.body as Steps } }
     private suspend fun seed(days: Int = 30) { val t = today(); val f = app.foods.value; val p = Parser(f); val at = System.currentTimeMillis(); fun item(id: String, n: Double, u: String) = p.make(f[id]!!, n, u, 1.0)!!.item()
         app.store.put(Profile("Meena", 1992, 160.0, sex = Sex.FEMALE, build = "soft"), PROFILE); app.store.put(Target(t - 90, 1900, 60, 260, 60, 28, 2200), "target:0"); app.store.put(Weight(t - 3, at, 64.0)); val l = ArrayList<Pair<String, Body>>(); val w = Walking.walker(Profile(heightCm = 160.0), 64.0)
-        for (d in 1..days) { val n = 4200 + d * 977 % 5200; val h = (0..23).fold(Hours()) { x, k -> x.plus(k, when (k) { 6 -> n / 2; 18 -> n / 4; in 8..21 -> n / 48; else -> 0 }, when (k) { 6 -> n / 4; 18 -> n / 7; in 8..21 -> n / 80; else -> 0 }) }; l += "steps:${t - d}:old" to Walking.record(t - d, h, 6500, w); l += newId() to Meal(t - d, at - d * 86_400_000L, MealType.LUNCH, listOf(item("rice_cooked", 2.0 + n / 4000, "cup"), item("sambar", 2.0, "katori"), item("dosa", 4.0, "piece"))) }
+        for (d in 1..days) { val n = 4200 + d * 977 % 5200; val h = (0..23).fold(Hours()) { x, k -> x.plus(k, when (k) { 6 -> n / 2; 18 -> n / 4; in 8..21 -> n / 48; else -> 0 }, when (k) { 6 -> n / 4; 18 -> n / 7; in 8..21 -> n / 80; else -> 0 }) }; l += "steps:${t - d}:old" to Walking.record(t - d, h, 6500, w, Moves.SOME); l += newId() to Meal(t - d, at - d * 86_400_000L, MealType.LUNCH, listOf(item("rice_cooked", 2.0 + n / 4000, "cup"), item("sambar", 2.0, "katori"), item("dosa", 4.0, "piece"))) }
         l += newId() to Meal(t, at, MealType.BREAKFAST, listOf(item("idli", 3.0, "piece"), item("sambar", 1.0, "katori"), item("filter_coffee", 1.0, "tumbler"))); app.store.putAll(l); withTimeout(10_000) { app.store.profile.first { it.name == "Meena" }; app.store.weights.first { it.isNotEmpty() } } }
     /** Steps that were made just now would belong to two days shortly after midnight. */ private fun byDay() = Assume.assumeTrue(LocalTime.now().hour >= 2)
 
@@ -69,4 +70,26 @@ class StepsTest {
         icon("Tell what you ate"); wait("What did you eat?"); ask("how many steps today", "6,000 steps"); ask("how much did I burn walking this week", "walking took about"); ask("innaikku evlo calorie nadandhu burn aachu", "beyond resting"); ask("I walked 5000 steps", "counts your steps by itself"); ask("I walked 30 minutes", "Shall I log it?"); shot("steps-25-chat") }
 
     @Test fun h_tamil() { byDay(); fresh(true) { seed(12); app.store.put(Prefs(tamil = true), PREFS); app.steps.begin(); chip.walk(7000, 66); app.steps.look() }; wait("7,000 அடிகள்"); down("7,000 அடிகள்"); shot("steps-30-tamil-today"); touch("நீங்கள்"); touch("அடிகள்"); wait("7,000"); Thread.sleep(1500); shot("steps-31-tamil-page"); down("சாப்பிட்டதும் நடந்ததும்"); lift(); shot("steps-32-tamil-together"); touch("உடல்வாகு"); wait("எந்தப் பொம்மை உங்களைப் போல இருக்கிறது?"); shot("steps-33-tamil-dolls") }
+
+    // ---------- the round of rare cases
+    @Test fun i_refusedGivenTakenAway() { byDay(); chip.allows = false; fresh(); touch("Turn on"); wait("Android did not allow it", true); assertFalse(app.steps.on); down("Allow it"); shot("steps-40-refused")
+        chip.allows = true; a.moveToState(androidx.lifecycle.Lifecycle.State.STARTED); a.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED); wait("Which doll is most like you?"); touch("Skip"); assertTrue(app.steps.on); assertNull("may be left out", app.store.profile.value.build); chip.walk(1000, 10); wait("1,000", ms = 20_000)
+        chip.allows = false; runBlocking { app.steps.look(true) }; chip.walk(2000, 20); runBlocking { app.steps.look(true) }; chip.allows = true; runBlocking { app.steps.look(true) }; chip.walk(300, 3); runBlocking { app.steps.look(true) }; assertEquals("what was walked without leave stays unknown", 1300, steps().sumOf { it.count }) }
+
+    @Test fun j_daysWithoutTheApp() { chip.days = -3; fresh(screen = false) { app.steps.begin(); chip.walk(1000, 10); app.steps.look(true) }; chip.days = 0; chip.walk(9000, 3 * 1440); runBlocking { app.steps.look(true) }
+        val l = steps(); assertEquals(10_000, l.sumOf { it.count }); assertEquals((today() - 3..today()).toList(), l.map { it.day }.sorted().filter { it >= today() - 3 }); l.forEach { assertTrue(Record("x", it, 1, 1, "A").sane()) } }
+
+    @Test fun k_clockSetBackIntoAnOldDay() { chip.days = -2; fresh(screen = false) { app.steps.begin(); chip.walk(500, 5); app.steps.look(true) }; chip.days = 0; chip.walk(400, 2 * 1440); runBlocking { app.steps.look(true) }; chip.days = -2; chip.walk(200, 2); runBlocking { app.steps.look(true) }; assertEquals("no step hides behind an older number", 1100, steps().sumOf { it.count }) }
+
+    @Test fun l_onlyTheOtherPhoneCounts() { chip.on = false; fresh { app.store.put(Steps(today(), 3000, 6500, 90, 2.0, 30), "steps:${today()}:other") }; wait("3,000 steps"); touch("You"); touch("Steps"); wait("come from your other phone", true); r.onAllNodesWithText("Turn on").assertCountEquals(0); shot("steps-41-other-phone") }
+
+    @Test fun m_aNewBodyAndGoalChangeNoOldDay() { byDay(); fresh(screen = false) { seed(9); app.steps.begin(); chip.walk(9000, 90); app.steps.look(true) }; val old = (1..9).map { runBlocking { app.steps.foot(today() - it) }!! }; val now = runBlocking { app.steps.foot(today()) }!!; assertTrue(old.any { it.room > 0 })
+        runBlocking { app.store.put(Weight(today(), System.currentTimeMillis(), 90.0)); app.store.put(app.store.profile.value.copy(build = "round", heightCm = 175.0, moves = Moves.VERY, stepGoal = 11_000), PROFILE); withTimeout(10_000) { app.store.profile.first { it.stepGoal == 11_000 }; app.store.weights.first { it.lastOrNull()?.second?.kg == 90.0 } }; app.steps.look(true) }
+        assertEquals(old, (1..9).map { runBlocking { app.steps.foot(today() - it) }!! }); val x = runBlocking { app.steps.foot(today()) }!!; assertEquals(9000, x.steps); assertEquals(11_000, x.goal); assertTrue("today follows the new body", x.kcal > now.kcal)
+        runBlocking { app.store.put(Activity(today(), System.currentTimeMillis(), "walk", 20, kcal = 40)) }; assertEquals("the phone has that walk already", x.kcal, runBlocking { app.steps.foot(today()) }!!.kcal) }
+
+    @Test fun n_aHugeDayTamilAndDark() { Assume.assumeTrue(LocalTime.now().hour >= 6); fun night(on: Boolean) { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("cmd uimode night " + if (on) "yes" else "no").close(); Thread.sleep(1500) }
+        night(true); try { fresh(true) { app.store.put(Prefs(tamil = true), PREFS); app.steps.begin(); chip.walk(52_000, 290); app.steps.look(true) }; assertEquals(52_000, steps().sumOf { it.count }); wait("52,000 அடிகள்"); down("52,000 அடிகள்"); shot("steps-42-huge-dark-today"); touch("நீங்கள்"); touch("அடிகள்"); wait("52,000"); Thread.sleep(2500); shot("steps-43-huge-dark-page"); down("சாப்பிட்டதும் நடந்ததும்"); lift(); shot("steps-44-dark-together"); touch("உடல்வாகு"); wait("எந்தப் பொம்மை உங்களைப் போல இருக்கிறது?"); shot("steps-45-dark-dolls") } finally { night(false) } }
+
+    @Test fun o_theChatClaimsNothingItCannotCount() { fresh(screen = false) { app.steps.begin() }; chip.allows = false; fun say(s: String) = runBlocking { app.steps.answer(s) }.orEmpty(); assertTrue(say("I walked 5000 steps"), "Shall I log it" in say("I walked 5000 steps")); assertTrue(say("how many steps today"), "does not let me" in say("how many steps today")); assertNull(runBlocking { app.steps.answer("3 idli and sambar") }) }
 }

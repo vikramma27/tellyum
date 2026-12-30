@@ -23,6 +23,20 @@ The messenger also uses Google's Recording API for the time in which the app is 
 | Two phones | the higher number, never the sum | `twoPhonesAreNotAddedUp`, StepsTest c |
 | Permission taken back | said on the page; what was counted stays | StepsTest e |
 | No chip | said, walks can be logged by hand | StepsTest f |
+| Refused, allowed later in Android's settings | said; counting begins on the way back | StepsTest i |
+| Walked while the permission was taken away | not counted, also not afterwards | `whatIsWalkedWithoutLeaveIsNotCounted`, StepsTest i |
+| App closed for days | every step kept, spread over the days | `daysWithoutTheAppKeepEveryStep`, StepsTest j |
+| Clock set back into an old day | its number goes on, nothing hides behind it | StepsTest k |
+| Flying west | the hours lived twice hold the steps of both | `flyingWestLivesHoursTwice` |
+| First day begun in the afternoon | shown, but left out of averages, goal and sentences | `aFirstDayFromTheAfternoonPullsNothingDown` |
+| Stopped and begun again on one day | goes on from the number before | StepsTest e |
+| No chip here, but another phone counts | its steps are shown, nothing is offered that cannot work | StepsTest l |
+| Weight, height, shape, level or goal changed | old days keep steps, kcal, room and goal; today follows | `oldDaysKeepTheirNumbers`, StepsTest m |
+| Own goal given up | goes on from there, 500 at most a week | `leavingAnOwnGoalGoesOnFromThere` |
+| Neither weight nor shape known | numbers for a middle body, no room added | `aShapeAloneIsEnoughForRoom` |
+| Very large day, minutes beyond a day | shown whole; the record stays valid for other phones | `aHugeDayStaysAValidRecord`, StepsTest n |
+| The chat without permission | says so, and offers to log a told walk | StepsTest o |
+| Tamil, dark, large text, small phone | pictures looked at | StepsTest n, h |
 | All data deleted | counting ends, nothing comes back | StepsTest e |
 
 The diary gets a record for each day and phone (its name is a hash of the day and the phone's random mark, for names are the one thing the server of an account can read; the rest is encrypted) once an hour, when the app is left, and when a day is over. Between that, the last look is a small note in the settings table of this phone.
