@@ -37,8 +37,8 @@ class RecipeTellerTest {
     @Test fun theNames() { val (g, n) = score("told-names.txt"); println("TOLD names: $g of $n"); assertTrue("at least 100 names", n >= 100); assertTrue("$g of $n", g >= n * .9) }
     @Test fun theThirdRecipes() { val (g, n) = score("told-recipes-3.txt"); println("TOLD third: $g of $n"); assertTrue("at least 30 recipes", n >= 30); assertTrue("$g of $n", g >= n * .9) }
 
-    /** Its number is the honest one; it only has to stay where it is. */
-    @Test fun theFreshSet() { val (g, n) = score("told-fresh.txt"); println("TOLD fresh: $g of $n"); assertTrue("$g of $n", g >= n * .5) }
+    /** Its first score, 44 of 50, is the honest one. */
+    @Test fun theFreshSet() { val (g, n) = score("told-fresh.txt"); println("TOLD fresh: $g of $n"); assertTrue("$g of $n", g >= 44) }
 
     @Test fun theOwnersOwnWords() { val (t, _) = talk("2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric"); assertEquals(listOf("water", "bay_leaf", "salt", "turmeric"), t.items.map { it.foodId }); assertEquals(500.0, t.items[0].grams, 1.0); assertEquals(9.0, t.items[3].grams, .1); assertTrue("a medium glass is a guess", t.pot[0].how.guessed); assertTrue(t.pot[2].how.guessed); assertEquals(What.MORE, t.want.what) }
 
@@ -62,6 +62,7 @@ class RecipeTellerTest {
         val (t, _) = talk("1 cup urad"); val g = teller.turn(t, t.pot[0].item.id).told; assertEquals("black_urad", g.pot.single().item.foodId); assertEquals(1.0, g.items[0].amount, .001); assertEquals("and back", "urad_dal_raw", teller.turn(g, g.pot[0].item.id).told.items.single().foodId)
         val (u, _) = talk("1 cup coriander", "no, coriander seeds"); assertEquals(listOf("coriander_seed"), u.items.map { it.foodId }); assertNull("a name with one meaning offers nothing", talk("1 teaspoon coriander seeds").first.pot[0].other)
         val (v, _) = talk("4 dry chillies, 1 onion", "remove the chillies"); assertEquals(listOf("onion"), v.items.map { it.foodId }) }
+    @Test fun noCanPutRight() { for (s in listOf("no it is moong dal", "no, moong dal", "no, I mean moong dal", "sorry, moong dal")) assertEquals(s, listOf("moong_dal_raw" to 1.0), talk("1 cup dal", s).first.items.map { it.foodId to it.amount }); assertEquals(listOf("onion"), talk("1 onion, 1 spoon ghee", "no ghee").first.items.map { it.foodId }) }
     @Test fun aFinishedDishIsAskedOnce() { val (t, _) = talk("1 cup rice, 1 cup sambar"); assertEquals(Want(What.ODD, "sambar"), t.want); val y = teller.tell(t, "yes, leftover").told; assertEquals(1.0, y.items.last().amount, .001); assertEquals("sambar", y.items.last().foodId); assertEquals(What.MORE, y.want.what)
         val n = teller.tell(t, "no").told; assertEquals(listOf("rice_white_raw"), n.items.map { it.foodId }); assertTrue(n.odd.isEmpty()); val again = teller.tell(n, "2 cups sambar").told; assertTrue("not asked twice", again.odd.isEmpty()); assertEquals("sambar", again.items.last().foodId) }
     @Test fun aQuestionInBetweenChangesNothing() { val (t, _) = talk("1 cup urad dal, 2 onions"); val a = teller.tell(t, "how much protein is in urad dal?"); assertEquals(t.pot, a.told.pot); assertEquals(t.want, a.told.want); assertEquals(listOf(Nutrient.PROTEIN), a.did.filterIsInstance<Did.Fact>().map { it.n }); assertEquals("urad_dal_raw", (a.did[0] as Did.Fact).food?.id)

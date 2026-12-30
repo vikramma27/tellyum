@@ -1,4 +1,4 @@
-# Written after the rules were fitted to the four other sets, and scored once. The rules are not changed for it, so it says how they do on words nobody tried.
+# Written after the rules were fitted to the four other sets, and scored before anything was changed for it: 44 of 50. That is how the rules do on words nobody tried. Later scores are not.
 # Format as in told-recipes.txt.
 # --- Names
 3 kathrika => brinjal 3 #

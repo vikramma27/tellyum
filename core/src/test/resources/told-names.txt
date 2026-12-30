@@ -1,4 +1,5 @@
 # Third set: one ingredient, under the names people use for it. Written and committed before any rule was changed for it, without looking up the spellings the list has.
+# Later only five expected names got a second one, because the food list gained the exact thing (white chickpeas, whole green gram, maize flour, raw sweet potato).
 # Format as in told-recipes.txt. a/b = either is right.
 # --- Other names
 2 brinjals => brinjal 2 #
@@ -13,9 +14,9 @@ one aubergine => brinjal 1 #
 2 aloo => potato 2 #
 3 pyaz => onion 3 #
 1 cup bengal gram dal => chana_dal_raw 1 cup
-1 cup garbanzo beans => chickpeas_raw/chickpeas_boiled 1 cup
-1 cup kabuli chana => chickpeas_raw 1 cup
-half cup green gram => moong_dal_raw/green_gram/moong_whole 0.5 cup
+1 cup garbanzo beans => white_chickpeas_raw/chickpeas_raw/chickpeas_boiled 1 cup
+1 cup kabuli chana => white_chickpeas_raw/chickpeas_raw 1 cup
+half cup green gram => green_gram_raw/moong_dal_raw/green_gram/moong_whole 0.5 cup
 1 cup kidney beans => rajma_raw 1 cup
 1 cup black eyed peas => karamani_raw 1 cup
 2 tablespoons gram flour => besan 2 tbsp
@@ -141,7 +142,7 @@ half cup ulundham paruppu => urad_dal_raw 0.5 cup
 1 cup buttermilk => buttermilk 1 cup
 1 cup butter milk => buttermilk 1 cup
 2 tablespoons corn flour => corn_flour 2 tbsp
-1 cup maize flour => cornmeal/maize_flour 1 cup
+1 cup maize flour => corn_flour_whole/cornmeal/maize_flour 1 cup
 1 cup black urad => black_urad 1 cup
 1 cup split urad dal => urad_dal_raw 1 cup
 1 raw mango => raw_mango 1 #
@@ -158,6 +159,6 @@ half cup ulundham paruppu => urad_dal_raw 0.5 cup
 1 cup milk => milk 1 cup
 2 tablespoons milk powder => milk_powder 2 tbsp
 2 egg whites => egg_white 2 #
-1 sweet potato => sweet_potato 1 #
+1 sweet potato => sweet_potato_raw/sweet_potato 1 #
 2 spring onions => spring_onion 2 #
 1 cup wheat rava => broken_wheat 1 cup
