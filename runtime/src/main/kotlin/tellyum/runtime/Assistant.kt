@@ -80,7 +80,7 @@ class LlamaAssistant(private val c: Context, private val idleMs: Long = 60_000) 
     /** The form Qwen was trained with. The empty thought switches its long thinking off. A person's text cannot open a new role. */
     private fun prompt(system: String, turns: List<Turn>, picture: Boolean) = buildString {
         fun clean(s: String): String { return s.replace("<|", "< |").replace("<__", "< __") }
-        append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
+        if (system.isNotEmpty()) append("<|im_start|>system\n").append(system).append("<|im_end|>\n")
         turns.forEachIndexed { i, t -> append(if (t.mine) "<|im_start|>user\n" else "<|im_start|>assistant\n"); if (picture && i == turns.lastIndex) append(String(Native.marker())).append('\n'); append(clean(t.text)).append("<|im_end|>\n") }
         append("<|im_start|>assistant\n<think>\n\n</think>\n\n")
     }

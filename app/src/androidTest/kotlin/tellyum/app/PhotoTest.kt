@@ -18,7 +18,7 @@ import tellyum.app.ai.*
 import tellyum.core.*
 import java.io.File
 
-/** The whole way of a photo: the recogniser is downloaded and checked, a picture is shared to the app, a dish is touched, logged and learnt. The pictures are this app's own drawings, so this proves the way and not how well real photos are recognised. */
+/** The whole way of a photo: the recogniser is downloaded and checked, a picture is shared to the app, the app names it and asks, a yes logs it, and it is learnt. The pictures are this app's own drawings, so this proves the way and not how well real photos are recognised. */
 class PhotoTest {
     @get:Rule val r = createEmptyComposeRule(); private val ui = InstrumentationRegistry.getInstrumentation(); private val app get() = ui.targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
     @After fun close() { if (::a.isInitialized) a.close() }
@@ -35,9 +35,20 @@ class PhotoTest {
         val pack = app.models.of(Pack.Kind.EYES)!!; app.models.fetch(pack, true); runBlocking { withTimeout(240_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
         val seen = runBlocking { app.sight.look(drawn("idli")) }; val t = System.nanoTime(); runBlocking { app.sight.look(drawn("idli")) }; android.util.Log.i("Photo", "looked in ${(System.nanoTime() - t) / 1_000_000} ms"); assertEquals(768, seen.picture.size); val six = seen.dishes.take(Seen.SHOWN).map { it.first.id }; assertTrue("$six", "idli" in six)
         val u = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "meal.jpg"); put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg") })!!; app.contentResolver.openOutputStream(u)!!.use { drawn("idli").compress(Bitmap.CompressFormat.JPEG, 90, it) }
-        a = ActivityScenario.launch(Intent(app, Main::class.java).setAction(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u)); r.waitUntil(60_000) { listOf("Something else is on it too", "None of these, let me search").any { r.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }; shot("80-photo")
-        if (seen.sure) wait("Yes, this one") else touch("Idli"); shot("81-photo-chosen"); touch("Yes, this one"); wait("Is this right?"); shot("82-photo-confirm"); touch("Log it"); r.waitUntil(10_000) { runBlocking { app.store.list(0, 99_999, "meal") }.size == 1 }
+        share(u); wait("Is this right?", ms = 90_000); shot("80-photo-confirm"); assertEquals(0, runBlocking { app.store.list(0, 99_999, "meal") }.size)
+        if (seen.dishes[0].first.id != "idli") { touch("Idli"); shot("81-photo-swapped") }; touch("Log it"); r.waitUntil(10_000) { runBlocking { app.store.list(0, 99_999, "meal") }.size == 1 }
         val m = runBlocking { app.store.list(0, 99_999, "meal") }.single().body as Meal; assertEquals(Origin.PHOTO, m.origin); assertEquals("idli", m.items.single().foodId); assertNotNull(app.photos.file(m.photo!!).takeIf { it.exists() })
         // What was learnt makes the same picture surer.
         val again = runBlocking { app.sight.look(drawn("idli")) }.dishes.first { it.first.id == "idli" }.second; assertTrue("$again", again > seen.dishes.first { it.first.id == "idli" }.second); app.contentResolver.delete(u, null, null) }
+
+    private fun share(u: android.net.Uri) { a = ActivityScenario.launch(Intent(app, Main::class.java).setAction(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u)) }
+
+    /** The model that lists a whole plate, in the app itself: several foods on one picture become several items. */
+    @Test fun aWholePlate() {
+        runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
+        val pack = app.models.of(Pack.Kind.PLATE)!!; app.models.fetch(pack, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
+        val b = Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.FILTER_BITMAP_FLAG); fun art(n: String) = app.assets.open("dishes/$n.webp").use { BitmapFactory.decodeStream(it) }
+        c.drawBitmap(art("table"), null, Rect(0, 0, 900, 700), p); c.drawBitmap(art("idli"), null, Rect(20, 180, 460, 620), p); c.drawBitmap(art("sambar"), null, Rect(470, 20, 800, 350), p); c.drawBitmap(art("vada"), null, Rect(480, 330, 860, 690), p)
+        val t = System.nanoTime(); val l = runBlocking { app.plates.look(b) }!!; android.util.Log.i("Photo", "plate in ${(System.nanoTime() - t) / 1_000_000} ms: ${l.items.map { "${it.name} ${it.amount} ${it.unit}" }} unknown ${l.unknown}")
+        assertTrue("${l.items.map { it.name }}", l.items.size + l.unknown.size >= 2); assertEquals("each only once", l.items.size, l.items.map { it.foodId }.toSet().size) }
 }

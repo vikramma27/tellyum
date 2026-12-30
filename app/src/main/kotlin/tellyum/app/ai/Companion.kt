@@ -8,7 +8,7 @@ import tellyum.core.*
 import tellyum.runtime.*
 
 /** A meal the app proposes. Nothing is saved before the person says so. */
-data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items, /** "plan/slot", when a diet plan asked for it. */ val plan: String? = null) { val total get() = Nutrition.of(items) }
+data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items, /** "plan/slot", when a diet plan asked for it. */ val plan: String? = null, /** For items out of a photo: what else each could be. */ val others: Map<String, List<String>> = emptyMap()) { val total get() = Nutrition.of(items) }
 sealed interface Card { class MealCard(val draft: Draft) : Card; class WaterCard(val ml: Int, val day: Int) : Card; class MoveCard(val a: Activity) : Card; class WeightCard(val kg: Double) : Card; class LikeCard(val food: Food, val likes: Boolean) : Card }
 
 /** Talks with the person. Written rules answer first; the local model helps with what they cannot. */
