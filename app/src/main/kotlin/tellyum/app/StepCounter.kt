@@ -73,15 +73,18 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     }
     private suspend fun ask(): Counted? = if (!source.there || !source.allowed()) null else withTimeoutOrNull(3000) { source.counts().firstOrNull() }
     private fun Counted.look() = source.up().let { up -> StepLook(count, up, source.now(), source.boot(), ZoneId.systemDefault().id, last.takeIf { it in 1..up } ?: 0) }
-    private suspend fun keep() = withContext(Dispatchers.IO) { store.set(KEY, json.encodeToString(Counter.serializer(), state.value)); kept = SystemClock.elapsedRealtime() }
+    private fun text() = json.encodeToString(Counter.serializer(), state.value)
+    /** Turned on or off by the person. */ private suspend fun keep() = withContext(Dispatchers.IO) { store.set(KEY, text()); kept = SystemClock.elapsedRealtime() }
+    /** Counting goes on, unless all data were deleted at this very moment: then it ends, and not one step comes back. */
+    private suspend fun goOn(c: Counter = state.value, l: List<Pair<String, Body>> = emptyList()) { state.value = c; if (store.goOn(KEY, text(), l)) kept = SystemClock.elapsedRealtime() else { state.value = Counter(); quiet() } }
 
     /** [save]: the diary gets it now and not within the hour. A phone that gives no number in the background loses nothing: the next look has it all. */
-    suspend fun look(save: Boolean = false) = turn.withLock { if (on) { if (source.there && !source.allowed()) { state.value = state.value.blind(); keep() } else ask()?.let { take(it); keep() }; diary(save) } }
+    suspend fun look(save: Boolean = false) = turn.withLock { if (on) { if (source.there && !source.allowed()) goOn(state.value.blind()) else ask()?.let { take(it); goOn() }; diary(save) } }
     /** What this phone wrote for today goes on, also when the clock was set back into a day that was over. */
     private suspend fun ready() { val t = day(); val c = state.value; if (t !in c.days) (store.one(id(t))?.body as? Steps)?.let(Hours::of)?.let { state.value = c.copy(days = c.days + (t to it)) } }
     private suspend fun take(x: Counted) { ready(); state.value = state.value.note(x.look()) }
     private suspend fun follow() { if (source.there && source.allowed()) source.counts().collect { hear(it); delay(2000) } }
-    private suspend fun hear(x: Counted) = turn.withLock { if (on && source.allowed()) { take(x); if (SystemClock.elapsedRealtime() - kept > 60_000) { keep(); diary(false) } } }
+    private suspend fun hear(x: Counted) = turn.withLock { if (on && source.allowed()) { take(x); if (SystemClock.elapsedRealtime() - kept > 60_000) { goOn(); diary(false) } } }
 
     /** The diary is written once an hour, when the app is left, and when a day is over, not at every step. */
     private suspend fun diary(now: Boolean) {
@@ -89,7 +92,7 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
         val w = Walking.walker(store.profile.value, kg()); val new = c.fresh.filter { it in 0..t + 1 }.sorted().mapNotNull { d -> val h = c.days[d] ?: return@mapNotNull null; val r = Walking.record(d, h, goal(d), w, store.profile.value.moves); val old = store.one(id(d))?.body as? Steps
             // Never fewer than were already there: a clock that was set back begins no day anew. And a quiet hour is no news.
             if (old != null && (old.count > r.count || d == t && old.copy(hours = null) == r.copy(hours = null))) null else id(d) to r }
-        if (new.isNotEmpty()) store.putAll(new); state.value = c.written(t, at); keep()
+        goOn(c.written(t, at), new)
     }
 
     /** The person has turned it on, and Android allows it. What was walked before is not known; what this phone already counted today goes on. */

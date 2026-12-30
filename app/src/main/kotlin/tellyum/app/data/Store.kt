@@ -31,6 +31,8 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
 
     suspend fun put(body: Body, id: String = newId()): String = withContext(Dispatchers.IO) { db.runInTransaction { write(id) { body } }; changes.tryEmit(Unit); id }
     suspend fun putAll(l: List<Pair<String, Body>>) = withContext(Dispatchers.IO) { db.runInTransaction { l.forEach { (id, b) -> write(id) { b } } }; changes.tryEmit(Unit); Unit }
+    /** Writes [v] and [l] only while there is something under [k]. False: all data were deleted in the meantime, and nothing may bring any of it back. */
+    suspend fun goOn(k: String, v: String, l: List<Pair<String, Body>> = emptyList()): Boolean = withContext(Dispatchers.IO) { var there = false; db.runInTransaction { there = dao.get(k) != null; if (there) { dao.set(Kv(k, v)); l.forEach { (id, b) -> write(id) { b } } } }; if (there && l.isNotEmpty()) changes.tryEmit(Unit); there }
     private fun write(id: String, deleted: Boolean = false, f: (Body?) -> Body?) { val o = dao.find(id); val old = o?.let(::record); val b = f(old?.body) ?: return; val t = maxOf(clock(), (old?.updated ?: 0) + 1); dao.put(row(Record(id, b, old?.created ?: t, t, device, deleted), o?.version ?: 0, true)) }
     suspend fun delete(id: String) = withContext(Dispatchers.IO) { db.runInTransaction { write(id, true) { b -> if (b is Message) b.copy(text = "", photo = null, recordIds = emptyList()) else b } }; changes.tryEmit(Unit); scope.launch { delay(UNDO + 1000); scrub() }; Unit }
     /** Once a removal can no longer be undone, only the fact that something was removed stays, for the other phones. */

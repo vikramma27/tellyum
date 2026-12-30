@@ -64,6 +64,10 @@ class StepsTest {
         runBlocking { app.steps.end(); app.steps.begin(); chip.walk(100, 1); app.steps.look(true) }; assertEquals("stopped and begun again on the same day", 1250, steps().sumOf { it.count })
         runBlocking { app.store.clear() }; r.waitUntil(8000) { !app.steps.on }; runBlocking { app.steps.look(true) }; assertTrue("deleted is deleted", steps().isEmpty()) }
 
+    /** The chip reports in the very moment in which everything is deleted. */
+    @Test fun e_deletedWhileWalking() { byDay(); fresh(); repeat(40) { k -> runBlocking(Dispatchers.Default) { app.steps.begin(); chip.walk(100, 1); app.steps.look(true); val walks = launch { while (isActive) { chip.walk(10, 1); app.steps.look(true) } }; delay((k % 8) * 7L); app.store.clear(); delay(60); walks.cancelAndJoin() }
+        r.waitUntil(8000) { !app.steps.on }; assertTrue("round $k: deleted is deleted", steps().isEmpty()); assertNull(app.store.get("steps")) } }
+
     @Test fun f_noChip() { chip.on = false; fresh(); wait("What was the first thing you ate?"); r.onNodeWithText("Shall I count your steps, too?").assertDoesNotExist(); touch("You"); touch("Steps"); wait("This phone has no step counter", true); shot("steps-24-no-chip") }
 
     @Test fun g_asked() { byDay(); fresh { seed(8); app.steps.begin(); chip.walk(6000, 60); app.steps.look() }; fun ask(s: String, answer: String) { r.onNode(hasSetTextAction()).performTextInput(s); icon("Send"); wait(answer, true) }
