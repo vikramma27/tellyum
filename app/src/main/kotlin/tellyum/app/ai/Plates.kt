@@ -2,6 +2,7 @@ package tellyum.app.ai
 
 import android.graphics.Bitmap
 import kotlinx.coroutines.flow.StateFlow
+import tellyum.app.title
 import tellyum.core.*
 
 /** Finds every food on a photo by itself, on the phone: first where there is food, then what each one is, then how many. The person always says whether it is right. */

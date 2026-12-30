@@ -55,7 +55,7 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
     fun place(spots: List<Spot>): Placed? {
         val seen = spots.withIndex().filter { it.value.dishes.isNotEmpty() && it.value.area > 0 }
         // A big frame around others says what the plate is as a whole. It only counts when it says something the parts do not.
-        val single = seen.filter { (i, a) -> val inside = seen.filter { (j, b) -> j != i && b.area < a.area * .6 && b.within(a) > .85 }; inside.size < 2 || a.dishes[0].second >= CLEAR && inside.none { it.value.dishes[0].first.id == a.dishes[0].first.id } && inside.sumOf { it.value.area } < a.area * .5 }
+        val single = seen.filter { (i, a) -> val inside = seen.filter { (j, b) -> j != i && b.area < a.area * .6 && b.within(a) > .85 }; inside.size < 2 || a.dishes[0].second >= CLEAR && inside.none { it.value.dishes[0].first.id == a.dishes[0].first.id } && inside.sumOf { it.value.area } < a.area * .3 && !WHOLE.containsMatchIn(a.dishes[0].first.id) }
         val groups = LinkedHashMap<String, MutableList<IndexedValue<Spot>>>()
         for (x in single.sortedByDescending { it.value.sure * it.value.dishes[0].second }) { val f = best(x.value, groups.keys); groups.getOrPut(f.id) { ArrayList() } += x }
         val parts = ArrayList<Part>(); val at = ArrayList<Int>()
@@ -72,6 +72,7 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
     /** Pieces that lie together are mostly the same thing: a doubtful spot joins a food that is on the plate already if that is nearly as likely. */
     private fun best(s: Spot, had: Set<String>): Food { val top = s.dishes[0]; if (top.second >= CLEAR) return top.first; return s.dishes.take(4).firstOrNull { it.first.id in had && it.second >= top.second * .6 }?.first ?: top.first }
     private const val CLEAR = .45
+    /** Names of whole plates; once the parts are found they say no more. */ private val WHOLE = Regex("meals|thali|combo|platter")
 
     /** What the second look found beyond the first: other foods, not another name for one that is listed. */
     fun also(first: Result, second: Result?): List<Part> { val had = first.parts.map { it.food.food }; return second?.parts.orEmpty().filter { p -> val f = p.food.food; had.none { it.id == f.id || alike(it).any { a -> a == f.id } } && first.parts.none { o -> o.others.any { it.id == f.id } && KINDS.any { k -> k.has(f) && k.has(o.food.food) } } }.take(5) }
