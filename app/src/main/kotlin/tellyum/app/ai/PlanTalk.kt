@@ -48,7 +48,9 @@ class Bending(private val app: App) {
     /** The person's own choice goes, the diet plan's meal is back. */
     suspend fun drop(p: Planned) = write(listOfNotNull(p.own?.let { it.first to null }))
     /** This meal was eaten for that planned one, or for none of them. */
-    suspend fun tie(id: String, tag: String): Undo { val m = store.one(id)?.body as? Meal ?: return {}; val undo = write(listOf(id to m.copy(plan = tag))); saved(id, m.copy(plan = tag)); return undo }
+    suspend fun tie(id: String, tag: String): Undo { val m = store.one(id)?.body as? Meal ?: return {}; val p = menu(m.day).firstOrNull { it.tag == tag }
+        // What was known of the planned meal changes too ("skipped", "my choice"), and comes back with it.
+        val old = (setOfNotNull(id, p?.own?.first) + p?.let { Bend.ids(it, m.day) }.orEmpty()).map { it to store.one(it)?.body }; write(listOf(id to m.copy(plan = tag))); saved(id, m.copy(plan = tag)); return { apply(old) } }
     /** What was written for a planned meal goes from the diary. */
     suspend fun uneat(s: Side) = write(s.meals.map { it.first to null } + (if (s.p.fate?.fate == Fate.CHANGED) Bend.ids(s.p, s.day).map { it to null } else emptyList()) + listOfNotNull(s.p.own?.takeIf { it.second.eaten }?.let { (k, o) -> k to o.copy(eaten = false) }))
 

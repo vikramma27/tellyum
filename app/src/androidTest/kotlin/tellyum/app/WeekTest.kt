@@ -78,4 +78,28 @@ class WeekTest {
         icon(tr("Tell what you ate", "சாப்பிட்டதைச் சொல்லுங்கள்")); r.onNode(hasSetTextAction()).performTextInput(tr("skip dinner", "இரவு உணவு வேண்டாம்")); icon(tr("Send", "அனுப்பு")); wait(tr("Yes", "ஆம்")); shot("$k-b-talk") }
     @Test fun i_tamil() = tour("60-tamil", true, 1)
     @Test fun j_dark() = tour("61-dark", false, 2)
+
+    private fun log(vararg i: MealItem, plan: String? = null, id: String? = null) = runBlocking { app.companion.save(tellyum.app.ai.Draft(i.toList(), MealType.LUNCH, today(), Origin.TEXT, plan = plan, editing = id)) }
+    /** Eaten in part, put right in the diary, removed there, and the removal taken back: the plan follows every time. */
+    @Test fun k_partlyThenTheDiary() { plan(); val id = log(food("curd_rice", .5, "cup"), plan = "d/LUNCH"); until { fates().singleOrNull()?.fate == Fate.CHANGED }; path("Lunch, "); see("Eaten, a little different"); shot("50-partly")
+        log(food("curd_rice", 1.0, "cup"), id = id); until { fates().isEmpty() }; assertEquals("d/LUNCH", meals().single().plan); wait("Eaten"); log(food("curd_rice", .5, "cup"), id = id); see("Eaten, a little different"); touch("Change"); touch("Remove meal"); until { meals().isEmpty() }; see("I ate this"); shot("51-open-again"); touch("Undo"); until { meals().size == 1 }; see("Eaten, a little different") }
+
+    /** Skipped, and then a lunch is logged after all: asked once, and Undo brings back the skipped meal too. */
+    @Test fun l_skippedThenLogged() { plan(); path("Lunch, "); touch("Skip"); until { fates().singleOrNull()?.fate == Fate.SKIPPED }; log(food("chicken_biryani", 250.0, "g")); see("Was that the planned lunch"); assertEquals(Fate.SKIPPED, fates().single().fate); shot("52-skipped-logged"); touch("Yes, instead of it"); until { meals().single().plan == "d/LUNCH" && fates().singleOrNull()?.fate == Fate.CHANGED }; touch("Undo"); until { meals().single().plan == null && fates().singleOrNull()?.fate == Fate.SKIPPED } }
+
+    /** A plan that starts tomorrow, one that has ended, and one that is replaced today. */
+    @Test fun m_plansComeAndGo() { plan(); val t = today(); fun has(x: DietPlan, id: String) = runBlocking { app.store.put(x, id) }
+        val p = app.store.diets.value.single { it.first == "d" }.second; has(p.copy(day = t + 1), "d"); see("Your diet plan"); assertTrue(r.onAllNodesWithText("I ate this").fetchSemanticsNodes().isEmpty()); shot("53-starts-tomorrow")
+        has(p.copy(to = t - 1), "d"); see("Your plan ran until"); shot("54-ended")
+        has(p, "d"); path("Lunch, "); see("I ate this")
+        runBlocking { app.store.put(Plan(t + 1, MealType.LUNCH, listOf(food("chicken_biryani", 250.0, "g")), instead = "d/LUNCH")) }; has(p.copy(to = t - 1), "d"); has(p.copy(day = t, name = "The new plan", week = listOf(PlanDay(meals = listOf(Plans.meal(Slot.LUNCH, null, null, "2 dosa", foods))))), "e")
+        see("The week ahead"); touch("The week ahead"); path("Tomorrow"); see("Your choice"); wait("Chicken biryani", true); wait("Dosa", true); shot("55-replaced") }
+
+    /** New Year's Eve: a dinner goes to the next year, and is there the next morning. */
+    @Test fun n_newYear() { val t = today(); val eve = java.time.LocalDate.of(date(t).year, 12, 31).toEpochDay().toInt(); dayShift = eve - t; plan(); path("Lunch, "); touch("Move"); touch("Tomorrow"); touch("Move it"); until { fates().singleOrNull()?.to == eve + 1 }; a.close()
+        dayShift++; a = ActivityScenario.launch(Main::class.java); r.waitForIdle(); path("Lunch, "); see("The week ahead"); touch("The week ahead"); wait("Moved here from", true); shot("56-new-year"); back(); icon("Tell what you ate"); type("what is the plan for 31 December"); Thread.sleep(1500); type("what did I eat yesterday"); wait("31 December ${date(eve).year}", true); shot("57-new-year-talk") }
+
+    /** The words that were missed before, said in the chat. */
+    @Test fun o_saidInTheChat() { plan(); val t = today(); runBlocking { app.store.put(PlanFate(t - 1, "d/LUNCH", Fate.SKIPPED), Bend.id(t - 1, "d/LUNCH")) }; icon("Tell what you ate"); type("any meals I missed in the last 7 days"); wait("Skipped:", true)
+        type("aim for 4 servings of greens next week"); Thread.sleep(2500); shot("58-greens"); type("tomorrow for breakfast I will have one and a half dosa"); wait("Yes"); shot("59-one-and-a-half"); touch("Yes"); until { plans().any { it.day == t + 1 && it.items.single().amount == 1.5 } }; type("நாளைக்கு காலை டிபன் சாப்பிட மாட்டேன்"); wait("Yes"); touch("Yes"); until { fates().any { it.day == t + 1 && it.plan == "d/BREAKFAST" && it.fate == Fate.SKIPPED } }; type("what did I eat the day before yesterday"); wait("nothing is written down", true); shot("59-end") }
 }
