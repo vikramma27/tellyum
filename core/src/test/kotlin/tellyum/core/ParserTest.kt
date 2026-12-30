@@ -3,7 +3,9 @@ package tellyum.core
 import org.junit.Assert.*
 import org.junit.Test
 
-val FOODS: Foods by lazy { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.bufferedReader().readText()) }
+val FOODS: Foods by lazy { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.bufferedReader().readText()).with(SHELF) }
+val SHELF_FILE = java.io.File("../app/src/main/assets/catalogue.tfc")
+/** The big list as the app carries it. */ val SHELF: Lazy<Catalogue?> = lazy { Catalogue.open(SHELF_FILE) }
 
 class ParserTest {
     private val p = Parser(FOODS)

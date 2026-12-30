@@ -1,0 +1,619 @@
+medhu vadai	southsnack	(medu|medhu|ulund?h?u|urad|uzhunnu|garelu|uddina).*[vw]ad|garelu|^[vw]adai?$	180-380
+ulundha vada	southsnack	(medu|medhu|ulund?h?u|urad|uzhunnu|garelu|uddina).*[vw]ad|garelu|^[vw]adai?$	180-380
+மெதுவடை	southsnack	(medu|medhu|ulund?h?u|urad|uzhunnu|garelu|uddina).*[vw]ad|garelu|^[vw]adai?$	180-380
+masal vadai	southsnack	masala? ?[vw]ad|paruppu ?[vw]ad|(channa|chana) dal [vw]ad|parippu ?[vw]ad|aama?i? ?[vw]ad	200-400
+paruppu vada	southsnack	masala? ?[vw]ad|paruppu ?[vw]ad|(channa|chana) dal [vw]ad|parippu ?[vw]ad|aama?i? ?[vw]ad	200-400
+ஆமை வடை	southsnack	masala? ?[vw]ad|paruppu ?[vw]ad|(channa|chana) dal [vw]ad|parippu ?[vw]ad|aama?i? ?[vw]ad	200-400
+keerai vadai	southsnack	(keer|spinach|greens|palak).*[vw]ad	170-380
+vazhaipoo vadai	southsnack	(va[zl]h?ai ?p|banana (flower|blossom)).*[vw]ad	150-380
+rasa vadai	southsnack	rasam? ?[vw]ad	60-250
+sambar vada	southsnack	samb.*[vw]ad	80-250
+thayir vadai	southsnack	(thay|tay|thai|curd|dahi|yogh?urt|perugu|mosaru).*([vw]ad|bhalla)|dahi ?(bhalla|bara)	90-250
+mysore bonda	southsnack	mysore? ?bonda|mysuru bonda	200-400
+urulaikizhangu bonda	southsnack	(uru|potato|aloo|batata).*(bond|[vw]ada)|^bonda	150-350
+வெங்காய பஜ்ஜி	southsnack	(ven?g|onion|ulli).*(baj|bhaj|pak)	180-400
+vazhakkai bajji	southsnack	(va[zl]h?a|raw banana|plantain|green banana|aratikaya).*(baj|bhaj|fritter)	150-350
+molaga bajji	southsnack	(m[io]l?[ao]g|chill?i|mirchi|mirapakaya).*(baj|bhaj|fritter)	150-350
+mutta bajji	southsnack	(mutt|egg|anda).*(baj|bhaj|bond|pak)	150-330
+bread bajji	southsnack	bread.*(baj|bhaj|pak)	200-400
+appala bajji	southsnack	app?al.*(baj|bhaj)|pappad?.*(baj|bhaj)	200-500
+காலிஃபிளவர் பஜ்ஜி	southsnack	(cauli|gobi|cali).*(baj|bhaj|pak|65|fr|manch)	120-350
+vengaya pakoda	southsnack	(ven?g|onion|ulli).*pa[kg]|pakoda|pakora	250-560
+medhu pakoda	southsnack	pa(k+)o(d|r)a|pagoda|pakkavada	250-560
+ரிப்பன் பக்கோடா	southsnack	ribb?on|ola pakoda|naada|nada thenkuzhal	400-600
+ottu pakoda	southsnack	ribb?on|ola pakoda|ottu|naada	400-600
+arisi murukku	southsnack	murukk?u|chakli|chakkuli|janthikalu	400-600
+manapparai muruku	southsnack	murukk?u|chakli|chakkuli	400-600
+kai murukku	southsnack	murukk?u|chakli|chakkuli	400-600
+mullu murukku	southsnack	murukk?u|chakli|chakkuli	400-600
+அச்சு முறுக்கு	southsnack	ach?u|achapp|rose ?cook|rosette	380-600
+achu murukku	southsnack	ach?u|achapp|rose ?cook|rosette	380-600
+butter murukku	southsnack	(butter|benne|vennai).*(murukk?u|chakli|chakkuli)|murukk?u|chakli	420-620
+thenkuzhal	southsnack	then ?ku[zl]h?al|murukk?u|chakli	420-600
+thattai	southsnack	th?att?a[iy]|nippat|chekkalu|^thatta	400-600
+தட்டை	southsnack	th?att?a[iy]|nippat|chekkalu|^thatta	400-600
+seedai	southsnack	(uppu |vella |salt )?(ch)?see?dai|cheedai|cheeda	380-600
+vella cheedai	southsnack	(ch|s)ee?dai|cheeda	350-560
+kara sev	southsnack	kh?ara ?(se[vw]|boondi)|se[vw]	420-620
+காராசேவு	southsnack	kh?ara ?(se[vw])|se[vw]	420-620
+oma podi	southsnack	om[au] ?pod|se[vw]|ajwain	420-620
+kaara boondhi	southsnack	(kh?a+ra|spicy|masala).*boo?nd|boo?ndh?i	420-620
+madras mixture	southsnack	mixture|chivda|chevda|chiwda|namkeen	420-620
+கார மிக்சர்	southsnack	mixture|chivda|chevda|chiwda|namkeen	420-620
+kerala mixture	southsnack	mixture|chivda|chevda|chiwda|namkeen	420-620
+garlic kara sev	southsnack	sev|poondu|garlic	420-620
+nendran chips	southsnack	(banana|nendr|plantain|ethakka|upperi|va[zl]h?a).*(chip|wafer|varu|upperi)|upperi	420-620
+வாழைக்காய் சிப்ஸ்	southsnack	(banana|nendr|plantain|ethakka|upperi|va[zl]h?a).*(chip|wafer|varu|upperi)|upperi	420-620
+maravalli kizhangu chips	southsnack	(tapioc|marav|cassava|kappa|kuchi).*(chip|wafer)	420-600
+urulai chips	southsnack	(potato|uru|aloo).*(chip|wafer|crisp)|^chips	450-600
+jackfruit chips	southsnack	(jack|pala|chakka).*chip|chakka ?varuth	420-600
+sharkara varatti	southsnack	s[h]?ar[kg]+a?ra ?(va|u)|jaggery.*banana|banana.*jaggery	350-560
+pavakkai chips	southsnack	(pava|pagal|bitter|karela).*(chip|fr|varu)	200-560
+masala kadalai	southsnack	(masal|spicy|coated).*(kadala|peanut|groundnut|ground nut|verkadalai)|(peanut|groundnut|kadala).*masal|congress	430-620
+மசாலா கடலை	southsnack	(masal|spicy|coated).*(kadala|peanut|groundnut|ground nut|verkadalai)|(peanut|groundnut|kadala).*masal|congress	430-620
+varutha kadalai	southsnack	(roast|varu|salt|fried).*(kadala|peanut|groundnut)|(kadala|peanut|groundnut)|chana|gram	340-620
+avicha verkadalai	southsnack	(boil|avi|vega|steam).*(kadala|peanut|groundnut)|(peanut|groundnut|kadala).*(boil|steam)	180-350
+pottukadalai	southsnack	(pot+u|roasted|fried).*(kadala|gram|chana|dal)|pottukk?adala|dalia	330-430
+sundal	southsnack	sundal|chick ?pea|channa|chana	100-260
+kondakadalai sundal	southsnack	(kon|chan|chick|kabuli|kadala).*sundal|sundal|chick ?pea.*(boil|stir)|(channa|chana).*(boil|sundal)	100-260
+பட்டாணி சுண்டல்	southsnack	(pat+ani|pea|mat+ar).*sundal|sundal	80-230
+beach sundal	southsnack	sundal	80-260
+thenga manga pattani sundal	southsnack	sundal	80-260
+karuppu kondakadalai	southsnack	(black|kala|brown|karupp?u|kon).*(chan|chick|kadala|gram|sundal)	110-400
+kozhukattai	southsnack	ko[zl]h?u?k+at+a|modak|kadubu|kudumulu	130-320
+pidi kozhukattai	southsnack	(pidi|uppu|upma|kara|savou?ry).*ko[zl]h?u?k+at+a|ko[zl]h?u?k+at+a|upma	100-280
+ammini kolukattai	southsnack	ko[zl]h?u?k+at+a|ammini	100-280
+kuzhi paniyaram	southsnack	pani?y[ae]ram|paddu|ponganalu|appe\b|gunta	130-320
+கார பணியாரம்	southsnack	pani?y[ae]ram|paddu|ponganalu|appe\b|gunta	130-300
+kunukku	southsnack	kunukk?u|adai|pakoda|bond	180-420
+adai	southsnack	\badai\b|adai ?dosa|lentil (crepe|dosa|pancake)	140-300
+sevai lemon	southsnack	(lemon|elum).*(sevai|semiya|idiya|string)|sevai|idiyapp?am|string hopper	110-260
+samosa tea kadai	southsnack	samosa|singara	230-420
+வெங்காய சமோசா	southsnack	(ven?g|onion|irani|ulli).*samos|samosa	230-450
+egg puffs	southsnack	(egg|mutt|anda).*puff|puff	230-440
+veg puffs	southsnack	(veg).*(puff|pat+ie)|puff	250-480
+முட்டை பப்ஸ்	southsnack	(egg|mutt|anda).*puff|puff	230-440
+chicken puffs	southsnack	chicken.*(puff|pat+ie)|puff	230-460
+mushroom puff	southsnack	puff	230-460
+butter biscuit	southsnack	(butter).*(bisc|cookie)|bisc	420-560
+salt biscuit bakery	southsnack	(salt|kh?ara|savou?ry).*(bisc|cookie)|bisc|cracker	400-560
+kaara biscuit	southsnack	(salt|kh?a+ra|spicy|savou?ry|masala).*(bisc|cookie)|bisc	400-560
+osmania biscuit	southsnack	osmania|(butter|salt).*(bisc|cookie)|bisc	400-560
+varkey ooty	southsnack	vark[eiy]+|khari|puff	400-580
+ஊட்டி வர்க்கி	southsnack	vark[eiy]+|khari|puff	400-580
+nei biscuit	southsnack	(ghee|nei|nankh?a).*(bisc|cookie)?|nan ?kh?a|bisc	420-580
+rusk	southsnack	rusk|toast|zwieback	360-480
+tea rusk	southsnack	rusk|zwieback	360-480
+bun butter jam	southsnack	bun|jam	260-420
+jam bun	southsnack	bun	250-420
+cream bun	southsnack	cream.*bun|bun	260-430
+coconut bun	southsnack	(coconut|thengai|dil ?pas).*bun|bun	260-440
+dilpasand	southsnack	dil ?pas+and|coconut.*(bun|bread|pastry)	280-460
+tea cake	southsnack	cake	300-460
+plum cake slice	southsnack	(plum|fruit|christmas).*cake|cake	290-440
+honey cake bakery	southsnack	honey.*cake|cake	270-440
+bajji sorgi	southsnack	ba?jj?i|bhaji|soj+i|kesari	150-380
+masala puri tea stall	southsnack	masala ?(puri|poori)	90-300
+kalakki	southsnack	kalakk?i|omel|half boil|egg|scrambl	110-240
+half boil	southsnack	half ?(boil|fry|fried)|sunny|(fried|boiled|poached) egg|bull	120-240
+ஆஃபாயில்	southsnack	half ?(boil|fry|fried)|sunny|(fried|boiled|poached) egg|bull	120-240
+full boil muttai	southsnack	full ?boil|(boiled|fried) egg|egg.*(boiled|fried)	130-230
+kothu parotta	southsnack	kot+h?u|chilli parot|parot	150-330
+கொத்து பரோட்டா	southsnack	kot+h?u|parot	150-330
+chilli parotta	southsnack	chill?[iy] ?paro|paro[t]+a|kot+h?u	170-350
+bun parotta	southsnack	bun ?paro|paro[t]+a|porot+a	260-420
+coin parotta	southsnack	coin|paro[t]+a|porot+a	260-430
+nool parotta	southsnack	nool|paro[t]+a|porot+a	260-420
+ennai parotta virudhunagar	southsnack	(ennai|fried|poricha).*paro|paro[t]+a	280-480
+masala poori puff podi	southsnack	masala ?poor|puri|poori|puffed	100-420
+pori urundai	southsnack	(pori|puffed rice|murmura|mar?mara).*(urun|ball|ladd?u|chikki)|pori ?uru	330-440
+kaara pori	southsnack	(pori|puffed|murmura|mandakki|muri|bhel).*	330-480
+pori kadalai	southsnack	pori|puffed|murmura	330-430
+கார பொரி	southsnack	pori|puffed|murmura|mandakki|bhel	330-480
+aval mixture	southsnack	(aval|poha|beaten|flat+ened|chivda|chevda).*	380-580
+corn flakes mixture	southsnack	corn ?flake|mixture|chivda|chevda	400-580
+appalam	southsnack	app?al|pap+ad|pap+ad?am	330-560
+அப்பளம் பொரித்தது	southsnack	app?al|pap+ad|pap+ad?am	400-560
+javvarisi vadam	southsnack	vad[ai]+m|vath?al|va[dt]al|fryums?|(sago|javv|sabu).*(pap|vad|crisp|cracker)	380-580
+koozh vadam	southsnack	vad[ai]+m|vath?al|va[dt]al|fryums?|crisp	380-580
+more milagai fried	southsnack	mor ?mi?[lo]|(curd|butter ?milk|sun ?dried|dahi).*chill?i|chill?i.*(curd|butter ?milk)	200-560
+sundakkai vathal	southsnack	sunda|turkey ?berr	150-520
+kizhangu vadai	southsnack	[vw]ad|cutlet|tapioca	150-380
+veg cutlet	southsnack	cutlet	120-320
+beetroot cutlet	southsnack	cutlet	120-320
+sweet corn cup	southsnack	corn	80-190
+masala corn bus stand	southsnack	corn	80-200
+sutta solam	southsnack	corn|maize|bhutta|cholam	80-370
+avicha solakathir	southsnack	corn|maize|bhutta	75-190
+panam kizhangu	southsnack	pana[mi]?|palm(yra)?.*(sprout|root|tuber)|palmyra	80-250
+பனங்கிழங்கு	southsnack	pana[mi]?|palmyra	80-250
+sakkaravalli kizhangu boiled	southsnack	sweet ?pot|sak+a?ra|shakar	70-130
+kuchi kizhangu vevichathu	southsnack	tapioca|cassava|marav|kappa|kuchi	100-190
+medhu bonda	southsnack	bond	200-420
+sweet bonda	southsnack	(sweet|suzhi|sugar|mangalore|banana|inippu).*(bond|bun)|bond|sweet ?paniy	230-420
+goli baje	southsnack	(goli|mangalore|mangalur).*(baj|bonda|bhaj)|bond	200-400
+maddur vada	southsnack	maddur|[vw]ada	280-480
+punugulu	southsnack	punug|bonda	200-400
+kaju pakoda	southsnack	(kaju|cashew|munthiri).*	400-620
+munthiri pakoda	southsnack	(kaju|cashew|munthiri).*	400-620
+chicken pakoda	southsnack	chicken.*(pak|65|fr)|chicken 65	180-330
+fish cutlet	southsnack	(fish|meen|tuna).*cutlet|cutlet	130-300
+crab lollipop	southsnack	crab|nandu	90-300
+kadalai urundai savoury thattu	southsnack	kadala|peanut|groundnut|chikki	400-560
+chinna vengaya samosa	southsnack	samosa	230-450
+bhel puri marina	southsnack	bhel	120-330
+kaalan masala roadside	southsnack	ka+lan|mushroom	70-240
+காளான் மசாலா	southsnack	ka+lan|mushroom	60-240
+sukku kaapi	southsnack	suk+u|(dry )?ginger.*(coffee|tea|kap)|chukku	10-60
+tea kadai tea	southsnack	\btea\b|chai	20-90
+idly	dish	idl[iy]	90-190
+இட்லி	dish	idl[iy]	90-190
+podi idli	dish	(podi|milagai|gunpowder|karam|ghee).*idl|idl[iy]	130-280
+kanchipuram idli	dish	kan(chi|jee|ji)?|idl[iy]	110-240
+rava idly	dish	rava ?idl|sooji.*idl	120-240
+thatte idli	dish	idl[iy]	100-190
+ragi idli	dish	(ragi|kezh?varagu|finger|kelvaragu).*idl	90-190
+nei roast	dish	(ghee|nei).*(roast|dos)|roast|dos	160-330
+நெய் ரோஸ்ட்	dish	(ghee|nei).*(roast|dos)|roast|dos	160-330
+masal dosai	dish	masala? ?dos|masale ?dos	130-280
+மசால் தோசை	dish	masala? ?dos|masale ?dos	130-280
+onion oothappam	dish	ut+h?ap+|oot?h+?ap+|uth?app|set dos	120-260
+ஊத்தப்பம்	dish	ut+h?ap+|oot?h+?ap+|uth?app	120-250
+kal dosai	dish	(kal|plain|sadh?a|set|soft).*dos|^dos	120-230
+set dosa	dish	set|kal ?dos|dos	120-230
+rava dosai	dish	ra[vw]a.*dos|sooji.*dos	150-290
+wheat dosai	dish	(wheat|goth?umai|atta).*dos	120-260
+muttai dosai	dish	(egg|mutt|anda|mutta).*dos	130-260
+pesarattu	dish	pesar|(moong|green gram|payaru).*(dos|crepe|chil+a|pancake)	120-240
+kambu dosai	dish	(kamb|bajra|pearl).*dos	120-250
+neer dosa	dish	n[ei]+r|dos	90-200
+appam with thengai paal	dish	ap+am|hopper	110-250
+ஆப்பம்	dish	ap+am|hopper	110-220
+idiyappam	dish	idiy|string ?hop|nool? ?puttu|sevai|noolap	100-240
+இடியாப்பம்	dish	idiy|string ?hop|nool? ?puttu|sevai|noolap	100-240
+puttu	dish	put+u|pit+u	130-280
+gothumai puttu	dish	(wheat|goth?umai).*put+u|put+u	130-280
+ven pongal	dish	(ven|khara|ghee|milagu|savou?ry).*pongal|^pongal	110-240
+வெண்பொங்கல்	dish	(ven|khara|ghee|milagu|savou?ry).*pongal|^pongal	110-240
+rava upma	dish	(rava|sooji|semolina)?.*up+u?ma	100-220
+semiya upma	dish	(sem[iy]+a|vermic|sev[ai]+).*	100-220
+arisi upma	dish	(arisi|rice|idli).*(upp?u?ma)|upp?u?ma	110-230
+samba rava kichadi	dish	ki[ct]+h?[a]?[dt]i|khich|up+u?ma	90-210
+poori masala	dish	p[ou]+ri	120-380
+பூரி	dish	p[ou]+ri	260-430
+chola poori	dish	(chola|chole|chan+a|bhat).*(p[ou]+ri|bhatu?ra)|bhatu?ra|batura	200-400
+chappathi	dish	chap+a[t]+h?i|roti|phulka	200-340
+சப்பாத்தி	dish	chap+a[t]+h?i|roti|phulka	200-340
+saada parotta	dish	paro[t]+a|porot+a	260-420
+pazhaya sadam	dish	pa[zl]h?a|ferment|(water|curd) rice|panta|pakhala	40-140
+பழைய சோறு	dish	pa[zl]h?a|ferment|(water|curd) rice|panta|pakhala	40-140
+thayir saadham	dish	(curd|thay|tay|thai|yogh?urt|dahi).*(rice|sa+d|chawal)	80-190
+தயிர் சாதம்	dish	(curd|thay|tay|thai|yogh?urt|dahi).*(rice|sa+d|chawal)	80-190
+elumichai sadam	dish	(lemon|elum|nimma|chitranna).*|chitranna	120-230
+puliyodharai	dish	pul[iy]|tamarind|pulih	130-280
+புளியோதரை	dish	pul[iy]|tamarind|pulih	130-280
+thakkali sadam	dish	(tom|thak+a).*(rice|sa+d|bath?)	100-220
+thengai sadam	dish	(cocon|theng|kobbari).*(rice|sa+d)	140-270
+karuveppilai sadham	dish	(curry ?lea|karu?ve|karive).*(rice|sa+d)	130-260
+pudina sadham	dish	(pudi|mint).*(rice|sa+d|pul)	110-250
+sambar sadham	dish	(samb).*(rice|sa+d)|bisi ?bele	90-200
+bisibelabath	dish	bisi	100-220
+vegetable biriyani	dish	veg.*b[iy]+r[iy]*[ay]*ni|b[iy]r[iy]*ani	110-230
+ambur mutton biryani	dish	(mutton|ambur|lamb|goat).*b[iy]r[iy]*ani|b[iy]r[iy]*ani	130-270
+திண்டுக்கல் பிரியாணி	dish	b[iy]r[iy]*ani	120-270
+kuska	dish	kush?ka|plain b[iy]r[iy]*ani|b[iy]r[iy]*ani rice|b[iy]r[iy]*ani	120-230
+egg fried rice	dish	(egg).*fried ?rice|fried ?rice	130-250
+kola urundai	dish	kola|(meat|mutton|kheema|keema).*(ball|kofta)|kofta	170-340
+mutton sukka	dish	(mutton|lamb|goat).*(suk+a|chuk+a|dry|fr|varu|roast)|chuk+a	170-340
+மட்டன் குழம்பு	dish	(mutton|lamb|goat|kari).*(ku[zl]h?|curry|gravy|kulambu)	100-240
+aatu kaal paya	dish	pa+ya|trotter|a+t+u ?k	50-190
+mutton eeral varuval	dish	(liver|eeral|kaleji)	130-260
+thalakari kulambu	dish	(head|thala|brain)|mutton	100-260
+kudal kulambu	dish	(kudal|boti|tripe|intestin)	80-230
+naatu kozhi kuzhambu	dish	(country|na+t+u|ko[zl]h?i|chicken).*(curry|ku[zl]h?|gravy|chicken)	90-230
+நாட்டுக்கோழி குழம்பு	dish	(country|na+t+u|ko[zl]h?i|chicken).*(curry|ku[zl]h?|gravy|chicken)	90-230
+chicken chettinad	dish	chet+in|chicken.*(curry|masala)	110-260
+pepper chicken varuval	dish	(pepper|milagu).*chicken|chicken.*(pepper|varu|dry|fr)	130-280
+chicken 65	dish	chicken.?65	170-330
+gongura chicken	dish	gongura|pulicha|chicken curry	100-250
+kaadai fry	dish	(quail|ka+dai)	150-300
+meen kuzhambu	dish	(fish|meen).*(curry|ku[zl]h?|kulambu|gravy|pulusu)	70-200
+மீன் குழம்பு	dish	(fish|meen).*(curry|ku[zl]h?|kulambu|gravy|pulusu)	70-200
+vanjaram varuval	dish	(vanj|seer|king ?fish|surmai|neymeen|fish.*(fr|varu)|fr.*fish)	140-300
+sankara meen fry	dish	(sankara|red ?snap|snapper|fish.*(fr|varu)|fr.*fish)	130-290
+nethili fry	dish	(neth|anchov|nath?o)	140-340
+karuvattu kulambu	dish	(karuv|dry fish|dried fish)	70-260
+eral thokku	dish	(prawn|shrimp|er+[ai]+l|iraal|chemmeen)	90-240
+nandu masala	dish	crab|nandu	70-200
+kanava roast	dish	(squid|calamari|kanav|koonthal|cuttle)	90-240
+sura puttu	dish	(shark|sura)	100-250
+muttai kulambu	dish	(egg|mutt|anda).*(curry|ku[zl]h?|kulambu|gravy|masala|thok)	90-210
+muttai podimas	dish	(egg|mutt|anda).*(podi|scram|bhurj|burj)|bhurj|scrambl	130-260
+முட்டை பொரியல்	dish	(egg|mutt|anda).*(podi|scram|bhurj|burj|pori)|bhurj|scrambl	130-260
+masala omelette	dish	om+[ae]?l+e?t+	140-260
+sambhar	dish	s[ae]mb	40-120
+சாம்பார்	dish	s[ae]mb	40-120
+tiffin sambar	dish	s[ae]mb	40-120
+milagu rasam	dish	rasa+m|saaru|charu	10-65
+ரசம்	dish	rasa+m|saaru|charu	10-65
+paruppu rasam	dish	rasa+m|saaru|charu	10-70
+vatha kuzhambu	dish	vath?a|(ka+ra|puli) ?(ku[zl]h?)|tamarind.*(curry|gravy)	60-220
+ennai kathirikkai kulambu	dish	(kath|brinjal|egg ?plant|bagh?ar|baingan)	70-230
+mor kuzhambu	dish	mor|kad[h]?i|majj?ig|(butter ?milk|curd).*(curry|gravy|stew)|pulissery	40-150
+paruppu kadaiyal	dish	parup|dh?al\b|pappu	70-190
+kootu	dish	ko+t+u	50-160
+poosanikkai kootu	dish	ko+t+u|pumpkin|ash gourd	40-150
+beans poriyal	dish	(bean).*	40-150
+பீட்ரூட் பொரியல்	dish	beet	45-150
+cabbage thoran	dish	cabb|kos\b|muttai ?kos	40-150
+vendakkai poriyal	dish	(ok+ra|vend|lad(y|ies).*finger|bhindi)	50-190
+urulai varuval	dish	(potato|uru|aloo).*(roast|fr|varu|dry|pori)	100-280
+senai kizhangu varuval	dish	(yam|senai|suran|elephant)	110-300
+avial	dish	avi[ya]+l	60-190
+keerai masiyal	dish	(keer|spinach|palak|greens|amaran)	30-130
+முருங்கைக்கீரை பொரியல்	dish	(murun|moring|drumstick).*	50-170
+vazhaithandu poriyal	dish	(va[zl]h?ai ?th?and|banana (stem|pith)|plantain stem)	30-140
+vadacurry	dish	vad+a? ?curr|vada ?kari	120-280
+thengai chutney	dish	(cocon|theng).*(chut|thuv|tuv)	120-330
+kara chutney	dish	(ka+ra|tomat|thak+a|onion|red|spicy).*(chut)	40-200
+pudhina thuvaiyal	dish	(pud|mint).*(chut|thov|thuv|thog)	50-250
+paruppu thogaiyal	dish	(parup|dh?al|gram).*(chut|thov|thuv|thog)|thog	120-350
+idli podi with oil	dish	podi|gunpowder|(idli|chutney).*powd	300-650
+parupp podi	dish	parup+u? ?pod|(dal|lentil).*pow|podi	300-480
+ragi kali	dish	(ragi|kali|mudde|kezh?varagu|sangati).*(ball|kali|mudde)|mudde|kali	80-170
+kambu koozh	dish	(kamb|bajra|pearl).*|ko+[zl]h	25-140
+கேழ்வரகு கூழ்	dish	(ragi|kezh?varagu|finger).*|ko+[zl]h	25-130
+thinai pongal	dish	(thinai|foxtail|millet).*	100-230
+samai sadam	dish	(samai|little ?millet|millet)	90-190
+varagu curd rice	dish	(varagu|kodo|millet|curd rice)	80-190
+kuthiraivali upma	dish	(kuthir|barnyard|millet)	90-210
+arisi paruppu sadam	dish	arisi ?parup|(dal|dh?al|lentil|parup).*(rice|sa+d)|khich	110-220
+rasam sadam	dish	rasa+m	60-160
+plain white rice cooked	dish	rice	100-160
+kaikuthal arisi sadam	dish	(hand|kaik|brown|red|parboil|unpol).*|rice	100-370
+nonbu kanji	dish	(nonb|nomb|kan[jg]i|porridge|congee)	40-130
+godhuma kanji	dish	kan[jg]i|porridge|wheat|dalia	30-130
+kerala beef fry	dish	beef	170-320
+kappa biryani	dish	kappa|tapioca|cassava	120-240
+puttu kadala curry	dish	kadala|put+u|chick	100-250
+fish moilee	dish	mo[il]+e+|mo[iy]l|(fish|meen).*(curry|stew|coconut)	80-200
+kari dosai madurai	dish	(kari|mutton|meat|keema).*dos	150-300
+jigarthanda	dish	jig+a?r	90-220
+adhirasam	sweet	a[dt]h?irasa|ariselu|arisa|kajj?aya|anarsa	340-480
+அதிரசம்	sweet	a[dt]h?irasa|ariselu|kajj?aya|anarsa	340-480
+mysorepak	sweet	mysore? ?pa|mysuru ?pa	430-620
+மைசூர் பாகு	sweet	mysore? ?pa|mysuru ?pa	430-620
+thirunelveli alwa	sweet	hal[vw]a|al[vw]a	280-520
+அல்வா	sweet	hal[vw]a|al[vw]a	250-520
+gothumai halwa	sweet	(wheat|goth|godh).*hal[vw]a|hal[vw]a	280-520
+carrot halwa	sweet	(carrot|gajar|gajjar).*	150-380
+beetroot halwa	sweet	beet.*hal|hal[vw]a	150-380
+pal kova	sweet	(pa+l ?)?(gh?ova|k[h]?ova|khoa)|milk (sweet|fudge)|pe[dr]a|srivilliputh	300-460
+பால்கோவா	sweet	(pa+l ?)?(gh?ova|k[h]?ova|khoa)|milk (sweet|fudge)|pe[dr]a	300-460
+rava laddu	sweet	ra[vw]a.*l[au]d+[ou]+|(sooji|semolina).*l[au]d+[ou]+	380-530
+boondhi laddu	sweet	(boo?nd|moti)?.*l[au]d+[ou]+	350-520
+லட்டு	sweet	l[au]d+[ou]+	340-540
+thirupathi laddu	sweet	l[au]d+[ou]+	350-540
+ellu urundai	sweet	(ell?u|sesame|til).*	420-600
+எள்ளுருண்டை	sweet	(ell?u|sesame|til).*	420-600
+kadala mittai	sweet	(kadala|peanut|groundnut).*|chikki	420-580
+கடலை மிட்டாய்	sweet	(kadala|peanut|groundnut).*|chikki	420-580
+kovilpatti kadalai mittai	sweet	(kadala|peanut|groundnut).*|chikki	420-580
+thengai burfi	sweet	(cocon|theng|nariyal).*	350-520
+kaju katli	sweet	ka[jz]u|cashew	400-560
+badam halwa	sweet	(badam|almond).*	380-580
+jangiri	sweet	jan?gi?ri|imarti|amriti|jahangir|jangh?ir	280-450
+ஜிலேபி	sweet	jal[ae]bi|jileb|jil[ae]bi|jan?gi?ri	280-460
+gulab jamun	sweet	gulab|jam[ou]n	250-400
+sakkarai pongal	sweet	(sak+a?r|chak+a?r|sweet).*pong	180-330
+சக்கரைப் பொங்கல்	sweet	(sak+a?r|chak+a?r|sweet).*pong	180-330
+rava kesari	sweet	kesari|sheera|soji hal|sooji.*hal|sajjige	200-400
+கேசரி	sweet	kesari|sheera|soji hal|sooji.*hal	200-400
+semiya payasam	sweet	(sem[iy]+a|vermic|sev[ai]+).*|pa[iy]+as|kheer	90-220
+paruppu payasam	sweet	(parup|dal|moong).*pa[iy]+as|pa[iy]+as|kheer	100-240
+paal payasam	sweet	pa[iy]+as|kheer	90-220
+பாயசம்	sweet	pa[iy]+as|kheer	90-240
+elaneer payasam	sweet	(elan|ilan|tender|coconut).*|pa[iy]+as	70-220
+ada pradhaman	sweet	ada|pradh?a|pa[iy]+as	120-260
+javvarisi payasam	sweet	(javv|sago|sabu|sabudana).*|pa[iy]+as|kheer	90-230
+paruppu poli	sweet	pol[iy]|obb?attu|hol[iy]ge|puran|bobb?at	260-430
+thengai boli	sweet	(p|b)ol[iy]|obb?attu|hol[iy]ge|puran|bobb?at	260-440
+suzhiyam	sweet	su[sz]h?[iy]|suk+[iu]|suyy?am|sugiyan|sukhiyan|poornam|boorelu	240-420
+sweet paniyaram	sweet	pani?y[ae]ram|appam	200-380
+nei appam	sweet	(nei|ney|unn?i).*ap+am|ap+am	250-430
+vella dosai	sweet	(vell|jagg|sweet).*dos	180-330
+somasi	sweet	soma[sc]i|kar[ia]n?ji|gujiy?a|karjikai|kajjikaya	350-520
+சோமாஸ்	sweet	soma[sc]|kar[ia]n?ji|gujiy?a|karjikai|kajjikaya	350-520
+kalkandu sadam	sweet	(kalk|sugar ?cand|sweet).*|pongal	180-350
+maa ladu	sweet	(maa?|ma+va|pot+u|gram|besan|roasted).*l[au]d+|l[au]d+	400-560
+ragi laddu	sweet	(ragi|kezh?v|finger).*l[au]d+|l[au]d+	350-500
+sathumavu urundai	sweet	(sath|health|multi).*|l[au]d+	340-500
+thaen mittai	sweet	th?(ae|e|ea)n ?mit|honey.*(cand|mit)|cand	280-440
+தேன் மிட்டாய்	sweet	th?(ae|e|ea)n ?mit|honey.*(cand|mit)|cand	280-440
+kamarkat	sweet	kam+ar? ?kat|jagg.*(cand|toff)|coconut.*(cand|toff)|cand	340-480
+panju mittai	sweet	panj|cotton ?cand|cand[iy] ?floss|buddi	360-420
+mothiram inippu bakery khaja	sweet	kh?a+ja|chirot	330-520
+kakinada khaja	sweet	kh?a+ja	330-520
+pootharekulu	sweet	po+t+h?a|paper sweet	350-520
+double ka meetha	sweet	double ?ka|shahi ?tu|bread hal|bread pud	200-400
+rasagulla	sweet	ras+[ao]?gul|ros+[ao]?gol	130-260
+rasmalai	sweet	ras ?mal	130-280
+basundhi	sweet	basund|rabd?[ri]i|rabri	150-330
+soan papdi	sweet	so[ha]*n ?pap|patis	430-560
+badusha	sweet	bad[uo]+[s]h?ah?i?|balus	370-520
+பாதுஷா	sweet	bad[uo]+[s]h?ah?i?|balus	370-520
+milk peda	sweet	pe[dr]a|milk (sweet|fudge)|khoa	340-460
+dharwad peda	sweet	pe[dr]a	340-470
+chocolate burfi	sweet	(choc).*(burf|barf|fudge)|burf|barf	350-500
+karupatti mittai	sweet	karup|palm ?jag|jal[ae]bi|jileb|jag+ery	290-460
+seeni mittai	sweet	se+ni|cand|jal[ae]bi|jileb|sugar	290-460
+masoor pak ghee	sweet	mysore? ?pa|mysuru ?pa	430-620
+fruit custard	sweet	custard|fruit salad	70-170
+bread halwa	sweet	bread.*(hal|pud)|double ?ka	200-420
+macaroon thoothukudi	sweet	mac+aro+n	380-520
+தூத்துக்குடி மக்ரூன்	sweet	mac+[a]?r[ou]+n	380-520
+kuzhi thaen kuzhal sweet murukku	sweet	murukk?u|then ?ku[zl]h?al|jal[ae]bi	280-560
+thuvaram paruppu	ingredient	(to+r|tuv|thuv|arhar|pigeon|red gram)	320-370
+துவரம் பருப்பு	ingredient	(to+r|tuv|thuv|arhar|pigeon|red gram)	320-370
+paasi paruppu	ingredient	(moong|mung|pa+si|pesara|green gram|payat)	320-370
+ulutham paruppu	ingredient	(urad|ulu|black gram|minapa|uddin)	320-370
+உளுந்து	ingredient	(urad|ulu|black gram|minapa|uddin)	320-370
+kadalai paruppu	ingredient	(chan+a|bengal|kadala).*	330-400
+kollu	ingredient	kol+u|horse ?gram|kulthi|ulav|huruli	300-370
+கொள்ளு	ingredient	kol+u|horse ?gram|kulthi|ulav|huruli	300-370
+thatta payaru	ingredient	(cow ?pea|that+a|karama|black.?eye|lobia|chawli|alasand)	310-370
+mochai kottai	ingredient	(moch|field ?bean|lablab|hyacinth|lima|val\b)	80-370
+kezhvaragu maavu	ingredient	(ragi|kezh?v|finger)	300-380
+kambu	ingredient	(kamb|bajra|pearl ?mil|sajja)	320-390
+கம்பு	ingredient	(kamb|bajra|pearl ?mil|sajja)	320-390
+varagu arisi	ingredient	(varagu|kodo)	300-380
+thinai	ingredient	(thina|foxtail|korra|navane|kangni)	310-380
+kuthiraivali	ingredient	(kuthir|barnyard|sanwa|samak|oodhalu)	290-380
+cholam	ingredient	(cholam|sorghum|jowar|jonna)	310-380
+mappillai samba arisi	ingredient	(map+il|samba|red rice|rice)	330-380
+karuppu kavuni	ingredient	(kavun|black rice|forbidden|rice)	330-380
+கருப்பு கவுனி அரிசி	ingredient	(kavun|black rice|forbidden|rice)	330-380
+aval	ingredient	(\baval|poha|flat+ened|beaten|atukulu|avalakki)	330-390
+javvarisi	ingredient	(javv|sago|sabu|tapioca pearl)	330-370
+maida	ingredient	(maida|refined|all.?purpose|plain flour|white flour|wheat flour)	340-375
+bombay rava	ingredient	(ra[vw]a|sooji|suji|semolina)	340-375
+vendhayam	ingredient	(vend|fenug|methi|menth)	290-360
+வெந்தயம்	ingredient	(vend|fenug|methi|menth)	290-360
+kadugu	ingredient	(kadug|mustard|rai\b|sarson|avalu)	450-570
+seeragam	ingredient	(see?r[ao]g|cumin|jeera|jira|jilak)	360-450
+சீரகம்	ingredient	(see?r[ao]g|cumin|jeera|jira|jilak)	360-450
+sombu	ingredient	(somb|fennel|saunf|perunj)	320-400
+milagu	ingredient	(milagu|pepper|miriyal)	240-340
+manjal thool	ingredient	(manj|turmer|haldi|pasupu)	290-400
+kothamalli vithai	ingredient	(coriand|koth|dhan[iy]a|mall)	270-420
+elakkai	ingredient	(elak|cardam|elaichi|elai?chi)	290-350
+kirambu	ingredient	(kiram|clove|lavang|lawang)	260-380
+pattai	ingredient	(pat+ai|cinnam|dalchini|cassia)	230-360
+annachi poo	ingredient	(star ?ani|ann?[aa]+[cs]+h?i ?p)	320-360
+kasa kasa	ingredient	(khas|kasa|gasa|poppy)	500-570
+perungayam	ingredient	(perun|asafo|hing|inguva)	280-380
+கசகசா	ingredient	(khas|kasa|gasa|poppy)	500-570
+bay leaf	ingredient	(bay|brinji|tej ?pat|biryani leaf)	290-340
+mace	ingredient	(mace|jathip|javitri)	430-510
+nutmeg powder	ingredient	(nutmeg|jathik|jaiphal)	490-560
+flaxseeds	ingredient	(flax|linseed|ali ?vi|alsi)	490-560
+chia seeds	ingredient	chia	440-520
+pumpkin seeds	ingredient	(pumpkin|poosa|pepita).*seed|seed.*pumpkin|pepita	440-600
+watermelon seeds	ingredient	(water ?mel|magaz|tharbo).*	480-620
+sunflower seeds	ingredient	sunfl.*	550-640
+vellai ellu	ingredient	(sesame|ell?u|til\b|gingel)	540-640
+hemp hearts	ingredient	hemp	480-600
+sabja vidhai	ingredient	(sabj|basil|thiruneet|tukma)	20-500
+badam	ingredient	(almond|badam)	560-650
+பாதாம்	ingredient	(almond|badam)	560-650
+munthiri paruppu	ingredient	(cashew|munth|kaju)	540-620
+walnuts	ingredient	(walnut|akhrot|akrot)	620-720
+pista	ingredient	pista	540-620
+macadamia nuts	ingredient	macad	690-770
+pine nuts	ingredient	(pine ?nut|chilgoz)	600-720
+hazelnuts	ingredient	(hazel|filbert)	600-690
+brazil nut	ingredient	brazil	630-710
+ular dhratchai	ingredient	(raisin|kish?mish|dr(y|ied) grape|ular|drak|sultana)	270-330
+பேரீச்சம்பழம்	ingredient	(date|peri|khaj)	260-330
+athipazham dry	ingredient	(fig|athi|anj[ei]+r)	230-330
+dried apricots	ingredient	(apricot|khubani|khurma)	220-330
+prunes	ingredient	(prune|dried plum)	220-350
+murungakkai	ingredient	(drumst|murun|moringa)	20-70
+முருங்கைக்காய்	ingredient	(drumst|murun|moringa)	20-70
+sura kai	ingredient	(bottle|sora|sura|lauki|dudhi|calabash)	10-60
+peerkangai	ingredient	(ridge|peerk|turai|luffa|loofah|beera)	12-60
+pudalangai	ingredient	(snake ?g|pud|chichinda|potla)	12-60
+kovakkai	ingredient	(ivy|kova|tindora|dondak|tendli)	12-90
+manathakkali keerai	ingredient	(manath|night ?shade|makoy)	20-90
+karunai kizhangu	ingredient	(yam|karun|senai|suran)	70-140
+chow chow vegetable	ingredient	(chow|chay)	12-50
+nallennai	ingredient	(gingel|sesame|nall|til).*oil|nall?enn?ai	850-905
+நல்லெண்ணெய்	ingredient	(gingel|sesame|nall|til).*oil|nall?enn?ai	850-905
+kadalai ennai	ingredient	(groundnut|peanut|kadala).*oil|kadala.*enn	850-905
+thengai ennai	ingredient	(cocon|theng).*(oil|enn)	850-905
+extra virgin olive oil	ingredient	olive.*oil	850-905
+pasu nei	ingredient	(ghee|\bney?i\b)	850-910
+buffalo milk	ingredient	(buff|erum|milk)	70-125
+panneer	ingredient	pan+eer|cottage	220-360
+aadai thayir	ingredient	(curd|yogh?urt|thay|dahi)	50-130
+greek yogurt	ingredient	(greek|hung|strain|yogh?urt)	50-140
+karupatti	ingredient	(karup|palm ?(jag|sug)|pana)	340-400
+nattu sakkarai	ingredient	(na+t+u|country|brown sug|jag+ery|cane sug|sak+ar)	350-400
+vellam	ingredient	(vell|jag+ery|gur\b|bell?am)	350-400
+vada pav	northindian	[vw]ada ?pa[vo]	200-340
+pav bhaji	northindian	pa[vo] ?b[h]?a[jd]?j?i	110-230
+paani puri	northindian	(pa+ni ?p|gol ?gap|puchk)	80-350
+golgappe	northindian	(pa+ni ?p|gol ?gap|puchk)	80-350
+பானி பூரி	northindian	(pa+ni ?p|gol ?gap|puchk)	80-350
+dahi papdi chaat	northindian	(papdi|papri|dahi ?p|chaat)	120-280
+aloo tikki	northindian	(al[ou]+|potato).*(tik+i|cutlet|pat+y)|tik+i	130-280
+raj kachori	northindian	kach?[ou]+ri|chaat	170-420
+pyaaz kachori	northindian	kach?[ou]+ri	300-480
+misal pav	northindian	mis[ao]l|usal	100-260
+dabeli	northindian	dabeli|kacchi	190-330
+sev puri	northindian	sev ?p[ou]+ri|chaat	170-370
+chole bhature	northindian	(chol[ea]|chan+a).*|bhat[u]?r	180-340
+chole masala	northindian	(chol[ea]|chan+a|chick)	90-220
+rajma chawal	northindian	(raj ?ma|kidney)	90-190
+paneer butter masala	northindian	pan+[ei]+r.*(but|makh)|(but|makh).*pan+[ei]+r	140-300
+பன்னீர் பட்டர் மசாலா	northindian	pan+[ei]+r.*(but|makh)|(but|makh).*pan+[ei]+r	140-300
+palak paneer	northindian	(pal+ak|spinach|saag).*	90-220
+kadai paneer	northindian	(k[a]+[dr]+[ah]*i).*pan|pan+[ei]+r	130-280
+matar paneer	northindian	(mat+ar|mutt?er|pea).*pan|pan+[ei]+r	90-230
+malai kofta	northindian	kofta	140-300
+dal makhani	northindian	(makh?an|dal ?mak|maa ki)	90-220
+dal tadka	northindian	(dh?al|lentil)	70-170
+butter naan	northindian	na+n	260-360
+garlic naan	northindian	na+n	260-370
+tandoori roti	northindian	(tand|roti|chap)	220-330
+aloo paratha	northindian	(al[ou]+|potato).*para[t]h?|para[t]h?	180-340
+gobi paratha	northindian	(gobh?i|caul).*para|para[t]h?	170-330
+lachha paratha	northindian	(lac+h+a|para[t]h?|parot)	260-430
+missi roti	northindian	(missi|besan|gram).*|roti	220-350
+makki ki roti	northindian	(mak+[iae]|corn|maize).*	200-340
+sarson ka saag	northindian	(sarson|mustard|saag)	50-180
+baingan bharta	northindian	(baing|brinj|eggpl|aubergine|bharth?a)	50-150
+bhindi masala	northindian	(bhind|ok+ra|lad(y|ies))	60-190
+aloo gobi	northindian	(al[ou]+|potato).*(gob|caul)|(gob|caul).*(al[ou]+|potato)	60-180
+jeera rice	northindian	(jeera|cumin|zeera).*(rice|pul)	120-230
+veg pulao	northindian	pul+[ao]+[vw]?|pil+a[fu]	100-220
+kashmiri pulao	northindian	pul+[ao]+[vw]?|pil+a[fu]	120-260
+moong dal khichdi	northindian	khich|kich	80-190
+butter chicken	northindian	(butter|makh|murgh ?m).*	120-260
+chicken tikka masala	northindian	tik+a.*masala|tik+a|butter chicken	100-240
+tandoori chicken	northindian	tand	130-260
+rogan josh	northindian	(rog[ah]*n)|mutton curry|lamb curry	110-260
+seekh kebab	northindian	(see+kh?|kab?[ao]b|kebab)	150-310
+galouti kabab	northindian	(gal[ao]+[wu]?t|kab?[ao]b|kebab|shami)	170-340
+chicken kathi roll	northindian	(kat+h?i|frank|roll|wrap)	160-310
+momos	northindian	(mom[ou]|dumpl|dim ?sum)	120-280
+veg momo steamed	northindian	(mom[ou]|dumpl|dim ?sum)	100-240
+litti chokha	northindian	(lit+i)	150-360
+dhokla	northindian	(dh?[ou]kla|khaman)	120-290
+khandvi	northindian	khandv|patuli|suralichi	110-280
+methi thepla	northindian	thepla|methi.*(para|roti)	230-400
+khakhra	northindian	kh?akh?ra	370-500
+fafda	northindian	fafda|gat+hiya|ganth	400-590
+undhiyu	northindian	undh	90-260
+kanda poha	northindian	poha|aval.*up	110-240
+sabudana khichdi	northindian	(sabud|sago|javv).*	140-330
+kadhi pakora	northindian	kad[h]?i	60-180
+fish curry bengali macher jhol	northindian	(mach|fish).*	70-200
+kosha mangsho	northindian	(kosha|mutton|mangsh)	130-290
+bhakarwadi	northindian	bh?ak[ah]?r	400-560
+aloo bhujia	northindian	(bhuj+ia|sev|alu ?bh|al[ou]+ ?bh)	450-630
+petha agra	northindian	petha|ash gourd	230-380
+margherita pizza	world	pizza	210-320
+pepperoni pizza slice	world	pizza	230-350
+spaghetti bolognese	world	(bologn|spag|pasta)	90-210
+mac and cheese	world	(mac).*chees|macaroni	130-260
+lasagna	world	lasag	110-230
+penne arrabbiata	world	(ar+ab|pen+e|pasta)	90-200
+fettuccine alfredo	world	(alfr|fet+uc|white sauce|pasta)	140-300
+mushroom risotto	world	ris[o]t+o	100-220
+caesar salad	world	c[ae]+sar	70-240
+greek salad	world	greek|salad	50-180
+french fries	world	(french|fries|finger chip|chips)	220-360
+பிரெஞ்ச் ஃப்ரைஸ்	world	(french|fries|finger chip|chips)	220-360
+cheeseburger	world	burger	220-330
+chicken burger	world	burger	200-330
+zinger burger	world	burger	220-330
+hot dog	world	hot ?dog	220-330
+fish and chips	world	(fish).*(chip|batter|fr)	170-300
+sushi rolls	world	(sushi|maki)	90-230
+salmon nigiri	world	(nigiri|sushi|salmon)	110-250
+miso soup	world	miso	15-70
+tonkotsu ramen	world	ramen	50-190
+pad thai	world	(pad ?th)	120-250
+thai green curry chicken	world	(thai|green).*curry	70-200
+tom yum goong	world	tom ?yu	20-110
+chicken satay	world	sa(t|tt)a[yi]	140-270
+nasi goreng	world	(nasi|fried ?rice)	120-260
+nasi lemak	world	(nasi|coconut rice)	140-300
+beef rendang	world	rend	150-320
+hakka noodles	world	(hak+a|noodle|chow ?mein)	110-240
+veg manchurian	world	manch	90-260
+gobi manjoorian	world	(gob|caul|manch)	100-290
+sweet and sour pork	world	(sour).*|pork	120-280
+spring rolls	world	spring	130-320
+dim sum har gow	world	(dim|dump|gow)	110-260
+peking duck	world	duck	180-360
+kung pao chicken	world	(kung|gong)	110-250
+bibimbap	world	bibim	90-200
+kimchi	world	kim ?ch	12-60
+korean fried chicken	world	fried chick|chicken.*fr|korean	200-340
+pho bo	world	\bpho\b|(viet|beef).*(noodle|soup)	30-120
+banh mi	world	(banh|sandw|bagu)	170-310
+tacos al pastor	world	taco	150-290
+chicken burrito	world	bur+it	130-260
+guacamole	world	(guac|avocado)	120-210
+nachos with cheese	world	nacho|tortilla chip	280-540
+quesadilla	world	quesad	210-350
+hummus	world	hum+u?s	150-340
+falafel	world	fal[ae]f	230-370
+shawarma chicken	world	sh?[ao]+[uw]+[ae]?r?ma	140-290
+ஷவர்மா	world	sh?[ao]+[uw]+[ae]?r?ma	140-290
+doner kebab	world	(don+er|d[oö]n|kebab|gyro|shaw)	150-310
+tabbouleh	world	tab+o	60-200
+shakshuka	world	shaks	60-160
+paella	world	pa[e]?l+a	110-230
+croissant	world	croi	340-460
+tiramisu	world	tiram	230-390
+new york cheesecake	world	cheese ?cake	270-400
+pancakes with maple syrup	world	(pan ?cake|maple)	200-340
+jollof rice	world	jol+of	110-240
+poutine	world	poutin	150-300
+kottu roti srilankan	world	kot+h?u	140-300
+pol sambol	world	(sambol|coconut.*(chut|relish))	180-430
+baklava	world	bak+la	380-560
+quinoa cooked	world	quin	100-160
+Parle-G	packet	parle|gluc|bisc	420-500
+marie gold biscuit	packet	marie|bisc	410-490
+மேரி பிஸ்கட்	packet	marie|bisc	410-490
+good day cashew cookies	packet	good ?day|cookie|bisc	460-540
+hide and seek biscuit	packet	hide|choc.*(bisc|cookie)|bisc	440-530
+oreo	packet	oreo|cream.*(bisc|cook)|sandwich.*(bisc|cook)|bisc	450-510
+bourbon biscuit	packet	bourbon|choc.*bisc|cream.*bisc|bisc	440-520
+50-50 biscuit	packet	50.?50|cracker|(salt|sweet).*bisc|bisc	440-530
+maggi noodles	packet	(mag+i|instant|noodle)	90-470
+மேகி	packet	(mag+i|instant|noodle)	90-470
+yippee noodles	packet	(yip+ee|instant|noodle)	90-470
+top ramen curry	packet	(top|instant|noodle|ramen)	90-470
+kurkure masala munch	packet	(kurk|corn puff|puff|extrud|snack)	480-590
+lays magic masala	packet	(lay|chip|wafer|crisp)	500-590
+bingo mad angles	packet	(bingo|mad|chip|corn)	470-570
+haldiram bhujia	packet	(bhuj|sev|haldi)	500-630
+aachi pulihora mix	packet	pul[iy]|tamarind|pulih	130-480
+mtr ready to eat poha	packet	(poha|aval|flat+ened|beaten)	110-420
+mtr gulab jamun mix	packet	gulab|jam[ou]n	250-430
+horlicks powder	packet	(horl|malt|health drink)	340-420
+boost	packet	(boost|malt|health drink)	340-420
+bournvita	packet	(bourn|malt|health drink|choc)	340-420
+ஹார்லிக்ஸ்	packet	(horl|malt|health drink)	40-420
+complan	packet	(complan|malt|health drink|protein)	350-460
+thums up	packet	(thum|cola|coke|soft|soda|aerated)	35-50
+coca cola	packet	(coca|cola|coke)	35-50
+sprite can	packet	(sprite|lemon|lime|soft)	25-50
+diet coke	packet	(diet|zero|cola|coke)	0-5
+frooti	packet	(fro+t|mango)	40-75
+maaza	packet	(ma+za|mango)	45-75
+paper boat aam panna	packet	(pan+a|mango|paper)	25-75
+goli soda	packet	(goli|soda|lemon)	0-55
+red bull	packet	(red ?bull|energy)	40-55
+bovonto	packet	(bov|cola|grape|soft|soda)	35-60
+rose milk packet	packet	rose	55-110
+dairy milk chocolate	packet	(dairy ?milk|choc)	500-570
+five star chocolate	packet	(5 ?star|five|choc|caramel)	420-520
+kitkat	packet	(kit ?kat|wafer|choc)	480-550
+munch	packet	(munch|wafer|choc)	470-560
+amul butter	packet	but+er	690-760
+amul cheese slice	packet	cheese	270-370
+kissan mixed fruit jam	packet	jam	240-310
+maggi hot and sweet sauce	packet	(ketch|tomato|sauce|chil+i)	80-160
+britannia bread	packet	bread	220-300
+kelloggs corn flakes	packet	corn ?fl|cereal	350-400
+nutella	packet	(nutel|hazel|choc).*	510-570
+yakult	packet	(yak|probio|ferment)	45-85
+amul kool kesar	packet	(kool|milk|kesar|badam)	55-110
+cavins milkshake	packet	(milk ?shake|shake|flavou?red milk)	60-120
+whey protein scoop powder	packet	(whey|protein)	330-430

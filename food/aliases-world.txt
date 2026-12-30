@@ -1,0 +1,72 @@
+# More names for foods that stand in the other files: id|name;name
+paneer_fried_rice|Paneer rice;பன்னீர் சாதம்;paneer rice;panneer sadam;paneer sadam;palak paneer rice;பன்னீர் ரைஸ்
+keerai_rice|Greens rice;கீரை சாதம்;keerai sadam;spinach rice;palak rice;keerai satham;keerai rice;palak pulao;murungai keerai sadam
+garlic_rice|Garlic rice;பூண்டு சாதம்;garlic rice;poondu sadam;poondu satham;burnt garlic rice;பூண்டு ரைஸ்
+pepper_rice|Pepper rice;மிளகு சாதம்;pepper rice;milagu sadam;milagu satham;kurumilagu sadam;kovil milagu sadam
+brinjal_rice|Brinjal rice (vangi bath);கத்திரிக்காய் சாதம்;brinjal rice;kathirikkai sadam;kathirikai sadam;vaangi bath rice;வாங்கி பாத்
+mango_rice|Raw mango rice;மாங்காய் சாதம்;raw mango rice;mangai sadam;maangai sadam;mango rice savoury;mamidikaya pulihora;மாங்கா சாதம்
+nellikai_rice|Gooseberry rice;நெல்லிக்காய் சாதம்;nellikai sadam;amla rice;gooseberry rice;nellikkai sadam
+ulundhu_rice|Black gram rice;உளுந்து சாதம்;ulundhu sadam;ulundham paruppu sadam;ulunthu sadam;ulundhu satham;karuppu ulundhu sadam;உளுந்தஞ்சோறு
+kuska|Kuska (plain biryani rice);குஸ்கா;kuska;khuska;plain biryani;plain biryani rice;biryani rice;biryani rice only;empty biryani;kushka;biriyani rice;பிளைன் பிரியாணி;பிரியாணி சாதம்;வெறும் பிரியாணி
+millet_laddu|Millet laddu;சிறுதானிய லட்டு;thinai laddu;thinai urundai;kambu laddu;kambu urundai;millet laddu;samai laddu;varagu laddu;bajra laddu;siruthaniya laddu;multigrain laddu;கம்பு லட்டு;தினை லட்டு;தினை உருண்டை;சிறுதானிய உருண்டை
+ulundhu_laddu|Black gram laddu;உளுந்து லட்டு;ulundhu laddu;ulundhu urundai;ulundu urundai;urad dal laddu;karuppu ulundhu laddu;sunnundalu;sunnunda;ulunthu urundai;உளுந்து உருண்டை;சுன்னுண்டலு
+tuticorin_macaroon|Thoothukudi macaroon;தூத்துக்குடி மக்ரூன்;thoothukudi macaroon;tuticorin macaroon;macaroon;macroon;macaroons;cashew macaroon;macaron;மக்ரூன்;மெக்ரூன்;முந்திரி மக்ரூன்
+beetroot_halwa|Beetroot halwa;பீட்ரூட் அல்வா;beetroot halwa;beetroot alwa;beet halwa;pumpkin halwa;poosanikai halwa;parangikai halwa;kasi halwa pumpkin;lauki halwa;sorakkai halwa;dudhi halwa;பூசணி அல்வா
+sweet_kozhukattai|Modak;மோதகம்;ukadiche modak;modagam;modhagam;modakam;modak sweet;kudumulu;ukdiche modak;fried modak
+ragi_biscuit|Millet biscuit;சிறுதானிய பிஸ்கட்;ragi biscuit;ragi cookies;ragi biscuits;millet biscuit;millet cookies;thinai biscuit;kambu biscuit;ராகி பிஸ்கட்;கம்பு பிஸ்கட்
+panang_kizhangu|Palmyra sprout, boiled;பனங்கிழங்கு;panangkizhangu;panang kizhangu;panankizhangu;panam kizhangu;palmyra sprout;palm sprout;thegalu;பனங்கிழங்கு அவித்தது;பனை கிழங்கு
+gosthu|Kosumalli and gothsu;கொத்சு;kosu;gothsu;idli gothsu;gotsu;brinjal gothsu;kathirikkai gothsu;kathirikai kosu;chidambaram gothsu;kosthu;kathirikkai kosthu;pongal gothsu;கத்திரிக்காய் கொத்சு;இட்லி கொத்சு;கொஸ்து
+ragi_paniyaram|Millet paniyaram;சோளப் பணியாரம்;cholam paniyaram;thinai paniyaram;millet paniyaram;kambu paniyaram;samai paniyaram;ragi paniyaram;varagu paniyaram;solam paniyaram;siruthaniya paniyaram;சோள பணியாரம்;தினை பணியாரம்;கம்பு பணியாரம்
+millet_curd_rice|Millet curd rice;சிறுதானிய தயிர் சாதம்;kuthiraivali curd rice;millet curd rice;samai curd rice;samai thayir sadam;varagu curd rice;thinai curd rice;kuthiraivali thayir sadam;kambu curd rice;சாமை தயிர் சாதம்;வரகு தயிர் சாதம்;தினை தயிர் சாதம்;குதிரைவாலி தயிர் சாதம்
+barbecue_chicken|Al faham chicken;அல் ஃபஹாம் சிக்கன்;al faham;alfaham;alfahm;al faham chicken;alfaham chicken;al fahm;peri peri alfaham;grilled chicken arabian;அல்ஃபாம்;அல்பாம் சிக்கன்
+tomato_pasta|Pasta in tomato sauce;பாஸ்தா அராபியாட்டா;penne arrabbiata;arrabbiata;arabiata pasta;arrabiata pasta;tomato pasta;penne pasta;pasta pomodoro;marinara pasta;pesto pasta;ravioli
+thalaikari|Goat head curry;தலைக்கறி;goat head;goat head curry;thalaikari;thalai kari;thala kari;aattu thalai;aattu thalai kari;தலைக் கறி;ஆட்டுத் தலைக்கறி
+raisins|black raisins;golden raisins
+mixed_nuts|dry fruits;dry fruit mix;dry fruits and nuts;mixed dry fruits
+coconut_dry|dried coconut;coconut flakes
+peanut_roasted|honey roasted peanuts;roasted peanuts salted
+potato_chips|kizhangu chips;balaji wafers;hot chips;uncle chipps;too yumm;kettle chips
+snickers_bar|mars bar;milky way
+wafer_chocolate|twix
+milk_chocolate|cadbury dairy milk;cadbury silk;dairy milk silk;cadbury fuse;galaxy chocolate;toblerone;hersheys;hersheys kisses;milk chocolate bar
+hard_candy|alpenliebe
+ice_cream|gelato;cup ice cream;kwality walls;arun ice cream;ibaco;aavin ice cream;amul ice cream
+popcorn_butter|act ii popcorn
+mango_drink|slice drink;paper boat aamras;minute maid mango
+orange_juice|tropicana;minute maid;b natural
+sports_drink|glucon d;glucose drink
+fried_chicken|kfc bucket;kfc hot wings
+parotta|roti canai;roti prata;canai
+jaggery|palm sugar;coconut sugar
+yeast|nutritional yeast
+soy_milk|oat milk;rice milk
+almond_drink|cashew milk;coconut milk drink
+bitter_gourd|mithi pavakkai;mithi pagarkai
+curry_powder|curry masala
+chicken_leg_raw|chicken leg
+chicken_raw|country chicken;nattu kozhi;naatu kozhi;broiler chicken;broiler kozhi
+mutton_raw|mutton leg;mutton chops raw;mutton leg piece
+duck_raw|duck;vaathu;vathu
+fish_dry|nethili karuvadu;dry prawn;dry prawns;dried shrimp;dried prawns
+nendran_ripe|nendran;nenthiram pazham;nendran banana
+banana|robusta;robusta banana;green banana ripe;cavendish banana
+grapes|green grapes;red grapes;seedless grapes
+rice_parboiled_raw|idli arisi;idli rice raw;idly arisi
+khoya|khoa;khova;mava
+maggi|cup noodles;wai wai;chings noodles;knorr noodles
+glucose_biscuit|unibic;unibic cookies
+soup_veg|knorr soup;knorr soup packet
+cornflakes|kelloggs
+mysore_pak|krishna sweets mysore pak;sri krishna sweets mysore pak
+keerai_vadai|keerai bajji;keera bajji
+moong_fry|moong dal haldiram
+murukku|seepu seedai;cheepu seedai;சீப்பு சீடை
+kara_kozhukattai|upma kozhukattai;uppuma kozhukattai;arisi upma kozhukattai;உப்புமா கொழுக்கட்டை
+kari_dosa|muttai kari dosai;egg kari dosa;madurai kari dosai
+bombay_toast|masala toast
+veg_kurma|navratan korma;navaratna kurma;navratna korma
+cut_cucumber|cucumber salad;vellarikkai salad;kheera salad
+corn_boiled|sweet corn cup;cup corn;masala corn cup;butter corn
+makhana|makhana roasted;roasted makhana;masala makhana;roasted fox nuts;phool makhana roasted
+rusk|cake rusk;suji rusk;elaichi rusk
+rice_rava_upma|raw rice upma;pachai arisi upma

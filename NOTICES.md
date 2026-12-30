@@ -4,7 +4,8 @@ Tellyum is built with the work of others. Thank you.
 
 ## In the app
 
-- Food values: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, SR Legacy. Public domain (CC0). Recipes were calculated from these values for this app.
+- Food values: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, SR Legacy (April 2018). Public domain (CC0). Recipes were calculated from these values for this app.
+- The big list of foods (`catalogue.tfc`): FoodData Central, SR Legacy (April 2018), Food and Nutrient Database for Dietary Studies (October 2024) and Branded Foods (October 2026). Public domain (CC0). Names were tidied, doubtful and repeated rows left out; the values are unchanged except for rounding. Names of brands belong to their owners and stand there only to tell one packet from another. No rows come from Open Food Facts or the Indian Food Composition Tables.
 - llama.cpp and ggml, Copyright the ggml authors. MIT.
 - whisper.cpp, Copyright the ggml authors. MIT.
 - ONNX Runtime, Copyright Microsoft Corporation. MIT.

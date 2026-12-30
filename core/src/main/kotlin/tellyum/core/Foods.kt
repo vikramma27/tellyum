@@ -33,10 +33,30 @@ object PortionSerializer : KSerializer<Portion> {
     /** Unknown is not the same as safe: null when the diet of an own food was not given. */
     fun suits(diet: Diet): Boolean? = if (diet == Diet.ANY) true else if (this.diet.isEmpty()) null else when (diet) { Diet.VEGAN -> this.diet == "vegan"; Diet.VEG -> this.diet in setOf("vegan", "veg"); Diet.EGG -> this.diet in setOf("vegan", "veg", "egg"); Diet.FISH -> this.diet != "meat"; Diet.ANY -> true }
 }
+
+/** Things that go into a pot: raw grains, vegetables, oil, spices, milk, meat, water, salt. Not idli or sambar. */
+fun Food.isIngredient(): Boolean = when {
+    id in Pot.NO -> false
+    id in Pot.ALSO -> true
+    cat in setOf("oil", "nut", "vegetable", "fruit", "legume", "grain", "condiment", "meat", "fish", "egg") && state == "raw" -> true
+    cat == "oil" -> true
+    cat == "nut" -> state == "ready"
+    else -> false
+}
+private object Pot {
+    private fun s(x: String) = x.trim().split(Regex("\\s+")).toSet()
+    /** Raw or an oil, but eaten as it is. */
+    val NO = s("fish_oil almond_butter")
+    /** Not raw, and still something one cooks with. */
+    val ALSO = s("""water milk milk_toned milk_skim milk_buffalo milk_goat milk_powder condensed_milk curd curd_lowfat greek_yogurt cream sour_cream whipped_cream cream_cheese parmesan paneer chenna khoya cheese_cheddar cheese_slice cheese_mozzarella buttermilk
+        rice_cooked rice_parboiled_cooked rice_brown_cooked millet_cooked quinoa_cooked pasta_cooked potato_boiled sweet_potato corn_boiled mixed_veg_boiled chickpeas_boiled moong_boiled butter_beans_boiled peas_boiled roasted_gram tofu egg_boiled
+        pori aval cornflakes instant_noodles_raw noodles_dry noodles_plain_dry bread_white bread_wheat bread_crumbs puff_pastry papad_raw vadam coconut_milk raisins dates figs_dried apricot_dried prunes cranberry_dried nungu fish_dry tuna_canned sausage coffee_instant malt_powder cocoa soy_protein whey_protein
+        honey soy_sauce ketchup mayonnaise vinegar mustard_sauce chilli_sauce bbq_sauce pasta_sauce maple_syrup chocolate_syrup fruit_syrup tahini olives olives_black jam idli_podi rasam_powder curry_masala_powder vengaya_vadagam mor_milagai""")
+}
 @Serializable data class FoodFile(val version: Int, val generated: String = "", val foods: List<Food>)
 
 /** The list of foods with everything needed to find one: spellings, Tamil forms, plurals, slips of the finger. */
-class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Words the app did not know, and the food this person said they mean. */ called: Map<String, String> = emptyMap()) {
+class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Words the app did not know, and the food this person said they mean. */ called: Map<String, String> = emptyMap(), /** The big list on the disk, opened when it is first needed. Every food here comes before anything in it. */ private val shelf: Lazy<Catalogue?>? = null) {
     /** Those that mean a dish worked out from another one. */ private val mixed = called.filterValues { it.startsWith("mix:") }.mapKeys { norm(it.key) }
     val all = own + builtIn
     private val byId = HashMap<String, Food>().apply { builtIn.forEach { put(it.id, it) }; own.forEach { put(it.id, it) } }
@@ -58,10 +78,16 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
     /** Tamil writes "வாழைப்பழம்" or "வாழை பழம்": the same without the gaps. */
     private val solid: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); for (e in entries) if (e.key[0] in '஀'..'௿') { val s = sound(e.key.replace(" ", "")); if (s in m && m[s] !== e.food) m[s] = null else m[s] = e.food }; m.filterValues { it != null }.mapValues { it.value!! } }
     private val blend by lazy { Blend(this) }
-    operator fun get(id: String?): Food? = id?.let { byId[it] ?: if (it.startsWith("mix:")) blend.of(it.drop(4)) else null }
+    operator fun get(id: String?): Food? = id?.let { byId[it] ?: if (it.startsWith("mix:")) blend.of(it.drop(4)) else if (it.startsWith("usda:")) big?.get(it) else null }
+    private val big: Catalogue? get() = shelf?.value
+    /** How many foods can be found. */ val count: Int get() = builtIn.size + (big?.size ?: 0)
+    private val asked = object : LinkedHashMap<String, Food?>(64, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Food?>) = size > 200 }
+    /** A name nobody here knows, looked up in the big list. It has to be the whole name, and one word alone finds only a plain food, never a packet. */
+    fun wide(text: String): Food? { val b = big ?: return null; val k = norm(text); if (k.length < 3 || k in Common.WORDS || k in Words.STOP || k in TALK) return null; synchronized(asked) { if (k in asked) return asked[k] }; return b.exact(k).also { synchronized(asked) { asked[k] = it } } }
     /** A dish that is not in the list, worked out from one that is. */
     fun made(text: String): Food? = if (exact(text) != null) null else blend.of(text)
-    fun with(own: List<Food>, called: Map<String, String> = emptyMap()) = Foods(builtIn, own, called)
+    fun with(own: List<Food>, called: Map<String, String> = emptyMap()) = Foods(builtIn, own, called, shelf)
+    fun with(shelf: Lazy<Catalogue?>) = Foods(builtIn, own, shelf = shelf)
 
     /** The food with exactly this name, plural and case endings aside. */
     fun exact(text: String): Food? { val k = norm(text); keys[k]?.let { return it }; mixed[k]?.let { x -> this[x]?.let { return it } }; if (k in Common.WORDS) return null; for (v in Words.stems(k)) keys[v]?.let { return it }
@@ -87,7 +113,18 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
             if (s > 0) score.merge(e.food, s, ::maxOf)
         }
         for (v in Words.stems(q)) keys[v]?.let { score.merge(it, 95, ::maxOf) }
-        return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Int>> { it.value + minOf(12, (often[it.key.id] ?: 0) * 3) + if (it.key.conf == "yours") 3 else 0 }.thenBy { it.key.en.length }).take(limit).map { it.key }
+        val near = score.entries.sortedWith(compareByDescending<Map.Entry<Food, Int>> { it.value + minOf(12, (often[it.key.id] ?: 0) * 3) + if (it.key.conf == "yours") 3 else 0 }.thenBy { it.key.en.length })
+        // Names that hold the words, then the big list, then what only looks alike.
+        val good = near.filter { it.value >= 60 }.map { it.key }; if (good.size >= limit) return good.take(limit)
+        return (good + (if (limit > 1000) emptyList() else big?.search(q, limit - good.size).orEmpty()) + near.filter { it.value < 60 }.map { it.key }).take(limit)
+    }
+
+    /** For a recipe: only things one cooks with, best first. "bay" finds the bay leaf, "sambar" finds the powder and never the dish. A person's own foods come last. */
+    fun ingredients(text: String, limit: Int = 20): List<Food> {
+        val q = norm(text); if (q.isEmpty()) return emptyList(); val l = search(text, Int.MAX_VALUE)
+        // "3 bay leaves" and "rice, washed" name the thing among other words.
+        val named = listOfNotNull(exact(q)) + if (l.any { it.isIngredient() }) emptyList() else q.split(' ').filter { it.length > 2 && it !in Words.STOP && it !in Common.WORDS && it !in Words.UNITS }.let { w -> (listOfNotNull(near(q)) + w.mapNotNull { exact(it) }) }
+        return ((named + l).filter { it.isIngredient() } + l.filter { it.conf == "yours" }).distinctBy { it.id }.take(limit)
     }
 
     /** For a name nobody knows: foods that sound like it or share a word with it, to choose from. Never taken without asking. */
@@ -102,13 +139,14 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
             val s = maxOf(whole, if (shared == 0.0) 0.0 else .45 + .45 * shared - .03 * own.size)
             if (s >= .58) score.merge(e.food, s, ::maxOf)
         }
-        return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Double>> { it.value }.thenBy { it.key.en.length }).take(limit).map { it.key }
+        return score.entries.sortedWith(compareByDescending<Map.Entry<Food, Double>> { it.value }.thenBy { it.key.en.length }).take(limit).map { it.key }.let { l -> if (l.size >= limit) l else l + big?.search(text, limit - l.size).orEmpty() }
     }
 
     /** Food names worth showing to a small language model for this text, a few only. */
-    fun hints(text: String, limit: Int = 12): List<Food> = Words.split(text).filter { it.length > 2 && it !in Words.STOP }.flatMap { search(it, 4) }.distinct().take(limit)
+    fun hints(text: String, limit: Int = 12): List<Food> = Words.split(text).filter { it.length > 2 && it !in Words.STOP }.flatMap { x -> search(x, 4).filter { !it.id.startsWith("usda:") } }.distinct().take(limit)
 
     companion object {
+        /** Foods to somebody, but in most sentences something else. */ private val TALK = "hard heart hearts brain brains kidney kidneys tongue bear bears beaver seven green greens greyhound screwdriver seabreeze dock docks dip dips roll rolls familia manhattan arrowhead kamikaze lau hash dove doves moose squirrel turtle raccoon armadillo groundhog glug alpen stew cocktail mimosa cactus octopus quince scotch".split(' ').toSet()
         fun read(text: String) = Foods(json.decodeFromString<FoodFile>(text).foods)
         private val gone = Regex("[^\\p{L}\\p{M}\\p{N}. ]+"); private val gaps = Regex("\\s+"); /** "தேங்காய்ச் சட்னி" and "தேங்காய் சட்னி" are the same name. */ private val joint = Regex("([கசதப])் \\1")
         fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace(gone, " ").replace(gaps, " ").replace(joint, " $1").trim().trim('.')

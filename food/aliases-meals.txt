@@ -25,8 +25,8 @@ ragi_adai|kelvaragu adai;keppai roti
 kambu_koozh|bajra porridge;kambu kuzh;கம்பு கூழ்
 ragi_koozh|kelvaragu koozh;keppai koozh;கேப்பைக் கூழ்
 millet_cooked|குதிரைவாலி சாதம்;barnyard millet rice;வரகு சாதம்;kodo millet rice;தினை சாதம்;சாமை சாதம்;little millet rice;foxtail millet rice;varagu arisi sadam
-rice_brown_cooked|பழுப்பு அரிசி சாதம்;kerala matta rice;red rice;rosematta rice;மட்டை அரிசி சாதம்;matta rice;matta rice cooked;சிவப்பரிசி சாதம்;karuppu kavuni rice;black rice
-rice_cooked|basmati rice;ponni rice;sona masoori rice;white rice cooked;rice cooked;பச்சரிசி சாதம்
+rice_brown_cooked|பழுப்பு அரிசி சாதம்;kerala matta rice;red rice;rosematta rice;மட்டை அரிசி சாதம்;matta rice cooked;சிவப்பரிசி சாதம்;matta rice;karuppu kavuni rice;black rice
+rice_cooked|sona masoori rice;white rice cooked;rice cooked;பச்சரிசி சாதம்;basmati rice;ponni rice;basmati
 sambar_rice|bisibelabath;bisi bela bath;sambar rice hotel
 paruppu_sadam|moong dal khichdi;paruppu rice;khichadi;moong khichdi
 lemon_rice|lemon satam;elumichampazha sadam
@@ -44,7 +44,7 @@ sambar|vegetable sambar;veg sambar;home sambar
 rasam|பூண்டு ரசம்;garlic rasam;thakkali saaru;milagu saaru
 vatha_kuzhambu|வத்தக்குழம்பு;vathal kulambu;வத்தல் குழம்பு
 mor_kuzhambu|more kulambu;poosanikai mor kuzhambu;mor kolambu
-egg_curry|முட்டை குழம்பு;egg kurry;muttai gravy;முட்டை மசாலா
+egg_curry|முட்டை குழம்பு;egg kurry;muttai gravy
 veg_kurma|veg kuruma;vegetable kuruma;kaikari kurma;chapati kurma gravy
 potato_masala|பூரி கிழங்கு மசாலா;poori kizhangu masala;yellow potato masala;puri kilangu
 paruppu|kattu paruppu;ghee dal;நெய் பருப்பு
@@ -71,10 +71,9 @@ omelette|முட்டை ஆம்லெட்;double omelette;single omelett
 bread_omelette|பிரட் ஆம்லெட்;bread omlette
 egg_podimas|முட்டை பொடிமாஸ் மசாலா;muttai burji;egg scramble indian
 egg_fried|sunny side up;omelette half boil;poached egg;one side egg
-egg_white|முட்டை வெள்ளை கரு;egg whites;boiled egg white
 egg_duck|vathu muttai;vaathu muttai raw
 egg_raw|நாட்டுக்கோழி முட்டை;naatu kozhi muttai;country egg;nattu kozhi muttai;brown egg
-chicken_65|சிக்கன் வறுவல்;சிக்கன் பகோடா;chicken pakora;boneless chicken fry
+chicken_65|சிக்கன் வறுவல்;சிக்கன் பகோடா;boneless chicken fry
 tandoori_chicken|thandoori;thandoori chicken;half tandoori chicken
 pepper_chicken|chicken pepper fry;chicken pepper masala;chettinad pepper chicken;மிளகு கோழி
 chicken_curry|சிக்கன் கறி;நாட்டுக்கோழி குழம்பு;chicken kurry;country chicken curry
@@ -114,7 +113,7 @@ rusk_milk|bun in milk;paal bun;bread and milk;bread with milk;milk bread soaked;
 ors|ORS / salt sugar water;ஓ.ஆர்.எஸ். கரைசல்;oral rehydration solution;ors juice;ஓஆர்எஸ்;உப்பு சர்க்கரைத் தண்ணீர்
 overnight_oats|oats with banana;banana oats;oats with fruits;oats bowl;oats with nuts;ஊறவைத்த ஓட்ஸ்
 chia_pudding|chia seeds with milk;chia curd bowl;சியா விதை புட்டிங்
-sabja_water|Sabja seeds in water;சப்ஜா விதை தண்ணீர்;sabja vidhai;basil seed water;சப்ஜா
+sabja_water|Sabja seeds in water;சப்ஜா விதை தண்ணீர்;basil seed water;சப்ஜா
 sathu_maavu|sathumaavu powder;homemade cerelac powder;ஹெல்த் மிக்ஸ்
 whey_shake_water|scoop of protein
 manchow_soup|hot sour veg soup

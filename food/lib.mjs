@@ -6,7 +6,7 @@ export const CATS = set('tiffin rice curry veg bread snack sweet fruit vegetable
 export const STATES = set('raw cooked ready');
 export const DIETS = ['vegan', 'veg', 'egg', 'fish', 'meat']; // mildest first
 export const ALLERGENS = 'gluten milk egg peanut nuts soy fish shellfish sesame mustard'.split(' ');
-export const UNITS = set('piece cup bowl katori plate ladle tbsp tsp glass tumbler slice handful small medium large');
+export const UNITS = set('piece cup bowl katori plate ladle tbsp tsp glass tumbler slice handful small medium large pinch leaf sprig bunch packet bottle can');
 export const CONFS = set('measured calculated estimated');
 export const LOOKS = set(`idli dosa uttapam vada pongal rice biryani colourrice curdrice sambar rasam curry_red curry_brown
  curry_green dal curd chutney_white chutney_green chutney_red poriyal sundal chapati parotta poori idiyappam puttu appam

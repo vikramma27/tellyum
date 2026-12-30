@@ -29,8 +29,8 @@ cornflakes|174648|Cornflakes|கார்ன்ஃப்ளேக்ஸ்|corn 
 granola|171646|Granola / muesli|கிரானோலா|granola;muesli;museli;மியூஸ்லி|grain|ready|baked|powder|veg|gluten,nuts,milk,soy,sesame,peanut|cup 95,tbsp 8,bowl 55|bowl 1||Value is for home-made granola; packs differ widely.
 instant_noodles_raw|171177|Instant noodles, dry block|உலர் நூடுல்ஸ்|maggi dry;instant noodles dry;ramen dry;noodles packet;top ramen;yippee dry|western|raw|dry|noodles|veg|gluten,soy,milk,egg,sesame,mustard|piece 70|piece 1||USDA entry covers any flavour, spice mix included.
 noodles_dry|169755|Egg noodles, dry|முட்டை நூடுல்ஸ் (உலர்ந்தது)|egg noodles dry;hakka noodles dry|western|raw|dry|noodles|egg|gluten,egg|cup 40,handful 30|cup 1||
-yeast|175043|Dry yeast|ஈஸ்ட்|yeast;eest;instant yeast|condiment|raw|raw|powder|vegan||tsp 3,tbsp 9|tsp 1||
-baking_soda|175040|Baking soda|சமையல் சோடா|soda uppu;aapa soda;cooking soda;soda bicarbonate;ஆப்ப சோடா|condiment|raw|raw|powder|vegan||tsp 4.6|tsp 0.25||
+yeast|175043|Dry yeast|ஈஸ்ட்|yeast;eest;instant yeast|condiment|raw|raw|powder|vegan||tsp 3,tbsp 9,pinch 0.2|tsp 1||
+baking_soda|175040|Baking soda|சமையல் சோடா|soda uppu;aapa soda;cooking soda;soda bicarbonate;ஆப்ப சோடா|condiment|raw|raw|powder|vegan||tsp 4.6,pinch 0.3|tsp 0.25||
 noodles_plain_dry|168927|Plain wheat noodles, dry|நூடுல்ஸ் (உலர்ந்தது)|wheat noodles dry;hakka noodles;chowmein noodles dry|western|raw|dry|noodles|vegan|gluten|cup 45,handful 30|cup 1|E|USDA plain dry pasta used in place of eggless wheat noodles.
 rice_cooked|169757|White rice, cooked|சாதம்|saadham;sadam;saadam;satham;choru;soru;sooru;cooked rice;rice;white rice;boiled rice;plain rice;steamed rice;வெள்ளைச் சாதம்;சோறு|rice|cooked|boiled|rice|vegan||cup 135,bowl 200,plate 300,ladle 80,katori 115,handful 50|cup 1||No salt added.
 rice_parboiled_cooked|169759|Parboiled rice, cooked|புழுங்கல் அரிசி சாதம்|puzhungal arisi sadam;puzhungal sadam;boiled rice cooked;parboiled rice;pulungal arisi satham|rice|cooked|boiled|rice|vegan||cup 135,bowl 200,plate 300,ladle 80,katori 115|cup 1||No salt added.
@@ -107,9 +107,9 @@ avarakkai|169234|Avarakkai (broad beans)|அவரைக்காய்|avarakai
 brinjal|169228|Brinjal|கத்தரிக்காய்|kathirikai;kathirikkai;katharikai;kathrikai;eggplant;aubergine;baingan;கத்திரிக்காய்|vegetable|raw|raw|vegetable|vegan||small 40,medium 90,large 250,cup 75|small 3||
 ladies_finger|169260|Ladies finger (okra)|வெண்டைக்காய்|vendakkai;vendakai;vendaikai;vendaikkai;okra;bhindi;lady's finger;ladys finger|vegetable|raw|raw|vegetable|vegan||piece 12,cup 90,handful 60|piece 8||
 drumstick|170483|Drumstick|முருங்கைக்காய்|murungakkai;murungakai;murungaikai;murungaikkai;moringa pods|vegetable|raw|raw|vegetable|vegan||piece 11,large 120,cup 100|piece 4||
-drumstick_leaves|168416|Drumstick leaves|முருங்கைக்கீரை|murungai keerai;murunga keerai;murungakeerai;moringa leaves;moringa|vegetable|raw|raw|vegetable|vegan||cup 20,handful 12,bowl 40|cup 1||
-spinach|168462|Spinach (pasalai keerai)|பசலைக்கீரை|pasalai keerai;palak;spinach;paalak|vegetable|raw|raw|vegetable|vegan||cup 28,handful 25,bowl 60|cup 1||
-amaranth_leaves|168385|Keerai (amaranth leaves)|கீரை|keerai;arai keerai;siru keerai;mulai keerai;thandu keerai;araikeerai;sirukeerai;amaranth leaves;அரைக்கீரை;சிறுகீரை;முளைக்கீரை;தண்டுக்கீரை|vegetable|raw|raw|vegetable|vegan||cup 27,handful 25,bowl 60|cup 1||
+drumstick_leaves|168416|Drumstick leaves|முருங்கைக்கீரை|murungai keerai;murunga keerai;murungakeerai;moringa leaves;moringa|vegetable|raw|raw|vegetable|vegan||cup 20,handful 12,bowl 40,bunch 200|cup 1||
+spinach|168462|Spinach (pasalai keerai)|பசலைக்கீரை|pasalai keerai;palak;spinach;paalak|vegetable|raw|raw|vegetable|vegan||cup 28,handful 25,bowl 60,bunch 200,leaf 5|cup 1||
+amaranth_leaves|168385|Keerai (amaranth leaves)|கீரை|keerai;arai keerai;siru keerai;mulai keerai;thandu keerai;araikeerai;sirukeerai;amaranth leaves;அரைக்கீரை;சிறுகீரை;முளைக்கீரை;தண்டுக்கீரை|vegetable|raw|raw|vegetable|vegan||cup 27,handful 25,bowl 60,bunch 200|cup 1||
 cabbage|169975|Cabbage|முட்டைக்கோஸ்|muttaikose;muttaikos;cabbage;muttagose;kose|vegetable|raw|raw|vegetable|vegan||cup 75,handful 40|cup 1||
 cauliflower|169986|Cauliflower|காலிஃப்ளவர்|cauliflower;gobi;gobhi;cauli flower;பூக்கோசு|vegetable|raw|raw|vegetable|vegan||cup 90,piece 15,medium 550|cup 1||
 beetroot|169145|Beetroot|பீட்ரூட்|beetroot;beet;beets|vegetable|raw|raw|vegetable|vegan||small 60,medium 85,large 130,cup 115|medium 1||
@@ -138,36 +138,36 @@ mushroom|169251|Mushroom|காளான்|kaalan;kalan;mushroom;button mushroo
 mixed_veg_boiled|170472|Vegetables, boiled|வேகவைத்த காய்கறிகள்|vegetables;mixed vegetables;boiled vegetables;steamed vegetables;veggies;vegetable;காய்கறிகள்;காய்கறி|vegetable|cooked|boiled|poriyal|vegan||cup 160,katori 110,bowl 200,ladle 60|katori 1||Without oil. A poriyal has more.
 broccoli|170379|Broccoli|ப்ரோக்கோலி|broccoli;brocoli|vegetable|raw|raw|vegetable|vegan||cup 80,piece 15|cup 1||
 lettuce|169248|Lettuce|லெட்டூஸ்|lettuce;salad leaves|vegetable|raw|raw|vegetable|vegan||cup 60,piece 8|cup 1||
-spring_onion|170005|Spring onion|வெங்காயத்தாள்|vengaya thaal;vengayathal;spring onion;scallion|vegetable|raw|raw|vegetable|vegan||piece 15,tbsp 5,cup 85|piece 1||
+spring_onion|170005|Spring onion|வெங்காயத்தாள்|vengaya thaal;vengayathal;spring onion;scallion|vegetable|raw|raw|vegetable|vegan||piece 15,tbsp 5,cup 85,bunch 100|piece 1||
 lotus_root|169250|Lotus root|தாமரைத் தண்டு|thamarai thandu;lotus root;lotus stem|vegetable|raw|raw|vegetable|vegan||slice 8,cup 100|cup 1||
 jackfruit|174687|Jackfruit, ripe|பலாப்பழம்|palapazham;pala pazham;palapalam;jackfruit;jack fruit;பலாச்சுளை|fruit|raw|raw|fruit_round|vegan||piece 25,cup 140|piece 5||
-ginger|169231|Ginger|இஞ்சி|inji;ginger;adrak;ginger garlic paste|vegetable|raw|raw|vegetable|vegan||tsp 3,tbsp 9,piece 8|tsp 1||
+ginger|169231|Ginger|இஞ்சி|inji;ginger;adrak|vegetable|raw|raw|vegetable|vegan||tsp 3,tbsp 9,piece 8|tsp 1||
 garlic|169230|Garlic|பூண்டு|poondu;pundu;garlic;vellai poondu;vellulli;வெள்ளைப் பூண்டு|vegetable|raw|raw|vegetable|vegan||piece 3,tsp 3,tbsp 9|piece 3||
-coriander_leaves|169997|Coriander leaves|கொத்தமல்லித் தழை|kothamalli thazhai;kothamalli;kothamalli ilai;cilantro;coriander leaves;கொத்தமல்லி இலை|vegetable|raw|raw|vegetable|vegan||tbsp 2,cup 14,handful 10|tbsp 2||
-mint_leaves|173475|Mint leaves|புதினா|pudina;puthina;mint;mint leaves|vegetable|raw|raw|vegetable|vegan||tbsp 4,cup 25,handful 10|tbsp 2||
+coriander_leaves|169997|Coriander leaves|கொத்தமல்லித் தழை|kothamalli thazhai;kothamalli;kothamalli ilai;cilantro;coriander leaves;கொத்தமல்லி இலை|vegetable|raw|raw|vegetable|vegan||tbsp 2,cup 14,handful 10,sprig 2,bunch 50|tbsp 2||
+mint_leaves|173475|Mint leaves|புதினா|pudina;puthina;mint;mint leaves|vegetable|raw|raw|vegetable|vegan||tbsp 4,cup 25,handful 10,leaf 0.1,sprig 2,bunch 50|tbsp 2||
 coconut|170169|Coconut, fresh grated|தேங்காய்|thengai;thenga;coconut;grated coconut;thengai thuruval;தேங்காய்த் துருவல்|nut|raw|raw|nuts|vegan||tbsp 6,cup 70,piece 40,handful 25|tbsp 2||
 coconut_milk|170172|Coconut milk|தேங்காய்ப் பால்|thengai paal;thengaai pal;coconut milk|nut|ready|pressed|milk|vegan||cup 200,tbsp 15|cup 0.5||
 coconut_dry|170170|Dry coconut (kopparai)|கொப்பரைத் தேங்காய்|kopparai;copra;dry coconut;desiccated coconut|nut|ready|dried|nuts|vegan||tbsp 5,cup 70|tbsp 1||
 # --- spices, condiments, sugars
-salt|173468|Salt|உப்பு|uppu;salt;kal uppu;table salt;கல் உப்பு|condiment|raw|raw|powder|vegan||tsp 6,tbsp 18|tsp 0.5||
-sugar|169655|Sugar|சர்க்கரை|sakkarai;sarkarai;seeni;sugar;cheeni;சீனி|condiment|raw|raw|powder|vegan||tsp 4,tbsp 12.5,cup 170|tsp 1||
+salt|173468|Salt|உப்பு|uppu;salt;kal uppu;table salt;கல் உப்பு;rock salt;indhu uppu;sendha namak;pink salt;himalayan salt;black salt;kala namak;sea salt;iodised salt;thool uppu;இந்துப்பு;தூள் உப்பு|condiment|raw|raw|powder|vegan||tsp 6,tbsp 18,pinch 0.35|tsp 0.5||
+sugar|169655|Sugar|சர்க்கரை|sakkarai;sarkarai;seeni;sugar;cheeni;சீனி|condiment|raw|raw|powder|vegan||tsp 4,tbsp 12.5,cup 170,pinch 0.3|tsp 1||
 jaggery|168833|Jaggery|வெல்லம்|vellam;jaggery;gur;nattu sakkarai;naatu sarkarai;karupatti;karuppatti;palm jaggery;நாட்டுச் சர்க்கரை;கருப்பட்டி|condiment|raw|raw|powder|vegan||tsp 5,tbsp 14,cup 150,piece 20|tbsp 1|E|USDA brown sugar used in place of jaggery and karuppatti.
 honey|169640|Honey|தேன்|then;thaen;honey;thein|condiment|ready|raw|oil|veg||tsp 7,tbsp 21|tsp 1||
 tamarind|167763|Tamarind|புளி|puli;tamarind;imli;pulli|condiment|raw|raw|powder|vegan||tbsp 15,tsp 5,small 10|small 1||
 lemon|168155|Lemon (Indian lime), whole|எலுமிச்சை|elumichai;elumichai pazham;lemon;lime;nimbu;எலுமிச்சம்பழம்|fruit|raw|raw|fruit_round|vegan||piece 45,small 35|piece 1||
 lemon_juice|168156|Lemon juice, squeezed|எலுமிச்சைச் சாறு|elumichai saaru;elumichai saru;lime juice|condiment|raw|pressed|juice|vegan||tsp 5,tbsp 15,piece 25|tbsp 1||
-turmeric|172231|Turmeric powder|மஞ்சள் தூள்|manjal thool;manjal thul;turmeric;haldi;manjal;மஞ்சள்|condiment|raw|raw|powder|vegan||tsp 3|tsp 0.25||
-chilli_powder|170932|Red chilli / chilli powder|மிளகாய்த் தூள்|milagai thool;milagai thul;kaintha milagai;vara milagai;varamilagai;chilli powder;chili powder;red chilli;dry red chilli;வர மிளகாய்;காய்ந்த மிளகாய்|condiment|raw|raw|powder|vegan||tsp 2.5,tbsp 7,piece 1|tsp 1||
-coriander_seed|170922|Coriander seeds / powder|மல்லி|malli;malli thool;dhaniya;kothamalli vithai;coriander powder;coriander seeds;மல்லித் தூள்;தனியா|condiment|raw|raw|powder|vegan||tsp 2,tbsp 6|tsp 1||
-cumin|170923|Cumin seeds|சீரகம்|seeragam;jeeragam;jeera;cumin;jeerakam|condiment|raw|raw|powder|vegan||tsp 2.1,tbsp 6|tsp 1||
-pepper|170931|Black pepper|மிளகு|milagu;pepper;black pepper;milagu thool;kurumilagu;மிளகுத் தூள்|condiment|raw|raw|powder|vegan||tsp 2.5,tbsp 7|tsp 0.5||
-mustard_seed|170929|Mustard seeds|கடுகு|kadugu;mustard;mustard seeds;rai|condiment|raw|raw|powder|vegan|mustard|tsp 3|tsp 1||
-fenugreek_seed|171324|Fenugreek seeds|வெந்தயம்|vendhayam;venthayam;vendayam;fenugreek;methi seeds;methi|condiment|raw|raw|powder|vegan||tsp 3.7|tsp 1||
-fennel|171323|Fennel seeds|சோம்பு|sombu;fennel;saunf;perunjeeragam;பெருஞ்சீரகம்|condiment|raw|raw|powder|vegan||tsp 2|tsp 1||
-cinnamon|171320|Cinnamon|பட்டை|pattai;cinnamon;lavanga pattai;dalchini;இலவங்கப்பட்டை|condiment|raw|raw|powder|vegan||tsp 2.6,piece 2|piece 1||
-cardamom|170919|Cardamom|ஏலக்காய்|elakkai;elakai;yelakkai;cardamom;elaichi|condiment|raw|raw|powder|vegan||piece 0.3,tsp 2|piece 2||
-cloves|171321|Cloves|கிராம்பு|kirambu;krambu;cloves;lavangam;laung;லவங்கம்|condiment|raw|raw|powder|vegan||piece 0.1,tsp 2.1|piece 3||
-poppy_seed|171330|Poppy seeds|கசகசா|kasakasa;gasagasa;kasa kasa;poppy seeds;khus khus|condiment|raw|raw|powder|vegan||tsp 2.8,tbsp 9|tsp 1||
+turmeric|172231|Turmeric powder|மஞ்சள் தூள்|manjal thool;manjal thul;turmeric;haldi;manjal;மஞ்சள்;manjal podi;turmeric powder;மஞ்சள் பொடி|condiment|raw|raw|powder|vegan||tsp 3,pinch 0.2|tsp 0.25||
+chilli_powder|170932|Red chilli / chilli powder|மிளகாய்த் தூள்|milagai thool;milagai thul;chilli powder;chili powder;red chilli|condiment|raw|raw|powder|vegan||tsp 2.5,tbsp 7,piece 1,pinch 0.2|tsp 1||
+coriander_seed|170922|Coriander seeds / powder|மல்லி|malli;malli thool;dhaniya;kothamalli vithai;coriander powder;coriander seeds;மல்லித் தூள்;தனியா;coriander seed;malli podi;malli vidhai;dhania;dhania powder;மல்லிப் பொடி;மல்லி விதை|condiment|raw|raw|powder|vegan||tsp 2,tbsp 6,pinch 0.15|tsp 1||
+cumin|170923|Cumin seeds|சீரகம்|seeragam;jeeragam;jeera;cumin;jeerakam;jeera powder;cumin powder;seeraga thool;cumin seed;சீரகத் தூள்|condiment|raw|raw|powder|vegan||tsp 2.1,tbsp 6,pinch 0.15|tsp 1||
+pepper|170931|Black pepper|மிளகு|milagu;pepper;black pepper;milagu thool;kurumilagu;மிளகுத் தூள்;peppercorn;peppercorns;pepper powder;pepper corns;crushed pepper;milagu podi|condiment|raw|raw|powder|vegan||tsp 2.5,tbsp 7,pinch 0.15|tsp 0.5||
+mustard_seed|170929|Mustard seeds|கடுகு|kadugu;mustard;mustard seeds;rai;mustard seed;black mustard;kadugu seeds|condiment|raw|raw|powder|vegan|mustard|tsp 3,pinch 0.2|tsp 1||
+fenugreek_seed|171324|Fenugreek seeds|வெந்தயம்|vendhayam;venthayam;vendayam;fenugreek;methi seeds;methi;fenugreek seed;vendhayam podi;methi powder|condiment|raw|raw|powder|vegan||tsp 3.7,pinch 0.25|tsp 1||
+fennel|171323|Fennel seeds|சோம்பு|sombu;fennel;saunf;perunjeeragam;பெருஞ்சீரகம்;fennel seed;fennel powder;sombu thool;சோம்புத் தூள்|condiment|raw|raw|powder|vegan||tsp 2,pinch 0.15|tsp 1||
+cinnamon|171320|Cinnamon|பட்டை|pattai;cinnamon;lavanga pattai;dalchini;இலவங்கப்பட்டை;cinnamon stick;cinnamon sticks;cinnamon powder;pattai thool|condiment|raw|raw|powder|vegan||tsp 2.6,piece 2,pinch 0.15|piece 1||
+cardamom|170919|Cardamom|ஏலக்காய்|elakkai;elakai;yelakkai;cardamom;elaichi;cardamom pods;cardamom powder;green cardamom;elakkai podi;elakkai thool;ஏலக்காய்த் தூள்|condiment|raw|raw|powder|vegan||piece 0.3,tsp 2,pinch 0.15|piece 2||
+cloves|171321|Cloves|கிராம்பு|kirambu;krambu;cloves;lavangam;laung;லவங்கம்;clove;kraambu;கிராம்புகள்|condiment|raw|raw|powder|vegan||piece 0.1,tsp 2.1,pinch 0.15|piece 3||
+poppy_seed|171330|Poppy seeds|கசகசா|kasakasa;gasagasa;kasa kasa;poppy seeds;khus khus;poppy seed;kasa kasaa|condiment|raw|raw|powder|vegan||tsp 2.8,tbsp 9,pinch 0.2|tsp 1||
 soy_sauce|174277|Soy sauce|சோயா சாஸ்|soya sauce;soy sauce|condiment|ready|fermented|oil|vegan|soy,gluten|tsp 5.5,tbsp 16|tsp 1||
 ketchup|168556|Tomato ketchup|தக்காளி சாஸ்|tomato sauce;ketchup;catsup;tomato ketchup;sauce;கெட்சப்;sauce;சாஸ்|condiment|ready|bottled|chutney_red|vegan||tsp 6,tbsp 17|tbsp 1||
 mayonnaise|171009|Mayonnaise|மயோனைஸ்|mayo;mayonnaise;mayonise|condiment|ready|bottled|chutney_white|egg|egg,soy,mustard|tsp 4.6,tbsp 14|tbsp 1||
@@ -183,11 +183,11 @@ cashew|170162|Cashew nuts|முந்திரி|mundhiri;munthiri;mundiri par
 almond|170567|Almonds|பாதாம்|badam;almond;almonds;badham;vaadhumai;பாதாம் பருப்பு|nut|raw|raw|nuts|vegan|nuts|piece 1.2,handful 28,tbsp 9,cup 120|piece 10||
 pista|170184|Pistachios|பிஸ்தா|pista;pistachio;pistha|nut|raw|raw|nuts|vegan|nuts|piece 0.6,handful 28,tbsp 8|handful 1||
 walnut|170187|Walnuts|அக்ரூட்|walnut;akrut;akhrot;walnuts;வால்நட்|nut|raw|raw|nuts|vegan|nuts|piece 4,handful 28|piece 5||
-sesame|170150|Sesame seeds|எள்|ellu;sesame;til;sesame seeds;gingelly seeds|nut|raw|raw|nuts|vegan|sesame|tsp 3,tbsp 9,cup 120|tbsp 1||
+sesame|170150|Sesame seeds|எள்|ellu;sesame;til;sesame seeds;gingelly seeds;sesame seed;white sesame;black sesame;karuppu ellu;vellai ellu;கருப்பு எள்;வெள்ளை எள்|nut|raw|raw|nuts|vegan|sesame|tsp 3,tbsp 9,cup 120,pinch 0.2|tbsp 1||
 flax|169414|Flax seeds|ஆளி விதை|aali vidhai;flax;flaxseed;flax seeds;alsi|nut|raw|raw|nuts|vegan||tsp 3.4,tbsp 10|tbsp 1||
 chia|170554|Chia seeds|சியா விதை|chia;chia seeds;chia vidhai|nut|raw|raw|nuts|vegan||tsp 4,tbsp 12|tbsp 1||
-sunflower_seed|170562|Sunflower seeds|சூரியகாந்தி விதை|sunflower seeds;suriyakanthi vidhai|nut|raw|raw|nuts|vegan||tbsp 9,handful 28|tbsp 1||
-pumpkin_seed|170556|Pumpkin seeds|பூசணி விதை|poosani vidhai;pumpkin seeds|nut|raw|raw|nuts|vegan||tbsp 8,handful 28|tbsp 1||
+sunflower_seed|170562|Sunflower seeds|சூரியகாந்தி விதை|sunflower seeds;suriyakanthi vidhai;sunflower seed;suriyakanti vidhai;suryakanthi vidhai;சூரியகாந்தி விதைகள்|nut|raw|raw|nuts|vegan||tbsp 9,handful 28|tbsp 1||
+pumpkin_seed|170556|Pumpkin seeds|பூசணி விதை|poosani vidhai;pumpkin seeds;pumpkin seed;pepitas;pepita;poosanikai vidhai;poosani vithai;parangi vidhai;parangikai vidhai;arasani vidhai;pusani vidhai;kaddu seeds;kaddu ke beej;raw pumpkin seeds;பூசணிக்காய் விதை;பரங்கி விதை;பூசணி விதைகள்;பூசணிக்காய் விதைகள்|nut|raw|raw|nuts|vegan||tbsp 8,handful 28|tbsp 1||
 makhana|170149|Makhana (lotus seeds), roasted|தாமரை விதை (மக்கானா)|makhana;makkhana;fox nuts;foxnuts;phool makhana;roasted makhana;lotus seeds;மக்கானா|nut|ready|roasted|nuts|vegan||cup 15,handful 8,piece 0.8,bowl 25|cup 1|E|Values of dried lotus seeds. Roasted without oil.
 mixed_nuts|170585|Mixed nuts|கலந்த பருப்புகள்|mixed nuts;nuts;dry nuts;nuts mix;mixed dry fruits;soaked nuts|nut|ready|roasted|nuts|vegan|nuts,peanut|handful 28,piece 1.3,tbsp 9,cup 137|handful 1||
 raisins|168165|Raisins|உலர் திராட்சை|ular dhratchai;ular thiratchai;raisins;kismis;kishmish;dry grapes;காய்ந்த திராட்சை|nut|ready|dried|fruit_berries|vegan||piece 0.5,tbsp 9,handful 30|tbsp 2||

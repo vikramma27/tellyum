@@ -41,6 +41,8 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 
 **13. Size of the first food list.** 100, 330, 8,000 (all of USDA). *Evidence:* thousands of American entries bury the right answer. → **1,503 chosen foods (first plan: 330; the owner asked for a much wider range), plus own foods, recipes and scanned labels**
 
+**13a. A big list behind it (after 1.0.0).** The owner wants 100,000 and more, and never "I don't know this". *Sources looked at:* Open Food Facts (ODbL, share-alike) and the Indian tables (no permission) stay out; USDA FoodData Central is public domain. *Against:* 440,000 American packets bury "idli", need memory old phones lack, and some have wrong labels. → **180,000 plain foods and packets in a file of its own, read on the disk, always after the hand-made list; one word alone never means a packet; rows whose numbers do not fit together are left out**
+
 **14. First release.** → **Everything in the brief except the items marked "planned" in document 1**
 
 **15. Oldest Android.** 24, 26, 28, 31. *For 28:* modern Keystore, image decoding and 64-bit are normal. *Against:* leaves out a few percent. AI additionally needs 64-bit and about 4 GB. → **Android 9 (API 28)**

@@ -1,6 +1,8 @@
 # Tellyum food data
 
-`foods.json` is built from two hand-written tables and the USDA dataset. Nothing in it is typed in as a nutrition value.
+Two lists. `foods.json` holds the dishes and foods chosen and named by hand, in English and Tamil; it always comes first. `catalogue.tfc` holds the rest of the world: plain foods and packets from USDA FoodData Central, searched on the disk.
+
+`foods.json` is built from hand-written tables and the USDA dataset. Nothing in it is typed in as a nutrition value.
 
 ## Source and licence
 
@@ -14,6 +16,8 @@
 
 - `direct.txt`: one line per food taken from one FDC id.
 - `recipes.txt`: one line per dish, with raw ingredients in grams, cooked yield and cooking loss.
+- `direct-*.txt`, `recipes-*.txt`: more of the same, by theme (spices, pot, meals, snacks, sweets, world). `aliases*.txt`: more spellings, `id|name;name`.
+- `catalogue.py`: builds `app/src/main/assets/catalogue.tfc`.
 - `build.mjs`: reads both tables and the CSVs, writes `core/src/main/resources/foods.json`. Same input, same output.
 - `check.mjs`: checks the finished file by itself. `--table` prints every dish for reading.
 - `lib.mjs`: allowed values, rounding and the recipe sum.
@@ -24,6 +28,14 @@
     node food/check.mjs
 
 Add `--show` to the build to print each food with its USDA description. The build stops, and writes nothing, on a name used by two foods, an unknown ingredient, a missing Tamil name or missing units.
+
+The big list, from the csv downloads of Branded Foods, FNDDS (survey) and SR Legacy in one folder (about five minutes):
+
+    python -I food/catalogue.py "<folder with the zips>" app/src/main/assets/catalogue.tfc
+
+It keeps one row per barcode; leaves out rows whose energy does not fit their protein, carbohydrate and fat, baby food and supplements; removes the brand and the pack size from names; and keeps at most three makers of the same thing. Order: plain foods, packets of Indian brands and Indian dishes, other packets. A single word never finds a packet by itself.
+
+Foundation Foods (October 2026) was downloaded too, but the csv file came without its table of foods.
 
 ## Method
 
@@ -75,7 +87,6 @@ Ridge gourd (smooth luffa), vanjaram (Spanish mackerel) and rohu (common carp) u
 
 ## Known gaps
 
-- Left out because USDA has no fair match: sugarcane juice, raw mango, curry leaves, horse gram, kovakkai, sundakkai, banana flower and stem, rasgulla.
 - Curry leaves are left out of the recipes. The weight is about 1 g a serving.
 - Sugar is `null` for many dishes, because USDA gives no sugar figure for urad, toor, rava, goat and some vegetables. This includes kesari and rava laddu, which are high in sugar.
 - Only eight nutrients are kept. Iron, calcium and vitamins are not in the file.

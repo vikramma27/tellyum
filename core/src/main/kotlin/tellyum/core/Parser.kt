@@ -25,13 +25,13 @@ data class Found(val food: Food, val amount: Double, val unit: String, val grams
 
 /** Understands ordinary sentences about food without any model, in well under a millisecond. */
 class Parser(private val foods: Foods, /** A person's usual amount of a food, once approved. */ private val usual: (String) -> Portion? = { null }, private val glassMl: Int = 250, /** A bare number for the weight means pounds. */ private val pounds: Boolean = false) {
-    private sealed interface T; private class Num(val v: Double) : T; private class Uni(val u: String) : T; private class Fo(val f: Food, val sure: Double) : T; private data object Sep : T; private class Wo(val w: String) : T; private data object Aqua : T
+    private sealed interface T; private class Num(val v: Double, /** "2 or 3": near enough, not exact. */ val rough: Boolean = false) : T; private class Uni(val u: String, /** Cut from a whole one: two pieces of an egg are one egg. */ val cut: Boolean = false) : T; private class Fo(val f: Food, val sure: Double) : T; private data object Sep : T; private class Wo(val w: String) : T; private data object Aqua : T
 
     private fun ago(w: List<String>) = when { w.any { it in Words.BEFORE_YESTERDAY } || w.windowed(3).any { it == listOf("day", "before", "yesterday") } -> 2; w.any { it in Words.YESTERDAY } -> 1; else -> 0 }
     /** How many days ago the sentence speaks of, whatever else is in it. */
     fun daysAgo(text: String) = ago(Words.split(text.take(600)))
 
-    fun read(text: String): List<Act> { return understand(pauses(Numerals.digits(text))) }
+    fun read(text: String): List<Act> { return understand(pauses(Numerals.digits(Amounts.tidy(text)))) }
 
     /** Heard speech has no commas. Tamil ends a thought with its verb, and "today" or "I" begins the next one. */
     private fun pauses(text: String): String {
@@ -72,15 +72,15 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         move(w, ago)?.let { out += it }
         val items = found(if (out.isEmpty()) u else u.filterNot { it is Num && u.getOrNull(u.indexOf(it) + 1).let { n -> n is Wo && (n.w in Words.MINUTES || n.w in Words.HOURS || n.w in Words.KM) } })
         water(u)?.let { out += Act.Drink(it, ago) }
-        if (items.isNotEmpty()) out += Act.Eat(items, meal, ago, u.filterIsInstance<Wo>().map { it.w }.filter { it !in Words.STOP && it !in Words.MOVES && it !in Words.MINUTES && it !in Words.HOURS && it !in Words.KM && it !in Words.TODAY && it !in Words.YESTERDAY && it !in Words.BEFORE_YESTERDAY && !(ago == 2 && it == "day") && it !in Words.MEALS && it !in Words.WITHOUT && it !in Words.JOIN && it.length > 1 })
+        if (items.isNotEmpty()) out += Act.Eat(items, meal, ago, u.filterIsInstance<Wo>().map { it.w }.filter { it !in Words.STOP && it !in Words.MOVES && it !in Words.MINUTES && it !in Words.HOURS && it !in Words.KM && it !in Words.TODAY && it !in Words.YESTERDAY && it !in Words.BEFORE_YESTERDAY && !(ago == 2 && it == "day") && it !in Words.MEALS && it !in Words.WITHOUT && it !in Words.JOIN && it !in Common.WORDS && it.length > 1 })
         if (out.isEmpty() && (("log" in set || "add" in set) && meal != null)) return listOf(Act.OpenMeal(meal))
         return out.ifEmpty { listOf(Act.Open(text)) }
     }
 
     /** "I ate glorpal": something was eaten and no word of it is known. The names to ask about, or null when it was not about food. */
     fun strange(text: String): Act.Eat? {
-        val w = Words.split(text.take(600)); if ("?" in w || w.isEmpty() || w[0] in Words.ASK || asking(text)) return null
-        val e = eaten(text); val t = tokens(e); if (t.any { it is Fo || it is Aqua }) return null; val meal = mealOf(w)
+        val s = Amounts.tidy(text); val w = Words.split(s.take(600)); if ("?" in w || w.isEmpty() || w[0] in Words.ASK || asking(s)) return null
+        val e = eaten(s); val t = tokens(e); if (t.any { it is Fo || it is Aqua }) return null; val meal = mealOf(w)
         // "I had a headache" is no meal, "I had a bowl of ..." is one.
         if (e.none { it in EATEN && it !in setOf("had", "have", "took") } && (t.none { it is Uni } && meal == null || e.none { it in EATEN } && t.none { it is Uni })) return null
         val names = ArrayList<ArrayList<String>>().apply { add(ArrayList()) }
@@ -142,10 +142,13 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             val x = w[i]
             if (x == "," || x == "+" || x == "&" || x in Words.JOIN) {
                 // "two and a half": a number, not two foods
-                val a = out.lastOrNull(); if (x == "and" && a is Num) { val j = if (w.getOrNull(i + 1) == "a") i + 2 else i + 1; val h = w.getOrNull(j)?.let { Words.number(it) }; if (h != null && h < 1) { out[out.lastIndex] = Num(a.v + h); i = j + 1; continue } }
+                val a = out.lastOrNull(); if (x == "and" && a is Num) { val j = if (w.getOrNull(i + 1) == "a") i + 2 else i + 1; val h = w.getOrNull(j)?.let { Words.number(it) }; if (h != null && (h < 1 && !named(w, j) || a.v >= 100 && a.v % 100 == 0.0 && h < 100)) { out[out.lastIndex] = Num(a.v + h); i = j + 1; continue } }
                 out += Sep; i++; continue
             }
             if (x == "?" || x in ASKING) { i++; continue }
+            // "2 or 3 idlis", "2 to 3": the higher one, and not as a certainty.
+            if (x == "or" || x == "to") { val a = out.lastOrNull(); val b = w.getOrNull(i + 1)?.let { Words.number(it) }; if (a is Num && b != null && b > a.v && b <= a.v * 4) { out[out.lastIndex] = Num(b, true); i += 2; continue } }
+            if (x == "can" && w.getOrNull(i + 1) == "of") { out += Uni("can"); i += 2; continue }
             // "mutton biryani illa chicken biryani"
             if (x in ILLA && out.lastOrNull() is Fo && w.getOrNull(i + 1)?.let { Words.number(it) } == null) { out.removeAt(out.lastIndex); i++; continue }
             // "no oil", "less sugar"
@@ -157,8 +160,9 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             for (n in minOf(foods.longest, w.size - i) downTo 1) {
                 val words = w.subList(i, i + n); if (words.any { it == "," || it == "?" || it == "+" }) continue
                 if (n == 1 && (x in Words.WATER || Words.stems(x).any { it in Words.WATER })) { out += Aqua; i++; continue@outer }
-                if (n == 1 && (Words.number(x) != null || x in Words.UNITS || x in Words.STOP || x in Words.MEALS)) break
+                if (n == 1 && (Words.number(x) != null || unit(x) != null || x in Words.STOP || x in Words.MEALS)) break
                 val name = words.joinToString(" "); val known = foods.exact(name); val f = known ?: (if (n > 1 && words.none { Words.number(it) != null && it != "65" || it in Words.UNITS || it in Words.MEALS || it in Words.JOIN }) foods.made(name) else null) ?: continue
+                if (f.id == "water") { out += Aqua; i += n; continue@outer }
                 val next = w.getOrNull(i + n); if (next in Words.WITHOUT && next != "without" && next != "except" || next in KAMMI && spice(f)) { if (words.any { it in SWEET }) plain = true; i += n + 1; continue@outer }
                 // "4 idli sambar": four idlis and sambar, not four plates of both.
                 val pair = PAIRS[f.id]; if (pair != null && words.none { it == "set" || it == "plate" || it == "செட்" }) { pair.mapNotNull { foods[it] }.forEach { out += Fo(it, 0.9) }; i += n; continue@outer }
@@ -176,13 +180,25 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             // "at 9", "8 pm", "9 mani": a time, not an amount.
             if (n != null && (w.getOrNull(i + 1) in CLOCK || w.getOrNull(i - 1) in setOf("at", "till", "until", "by") && w.getOrNull(i + 1).let { it == null || it == "," })) { i += if (w.getOrNull(i + 1) in CLOCK) 2 else 1; continue }
             if (n != null) { val a = out.lastOrNull(); val next = w.getOrNull(i + 1)?.let { Words.number(it) }
-                if (next != null && next < 1 && n >= 1) { out += Num(n + next); i += 2; continue } // "2 1/2", "2 half"
+                val word = w.getOrNull(i + 1)
+                // "2 halves", "2 half pieces" are one; "2 half boils" are two.
+                if (word in HALVES || next == .5 && w.getOrNull(i + 2) in PIECES) { out += Num(n / 2); i += if (word in HALVES) 2 else 3; if (w.getOrNull(i) in PIECES) i++; continue }
+                if (word == "quarters") { out += Num(n / 4); i += 2; continue }
+                if (next != null && next < 1 && n >= 1 && !named(w, i + 1)) { out += Num(n + next); i += 2; continue } // "2 1/2", "2 half"
+                if (next == 12.0 && n < 12 && word in DOZEN || n == .5 && word == "a" && w.getOrNull(i + 2) in DOZEN) { out += Num(n * 12); i += if (word == "a") 3 else 2; continue }
+                if (a is Num && a.v >= 100 && a.v % 100 == 0.0 && n < 100 && n >= 1 || a is Num && a.v in 20.0..90.0 && a.v % 10 == 0.0 && n in 1.0..9.0 && !x[0].isDigit()) { out[out.lastIndex] = Num(a.v + n); i++; continue }
+                // "rendu moonu idli": two or three of them.
+                if (a is Num && n == a.v + 1 && n <= 12 && !x[0].isDigit() && out.getOrNull(out.lastIndex - 1) !is Fo) { out[out.lastIndex] = Num(n, true); i++; continue }
                 if (a is Num && n == 100.0 && a.v < 10) { out[out.lastIndex] = Num(a.v * 100); i++; continue }
                 if (x.length > 0) { out += Num(n); i++; continue } }
-            Words.UNITS[x]?.let { out += Uni(it); i++; continue@outer }
+            if (x == "no" && out.lastOrNull() is Num) { out += Uni("piece"); i++; continue }
+            unit(x)?.let { out += Uni(it, x in CUT || it == "piece" && w.getOrNull(i + 1) == "of"); i++; continue@outer }
+            if (x == "a" && w.getOrNull(i + 1) in SOME) { i += 2; continue }
             if (x == "a" || x == "an") { if (w.getOrNull(i + 1)?.let { Words.number(it) } == null) out += Num(1.0); i++; continue }
             if (x !in Words.STOP && x !in Words.MEALS && x !in Words.MOVES && x !in Words.MINUTES && x !in Words.HOURS && x !in Words.TODAY && x !in Words.YESTERDAY && x !in Words.ASK && x !in Words.PROTEINISH) {
                 if (x in Common.WORDS) { out += Wo(x); i++; continue }
+                // Not one of the well known foods: the big list, by the whole name only.
+                for (n in minOf(5, w.size - i) downTo 1) { val l = w.subList(i, i + n); if (l.all { it == x || it != "," && it != "+" && it != "?" && it !in Words.STOP && it !in Words.JOIN && it !in Words.MEALS && unit(it) == null && Words.number(it) == null } && l.count { it !in Common.WORDS } * 2 >= n) foods.wide(l.joinToString(" "))?.let { out += Fo(it, if (n > 1) .8 else .7); i += n; continue@outer } }
                 if (i + 1 < w.size && w[i + 1].let { it != "," && it !in Common.WORDS && it !in Words.STOP && it !in Words.JOIN && it !in Words.MEALS && Words.number(it) == null }) foods.near(x + " " + w[i + 1], 1)?.let { out += Fo(it, 0.7); i += 2; continue@outer }
                 if (x.length > if (x[0] in '஀'..'௿') 7 else 5) foods.near(x)?.let { out += Fo(it, 0.7); i++; continue@outer }
             }
@@ -191,12 +207,19 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         return if (plain) out.map { x -> if (x is Fo) foods[UNSWEET[x.f.id]]?.let { Fo(it, x.sure) } ?: x else x } else out
     }
 
+    /** "தட்டை" is a snack, though it ends like a form of "தட்டு", the plate. */
+    private fun unit(x: String) = Words.UNITS[x] ?: Words.unit(x)?.takeIf { foods.exact(x) == null }
+    /** A name of two words or more begins here: "half boil" is a dish and no half. */
+    private fun named(w: List<String>, i: Int) = (minOf(foods.longest, w.size - i) downTo 2).any { n -> val l = w.subList(i, i + n); "," !in l && foods.exact(l.joinToString(" ")) != null }
+
     /** Gives every food its amount. People write "3 idli" and "idli 3"; within each part of the sentence the first sign of a number tells which. */
     private fun found(t: List<T>): List<Found> {
         val out = ArrayList<Found>(); val parts = ArrayList<MutableList<T>>().apply { add(ArrayList()) }; for (x in t) if (x is Sep || x is Aqua) parts += ArrayList<T>() else parts.last() += x
         // The glass in "500 ml water" belongs to the water.
         var at = 0; val wet = t.mapIndexedNotNull { i, x -> if (x is Sep || x is Aqua) at++.takeIf { x is Aqua } else null }.toSet()
-        fun plus(f0: Fo, own: List<T>, part: List<T>) { val soft = part.any { x -> x is Wo && BOILED.any { x.w.startsWith(it) } }; val f = (if (soft) foods[f0.f.id.removeSuffix("_raw") + "_boiled"] else null)?.let { Fo(it, f0.sure) } ?: COOKED[f0.f.id]?.let { foods[it] }?.let { Fo(it, minOf(f0.sure, .8)) } ?: f0; val n = make(f.f, own.filterIsInstance<Num>().firstOrNull()?.v, own.filterIsInstance<Uni>().firstOrNull()?.u, f.sure) ?: return; val i = out.indexOfFirst { it.food.id == n.food.id }
+        fun plus(f0: Fo, own: List<T>, part: List<T>) { val soft = part.any { x -> x is Wo && BOILED.any { x.w.startsWith(it) } }; val f = (if (soft) foods[f0.f.id.removeSuffix("_raw") + "_boiled"] else null)?.let { Fo(it, f0.sure) } ?: COOKED[f0.f.id]?.let { foods[it] }?.let { Fo(it, minOf(f0.sure, .8)) } ?: f0; val a = own.filterIsInstance<Num>().firstOrNull(); val u = own.filterIsInstance<Uni>(); val egg = f.f.id in WHOLE_EGG && u.any { it.cut }; val size = u.firstOrNull { it.u in SIZES }?.u; val box = u.firstOrNull { it.u !in SIZES }?.u
+            // "A big bowl", "2 small cups": the size belongs to the bowl.
+            val n = make(f.f, a?.v?.let { if (egg) it / 2 else it }, box ?: size, f.sure, if (box != null && box !in WEIGHED && size != null) SIZES.getValue(size) else 1.0)?.let { if (egg || a?.rough == true) it.copy(guessed = true) else it } ?: return; val i = out.indexOfFirst { it.food.id == n.food.id }
             if (i < 0) out += n else if (out[i].guessed && !n.guessed) out[i] = n else if (!n.guessed && out[i].unit == n.unit) out[i] = out[i].copy(amount = out[i].amount + n.amount, grams = out[i].grams + n.grams) else if (!n.guessed) out += n }
         var last: Fo? = null
         for ((k, p) in parts.withIndex()) { val foodAt = p.indices.filter { p[it] is Fo }
@@ -205,33 +228,44 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
             val sign = p.indexOfFirst { it is Num || it is Uni }; val before = sign in 0 until foodAt[0]
             val own = foodAt.mapIndexed { j, i -> val l = p.subList(if (j == 0) 0 else foodAt[j - 1] + 1, i); val r = p.subList(i + 1, foodAt.getOrElse(j + 1) { p.size })
                 (if (!before) r else if (l.none { it is Num } && j == foodAt.lastIndex) l + r else l).toMutableList() }
+            // "tea 2 spoon sugar": the spoons are for the sugar.
+            if (!before) for (j in 0 until foodAt.lastIndex) if (own[j + 1].isEmpty()) { val u = own[j].filterIsInstance<Uni>().firstOrNull()?.u ?: continue; val x = (p[foodAt[j]] as Fo).f; val y = (p[foodAt[j + 1]] as Fo).f; if (x.gramsOf(u) == null && y.gramsOf(u) != null) { own[j + 1] += own[j]; own[j].clear() } }
             // "sambar 2 idli": two idlis, because nobody counts sambar.
             if (!before) for (j in 0 until foodAt.lastIndex) if (own[j].none { it is Uni } && own[j].any { it is Num } && own[j + 1].none { it is Num }) { val x = (p[foodAt[j]] as Fo).f; val y = (p[foodAt[j + 1]] as Fo).f; if (x.def.name != "piece" && y.def.name == "piece") { own[j + 1] += own[j].filterIsInstance<Num>(); own[j].removeAll { it is Num } } }
             foodAt.forEachIndexed { j, i -> plus(p[i] as Fo, own[j], p) }; last = p[foodAt.last()] as Fo }
+        // "Tea with 2 spoons of sugar": the list's tea has sugar in it already.
+        if (out.any { it.food.id == "sugar" && !it.guessed }) for (i in out.indices) foods[UNSWEET[out[i].food.id]]?.let { out[i] = out[i].copy(food = it) }
         // "Full meals: rice, sambar, rasam": the parts are what was eaten.
         if (out.size > 2) out.removeAll { it.guessed && it.food.id == "veg_meals" }
         // "sugar konjam kammi", "a pinch of salt": a seasoning without an amount is part of the dish.
         return if (out.any { it.food.id !in SEASONING }) out.filterNot { it.guessed && it.food.id in SEASONING } else out
     }
 
-    fun make(f: Food, n: Double?, unit: String?, sure: Double): Found? {
+    /** [times]: how much more or less than usual the cup or plate holds. */
+    fun make(f: Food, n: Double?, unit: String?, sure: Double, times: Double = 1.0): Found? {
         val habit = usual(f.id)
         if (n == null && unit == null) { for (p in listOfNotNull(habit, f.def)) Nutrition.grams(f, p.value, p.name)?.let { return Found(f, p.value, p.name, it, true, sure) }; return Found(f, 100.0, "g", 100.0, true, sure) }
-        val u = unit ?: when { f.def.name != "g" && f.def.name != "ml" -> f.def.name; f.units.isNotEmpty() -> f.units[0].name; else -> "g" }
-        // "200 rice" means grams, not two hundred cups.
-        val real = if (unit == null && n != null && n >= 30) "g" else u
-        val a = n ?: 1.0
-        Nutrition.grams(f, a, real)?.let { return Found(f, a, real, it, n == null && unit == null, sure) }
-        // This unit says nothing about this food ("a slice of sambar"): take the usual unit and say so.
-        val g = Nutrition.grams(f, a, f.def.name) ?: return null; return Found(f, a, f.def.name, g, true, minOf(sure, 0.5))
+        val a = (n ?: 1.0) * times; val each = if (f.def.name != "g" && f.def.name != "ml") f.def.name else f.units.firstOrNull()?.name ?: "g"
+        // One portion is what the list calls usual.
+        if (unit == "serving" && f.gramsOf(unit) == null) { val g = Nutrition.grams(f, a * f.def.value, f.def.name) ?: return null; return Found(f, a * f.def.value, f.def.name, g, false, sure) }
+        // "200 rice" means grams, not two hundred cups. But 40 grapes are 40 grapes.
+        // "2 pakoda", "6 grapes": things small enough to count are counted, though the usual portion is a cup.
+        val one = f.gramsOf("piece"); val small = one != null && one <= 30 && n != null && n >= 2 && n % 1 == 0.0
+        val u = if (unit == null && n != null && n >= 30 && (n > 100 || (one ?: 99.0) > 8 || f.def.name != "piece" && !small)) "g" else unit ?: if (small) "piece" else each
+        Nutrition.grams(f, a, u)?.let { return Found(f, a, u, it, false, sure) }
+        // "2 big samosas" of a food with one size only.
+        SIZES[u]?.let { x -> Nutrition.grams(f, a * x, each)?.let { return Found(f, a * x, each, it, false, sure) } }
+        Amounts.pack(f, u)?.let { x -> Nutrition.grams(f, a * x, "g")?.let { return Found(f, it, "g", it, true, minOf(sure, 0.5)) } }
+        // This unit says nothing about this food ("a slice of sambar"): take the usual portion and say so.
+        val g = Nutrition.grams(f, a * f.def.value, f.def.name) ?: return null; return Found(f, a * f.def.value, f.def.name, g, true, minOf(sure, 0.5))
     }
 
     private fun water(t: List<T>): Int? {
         var sum = 0.0; var any = false
         t.forEachIndexed { i, x -> if (x is Aqua) { any = true
             val l = t.subList(0, i).takeLastWhile { it !is Fo && it !is Aqua && it !is Sep }; val r = t.drop(i + 1).takeWhile { it !is Fo && it !is Aqua && it !is Sep }; val side = if (l.any { it is Num || it is Uni }) l else r
-            val n = side.filterIsInstance<Num>().firstOrNull()?.v; val u = side.filterIsInstance<Uni>().firstOrNull()?.u
-            sum += when (u) { "ml" -> n ?: 0.0; "l", "kg" -> (n ?: 1.0) * 1000; "cup" -> (n ?: 1.0) * 200; "tumbler" -> (n ?: 1.0) * 200; null -> if (n != null && n >= 50) n else (n ?: 1.0) * glassMl; else -> (n ?: 1.0) * glassMl } } }
+            val n = side.filterIsInstance<Num>().firstOrNull()?.v; val all = side.filterIsInstance<Uni>().map { it.u }; val box = all.firstOrNull { it !in SIZES }; val u = box ?: all.firstOrNull(); val size = if (box in WEIGHED) 1.0 else SIZES[all.firstOrNull { it in SIZES }] ?: 1.0
+            sum += size * when (u) { "ml", "g" -> n ?: 0.0; "l", "kg" -> (n ?: 1.0) * 1000; "cup" -> (n ?: 1.0) * 200; "tumbler" -> (n ?: 1.0) * 200; "bottle" -> (n ?: 1.0) * 1000; "bowl" -> (n ?: 1.0) * 400; "tbsp" -> (n ?: 1.0) * 15; "tsp" -> (n ?: 1.0) * 5; null -> if (n != null && n >= 50) n else (n ?: 1.0) * glassMl; else -> (n ?: 1.0) * glassMl } } }
         return sum.toInt().takeIf { any && it in 1..10000 }
     }
 
@@ -244,6 +278,9 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
     }
 
     internal companion object {
+        /** A small cup holds less, a big one more. */ val SIZES = mapOf("small" to .75, "medium" to 1.0, "large" to 1.4); private val WEIGHED = setOf("g", "kg", "ml", "l")
+        /** "A few almonds": nobody knows how many. */ private val SOME = setOf("few", "little", "bit", "lot", "some")
+        private val HALVES = setOf("halves", "halfs", "halve"); private val PIECES = setOf("piece", "pieces", "pcs", "pc"); private val DOZEN = setOf("dozen", "dozens", "டஜன்"); private val CUT = setOf("துண்டு", "துண்டுகள்", "thundu", "tundu"); private val WHOLE_EGG = setOf("egg_raw", "egg_boiled", "egg_white", "egg_white_boiled", "egg_yolk", "egg_yolk_boiled", "egg_duck", "egg_soft_boiled")
         /** Endings of a finished thought: "பிடிக்கல", "சுட்டாங்க", "நினைத்தேன்". */ private val THOUGHT = listOf("க்கல", "க்கலை", "க்காது", "டல", "டலை", "த்தேன்", "ட்டேன்", "ச்சேன்", "ன்னேன்", "னேன்", "ட்டோம்", "த்தோம்", "னோம்", "ட்டாங்க", "ச்சாங்க", "த்தாங்க", "னாங்க", "ட்டான்", "ட்டாள்", "துச்சு", "ந்தது")
         private val OPENS = setOf("இன்னைக்கு", "இன்னிக்கு", "இன்று", "நேத்து", "நேற்று", "நாளைக்கு", "நான்", "எனக்கு", "ஆனா", "ஆனால்")
 
@@ -260,7 +297,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val BOUGHT = setOf("bought", "buy", "purchased", "vaanginen", "vanginen", "vaangitu", "vaangittu", "vaangi", "வாங்கினேன்", "வாங்கிட்டு", "வாங்கி", "peeled"); val STORE = setOf("kilo", "kg", "கிலோ", "market", "shop", "week", "month", "stock", "kadai", "kadaila", "கடை", "கடையில", "கடைல", "மார்க்கெட்", "மார்க்கெட்ல", "santhai", "சந்தை", "supermarket", "groceries")
         val ASKED = setOf("கேட்டேன்", "ketten", "keten", "asked", "ordered"); val CAME = setOf("வந்துச்சு", "வந்தது", "vandhuchu", "vanthuchu", "came", "brought", "instead")
         val GOT = setOf("was", "made", "got", "took", "ordered", "cooked"); val LESS = setOf("no", "less", "low", "zero", "minus"); val KAMMI = setOf("kammi", "kammiya", "கம்மி", "கம்மியா", "கம்மியாக", "குறைவா", "illa", "இல்ல"); val SWEET = setOf("sugar", "sakkarai", "sakkara", "chakkarai", "sarkarai", "சர்க்கரை", "சக்கரை", "சீனி", "seeni", "jeeni")
-        val RUPEES = setOf("rs", "rupees", "rupee", "ரூபா", "ரூபாய்", "rooba", "ruba", "roobai", "rubai", "/-"); val UNSWEET = mapOf("tea" to "tea_no_sugar", "filter_coffee" to "coffee_no_sugar")
+        val RUPEES = setOf("rs", "rupees", "rupee", "ரூபா", "ரூபாய்", "rooba", "ruba", "roobai", "rubai", "rubaiku", "rubaikku", "roobaikku", "ரூபாய்க்கு", "ரூபாக்கு", "/-"); val UNSWEET = mapOf("tea" to "tea_no_sugar", "filter_coffee" to "coffee_no_sugar")
         val THEY = Regex("(?:சாப்பிட்டா|சாப்டா|குடிச்சா|குடித்தா)(?:ன்|ள்|ர்|ங்க|ர்கள்)|(?:saa?pp?i?tt?aa?|kudi(?:ch|th)aa?)(?:n|l|r|nga|ng)")
         val EATEN = setOf("ate", "had", "took", "eat", "have", "drank", "finished", "saapten", "sapten", "saptein", "saaptaen", "sapitten", "saapitten", "kudichen", "சாப்பிட்டேன்", "சாப்டேன்", "குடித்தேன்", "குடிச்சேன்", "சாப்பிட்டோம்", "சாப்பிட்டுட்டேன்", "எடுத்துக்கொண்டேன்", "எடுத்துக்கிட்டேன்", "போட்டுக்கிட்டேன்", "குடிச்சோம்", "குடித்தோம்", "குடிச்சுட்டேன்", "அருந்தினேன்", "உண்டேன்"); val ONLY = setOf("only", "just", "mattum", "மட்டும்", "dhan", "dhaan", "தான்")
         val HAD = setOf("had", "ate", "took", "drank", "has", "eats", "wanted", "finished", "got", "saptan", "saptaan", "sapta", "saptanga", "saapitaanga", "சாப்பிட்டான்", "சாப்பிட்டாள்", "சாப்பிட்டார்", "சாப்பிட்டாங்க"); val OTHERS = setOf("son", "daughter", "kid", "kids", "child", "children", "baby", "husband", "wife", "mom", "mother", "amma", "dad", "father", "appa", "brother", "sister", "friend", "friends", "thambi", "thangachi", "anna", "akka", "grandmother", "grandma", "paati", "thatha", "he", "she", "they", "avan", "ava", "avanga", "colleague", "neighbour", "guest", "guests", "driver", "boss", "grandson", "granddaughter", "nephew", "niece", "uncle", "aunt", "aunty", "roommate", "maid", "teacher", "cousin", "patient", "boy", "girl", "dog", "cat", "paappa", "pappa", "paiyan", "ponnu", "magan", "magal", "manaivi", "kanavar", "maama", "mama", "athai", "chithi", "machan", "பேரன்", "பேத்தி", "மகன்", "மகள்", "மனைவி", "கணவர்", "குழந்தை", "பாப்பா", "தாத்தா", "பாட்டி", "மாமா", "அத்தை", "சித்தி", "நண்பன்", "பசங்க", "டிரைவர்", "மருமகள்", "மருமகன்", "அவன்", "அவள்", "அவர்", "தம்பி", "அம்மா", "அப்பா", "தங்கச்சி", "அண்ணன்", "அக்கா", "பையன்", "பொண்ணு")
@@ -269,7 +306,7 @@ class Parser(private val foods: Foods, /** A person's usual amount of a food, on
         val PAIRS = mapOf("adai_avial" to listOf("adai", "avial"), "idiyappam_paal" to listOf("idiyappam", "coconut_milk_drink"), "appam_paal" to listOf("appam", "coconut_milk_drink"), "puttu_kadala" to listOf("puttu", "kadala_curry"), "chapati_kurma" to listOf("chapati", "veg_kurma"), "poori_masala_set" to listOf("poori", "potato_masala"), "parotta_salna_set" to listOf("parotta", "salna"), "idli_sambar_chutney" to listOf("idli", "sambar", "coconut_chutney"))
         val BOILED = listOf("boiled", "steamed", "vega", "avicha", "avitha", "வேகவை", "வேகவச்", "வேக", "அவிச்ச", "அவித்த")
         /** Nobody eats these raw: who says "egg" or "chicken" means a dish. */
-        val COOKED = mapOf("egg_raw" to "egg_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")
+        val COOKED = mapOf("egg_raw" to "egg_boiled", "egg_country" to "egg_boiled", "chickpeas_raw" to "chickpeas_boiled", "black_rice_raw" to "rice_brown_cooked", "samba_rice_raw" to "rice_cooked", "proso_millet" to "millet_cooked", "koorka" to "potato_boiled", "cod_raw" to "fish_fry", "egg_white" to "egg_white_boiled", "egg_yolk" to "egg_yolk_boiled", "rice_white_raw" to "rice_cooked", "rice_parboiled_raw" to "rice_cooked", "chicken_raw" to "chicken_curry", "chicken_lean_raw" to "chicken_curry", "mutton_raw" to "mutton_kuzhambu", "lamb_raw" to "mutton_kuzhambu", "beef_raw" to "beef_cooked", "prawn_raw" to "prawn_masala", "crab_raw" to "crab_masala", "fish_vanjaram_raw" to "fish_fry", "fish_sardine_raw" to "fish_fry", "semiya_raw" to "semiya_upma", "oats_raw" to "oats_porridge", "millet_raw" to "millet_cooked", "rajma_raw" to "rajma_masala", "potato" to "potato_boiled")
         val GOING = listOf(" was going to ", " am going to ", " going to have ", " going to eat ", " planned to ", " i wanted ", " planning to ", " wanted to ", " will have ", " will eat ", " plan to ", " plate of his ", " to stop ", " to avoid ", " stopped eating ", " stopped drinking ", " to the dog ")
         val NO_WAIT = setOf("no", "actually", "sorry", "illa", "illai", "இல்ல", "இல்லை", "oops", "wait"); val CLOCK = setOf("mani", "manikku", "maniku", "மணி", "மணிக்கு", "pm", "am", "oclock", "o'clock")
         val ASKING = setOf("எந்த", "எது", "evlo", "evvalavu", "எவ்வளவு", "எவ்ளோ", "என்ன", "enna", "suggest"); val LEFT = setOf("left", "remaining", "remain", "still", "balance", "மீதி", "meethi", "baaki", "பாக்கி"); val WONDER = setOf("why", "good", "bad", "healthy", "unhealthy", "health", "benefit", "benefits", "important", "mean", "means", "rich", "source", "sources", "foods", "best", "reduce", "increase", "lower", "without", "ஏன்", "yen", "எதற்கு", "எதுக்கு", "edhukku", "நல்லது", "nalladhu", "nallatha", "நல்லதா", "கெட்டது", "நன்மை", "நன்மைகள்", "முக்கியம்", "குறைக்க", "அதிகரிக்க")

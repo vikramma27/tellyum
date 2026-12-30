@@ -27,7 +27,7 @@ roe_raw|175132|Fish roe, raw|மீன் சினை (பச்சை)|fish ro
 clam_raw|174214|Matti (clams), raw|மட்டி|matti;clam;clam meat;kakka|fish|raw|raw|fish_fry|fish|shellfish|piece 10,cup 180|cup 1||Without shell.
 mussel_raw|174216|Kallumakkai (mussels), raw|கல்லுமக்காய் (பச்சை)|mussel;mussel meat;kallumakkaya;kadukka|fish|raw|raw|fish_fry|fish|shellfish|piece 12,cup 150|cup 1||Without shell.
 lobster_raw|174211|Lobster, raw|சிங்கி இறால் (பச்சை)|lobster raw;spiny lobster;singi eral raw;lobster meat|fish|raw|raw|fish_fry|fish|shellfish|piece 150,cup 145|piece 1||Without shell.
-kollu_raw|172425|Kollu (horse gram), uncooked|கொள்ளு|kollu;horse gram;horsegram;kulthi;ulavalu;huruli;moth beans|legume|raw|raw|sundal|vegan||cup 190,tbsp 12,handful 40|cup 0.25|E|USDA mothbeans, a close relative, used in place of horse gram.
+kollu_raw|172425|Kollu (horse gram), uncooked|கொள்ளு|kollu;horse gram;horsegram;kulthi;ulavalu;huruli|legume|raw|raw|sundal|vegan||cup 190,tbsp 12,handful 40|cup 0.25|E|USDA mothbeans, a close relative, used in place of horse gram.
 sorrel|170076|Pulicha keerai (sour leaves), raw|புளிச்சக்கீரை (பச்சை)|pulicha keerai raw;gongura leaves;sorrel leaves;sour greens;ambadi|vegetable|raw|raw|vegetable|vegan||cup 60,handful 30|cup 1|E|USDA dock (sorrel) used in place of gongura.
 purslane_raw|169274|Paruppu keerai (purslane), raw|பருப்புக்கீரை (பச்சை)|paruppu keerai raw;purslane raw;purslane leaves|vegetable|raw|raw|vegetable|vegan||cup 45,handful 30|cup 1||
 pumpkin_leaves_raw|169272|Pumpkin leaves, raw|பூசணி இலை|poosani ilai;pumpkin leaf;pumpkin greens|vegetable|raw|raw|vegetable|vegan||cup 40,handful 25|cup 1||
