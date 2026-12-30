@@ -22,3 +22,5 @@ def foods(c):
     if c in M: return M[c]
     h=hit(c); return [h] if h else None
 if __name__=='__main__': print('unknown ids',bad)
+put('achar=mixed_pickle mango_pickle lemon_pickle')
+put('chicken fry masala=chicken_fry_masala')

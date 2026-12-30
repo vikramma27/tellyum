@@ -80,14 +80,14 @@ if __name__=='__main__':
         for x,y in tr:
             f=(time.time()-t0)/3600/hours
             if f>=1: break
-            for g,a in zip(opt.param_groups,top): g['lr']=a*min(1,(st+1)/300)*(.5*(1+math.cos(math.pi*f))*.98+.02)
+            for g,a in zip(opt.param_groups,top): g['lr']=a*float(os.environ.get('RATE','1'))*min(1,(st+1)/200)*(.5*(1+math.cos(math.pi*f))*.98+.02)
             y=[{k:v.cuda(non_blocking=True) for k,v in q.items()} for q in y]
             with torch.autocast('cuda',torch.float16 if not torch.cuda.is_bf16_supported() else torch.bfloat16): o=m(pixel_values=x.cuda(non_blocking=True).float()/255,labels=y)
             if not torch.isfinite(o.loss): opt.zero_grad(); print('skipped a step'); continue
             o.loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(),.1); opt.step(); opt.zero_grad(set_to_none=True); st+=1; l+=o.loss.item()
             with torch.no_grad():
-                d=min(.9998,1-1/(st+10))
+                d=min(.997,1-1/(st+10))
                 for k,v in m.state_dict().items(): ema[k].mul_(d).add_(v,alpha=1-d) if v.dtype.is_floating_point else ema[k].copy_(v)
             if st%200==0: print(time.strftime('%H:%M:%S'),st,round(l/200,3),f'{f:.2f}',flush=True); l=0
-            if st in (300,) or st%2000==0: check()
+            if st%1500==0: check()
     check()

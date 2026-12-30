@@ -2,7 +2,7 @@
 import sys,io,json,zipfile,random,time,math,os,collections,concurrent.futures as cf,torch,numpy as np,torch.nn.functional as Fn
 from PIL import Image,ImageEnhance
 SP='work/'; torch.backends.cudnn.benchmark=True
-hours=float(sys.argv[1]); OUT=sys.argv[2] if len(sys.argv)>2 else 'name1'; B=64; LAST=int(os.environ.get('LAST','4')); NOISY={'wild2','archana','sweets','recipes5000'}; BEST={'own':6.}
+hours=float(sys.argv[1]); OUT=sys.argv[2] if len(sys.argv)>2 else 'name1'; B=64; LAST=int(os.environ.get('LAST','4')); NOISY={'wild2','wild3','wild4','archana','sweets','recipes5000'}; BEST={'own':6.,'hand':4.}
 R=np.load('rows.npz'); ids=list(R['ids']); at={k:i for i,k in enumerate(ids)}; RT={a:i for i,a in enumerate(R['recipes'])}
 I=json.load(open('index.json')); D=[]
 for p,a,f in I:
@@ -12,11 +12,11 @@ zz={}
 def pic(p,a):
     if p=='own': return Image.open(a).convert('RGB')
     z=zz.get(p) or zz.setdefault(p,zipfile.ZipFile(f'packs/{p}.zip')); return Image.open(io.BytesIO(z.read(a))).convert('RGB')
-rnd=random.Random(5); rnd.shuffle(D); val=[]; per=collections.Counter()
-for d in D:
-    if d[2] and d[0] not in NOISY and d[0]!='own' and per[d[2]]<8 and sum(1 for _ in d[2])<=6: per[d[2]]+=1; val.append(d)
+rnd=random.Random(5); rnd.shuffle(D); HELD=set(map(tuple,json.load(open('held.json')))); val=[d for d in D if d[:2] in HELD]   # the same photos in every round
 V=set(val); D=[d for d in D if d not in V]; cnt=collections.Counter((d[2] or ('r',)) for d in D); SET=collections.Counter(d[0] for d in D)
-w=np.array([cnt[d[2] or ('r',)]**-.6*(.5 if d[0] in NOISY and d[2] else 1)*(3 if not d[2] else 1)*BEST.get(d[0],1) for d in D]); w/=w.sum(); print(len(D),'to learn',len(val),'held back',len(cnt),'labels',SET.most_common(5),flush=True)
+# What lies on nearly every South Indian plate, and what few sets have
+SIDES={at[k] for k in 'rice_cooked appalam raita curd mango_pickle lemon_pickle mixed_pickle rasam sambar kootu mixed_kootu avial beans_poriyal cabbage_poriyal mixed_veg_poriyal carrot_poriyal beetroot_poriyal coconut_chutney tomato_chutney mint_chutney paruppu vatha_kuzhambu mor_kuzhambu lemon onion egg_boiled chicken_lollipop chicken_manchurian dragon_chicken schezwan_chicken garlic_chicken chilli_chicken chicken_65 pepper_chicken chicken_fry_masala butter_chicken chicken_tikka_masala chicken_kurma chicken_stew'.split() if k in at}
+w=np.array([cnt[d[2] or ('r',)]**-.6*(.5 if d[0] in NOISY and d[2] else 1)*(3 if not d[2] else 1)*BEST.get(d[0],1)*(2.5 if any(k in SIDES for k in d[2]) else 1) for d in D]); w/=w.sum(); print(len(D),'to learn',len(val),'held back',len(cnt),'labels',SET.most_common(5),flush=True)
 S=224
 def aug(d):
     try:
@@ -40,7 +40,11 @@ if __name__=='__main__':
     for p in body: p.requires_grad_(True)
     for l in L[:-LAST]: l.half()
     m.embeddings.half(); T=torch.from_numpy(R['T']).cuda(); W=torch.nn.Parameter(T.clone()); b=torch.nn.Parameter(torch.zeros(len(ids),device='cuda')); scale=torch.nn.Parameter(torch.tensor(math.log(40.),device='cuda')); RE=torch.from_numpy(R['RT']).cuda()
-    opt=torch.optim.AdamW([{'params':body,'lr':3e-5,'weight_decay':.02},{'params':[W],'lr':4e-4,'weight_decay':0},{'params':[b,scale],'lr':2e-3,'weight_decay':0}]); top=[g['lr'] for g in opt.param_groups]; P=dict((n,p) for n,p in m.named_parameters() if p.requires_grad); ema={n:p.detach().clone() for n,p in P.items()}; eW,eb=W.detach().clone(),b.detach().clone()
+    INIT=os.environ.get('INIT'); K=float(os.environ.get('RATE','1'))
+    if INIT:
+        q0=torch.load(INIT,map_location='cuda',weights_only=False); assert q0['ids']==ids; P0=dict(m.named_parameters())
+        with torch.no_grad(): [P0[n].copy_(v) for n,v in q0['net'].items()]; W.copy_(q0['W']); b.copy_(q0['b']); scale.fill_(math.log(q0['scale']))
+    opt=torch.optim.AdamW([{'params':body,'lr':3e-5*K,'weight_decay':.02},{'params':[W],'lr':4e-4*K,'weight_decay':0},{'params':[b,scale],'lr':2e-3*K,'weight_decay':0}]); top=[g['lr'] for g in opt.param_groups]; P=dict((n,p) for n,p in m.named_parameters() if p.requires_grad); ema={n:p.detach().clone() for n,p in P.items()}; eW,eb=W.detach().clone(),b.detach().clone()
     def see(a):
         with torch.autocast('cuda',torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16):
             with torch.no_grad():

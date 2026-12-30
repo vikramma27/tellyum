@@ -51,7 +51,7 @@ if __name__=='__main__':
             for (a,q),r in zip(X,P[k][1]): 
                 if q>.35: d.rectangle(list(a),outline=(255,0,60),width=max(2,im.width//200)); d.text((a[0]+4,a[1]+4),f'{ids[r.argmax()]} {r.max():.1f}',fill=(255,255,0),font_size=max(12,im.width//32),stroke_width=2,stroke_fill=(0,0,0))
             im.thumbnail((480,480)); im.save(f'out/{k}.jpg')
-    print('seconds a plate',round((time.time()-t0)/len(T),2),'finder',round(tf/len(T),2))
+    import pickle; pickle.dump({k:([(list(map(float,a)),q) for a,q in X],[[(ids[i],float(r[i])) for i in np.argsort(-r)[:12]] for r in R]) for k,(X,R) in P.items()},open('plates.pkl','wb')); print('seconds a plate',round((time.time()-t0)/len(T),2),'finder',round(tf/len(T),2))
     def score(name,get):
         for g in ('everyday','feast'):
             h=a=c=e=n=0

@@ -38,3 +38,25 @@ Chilli chicken, chicken 65, pepper chicken and dragon chicken can look the same 
 - Oil, sugar and salt inside a dish. The values come from the food list, not from the picture.
 - Food under other food, and whether a curry is mutton or beef.
 
+
+## How it was taught
+
+**The finder** started from D-FINE nano and learnt "here is one food" from about twenty public collections with frames, among them Indian plates and trays, and from photos put together out of cut-out dishes on leaves, steel plates and tables.
+
+**The recogniser** started from SigLIP 2 base. Its last four layers and the list of foods learnt from about 330,000 photos.
+
+1. *Many collections, one set of names.* Every collection uses its own words. A table brings them to the foods of this app; names that fit no food are left out, not forced.
+2. *The same picture only once.* Each photo has a fingerprint. Copies are joined, copies with two different names are dropped, and copies of test photos never reach the training.
+3. *Searched photos are checked.* Rare South Indian side dishes and look-alike chicken dishes have few photos anywhere, so freely licensed ones were searched by name. Such names are often wrong: a sambar is also a deer, "dragon chicken" also finds temples. A searched photo counts only if the recogniser of the round before finds the name plausible, or if it was looked at and confirmed one by one.
+4. *Dishes cut out of real meals.* The finder cut foods out of photos of whole banana-leaf meals. The clear ones were named by eye. They teach what rice, appalam, curd and chutneys look like between other foods, which is harder than alone in a bowl.
+5. *Rounds, not hours.* After each round the held-back photos are read. Those are the same photos every time, so rounds can be compared.
+
+The scripts are in [eyes/train](../eyes/train), the collections and their terms in [NOTICES](../NOTICES.md), the single photos in [eyes/credits.tsv](../eyes/credits.tsv).
+
+## Measured
+
+@@MEASURED@@
+
+## Size and memory
+
+@@SIZES@@
