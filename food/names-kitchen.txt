@@ -28,3 +28,13 @@ ragi_flour|ragi flour
 ladies_finger|ladies finger
 green_chilli|green chillies;green chilies;pachamilagai;பச்சமிளகாய்;பச்ச மிளகாய்;பச்சைமிளகாய்;chillies
 cashew|cashewnuts;முந்திரிப்பருப்பு;mundhiri paruppu
+onion|pyaz;pyaaz
+potato|உருளை;urulai
+broken_wheat|wheat rava;samba ravai
+chilli_powder|மிளகாத்தூள்;மிளகா தூள்;milaga thool
+turmeric|manja thool;மஞ்ச தூள்
+urad_dal_raw|ulundham paruppu;ulundhu paruppu
+chana_dal_raw|bengal gram dal
+ladies_finger|lady finger;lady fingers
+gingelly_oil|nalla yennai
+star_anise|anasipoo
