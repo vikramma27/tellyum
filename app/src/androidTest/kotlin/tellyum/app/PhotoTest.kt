@@ -32,7 +32,6 @@ class PhotoTest {
 
     @Test fun fromThePhotoToTheDiary() {
         runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
-        app.models.of(Pack.Kind.PLATE)!!.let { if (app.models.has(it.kind)) { app.models.remove(it); runBlocking { withTimeout(20_000) { app.models.state.first { s -> s[it.id]?.got == Got.NO } } } } } // the small recogniser alone is what this test is about
         val pack = app.models.of(Pack.Kind.EYES)!!; app.models.fetch(pack, true); runBlocking { withTimeout(240_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
         val seen = runBlocking { app.sight.look(drawn("idli")) }; val t = System.nanoTime(); runBlocking { app.sight.look(drawn("idli")) }; android.util.Log.i("Photo", "looked in ${(System.nanoTime() - t) / 1_000_000} ms"); assertEquals(768, seen.picture.size); val six = seen.dishes.take(Seen.SHOWN).map { it.first.id }; assertTrue("$six", "idli" in six)
         val u = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, "meal.jpg"); put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg") })!!; app.contentResolver.openOutputStream(u)!!.use { drawn("idli").compress(Bitmap.CompressFormat.JPEG, 90, it) }
@@ -44,10 +43,10 @@ class PhotoTest {
 
     private fun share(u: android.net.Uri) { a = ActivityScenario.launch(Intent(app, Main::class.java).setAction(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u)) }
 
-    /** The model that lists a whole plate, in the app itself: several foods on one picture become several items. */
+    /** Several foods on one picture become several items, each named by itself. */
     @Test fun aWholePlate() {
         runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
-        val pack = app.models.of(Pack.Kind.PLATE)!!; app.models.fetch(pack, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
+        val pack = app.models.of(Pack.Kind.EYES)!!; if (!app.models.has(pack.kind)) app.models.fetch(pack, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } }
         val b = Bitmap.createBitmap(900, 700, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.FILTER_BITMAP_FLAG); fun art(n: String) = app.assets.open("dishes/$n.webp").use { BitmapFactory.decodeStream(it) }
         c.drawBitmap(art("table"), null, Rect(0, 0, 900, 700), p); c.drawBitmap(art("idli"), null, Rect(20, 180, 460, 620), p); c.drawBitmap(art("sambar"), null, Rect(470, 20, 800, 350), p); c.drawBitmap(art("vada"), null, Rect(480, 330, 860, 690), p)
         val t = System.nanoTime(); val l = runBlocking { app.plates.look(b) }!!; android.util.Log.i("Photo", "plate in ${(System.nanoTime() - t) / 1_000_000} ms: ${l.items.map { "${it.name} ${it.amount} ${it.unit}" }} unknown ${l.unknown}")

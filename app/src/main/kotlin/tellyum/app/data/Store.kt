@@ -77,6 +77,6 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, clock(), { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
     /** Photos that still belong to something: to a meal, to one removed less than a day ago, or to the loser of a conflict. */
     fun photoInUse(): (String) -> Boolean { val t = clock() - 86_400_000; val l = dao.photos(t); return { n -> l.any { n in it } } }
-    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null); /** What was learnt from photos. */ set("pictures", null); /** What the step counter still had in hand. */ set("steps", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") }?.forEach { it.delete() }; Unit }
+    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null); /** What was learnt from photos. */ set("looks", null); /** What the step counter still had in hand. */ set("steps", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") }?.forEach { it.delete() }; Unit }
     private companion object { const val UNDO = 60_000L }
 }

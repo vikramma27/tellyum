@@ -43,4 +43,23 @@ class PlateTest {
     @Test fun everyLookAlikeExists() { val gone = listOf("tandoori_chicken", "chicken_curry", "mutton_chukka", "fish_fry", "paneer_tikka", "paneer_butter_masala", "gobi_65", "chicken_biryani", "veg_fried_rice").flatMap { Plate.alike(FOODS[it]!!) }.filter { FOODS[it] == null && it != "dragon_chicken" }; assertTrue("$gone", gone.isEmpty()) }
 
     @Test fun aStrangeWordIsKeptAndNotGuessed() { val r = Plate.read(line(Triple("glorpal", 1.0, 80)), FOODS)!!; assertTrue(r.parts.isEmpty()); assertEquals(listOf("glorpal"), r.unknown) }
+
+    private fun spot(x: Double, y: Double, w: Double, h: Double, vararg d: Pair<String, Double>) = Plate.Spot(x, y, x + w, y + h, .8, d.map { FOODS[it.first]!! to it.second })
+
+    @Test fun eachPlaceOnThePhotoIsOneFood() { val r = Plate.place(listOf(spot(.1, .1, .4, .4, "rice_cooked" to .9), spot(.6, .1, .2, .2, "sambar" to .8, "rasam" to .1), spot(.6, .6, .2, .2, "beans_poriyal" to .7)))!!
+        assertEquals(setOf("rice_cooked", "sambar", "beans_poriyal"), r.result.parts.map { it.food.food.id }.toSet()); assertEquals("rasam", r.result.parts.first { it.food.food.id == "sambar" }.others.first().id); assertEquals(3, r.spots.toSet().size) }
+
+    @Test fun piecesAreCountedAndGravyIsNot() { val r = Plate.place(listOf(spot(.0, .0, .2, .2, "idli" to .9), spot(.3, .0, .2, .2, "idli" to .8), spot(.6, .0, .2, .2, "idli" to .9), spot(.0, .5, .2, .2, "sambar" to .9), spot(.5, .5, .2, .2, "sambar" to .7)))!!.result
+        assertEquals(3.0, r.parts.first { it.food.food.id == "idli" }.food.amount, .01); assertEquals(1, r.parts.count { it.food.food.id == "sambar" }); assertEquals(2, r.parts.size) }
+
+    @Test fun theSamePieceFramedTwiceCountsOnce() { val r = Plate.place(listOf(spot(.0, .0, .2, .2, "idli" to .9), spot(.01, .01, .19, .19, "idli" to .8), spot(.5, .5, .2, .2, "idli" to .9)))!!.result; assertEquals(2.0, r.parts.single().food.amount, .01) }
+
+    @Test fun aFrameAroundTheWholePlateIsNotOneMoreFood() { val r = Plate.place(listOf(spot(.0, .0, 1.0, 1.0, "veg_meals" to .9), spot(.1, .1, .5, .5, "rice_cooked" to .9), spot(.65, .1, .3, .3, "sambar" to .9), spot(.1, .65, .3, .3, "avial" to .9)))!!.result
+        assertEquals(setOf("rice_cooked", "sambar", "avial"), r.parts.map { it.food.food.id }.toSet()) }
+
+    @Test fun aDoubtfulPieceJoinsItsNeighbours() { val r = Plate.place(listOf(spot(.0, .0, .2, .2, "medu_vada" to .9), spot(.3, .0, .2, .2, "doughnut" to .3, "medu_vada" to .25)))!!.result; assertEquals(2.0, r.parts.single().food.amount, .01) }
+
+    @Test fun aDoubtfulFoodSaysSo() { val f = Plate.place(listOf(spot(.0, .0, .5, .5, "chilli_chicken" to .3, "chicken_65" to .28, "pepper_chicken" to .2)))!!.result.parts.single(); assertTrue(f.food.sure < .7); assertEquals("chicken_65", f.others[0].id) }
+
+    @Test fun nothingFoundIsNothing() { assertNull(Plate.place(emptyList())); assertNull(Plate.place(listOf(Plate.Spot(.1, .1, .1, .5, .9, listOf(FOODS["idli"]!! to .9)))))  }
 }
