@@ -83,7 +83,7 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
     /** How many foods can be found. */ val count: Int get() = builtIn.size + (big?.size ?: 0)
     private val asked = object : LinkedHashMap<String, Food?>(64, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Food?>) = size > 200 }
     /** A name nobody here knows, looked up in the big list. It has to be the whole name, and one word alone finds only a plain food, never a packet. */
-    fun wide(text: String): Food? { val b = big ?: return null; val k = norm(text); if (k.length < 3 || k in Common.WORDS || k in Words.STOP) return null; synchronized(asked) { if (k in asked) return asked[k] }; return b.exact(k).also { synchronized(asked) { asked[k] = it } } }
+    fun wide(text: String): Food? { val b = big ?: return null; val k = norm(text); if (k.length < 3 || k in Common.WORDS || k in Words.STOP || k in TALK) return null; synchronized(asked) { if (k in asked) return asked[k] }; return b.exact(k).also { synchronized(asked) { asked[k] = it } } }
     /** A dish that is not in the list, worked out from one that is. */
     fun made(text: String): Food? = if (exact(text) != null) null else blend.of(text)
     fun with(own: List<Food>, called: Map<String, String> = emptyMap()) = Foods(builtIn, own, called, shelf)
@@ -146,6 +146,7 @@ class Foods(val builtIn: List<Food>, val own: List<Food> = emptyList(), /** Word
     fun hints(text: String, limit: Int = 12): List<Food> = Words.split(text).filter { it.length > 2 && it !in Words.STOP }.flatMap { x -> search(x, 4).filter { !it.id.startsWith("usda:") } }.distinct().take(limit)
 
     companion object {
+        /** Foods to somebody, but in most sentences something else. */ private val TALK = "hard heart hearts brain brains kidney kidneys tongue bear bears beaver seven green greens greyhound screwdriver seabreeze dock docks dip dips roll rolls familia manhattan arrowhead kamikaze lau hash dove doves moose squirrel turtle raccoon armadillo groundhog glug alpen stew cocktail mimosa cactus octopus quince scotch".split(' ').toSet()
         fun read(text: String) = Foods(json.decodeFromString<FoodFile>(text).foods)
         private val gone = Regex("[^\\p{L}\\p{M}\\p{N}. ]+"); private val gaps = Regex("\\s+"); /** "தேங்காய்ச் சட்னி" and "தேங்காய் சட்னி" are the same name. */ private val joint = Regex("([கசதப])் \\1")
         fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase().replace(gone, " ").replace(gaps, " ").replace(joint, " $1").trim().trim('.')

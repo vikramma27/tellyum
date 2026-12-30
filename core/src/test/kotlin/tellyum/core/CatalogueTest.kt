@@ -27,7 +27,7 @@ class CatalogueTest {
     }
 
     @Test fun ordinaryTalkNamesNoPacket() {
-        for (s in listOf("I had a long day at work and my mother called", "please remind me to drink water every two hours", "the weather is very good today", "my son went to school in the morning", "I walked for 30 minutes in the park", "நேற்று நான் ஊருக்கு போனேன்", "how are you doing", "open the settings page")) assertTrue(s, Parser(FOODS).read(s).filterIsInstance<Act.Eat>().flatMap { it.items }.none { it.food.id.startsWith("usda:") })
+        for (s in listOf("I had a long day at work and my mother called", "please remind me to drink water every two hours", "the weather is very good today", "my son went to school in the morning", "I walked for 30 minutes in the park", "நேற்று நான் ஊருக்கு போனேன்", "how are you doing", "it was a hard day and my heart is beating fast", "the kidney doctor said seven days of rest", "I took the green line to the dock", "open the settings page")) assertTrue(s, Parser(FOODS).read(s).filterIsInstance<Act.Eat>().flatMap { it.items }.none { it.food.id.startsWith("usda:") })
     }
 
     @Test fun quickEnough() {
