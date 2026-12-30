@@ -57,7 +57,7 @@ class PhotoTest {
 
     /** Odd pictures: nothing on them, very small, very long, almost black. None may end in an error or an invented meal. */
     @Test fun oddPictures() { reader(); fun plain(w: Int, h: Int, k: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(k) }
-        for ((n, b) in listOf("white" to plain(800, 600, Color.WHITE), "black" to plain(800, 600, Color.BLACK), "one dot" to plain(1, 1, Color.GRAY), "a strip" to plain(2000, 12, Color.GRAY))) { val l = runBlocking { app.plates.look(b) }; android.util.Log.i("Photo", "$n: ${l?.items?.map { it.name }}"); assertTrue("$n: ${l?.items?.map { it.name }}", l == null || l.items.all { it.confidence < .7 }) }
+        for ((n, b) in listOf("white" to plain(800, 600, Color.WHITE), "black" to plain(800, 600, Color.BLACK), "one dot" to plain(1, 1, Color.GRAY), "a strip" to plain(2000, 12, Color.GRAY))) { val l = runBlocking { app.plates.look(b) }; android.util.Log.i("Photo", "$n: ${l?.items?.map { it.name }}"); assertTrue("$n: ${l?.items?.map { it.name }}", l == null || l.items.all { (it.sure ?: 1.0) < .7 }) }
         val dark = drawn("idli").let { b -> val o = Bitmap.createBitmap(b.width, b.height, Bitmap.Config.ARGB_8888); Canvas(o).drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setScale(.25f, .25f, .25f, 1f) }) }); o }; runBlocking { app.plates.look(dark) } }
 
     /** The big reader of an older version leaves the phone by itself, and nothing else does. */
