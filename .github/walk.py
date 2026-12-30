@@ -54,7 +54,7 @@ sh(f'am force-stop {PKG}'); sh(f'am start -W -n {PKG}/tellyum.app.Main'); wait('
 touch('You'); touch('Keep a copy', scroll=True); touch('Sign in or sign up', scroll=True); time.sleep(1); shot('account'); back(); back()
 touch('You'); touch('About', scroll=True); touch('Licences', scroll=True); time.sleep(2); shot('licences'); dead(); back(); back()
 touch('You'); touch('AI and voice', scroll=True); wait('These run on your phone', part=True); shot('downloads')
-fetch('Recognises food in photos'); fetch('Speaks English'); shot('got-two')
+fetch('Sees every food on the plate'); fetch('Speaks English'); shot('got-two')
 back(); touch('You'); touch('Settings', scroll=True); touch('Choose a voice', scroll=True); touch('Indian English, woman', scroll=True); time.sleep(8); dead(); shot('voice'); back(); back()
 # A real photograph, shared to the app from the gallery.
 adb('push', 'idli.jpg', '/sdcard/Pictures/idli.jpg'); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/idli.jpg'); time.sleep(3)
