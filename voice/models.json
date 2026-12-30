@@ -145,7 +145,7 @@
   },
   "eyes": {
     "folder": "eyes",
-    "bytes": 124204618,
+    "bytes": 124193805,
     "files": [
       {
         "path": "eyes.onnx",
@@ -158,8 +158,8 @@
       {
         "path": "finder.onnx",
         "url": "https://github.com/vikramma27/tellyum/releases/download/photo-reader-trial/finder.onnx",
-        "bytes": 15364172,
-        "sha256": "ecb949d173646e3c2d9d86bf699b376a55f015aa1832a14dbbf6415e269d1a7b",
+        "bytes": 15353359,
+        "sha256": "33afe97dd31a1544ffd38af3e21eaf99dbf56c1fec2db74945d00eadbda6253e",
         "licence": "Apache-2.0",
         "attribution": "D-FINE nano by Peng and others (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use"
       }

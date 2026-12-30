@@ -66,7 +66,8 @@ jobs:
       - name: The voices themselves
         if: steps.files.outputs.cache-hit != 'true'
         run: jq -r 'to_entries[]|.value as $l|$l.files[]|[$l.folder,.path,.url,.sha256]|@tsv' voice/models.json | while IFS=$'\t' read -r d p u s; do mkdir -p "speech/$d/$(dirname "$p")"; curl -fsSL --retry 5 -o "speech/$d/$p" "$u"; echo "$s  speech/$d/$p" | sha256sum -c; done
-      - run: gradle :voice:test
+      # The ARM machines come without the Android tools. The voices need none, but Gradle asks where they are.
+      - run: mkdir -p "${ANDROID_HOME:=$PWD/no-sdk}"; export ANDROID_HOME; gradle :voice:test --configure-on-demand
         env: { VOICE_MODELS: "${{ github.workspace }}/speech" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

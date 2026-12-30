@@ -72,6 +72,18 @@ class ModelsTest {
         assertEquals(null, eyes.see(listOf(picture)) { true })
     }
 
+    /** The finder of food opens with the engine of the app, and sees in a drawn plate what Python sees in it. */
+    @Test fun finderMatchesTheOriginal() = Finder(File(models("eyes"), "finder.onnx"), 2).use { finder ->
+        val square = IntArray(640 * 640) { i -> val x = i % 640; val y = i / 640; val d = (x - 200) * (x - 200) + (y - 320) * (y - 320); val e = (x - 450) * (x - 450) + (y - 320) * (y - 320)
+            if (d < 10_000) 0xF0EBDC else if (e < 8_100) 0xB4641E else (110 + x % 7 shl 16) or (90 + y % 5 shl 8) or 70 }
+        val seen = checkNotNull(finder.find(square, 640, 640))
+        val should = floatArrayOf(0.6985f, 0.1620f, 0.3475f, 0.4661f, 0.6477f, 0.5737f, 0.5679f, 0.3628f, 0.8411f, 0.6389f, 0.4913f, 0.1609f, 0.3475f, 0.8401f, 0.6551f)
+        println("found $seen")
+        assertEquals(should.size / 5, seen.size)
+        assertArrayEquals(should, seen.flatMap { listOf(it.sure, it.left, it.top, it.right, it.bottom) }.toFloatArray(), 0.01f)
+        assertEquals(null, finder.find(square, 640, 640) { true })
+    }
+
     @Test fun englishMatchesTheOriginal() = EnglishVoice(models("en"), 2).use { voice ->
         for (case in golden.cases("english")) {
             assertEquals(case.text("spoken"), EnglishText.normalize(case.text("text")))
