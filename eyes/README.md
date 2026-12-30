@@ -1,11 +1,28 @@
-# How the app learnt to recognise dishes
+# How the app learnt to read a photo
 
-The app looks at a photo with SigLIP 2 (base, 224 pixels, Apache-2.0, by Google), which turns a picture into 768 numbers. `app/src/main/assets/menu.bin` then says which dish those numbers mean. This folder makes that file.
+Two small models do it: a **finder** that frames every food, and a **recogniser** that names each frame. What they do in the app: [docs/12-photos.md](../docs/12-photos.md). This folder holds everything needed to make them again, except the photos.
 
-1. `fetch.py dishes.json pics 32` fetches freely licensed photos from Wikimedia Commons, slowly, and notes photographer and licence.
-2. `sheets.py page.png "Idlis" "Dosas"` lays them out. Each was sorted by eye, without looking at what the model said: does it show the dish, and which one? `sorted.json` holds the answers.
-3. `embed.py <picture model> 224 numbers.npz only` turns the photos into numbers, `names.py` does the same for the names of all dishes.
-4. `learn.py numbers.npz` learns, and measures: photos of one photographer are never in both learning and test.
-5. `export.py numbers.npz menu.bin` learns from everything and writes the file.
+## The way (`train/`)
 
-The photos themselves are not in this repository or in the app. [credits.tsv](credits.tsv) names each one that was used. The numbers reached are in [docs/06-ai.md](../docs/06-ai.md).
+| Step | Script | What it does |
+|---|---|---|
+| 1 | `fetch_sets.py sets.txt`, `fetch_commons.py`, `tables.py` | Fetches the public photo collections of `sets.txt` and freely licensed photos from Wikimedia Commons with their photographers, and makes them small |
+| 2 | `boxes.py` | Brings frames and outlines of different collections into one form |
+| 3 | `fingerprints.py` | A fingerprint for each photo, to find the same photo twice |
+| 4 | `dishmap.py`, `classes.py` | Which class of which collection is which food of the app; decided by hand |
+| 5 | `split.py` | Sets photographers aside for the test. No photo of theirs is learnt from |
+| 6 | `index.py` | One list without doubles, without photos that carry two contradicting names, and without any test photo |
+| 7 | `names.py` | Turns every food's names into the first row of numbers for it |
+| 8 | `train_finder.py`, `train_names.py` | The training. A laptop card with 4 GB is enough |
+| 9 | `plates.py` | Scores the whole way, from photo to list of foods, on plates whose foods were written down by eye |
+| 10 | `export_finder.py`, `export_names.py` | The files for the phone, compared with the originals |
+
+The scripts expect the photos in `packs/` and work files in `work/`. Look into each before running it; downloads are large.
+
+## Before version 1.1
+
+`dishes.json`, `fetch.py`, `sheets.py`, `sorted.json`, `embed.py`, `names.py`, `learn.py` and `export.py` made the list of version 1.0, which could only name one dish per photo. The photos sorted by eye for it are still used: half to learn from, half as a test. [credits.tsv](credits.tsv) names each one.
+
+## Whose photos
+
+The collections with their makers and licences are in [NOTICES.md](../NOTICES.md). Some allow only non-commercial use, and a few state no licence. Tellyum is free and non-commercial; whoever wants to sell something made from this must train again without those. The photos themselves are neither here nor in the app.
