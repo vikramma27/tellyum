@@ -36,7 +36,7 @@ class PillChat(private val a: App) {
 }
 
 /** "After breakfast, 9:00 pm · Mon, Fri". */
-fun pillWhen(p: Pill): String = (if (p.times.isEmpty()) tr("no time yet", "நேரம் இல்லை") else p.times.joinToString(", ") { NudgeWords.time(it).let { s -> if (it == p.times[0]) s else s.replaceFirstChar { c -> c.lowercase() } } }) + when (p.days) { 127 -> tr(", every day", ", தினமும்"); 31 -> tr(", Monday to Friday", ", திங்கள் முதல் வெள்ளி"); else -> ", " + (0..6).filter { p.days shr it and 1 == 1 }.joinToString(", ") { Reminders.dayOf(1 shl it, true) } }
+fun pillWhen(p: Pill): String = (if (p.times.isEmpty()) tr("no time yet", "நேரம் இல்லை") else p.times.joinToString(", ") { NudgeWords.time(it).let { s -> if (it == p.times[0]) s else s.replaceFirstChar { c -> c.lowercase() } } }) + when (p.days) { 0 -> /* Not chosen yet. */ ""; 127 -> tr(", every day", ", தினமும்"); 31 -> tr(", Monday to Friday", ", திங்கள் முதல் வெள்ளி"); else -> ", " + (0..6).filter { p.days shr it and 1 == 1 }.joinToString(", ") { Reminders.dayOf(1 shl it, true) } }
 /** The medicines of a day with the minute they are due. */
 suspend fun duesOn(a: App, day: Int): List<Pair<Due, Int>> { val s = a.store; val plans = s.list(day, day, "plan").map { it.id to it.body as Plan }; val menu = DayMenu.of(day, s.diets.value, plans, s.fates.value.map { it.second }); val r = s.prefs.value.reminders; return Nudges.day(s.pills.value, day, menu, r).map { it to Nudges.minute(it.time, menu, r) } }
 /** Saves medicines. What was already past today is not announced any more. */
