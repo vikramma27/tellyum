@@ -125,7 +125,9 @@ private fun amounts(f: Food): List<Pair<Double, String>> { val piece = listOf("p
 @Composable private fun potHeight(): Dp = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height * if (wide()) .17f else .28f).toDp() }.coerceIn(110.dp, 270.dp)
 private enum class Bit { GRAIN, RING, LEAF, CHUNK, SPECK, DROP }
 /** Colour and shape of a thing in the pot. */
-private fun bit(i: MealItem): Pair<Color, Bit> { val id = i.foodId.orEmpty(); fun has(vararg w: String) = w.any { it in id }; return when {
+private fun bit(i: MealItem): Pair<Color, Bit> { val id = i.foodId.orEmpty()
+    fun has(vararg w: String) = w.any { it in id }
+    return when {
     has("coconut_milk", "milk", "curd", "yogurt", "cream") -> Color(0xFFF6EFDD) to Bit.DROP; id == "water" -> Color(0xFF9CC9DB) to Bit.DROP; has("oil", "ghee", "butter") -> Color(0xFFF2C14A) to Bit.DROP; has("turmeric") -> Color(0xFFF0A81C) to Bit.SPECK; has("green_chilli", "capsicum", "beans", "peas", "ladies_finger", "drumstick") -> Color(0xFF5E9A3C) to Bit.CHUNK; has("chilli") -> Color(0xFFC5321F) to Bit.SPECK
     has("onion", "shallot") -> Color(0xFFC77C9B) to Bit.RING; has("tomato") -> Color(0xFFDB4A32) to Bit.CHUNK; has("leaves", "leaf", "keerai", "spinach", "mint", "coriander_l") -> Color(0xFF3F8A3D) to Bit.LEAF; has("carrot", "pumpkin") -> Color(0xFFE98A2E) to Bit.CHUNK; has("potato", "ginger", "garlic", "paneer", "radish", "cauliflower") -> Color(0xFFEBD9A0) to Bit.CHUNK; has("brinjal", "beetroot") -> Color(0xFF7A3B6B) to Bit.CHUNK; has("salt", "sugar", "rava", "maida", "flour") -> Color(0xFFF7F3EA) to Bit.SPECK
     has("rice", "pori") -> Color(0xFFF7F0DC) to Bit.GRAIN; has("coconut") -> Color(0xFFFBF6E8) to Bit.CHUNK; has("dal", "gram", "chana", "moong") -> Color(0xFFE8B23C) to Bit.GRAIN; has("mustard", "pepper", "clove", "tamarind", "cinnamon", "tea") -> Color(0xFF5A3420) to Bit.SPECK; has("egg") -> Color(0xFFFBEFD0) to Bit.CHUNK; has("chicken", "mutton", "fish", "prawn", "meat") -> Color(0xFFC98B66) to Bit.CHUNK; else -> (if (i.grams < 20) Color(0xFF9A6A35) else Color(0xFFD9A85B)) to if (i.grams < 20) Bit.SPECK else Bit.CHUNK } }
