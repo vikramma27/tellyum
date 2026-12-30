@@ -34,7 +34,7 @@ class RecipeTest {
         say("1 cup toor dal, 3 onions and some oil"); wait("In the pot: 1 cup of toor dal", true); shot("72-talk-more")
         say("no, 2 onions"); wait("Now it is 2 onions.", true); shot("73-talk-corrected")
         say("remove the salt"); wait("Taken out: salt.", true)
-        touch("That is all"); wait("How many people does it feed?"); shot("74-talk-serves"); say("4"); wait("What do you call it?"); say("Amma's sambar")
+        touch("That is all"); wait("How many people does it feed?"); assertTrue("a button keeps what was said before it", app.recipeDraft.talk!!.let { "toor_dal_raw" in it && "onion" in it }); shot("74-talk-serves"); say("4"); wait("What do you call it?"); say("Amma's sambar")
         r.waitUntil(15_000) { r.onAllNodesWithText("Is that right?", substring = true).fetchSemanticsNodes().isNotEmpty() || r.onAllNodesWithText("Shall I save it?").fetchSemanticsNodes().isNotEmpty() }
         if (r.onAllNodesWithText("Is that right?", substring = true).fetchSemanticsNodes().isNotEmpty()) { shot("75-talk-doubt"); touch("Yes, right") }
         wait("Shall I save it?"); shot("76-talk-readback"); assertEquals("nothing is saved before the yes", 0, recipes().size); say("yes")
