@@ -20,7 +20,7 @@ class EdgeTest {
 
     @Test fun justBeforeMidnight() { val p = listOf("a" to at(1435)); val (l, _) = live(t(d0, 23, 0), t(d0 + 1, 3, 0), p); assertEquals(listOf(key("a", d0), key("a", d0) + "+").first(), l[0].second.keys.single()); assertTrue(l.all { (_, n) -> n.pills.all { it.day == d0 } })
         // Answered after midnight, it counts for the evening, and nothing more is asked.
-        val (m, _) = live(t(d0, 23, 0), t(d0 + 1, 3, 0), p, doses = { if (it.toLocalDate() > mon) listOf(taken("a", d0)) else emptyList() }); assertEquals(1, m.size) }
+        val (m, _) = live(t(d0, 23, 0), t(d0 + 1, 3, 0), p, doses = { if (it >= t(d0 + 1, 0, 5)) listOf(taken("a", d0)) else emptyList() }); assertEquals(1, m.size) }
     @Test fun atMidnight() { val (l, _) = live(t(d0, 22, 0), t(d0 + 1, 0, 30), listOf("a" to at(0))); assertEquals(listOf(key("a", d0 + 1)), l.map { it.second.keys.single() }.distinct()); assertEquals(1, l.size) }
     @Test fun missedWhileThePhoneWasOffOverMidnight() { val log = NudgeLog(last = ms(t(d0, 20))); val a = Nudges.look(World(t(d0 + 1, 0, 40), pills = listOf("a" to at(1380)), log = log)); assertEquals(listOf(key("a", d0)), a.now.single().keys); assertTrue("too late to ask", Nudges.look(World(t(d0 + 1, 6, 0), pills = listOf("a" to at(1380)), log = log)).now.isEmpty()) }
 
