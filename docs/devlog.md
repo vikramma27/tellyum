@@ -21,6 +21,6 @@
 
 **2026-12-30, release 1.0.0** One test failed now and then on the small old phone. Repeated with the phone's processor kept busy, it showed a real flaw: with a small screen and large text, a slow keyboard could cover the whole conversation after sending. Fixed, then 64 of 64 loaded rounds passed. The published file is the one that was tested: built from the commit of the tag v1.0.0, nine virtual phones green, and walked through by the robot.
 
-**2026-12-30, plans that bend** Every planned meal can be replaced, eaten in part, moved, skipped and put back. New pages: the week ahead, and plan and plate. Questions about past days and changes to coming ones are understood in the talk. DEVSEALED
+**2026-12-30, plans that bend** Every planned meal can be replaced, eaten in part, moved, skipped and put back. New pages: the week ahead, and plan and plate. Questions about past days and changes to coming ones are understood in the talk. On sentences the rules had never seen: 69 %, then 68 %, then 90 % on a third set, and no ordinary sentence was mistaken for a change of plan.
 
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, the first account with a real mail address, and the Tamil texts read by a native reader.

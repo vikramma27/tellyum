@@ -47,5 +47,5 @@ class WeekTalkTest {
             val food = if (a[0] in setOf("last", "count", "want", "aim", "had")) a.drop(1).filter { it !in rest(a) } else emptyList(); val ok = a[0] == b[0] && rest(a) == rest(b).let { if (a[0] == "last") emptyList() else it } && food.all { f -> b.any { it.startsWith(f.take(4)) } }
             by.getOrPut(a[0]) { IntArray(2) }.let { it[1]++; if (ok) it[0]++ }; if (!ok) bad += "$s\n   want: $want\n   got:  $got" }
         println("WeekTalk $file: ${l.size - bad.size} of ${l.size}; " + by.entries.joinToString { "${it.key} ${it.value[0]}/${it.value[1]}" }); bad.forEach(::println); java.io.File("build/reports/tests").apply { mkdirs() }.resolve("$file.txt").writeText("${l.size - bad.size} of ${l.size}\n" + by.entries.joinToString("\n") { "${it.key} ${it.value[0]}/${it.value[1]}" } + "\n" + bad.joinToString("\n")); assertTrue(l.size >= 100); assertTrue("${bad.size} of ${l.size} wrong", (l.size - bad.size) * 100 >= l.size * floor) }
-    private companion object { /** Raised once the first honest numbers are known; it only keeps later changes from making it worse. */ const val FLOOR = 0; const val FLOOR2 = 0; const val FLOOR3 = 0 }
+    private companion object { /** Only keep later changes from making it worse. */ const val FLOOR = 95; const val FLOOR2 = 95; const val FLOOR3 = 89 }
 }
