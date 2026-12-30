@@ -1,0 +1,120 @@
+what all did i have on monday	eaten 2026-01-12 2026-01-12 -
+wat did i eat for breakfast on sunday	eaten 2026-01-11 2026-01-11 BREAKFAST
+show me everything i ate last week	eaten 2026-01-05 2026-01-11 -
+what was my dinner on friday	eaten 2026-01-09 2026-01-09 DINNER
+what did i have for lunch yesterday	eaten 2026-01-13 2026-01-13 LUNCH
+can you tell me what i ate day before yesterday	eaten 2026-01-12 2026-01-12 -
+what have i eaten so far today	eaten 2026-01-14 2026-01-14 -
+list my evening snacks for the last 7 days	eaten 2026-01-08 2026-01-14 EVENING
+what did i eat on 6th january	eaten 2026-01-06 2026-01-06 -
+what did i have last saturday night	eaten 2026-01-10 2026-01-10 DINNER
+நேத்து ராத்திரி நான் என்ன சாப்பிட்டேன்	eaten 2026-01-13 2026-01-13 DINNER
+போன வாரம் என்னென்ன சாப்பிட்டேன்	eaten 2026-01-05 2026-01-11 -
+ஞாயிற்றுக்கிழமை மதியம் என்ன சாப்பிட்டேன்	eaten 2026-01-11 2026-01-11 LUNCH
+இன்னைக்கு காலையில நான் என்ன சாப்பிட்டேன்னு சொல்லு	eaten 2026-01-14 2026-01-14 BREAKFAST
+கடந்த வெள்ளிக்கிழமை சாப்பிட்டது என்ன	eaten 2026-01-09 2026-01-09 -
+ஜனவரி 8 அன்று நான் என்ன சாப்பிட்டேன்	eaten 2026-01-08 2026-01-08 -
+monday kaalaila enna saapten	eaten 2026-01-12 2026-01-12 BREAKFAST
+pona vaaram naan enna ellam saptenu kaattu	eaten 2026-01-05 2026-01-11 -
+mundhaanaal night enna sapten	eaten 2026-01-12 2026-01-12 DINNER
+indha vaaram enna saptirken paaru	eaten 2026-01-12 2026-01-14 -
+sani kizhamai lunch ku enna sapten	eaten 2026-01-10 2026-01-10 LUNCH
+nethu saayangalam enna saptom	eaten 2026-01-13 2026-01-13 EVENING
+when did i last eat fish curry	last fish curry
+when was the last time i had biryani	last biryani
+how long since i ate mutton	last mutton
+கடைசியா எப்போ மீன் சாப்பிட்டேன்	last மீன்
+பரோட்டா கடைசியாக எப்போது சாப்பிட்டேன்	last பரோட்டா
+kadaisiya eppo chicken sapten	last chicken
+naan last ah poori eppo saptaen	last poori
+how many times did i eat dosa last week	count dosa 2026-01-05 2026-01-11
+did i have any egg on monday	count egg 2026-01-12 2026-01-12
+how many idlis did i eat in the past week	count idlis 2026-01-08 2026-01-14
+போன வாரம் எத்தனை முட்டை சாப்பிட்டேன்	count முட்டை 2026-01-05 2026-01-11
+இந்த வாரம் எத்தனை தடவை சப்பாத்தி சாப்பிட்டேன்	count சப்பாத்தி 2026-01-12 2026-01-14
+last 7 days la ethana vaati parotta sapten	count parotta 2026-01-08 2026-01-14
+nethu vadai saptena	count vadai 2026-01-13 2026-01-13
+did i stick to my diet last week	kept 2026-01-05 2026-01-11
+how well am i following the plan	kept 2026-01-12 2026-01-14
+was i on plan yesterday	kept 2026-01-13 2026-01-13
+போன வாரம் டயட்டை சரியா கடைபிடிச்சேனா	kept 2026-01-05 2026-01-11
+indha vaaram diet olunga follow pannena	kept 2026-01-12 2026-01-14
+monday plan padi saptena	kept 2026-01-12 2026-01-12
+which meals did i skip last week	left 2026-01-05 2026-01-11
+what all did i miss from the plan this week	left 2026-01-12 2026-01-14
+any meals i missed	left 2026-01-12 2026-01-14
+show the meals that got moved in the last 7 days	left 2026-01-08 2026-01-14
+இந்த வாரம் எந்த சாப்பாட்டை எல்லாம் விட்டுட்டேன்	left 2026-01-12 2026-01-14
+போன வாரம் நான் தவறவிட்ட வேளைகள் என்ன	left 2026-01-05 2026-01-11
+nethu endha meal miss pannen	left 2026-01-13 2026-01-13
+pona vaaram edhellam skip panniruken	left 2026-01-05 2026-01-11
+compare my plan with what i actually ate yesterday	compare 2026-01-13 2026-01-13
+plan vs actual for last week	compare 2026-01-05 2026-01-11
+how does what i ate today compare with the diet chart	compare 2026-01-14 2026-01-14
+நேத்து திட்டத்தையும் சாப்பிட்டதையும் ஒப்பிட்டு காட்டு	compare 2026-01-13 2026-01-13
+plan kum naan saptadhukum enna difference nu kaattu	compare 2026-01-14 2026-01-14
+whats there for dinner on friday as per the plan	say 2026-01-16 DINNER
+what does my plan say for saturday	say 2026-01-17 -
+whats planned for lunch next tuesday	say 2026-01-20 LUNCH
+ஞாயிற்றுக்கிழமை காலை உணவுக்கு திட்டத்துல என்ன இருக்கு	say 2026-01-18 BREAKFAST
+velli kizhamai plan la enna irukku	say 2026-01-16 -
+monday lunch ku diet chart la enna pottirukku	say 2026-01-19 LUNCH
+skipped breakfast today	skip 2026-01-14 BREAKFAST
+i wont be having dinner tonight	skip 2026-01-14 DINNER
+no lunch for me on friday, fasting	skip 2026-01-16 LUNCH
+didnt eat my evening snack yesterday	skip 2026-01-13 EVENING
+leave out the mid morning snack tomorrow	skip 2026-01-15 MID_MORNING
+இன்னைக்கு மதிய சாப்பாடு வேண்டாம்	skip 2026-01-14 LUNCH
+நேத்து ராத்திரி சாப்பிடவே இல்லை	skip 2026-01-13 DINNER
+நாளைக்கு காலை டிபன் சாப்பிட மாட்டேன்	skip 2026-01-15 BREAKFAST
+innaiku kaalai tiffin skip panniten	skip 2026-01-14 BREAKFAST
+saturday night saapadu venam viratham	skip 2026-01-17 DINNER
+evening snacks vendam pa	skip 2026-01-14 EVENING
+move todays lunch to tomorrow	move 2026-01-14 LUNCH 2026-01-15 -
+shift fridays dinner to saturday	move 2026-01-16 DINNER 2026-01-17 -
+push my breakfast to evening	move 2026-01-14 BREAKFAST 2026-01-14 EVENING
+i'll have tomorrows dinner on sunday instead	move 2026-01-15 DINNER 2026-01-18 -
+i missed mondays lunch, put it on friday	move 2026-01-12 LUNCH 2026-01-16 -
+இன்றைய இரவு உணவை நாளைக்கு மாற்று	move 2026-01-14 DINNER 2026-01-15 -
+வெள்ளிக்கிழமை மதிய சாப்பாட்டை சனிக்கிழமை இரவுக்கு மாத்து	move 2026-01-16 LUNCH 2026-01-17 DINNER
+நாளைக்கு காலை சாப்பாட்டை ஞாயிற்றுக்கிழமைக்கு தள்ளி வை	move 2026-01-15 BREAKFAST 2026-01-18 -
+innaiku lunch ah naalaiku maathu	move 2026-01-14 LUNCH 2026-01-15 -
+nethu miss panna dinner ah innaiku night ku podu	move 2026-01-13 DINNER 2026-01-14 DINNER
+dinner ah friday ku thalli vei	move 2026-01-14 DINNER 2026-01-16 -
+saturday evening snack ah sunday ku maathidu	move 2026-01-17 EVENING 2026-01-18 -
+tomorrow lunch il have biryani at a wedding	want 2026-01-15 LUNCH biryani
+gonna have masala dosa tonight instead	want 2026-01-14 DINNER dosa
+on friday morning i will eat pongal and vadai	want 2026-01-16 BREAKFAST pongal
+planning to eat pizza on saturday night with friends	want 2026-01-17 DINNER pizza
+i'll have upma for breakfast on monday	want 2026-01-19 BREAKFAST upma
+நாளைக்கு மதியம் பிரியாணி சாப்பிட போறேன்	want 2026-01-15 LUNCH பிரியாணி
+இன்னைக்கு ராத்திரி சப்பாத்தி சாப்பிடுவேன்	want 2026-01-14 DINNER சப்பாத்தி
+ஞாயிற்றுக்கிழமை மட்டன் குழம்பு சாப்பிடலாம்னு இருக்கேன்	want 2026-01-18 - மட்டன்
+naalaiku kaalaila poori saapida poren	want 2026-01-15 BREAKFAST poori
+sunday lunch ku meen kuzhambu saapiduven	want 2026-01-18 LUNCH meen
+innaiku evening bajji saapidalam nu iruken	want 2026-01-14 EVENING bajji
+velli kizhamai hotel la parotta dhan saapida poren	want 2026-01-16 - parotta
+i want to eat 5 bananas this week	aim 5 bananas 2026-01-14 2026-01-20
+aim for 4 servings of greens next week	aim 4 greens 2026-01-19 2026-01-25
+இந்த வாரம் 6 முட்டை சாப்பிடணும்	aim 6 முட்டை 2026-01-14 2026-01-20
+adutha vaaram 3 vaati meen saapidanum	aim 3 meen 2026-01-19 2026-01-25
+had 3 idlis and sambar on monday morning	had 2026-01-12 BREAKFAST idlis
+i ate chicken biryani last saturday for lunch	had 2026-01-10 LUNCH biryani
+ஞாயிற்றுக்கிழமை இரவு தோசை சாப்பிட்டேன்	had 2026-01-11 DINNER தோசை
+friday evening samosa sapten	had 2026-01-09 EVENING samosa
+had 2 dosas with coconut chutney for breakfast	none
+drank 3 glasses of water	none
+walked for 30 minutes after dinner	none
+my weight is 72.4 kg today	none
+how much protein have i had today	none
+can i eat jackfruit if i have sugar	none
+i love my moms rasam	none
+நேத்து மதியம் சாம்பார் சாதம் சாப்பிட்டேன்	none
+இரண்டு டம்ளர் தண்ணீர் குடிச்சேன்	none
+சர்க்கரை நோய்க்கு மாம்பழம் சாப்பிடலாமா	none
+எனக்கு தயிர் சாதம் ரொம்ப பிடிக்கும்	none
+kaalaila 4 idli sambar sapten	none
+nethu night rendu chapati kurma saapten	none
+innaiku evening 5000 steps nadandhen	none
+inniku evlo calorie aachu	none
+vanakkam epdi irukeenga	none

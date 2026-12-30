@@ -45,7 +45,7 @@ object Recall {
     /** The mark on a meal that the person said belongs to no planned one. */ const val ALONE = "alone"
     internal fun near(a: Double, b: Double) = abs(a - b) <= maxOf(5.0, a * .1)
     private val PLAIN = setOf("egg_raw", "egg_boiled", "egg_fried", "egg_scrambled_plain"); private val STATE = Regex("_(raw|boiled|cooked)$")
-    internal fun same(a: MealItem, b: MealItem): Boolean { val x = a.foodId; val y = b.foodId; return if (x == null || y == null) Foods.norm(a.name) == Foods.norm(b.name) else x == y || x in PLAIN && y in PLAIN || x.replace(STATE, "") == y.replace(STATE, "") }
+    /** The same food, whatever state it was measured in. */ fun same(a: MealItem, b: MealItem): Boolean { val x = a.foodId; val y = b.foodId; return if (x == null || y == null) Foods.norm(a.name) == Foods.norm(b.name) else x == y || x in PLAIN && y in PLAIN || x.replace(STATE, "") == y.replace(STATE, "") }
     private val AIR = setOf("water", "salt")
 
     /** The plan's side. Where the plan leaves a choice, the one that was eaten counts, else the first. */
