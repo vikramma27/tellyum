@@ -16,7 +16,7 @@ import java.io.File
 /** What a person does, on a real Android, with the real database. */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class JourneyTest {
-    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
+    @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
     private fun fresh(welcomed: Boolean = true) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", if (welcomed) "1" else null) } }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = false; app.companion.cards.value = emptyList() }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     /** The first error, before a half-drawn screen brings the whole test down and hides it. */ private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Journey", "first error", e); throw e }

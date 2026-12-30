@@ -28,7 +28,7 @@ class StepsTest {
         override fun hold(): Flow<Counted> = bundles
         /** So many steps in so many minutes, which have just gone by. */
         fun walk(n: Int, minutes: Int) { start += minutes * 60_000L; made.value += n } }
-    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
+    @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
     private fun fresh(ta: Boolean = false, screen: Boolean = true, before: suspend () -> Unit = {}) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.steps.source = chip; app.steps.end(); app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1"); app.store.set("steps/no", null) }; before() }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = ta; app.companion.cards.value = emptyList() }; if (screen) a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Journey", "first error", e); runCatching { shot("steps-error") }; throw e }

@@ -13,7 +13,9 @@ adb shell am force-stop com.google.android.apps.nexuslauncher; adb shell am broa
 adb logcat -c; F=""; [ -n "$FONT" ] && adb shell settings put system font_scale $FONT; [ -n "$NIGHT" ] && adb shell cmd uimode night yes; [ -n "$SIZE" ] && adb shell wm size $SIZE && adb shell wm density $DENSITY
 # Four minutes without a word: write down what every thread does, then stop, instead of waiting for the end of the job.
 silent() { while sleep 20; do [ -f result.txt ] || continue; [ $(( $(date +%s) - $(stat -c %Y result.txt) )) -lt 240 ] && continue; [ "$(tail -c 400 result.txt | grep -c INSTRUMENTATION_CODE)" = 0 ] || continue
-  echo "::warning::nothing heard for four minutes"; timeout 20 adb shell echo "the phone answers" || echo "the phone itself is frozen"; timeout 20 adb exec-out screencap -p > shots/silent.png; timeout 20 adb root; sleep 3; P=$(timeout 20 adb shell pidof $PKG | tr -d '\r'); timeout 40 adb shell debuggerd -j $P > shots/silent.txt; grep -A28 '"main"' shots/silent.txt | head -40; timeout 20 adb shell top -b -n 1 -m 8 | tail -9; timeout 20 adb shell am force-stop $PKG; return; done; }
+  echo "::warning::nothing heard for four minutes"; timeout 20 adb shell echo "the phone answers" || echo "the phone itself is frozen"; timeout 20 adb exec-out screencap -p > shots/silent.png; P=$(timeout 20 adb shell pidof $PKG | tr -d '\r'); timeout 40 adb shell debuggerd -j $P > shots/silent.txt; grep -A28 '"main"' shots/silent.txt | head -40; timeout 20 adb shell top -b -n 1 -m 8 | tail -9; timeout 20 adb shell am force-stop $PKG; return; done; }
+# As root from the start: becoming it later would end the test, and with it what is to be looked at.
+[ "$CLASS" = tellyum.app.ClosedTest ] || { adb root; adb wait-for-device; sleep 3; }
 silent & SILENT=$!; trap 'kill $SILENT 2>/dev/null' EXIT
 run() { adb shell am instrument -w -r -e class "$1" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a result.txt; }
 if [ -n "$LOST" ]; then # the phone is lost: the app and all its data are gone, only the paper stays
@@ -44,7 +46,7 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; messages off
   step refused; messages on; step allowed
 else run "$CLASS"; fi
-adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -60; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
+adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -260; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
 grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^OK|FAILURES|shortMsg" result.txt | sort | uniq -c | head -40
 # The app may never write what somebody ate, or who they are, into the phone's log.
 P=$(adb shell pm list packages -U $PKG | sed -n 's/.*uid://p' | head -1); adb logcat -d --uid=$P 2>/dev/null | grep -iE "meena|sambar|idli|a long password" | grep -v TestRunner | head -5 > leak.txt; [ -s leak.txt ] && { echo "::error::private words in the log"; cat leak.txt; exit 1; }

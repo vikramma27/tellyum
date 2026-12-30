@@ -27,7 +27,7 @@ import java.time.ZoneId
 /** Medicines, home and work, and the messages with their buttons, on a real Android. */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class NudgeTest {
-    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val ui get() = InstrumentationRegistry.getInstrumentation().uiAutomation
+    @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val ui get() = InstrumentationRegistry.getInstrumentation().uiAutomation
     private val nm get() = app.getSystemService(NotificationManager::class.java)
     @After fun close() { runBlocking { Reminders.wipe(app); Places.wipe(app) }; if (::a.isInitialized) a.close() }
     private fun fresh() { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); Reminders.wipe(app); Places.wipe(app); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = false; app.companion.cards.value = emptyList() }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
