@@ -1,0 +1,233 @@
+# Words that mean something else in the kitchen than at the table, and words that mean different foods in different places.
+# word;word|id id id   The first food is what the word most likely means while cooking; the others are offered with it.
+# Two meanings or more
+mushroom;kaalan;kalan;காளான்|mushroom oyster_mushroom milky_mushroom
+karamani;காராமணி;lobia;chawli;chavli|karamani_raw long_beans
+payaru;payar;பயறு|green_gram_raw karamani_raw long_beans
+avarakkai;avarai;அவரைக்காய்;broad beans|avarakkai mochai_fresh sword_bean
+avarekalu;avare kalu;அவரை|mochai_fresh mochai_raw avarakkai
+mochai;மொச்சை;field beans;val;vaal|mochai_raw mochai_fresh val_dal
+corn flour;cornflour;corn starch flour|corn_flour corn_flour_whole
+maize flour;makka chola maavu;makkai atta;மக்காச்சோள மாவு|corn_flour_whole corn_flour cornmeal
+chola maavu;cholam maavu;chola mavu;சோள மாவு|cholam_flour corn_flour corn_flour_whole
+cholam;சோளம்;solam;chollam|cholam_raw corn popcorn_seed
+corn;maize;makka cholam;makkacholam;மக்காச்சோளம்;sweet corn|corn popcorn_seed baby_corn
+corn rava;சோள ரவை;chola ravai|jowar_rava cornmeal
+cheese curd;cheese curds;curd cheese|chenna paneer cheese_mozzarella
+cottage cheese|chenna paneer
+whey|whey_fluid whey_protein
+cream|cream sour_cream whipped_cream
+cheese;cheez;சீஸ்|cheese_cheddar cheese_slice cheese_mozzarella paneer
+saunf;sompu seed;sombu;சோம்பு|fennel anise_seed
+aniseed;anise|anise_seed fennel star_anise
+kala jeera;black cumin;kaala jeera|shahi_jeera kalonji
+onion seeds;black seed|kalonji
+methi;fenugreek|fenugreek_seed fenugreek_leaves kasuri_methi
+coriander|coriander_leaves coriander_seed
+dhaniya;dhania;kothambari|coriander_seed coriander_leaves
+kothamalli;கொத்தமல்லி|coriander_leaves coriander_seed
+malli|coriander_seed coriander_leaves
+chilli;chili;chilly;mirchi;mirch;mirapakaya;milagai;மிளகாய்;mulaku;menasinakai|green_chilli dry_chilli chilli_powder red_chilli_fresh
+red chilli;red chilly;red chili|dry_chilli red_chilli_fresh chilli_powder
+mustard;kadugu;கடுகு;sarson|mustard_seed yellow_mustard_seed mustard_leaves mustard_sauce
+yellow mustard|yellow_mustard_seed mustard_sauce
+pepper;peppers|pepper capsicum green_chilli
+capsicum;bell peppers;குடைமிளகாய்|capsicum red_capsicum yellow_capsicum
+tori;turai;tooria;luffa;loofah|ridge_gourd sponge_gourd
+gourd|bottle_gourd ridge_gourd snake_gourd bitter_gourd ash_gourd
+squash|pumpkin zucchini chow_chow
+kaddu|pumpkin bottle_gourd ash_gourd
+poosanikai;pusanikai;பூசணிக்காய்|pumpkin ash_gourd
+petha|ash_gourd
+kakdi;kakri;vellarikkai;வெள்ளரிக்காய்|cucumber armenian_cucumber madras_cucumber
+dosakaya;dosakai|madras_cucumber cucumber
+tindora;tendli|kovakkai tinda
+kanda|onion yam
+yam|yam purple_yam karunai_kizhangu
+karunai;karunai kizhangu;கருணைக்கிழங்கு|karunai_kizhangu yam
+kizhangu;கிழங்கு;kilangu|potato tapioca taro yam sweet_potato_raw
+alu;kachalu|potato taro
+arbi|taro taro_leaves_raw
+patra|taro_leaves_raw
+tapioca;kappa;cassava|tapioca sago_raw tapioca_flour
+sago;sabudana;ஜவ்வரிசி|sago_raw
+beans;பீன்ஸ்|beans rajma_raw karamani_raw avarakkai
+butter beans;double beans;lima beans;பட்டர் பீன்ஸ்;டபுள் பீன்ஸ்|butter_beans_raw mochai_fresh
+white beans;vellai beans|navy_beans_raw butter_beans_raw
+black beans;karuppu beans|black_beans_raw black_urad black_soybean
+red beans|rajma_raw adzuki_raw
+peas;pattani;பட்டாணி|green_peas dried_peas_raw
+chana;channa;kadalai;கடலை|chickpeas_raw white_chickpeas_raw chana_dal_raw peanut
+kadala|chickpeas_raw peanut
+kondai kadalai;kondakadalai;கொண்டைக்கடலை;chickpeas;chick peas|chickpeas_raw white_chickpeas_raw
+bengal gram;gram|chana_dal_raw chickpeas_raw
+gram flour;kadalai maavu;கடலை மாவு|besan sattu_flour
+green gram;pachai payaru;பச்சைப் பயறு;moong;mung|green_gram_raw moong_dal_raw moong_chilka
+black gram|urad_dal_raw black_urad urad_chilka
+red gram;thuvarai;துவரை|toor_dal_raw toor_whole
+dal;dhal;daal;paruppu;parupu;பருப்பு;lentils;lentil;pappu;parippu;bele|toor_dal_raw moong_dal_raw masoor_dal_raw urad_dal_raw chana_dal_raw
+urad dal;ulundhu;ulundu;உளுந்து;urad|urad_dal_raw black_urad
+masoor;mysore paruppu|masoor_dal_raw masoor_whole
+soya;soy;சோயா|soya_chunks_raw soya_bean_raw soya_granules soya_flour
+soya chunks;meal maker;soy chunks;மீல் மேக்கர்;மீல்மேக்கர்|soya_chunks_raw soya_granules
+sprouts;sprout;mulai payaru;முளைப்பயறு|moong_sprouts
+rice;chawal;arisi;அரிசி|rice_white_raw rice_parboiled_raw rice_brown_raw red_rice_raw
+idli rice;idly rice;இட்லி அரிசி;parboiled rice;puzhungal arisi;boiled rice;புழுங்கல் அரிசி|rice_parboiled_raw rice_white_raw
+raw rice;pachai arisi;pacharisi;பச்சரிசி;basmati;basmati rice;பாஸ்மதி;பாஸ்மதி அரிசி;biryani rice|rice_white_raw samba_rice_raw
+ponni rice;ponni;ponni arisi;பொன்னி அரிசி;பொன்னி|rice_white_raw rice_parboiled_raw samba_rice_raw
+seeraga samba;jeeraga samba;சீரக சம்பா;sona masoori;sona masoori rice;sona masuri|samba_rice_raw rice_white_raw
+brown rice|rice_brown_raw red_rice_raw
+red rice;சிகப்பு அரிசி|red_rice_raw matta_rice_raw
+matta rice|matta_rice_raw
+kerala rice;rosematta|matta_rice_raw
+black rice;kavuni;kavuni arisi;கவுனி அரிசி;karuppu kavuni;கருப்பு கவுனி|black_kavuni_raw
+mapillai samba;mappillai samba;mapillai samba rice;mappillai samba rice;மாப்பிள்ளை சம்பா|mappillai_samba_raw
+sticky rice|sticky_rice_raw
+poha;aval;அவல்|aval red_aval
+millet;millets;siruthaniyam;சிறுதானியம்|millet_raw thinai_raw samai_raw varagu_raw kuthiraivali_raw ragi_raw kambu_raw
+ragi;ராகி;nachni;கேழ்வரகு|ragi_raw ragi_flour
+kambu;bajra;கம்பு|kambu_raw kambu_flour
+jowar;jonna|cholam_raw cholam_flour
+wheat;gothumai;godhumai;gehu;கோதுமை|wheat_whole wheat_flour broken_wheat
+flour|maida wheat_flour rice_flour besan
+atta;maavu;மாவு|wheat_flour maida rice_flour besan
+rava;ravai;sooji;ரவை|rava broken_wheat rice_rava
+semiya;சேமியா;sevai;சேவை|semiya_raw rice_sevai_dry ragi_semiya_raw
+noodles;நூடுல்ஸ்|noodles_plain_dry instant_noodles_raw rice_noodles_dry
+quinoa;குயினோவா|quinoa_raw
+pasta;macaroni;spaghetti;பாஸ்தா|noodles_dry
+rice noodles;rice vermicelli|rice_noodles_dry rice_sevai_dry
+bread;பிரெட்|bread_white bread_wheat
+sakkarai;sarkarai;chakkarai;chakkara;சர்க்கரை|sugar country_sugar jaggery
+brown sugar;பழுப்பு சர்க்கரை|brown_sugar country_sugar
+rock sugar|rock_candy palm_candy
+kalkandu;கற்கண்டு|rock_candy palm_candy
+palm sugar;coconut sugar|palm_jaggery country_sugar
+vellam;வெல்லம்;gur;jaggery|jaggery palm_jaggery
+puli;புளி|tamarind kokum
+salt;uppu;உப்பு;kallu uppu;கல்லுப்பு|salt rock_salt
+oil;ennai;yennai;ennei;yenna;எண்ணை;எண்ணெய்;cooking oil;vegetable oil;frying oil;samayal ennai|sunflower_oil gingelly_oil groundnut_oil coconut_oil
+butter;வெண்ணெய்|butter butter_unsalted
+ghee;nei;நெய்|ghee vanaspati
+milk;paal;பால்|milk milk_toned milk_buffalo
+curd;thayir;yogurt;yoghurt;தயிர்|curd curd_lowfat greek_yogurt
+masala;மசாலா|garam_masala curry_masala_powder sambar_powder
+keerai;கீரை;greens;saag;cheera|amaranth_leaves spinach drumstick_leaves
+spinach;palak|spinach malabar_spinach
+paruppu keerai;purslane;பருப்புக்கீரை|purslane_raw bathua
+chakravarthi keerai|bathua
+sorrel leaves;pulicha keerai;gongura;புளிச்சக்கீரை|sorrel sukkan_keerai
+basil;tulsi;துளசி|tulsi_leaves basil_dried
+drumstick;drumsticks;முருங்கைக்காய்|drumstick chicken_leg_raw
+coconut;thengai;தேங்காய்;grated coconut;தேங்காய் துருவல்;thengai thuruval;fresh coconut|coconut coconut_dry
+nellikai;nellikkai;gooseberry;நெல்லிக்காய்|nelli star_gooseberry cape_gooseberry
+lemon;lime;elumichai;எலுமிச்சை|lemon lemon_juice kaffir_lime
+lemon juice;lime juice;எலுமிச்சை சாறு;elumichai saaru|lemon_juice lemon
+plantain;vazhakkai;vaazhakkai;வாழைக்காய்|raw_banana nendran_ripe
+mango|mango raw_mango
+manga;mangai;மாங்காய்|raw_mango mango
+grapes;dratchai;drakshai;திராட்சை|grapes raisins grapes_black
+raisins;kishmish;உலர் திராட்சை|raisins black_raisins
+jamun|naval
+fig;figs;athi pazham;athipazham;அத்திப்பழம்|fig figs_dried
+sesame;ellu;எள்;til|sesame black_sesame
+khus khus;kasa kasa;gasagasa;poppy seeds;கசகசா|poppy_seed sabja_seed
+lotus seeds;lotus seed;தாமரை விதை|makhana lotus_seed_raw
+badam;almonds;பாதாம்|almond edible_gum
+almond milk|almond_milk_plain
+agar agar;kadal paasi;china grass;chinagrass;kadalpasi;kadal pasi;kadalpaasi;கடல்பாசி|kadal_paasi agar
+vanilla;வெண்ணிலா|vanilla
+soda;சோடா|baking_soda soda_water
+baking soda;cooking soda;சோடா உப்பு|baking_soda baking_powder
+vathal;வத்தல்;வற்றல்|sundakkai_vathal_raw manathakkali_vathal_raw veg_vathal_raw mor_milagai
+vadam;vadaam;வடாம்|sago_vadam_raw rice_vadam_raw
+vadagam;வடகம்;thalippu vadagam;onion vadagam;vengaya vadagam|vengaya_vadagam sago_vadam_raw
+appalam;papad;அப்பளம்|papad_raw
+rice vadam;arisi vadam;அரிசி வடாம்|rice_vadam_raw
+sago vadam;javvarisi vadam;ஜவ்வரிசி வடாம்|sago_vadam_raw
+sundakkai vathal;dried turkey berry;சுண்டைக்காய் வற்றல்|sundakkai_vathal_raw
+manathakkali vathal;மணத்தக்காளி வற்றல்|manathakkali_vathal_raw
+manathakkali;மணத்தக்காளி|manathakkali_leaves manathakkali_berry manathakkali_vathal_raw
+manathakkali keerai;மணத்தக்காளிக் கீரை;மணத்தக்காளி கீரை|manathakkali_leaves
+kothavarangai vathal;கொத்தவரங்காய் வற்றல்;vendakkai vathal;வெண்டைக்காய் வற்றல்;pavakkai vathal;பாகற்காய் வற்றல்|veg_vathal_raw
+milagai podi;மிளகாய்ப் பொடி;மிளகாய் பொடி|chilli_powder idli_podi
+podi;பொடி|idli_podi paruppu_podi karuveppilai_podi garlic_podi
+gunpowder|idli_podi
+sambar powder;sambar podi|sambar_powder kuzhambu_powder
+kari masala podi;கறி மசாலாப் பொடி;meat masala|mutton_masala_powder curry_masala_powder
+chicken masala;egg masala;garam masala chicken|curry_masala_powder
+mutton masala;மட்டன் மசாலா|mutton_masala_powder
+fish masala;meen masala;மீன் மசாலா|fish_masala_powder
+chole masala;chana masala;சன்னா மசாலா|chole_masala_powder
+rajma masala;ராஜ்மா மசாலா|rajma_masala_powder
+moringa podi;murungai keerai podi;முருங்கைக்கீரைப் பொடி|moringa_powder
+idiyappam maavu;இடியாப்ப மாவு|rice_flour rice_sevai_dry
+sattu|sattu_flour sathu_maavu
+sathu maavu;சத்து மாவு|sathu_maavu sattu_flour
+thani;thanni;thannir;தண்ணி;தண்ணீ;venneer|water
+vella|jaggery
+சக்கரை;sakkara|sugar country_sugar
+nannari;நன்னாரி|nannari_syrup
+tea;tea dust;டீத்தூள்;தேயிலை|tea_powder
+coffee;coffee powder;காபி தூள்;காபித் தூள்|coffee_ground coffee_instant
+panang kizhangu;palmyra sprout;பனங்கிழங்கு|panang_kizhangu_raw
+ragi semiya;ragi vermicelli;ராகி சேமியா|ragi_semiya_raw
+ker sangri|sangri_dry
+jackfruit;pala;பலா|jackfruit raw_jackfruit
+papaya;பப்பாளி|papaya raw_papaya
+tomato puree;tomato paste|tomato_puree tomato
+thakkali vizhuthu;தக்காளி விழுது|tomato tomato_puree
+sweet potato;sakkaravalli kizhangu;சர்க்கரைவள்ளிக்கிழங்கு;சர்க்கரைவள்ளிக் கிழங்கு;shakarkandi|sweet_potato_raw
+poondu podi|garlic_podi garlic_powder
+poondu vizhuthu;பூண்டு விழுது;garlic paste|garlic ginger_garlic_paste
+kanji flour|sathu_maavu
+parsley|parsley_fresh parsley_dried
+chena|yam chenna
+elakki;yelakki;elakkai;ஏலக்காய்|cardamom black_cardamom
+# Leaves that at the table mean the cooked dish
+ponnanganni;ponnanganni keerai;பொன்னாங்கண்ணி;பொன்னாங்கண்ணிக் கீரை|ponnanganni_raw
+vallarai;vallarai keerai;வல்லாரை;வல்லாரைக் கீரை|vallarai_leaves
+agathi keerai;அகத்திக் கீரை|agathi_leaves
+vendhaya keerai;venthaya keerai;methi leaves;வெந்தயக்கீரை;வெந்தயக் கீரை|fenugreek_leaves kasuri_methi
+colocasia leaves;seppan ilai;taro leaves|taro_leaves_raw
+karpooravalli;கற்பூரவள்ளி|karpooravalli_leaves
+# Meat, fish and eggs
+egg;eggs;muttai;முட்டை;முட்டைகள்|egg_raw egg_country
+egg white;முட்டை வெள்ளை|egg_white
+chicken;kozhi;கோழி;கோழி கறி;கோழிக்கறி;kozhi kari;kodi|chicken_lean_raw chicken_raw chicken_leg_raw chicken_breast
+chicken gizzard;gizzard|gizzard_raw
+chicken keema;chicken mince|chicken_mince_raw
+mutton;ஆட்டுக்கறி;மட்டன்;aattu kari|mutton_raw lamb_raw goat_ribs
+meat;kari;கறி;iraichi;இறைச்சி|mutton_raw chicken_lean_raw beef_raw
+keema;kheema;mutton keema;kothu kari;கொத்துக்கறி|mutton_mince_raw chicken_mince_raw
+liver;eeral;ஈரல்|mutton_liver_raw chicken_liver_raw
+mutton liver;goat liver;aattu eeral;ஆட்டு ஈரல்|mutton_liver_raw
+kudal;boti;குடல்|tripe_raw
+nuraieeral;நுரையீரல்|lung_raw
+manneeral;மண்ணீரல்|spleen_raw
+aattu ratham;ஆட்டு ரத்தம்;ratham;இரத்தம்|goat_blood_raw
+mutton chops;goat chops;nenju kari|goat_ribs
+duck;vaathu kari|duck_raw
+rabbit;muyal kari;முயல் கறி|rabbit_raw
+fish;meen;மீன்;machli|fish_vanjaram_raw fish_sardine_raw fish_ayala_raw fish_rohu_raw pomfret_raw
+pomfret;vavval;வவ்வால்;வௌவால்|pomfret_raw black_pomfret_raw
+sardine;mathi;மத்தி|fish_sardine_raw
+matti;மட்டி|clam_raw fish_sardine_raw
+mackerel|fish_ayala_raw fish_vanjaram_raw
+kendai;கெண்டை|fish_kendai_raw fish_rohu_raw fish_catla_raw
+murrel;viral;viral meen;விரால்;விரால் மீன்|murrel_raw
+sheela|sheela_raw
+salmon;சால்மன்|salmon_raw kaala_meen_raw
+indian salmon|kaala_meen_raw
+tuna;tuna fish;soorai;soorai meen;choora;சூரை|tuna_raw skipjack_raw kera_raw tuna_canned
+bombay duck;bombil|bombil_raw bombil_dry
+kizhanga;lady fish;ladyfish|kizhanga_raw
+prawn;prawns;shrimp;eral;iral;yeral;இறால்|prawn_raw dried_prawns
+karuvadu;dry fish;dried fish;கருவாடு|fish_dry nethili_karuvadu_raw seer_dry shark_dry dried_prawns
+crab;nandu;நண்டு|crab_raw mud_crab_raw
+squid;kanava;kanavai;கணவாய்|squid_raw cuttlefish_raw octopus_raw
+clams;clam|clam_raw mussel_raw
+mussels|mussel_raw clam_raw
+lobster;singi eral|lobster_raw
+fish roe;meen sinai|roe_raw
+kela|banana raw_banana

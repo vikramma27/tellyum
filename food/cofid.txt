@@ -1,0 +1,24 @@
+# From McCance and Widdowson's Composition of Foods Integrated Dataset 2021, Public Health England, Open Government Licence v3.0. Made by cofid.py.
+# code|name there|kcal|protein|carbohydrate with fibre|fat|fibre|sugar|saturated fat|sodium, per 100 g
+11-874|Rice, Thai fragrant, raw|352|6.4|77.627|1.1|0.8|0.1|0.27|1
+11-876|Rice, red, raw|356|7|77.618|2.9|4.1|0.9|0.53|2
+13-058|Black gram, chilki urad dahl, split, dried, raw|287|26|38.927|1.4||1.3|0.2|40
+13-074|Beans, chick peas, Kabuli, whole, dried, raw|320|21.3|56.318|5.4|10.7|2.6|0.5|39
+13-243|Fenugreek leaves, raw|35|4.6|4.8|0.2||||76
+13-250|Gourd, kantola, raw|28|1.9|2.809|1||0.9||8
+13-256|Gourd, tinda, raw|21|1.4|3.527|0.2||2.8||35
+13-277|Marrow, parwal, raw|14|1.6|1.982|0||0.8|0|4
+13-311|Papaya, unripe, green flesh, raw|27|0.9|7|0.1|1.5||0|15
+13-332|Radish leaves, raw|33|3.5|3.5|0.5||||110
+13-394|Water chestnuts, raw|46|1.4|9.891|0.2||4.8||12
+16-005|Bombay duck|283|61.7|0|4|0|0||
+16-098|Mullet, Red, flesh only, raw|109|18.7|0|3.8|0|0||91
+16-124|Pomfret, black, raw|99|18.8|0|2.6|0|0|0.7|110
+16-125|Pomfret, white, raw|92|18.3|0|2.1|0|0|0.6|94
+16-132|Rohu, raw|79|16.6|0|1.4|0|0||100
+16-143|Skate, raw|64|15.1|0|0.4|0|0|0|120
+16-184|Hilsa, raw|262|21.8|0|19.4|0|0||52
+16-185|Jackfish, raw|108|21.7|0|2.4|0|0||53
+16-186|Katla, raw|100|19.5|0|2.4|0|0||50
+16-249|Shrimps, dried|245|55.8|0|2.4|0|0|0.4|4330
+16-401|Sardines, flesh only, raw|134|19.8|0|6.1|0|0|1.83|136

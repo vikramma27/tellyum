@@ -46,7 +46,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
     private class U(val u: String) : T
     private class Z(val s: String) : T
     private class V(val kind: String) : T
-    private class F(val f: Food, val sure: Double, val word: String = "", val two: Two? = null) : T
+    private class F(val f: Food, val sure: Double, val word: String = "", val two: Two? = null, /** "Cooked dal": the weight holds water. */ val soft: Boolean = false) : T
     private class W(val w: String) : T
     private data object Cut : T
     private data object Each : T
@@ -142,12 +142,12 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
         /** Also under a wider name: "the oil", "the chicken". Never a thing that only shares a word, like coconut and coconut milk. */
         private fun inPot(f: Food): Put? = same(f) ?: t.pot.filter { val o = food(it.item.foodId); o != null && (f.id == "sunflower_oil" && o.cat == "oil" && o.id !in setOf("ghee", "butter") || kin(f.id) == kin(o.id) && f.cat == o.cat) }.singleOrNull()
         /** A word with two meanings: what is in the pot already, else what fits the amount and the rest of the pot. */
-        private fun mean(x: F, q: Q?, use: Boolean = false): F { val two = x.two ?: return x; val here = two.all.filter { id -> t.pot.any { it.item.foodId == id } }; val id = here.singleOrNull()?.takeIf { use || fix || q == null || t.pot.first { p -> p.item.foodId == it }.item.id !in mine } ?: two.pick(q?.unit ?: if (q?.vague != null) "pinch" else null, q?.n, t.items.mapNotNull { it.foodId }.toSet()).firstOrNull { raw[it] != null } ?: return x; return F(raw[id] ?: return x, x.sure, x.word, two) }
+        private fun mean(x: F, q: Q?, use: Boolean = false): F { val two = x.two ?: return x; val here = two.all.filter { id -> t.pot.any { it.item.foodId == id } }; val id = here.singleOrNull()?.takeIf { use || fix || q == null || t.pot.first { p -> p.item.foodId == it }.item.id !in mine } ?: two.pick(q?.unit ?: if (q?.vague != null) "pinch" else null, q?.n, t.items.mapNotNull { it.foodId }.toSet()).firstOrNull { raw[it] != null } ?: return x; return F(raw[id] ?: return x, x.sure, x.word, two, x.soft) }
         private fun marked(p: Put, x: F) = p.copy(other = x.two?.all?.firstOrNull { it != p.item.foodId && raw[it] != null } ?: if (x.sure < 1) raw.maybe(x.word, 3).firstOrNull { it.id != p.item.foodId }?.id else null, heard = x.word.takeIf { x.sure < 1 })
         private fun set(p: Put) { val old = t.pot.firstOrNull { it.item.id == p.item.id }; if (old == null) { t = t.copy(pot = t.pot + p); did += Did.Added(p) } else { t = t.swap(p); val a = did.indexOfFirst { it is Did.Added && it.put.item.id == p.item.id }; if (a >= 0) did[a] = Did.Added(p) else if (old.how == How.OPEN) did += Did.Added(p) else if (old.item != p.item) { did.removeAll { it is Did.Changed && it.put.item.id == p.item.id }; did += Did.Changed(p, old.item) } }; mine -= p.item.id; mine += p.item.id }
 
         /** Ingredients inside a cooking step: new ones are taken, known ones stay as they are. */
-        private fun mentioned(w: List<String>) { for (c in chunks(tokens(w, false))) for ((f0, q) in pairs(c).first) { val f = mean(f0, q); val old = inPot(f.f); if (old != null) { if (old.how == How.OPEN && q != null) weigh(f.f, q, f.sure)?.let { set(it.copy(item = it.item.copy(id = old.item.id))) }; continue }; if (q == null && (f.f.id == "water" || f.f.recipe != null)) continue; val p = (if (q == null) bare(f.f) else weigh(f.f, q, f.sure)) ?: continue; set(marked(p, f)) } }
+        private fun mentioned(w: List<String>) { for (c in chunks(tokens(w, false))) for ((f0, q) in pairs(c).first) { val f = mean(f0, q); val old = inPot(f.f); if (old != null) { if (old.how == How.OPEN && q != null) weigh(f.f, q, f.sure)?.let { set(it.copy(item = it.item.copy(id = old.item.id))) }; continue }; if (f.f.recipe != null && raw[f.f.id] == null || q == null && f.f.id == "water") continue; val p = (if (q == null) bare(f.f) else weigh(f.f, q, f.sure)) ?: continue; set(marked(dry(p, f), f)) } }
 
         private fun piece(p: Piece, more: Boolean) {
             var w = p.w.filter { it != "," }; if (w.isEmpty()) return; val k = w.joinToString(" ")
@@ -233,7 +233,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
                     if (old == null && fix) { val p = t.pot.lastOrNull { it.other == f.f.id }; if (p != null) { set(turned(p, f.f, q0)); continue } }
                     val q = (q0 ?: shared)?.takeUnless { it.vague == "little" && !it.full && old != null && w.any { x -> x in LESS || x in MORE } }
                     if (q == null) { if (old == null) set(marked(bare(f.f), f)) else { val by = if (w.any { it in LESS }) .75 else if (w.any { it in MORE }) 1.25 else null; if (by != null && old.how != How.OPEN) set(Put(old.item.copy(amount = old.item.amount * by, grams = old.item.grams * by), How.GUESS)) else if (old.item.id !in mine) mine += old.item.id }; continue }
-                    val n = weigh(f.f, q, f.sure) ?: bare(f.f)
+                    val n = dry(weigh(f.f, q, f.sure) ?: bare(f.f), f)
                     if (old == null) set(marked(n, f)) else if (old.how != How.OPEN && n.how != How.OPEN && (plus || old.item.id in mine && !fix)) set(join(old, n)) else set(n.copy(item = n.item.copy(id = old.item.id), other = old.other)) }
                 if (pairs.isEmpty()) { val q = left.firstOrNull { it.full } ?: left.firstOrNull()
                     if (odd.isNotEmpty() && (q != null || each && shared != null || (odd.size <= 3 && (ask.what in setOf(What.START, What.MORE) || w.any { it in PUTTING || it in JOINING })))) { val z = q ?: shared; any = true; val o = Odd(odd.take(3).joinToString(" "), z?.n, z?.unit, z?.size); if (t.odd.none { it.word == o.word }) t = t.copy(odd = t.odd + o) }
@@ -272,7 +272,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
 
     private fun find(w: List<String>): Food? { val s = w.joinToString(" "); return raw.exact(s) ?: solid(s) ?: foods.exact(s) }
     /** Names without their gaps, the way they sound: "moongdal", "coco nut oil", "murunga kai". One sound of two things finds neither. */
-    private val solids: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); fun put(n: String, f: Food) { val k = bone(n); if (k.length >= 4) { if (k in m && m[k]?.id != f.id) m[k] = null else m[k] = f } }; for (f in raw.all) (listOf(f.en, f.ta) + f.alias).forEach { put(it, f) }; for ((n, id) in COOK_NAMES) raw[id]?.let { m[bone(n)] = it }; val out = HashMap<String, Food>(); for ((k, f) in m) if (f != null) out[k] = f; out }
+    private val solids: Map<String, Food> by lazy { val m = HashMap<String, Food?>(); fun put(n: String, f: Food) { val k = bone(n); if (k.length >= 4) { if (k in m && m[k]?.id != f.id) m[k] = null else m[k] = f } }; for (f in raw.all) (listOf(f.en, f.ta) + f.alias).forEach { put(it, f) }; for (f in raw.all) for ((n, k) in f.said) if (k == 0) m[bone(n)] = f; for ((id, l) in HEARD) raw[id]?.let { f -> l.split(';').forEach { m[bone(it)] = f } }; val out = HashMap<String, Food>(); for ((k, f) in m) if (f != null) out[k] = f; out }
     private fun bone(s: String) = Foods.sound(Foods.norm(s)).replace(" ", "").let { twice.replace(it, "$1") }
     private val twice = Regex("([a-z])\\1+")
     private fun solid(s: String): Food? { val k = Foods.norm(s); if (k in Common.WORDS) return null; return (listOf(k) + Words.stems(k)).firstNotNullOfOrNull { solids[bone(it)] } }
@@ -312,6 +312,8 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
             bend(x)?.let { out += F(it, 1.0, x); i++; continue@outer }
             if (guess && x !in Common.WORDS && x.length > if (x[0] in '஀'..'௿') 7 else 5) raw.near(x)?.let { out += F(it, .6, x); i++; continue@outer }
             if (x !in Common.WORDS && x.length > 2 && x !in COOKED && x !in Words.STOP) out += W(x); i++ }
+        // "Cooked dal" that the list does not have as such: the raw one, by its dry weight.
+        for (k in out.indices) { val f = out[k]; if (f is F && f.f.state == "raw" && (f.f.cat == "legume" || f.f.cat == "grain") && w.any { it in SOFT } && w.indexOfFirst { it in SOFT }.let { a -> f.word.substringBefore(' ') == w.getOrNull(a + 1) }) out[k] = F(f.f, f.sure, f.word, f.two, true) }
         return out
     }
     private fun chunks(t: List<T>): List<List<T>> { val out = ArrayList<MutableList<T>>().apply { add(ArrayList()) }; for (x in t) if (x is Cut) out += ArrayList<T>() else out.last() += x; return out.filter { it.isNotEmpty() } }
@@ -384,8 +386,15 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
 
     /** A kitchen word that stands for one thing or another. [pick] says which is likelier with this unit, this count and this pot. */
     private class Two(val all: List<String>, val pick: (String?, Double?, Set<String>) -> List<String>)
-    private fun two(w: String): Two? = TWO[w] ?: TWO[w.removeSuffix("es")] ?: TWO[w.removeSuffix("s")]
+    private fun two(w: String): Two? = TWO[w] ?: TWO[w.removeSuffix("es")] ?: TWO[w.removeSuffix("s")] ?: raw.choices(w).takeIf { it.size > 1 && far(it[0], it[1]) }?.map { it.id }?.let { l -> Two(l) { _, _, _ -> l } }
+    /** Worth offering only when the choice changes the count. */
+    private fun far(a: Food, b: Food): Boolean { val x = a.n[0] ?: return true; val y = b.n[0] ?: return true; return maxOf(x, y) > 1.5 * minOf(x, y) + 10 }
+    /** A raw thing said by its cooked weight. About a third of that is dry; the app says that it guessed. */
+    private fun dry(p: Put, x: F): Put { if (!x.soft || p.how == How.OPEN) return p; val g = Math.round(p.item.grams * .37).toDouble(); return p.copy(item = p.item.copy(amount = g, unit = "g", grams = g), how = How.GUESS) }
     private companion object {
+        val SOFT = setOf("cooked", "boiled", "vegavacha", "vegavaitha", "vegavecha", "வேகவைத்த", "வேகவச்ச", "வேகவெச்ச")
+        /** What speech and hurried fingers make of some names. */
+        val HEARD = listOf("curry_leaves" to "karivepilai;கறிவேப்பில;கருவேப்பில", "asafoetida" to "kaayam;hing powder;பெருங்காயத்தூள்", "toor_dal_raw" to "sambar dal;தொவரம் பருப்பு", "urad_dal_raw" to "uluthu;uluthamparuppu;உளுத்தம்பருப்பு;உளுந்து பருப்பு;ulundham paruppu;ulundhu paruppu", "chana_dal_raw" to "bengal gram dal;கடலை பருப்பு", "moong_dal_raw" to "பாசிப்பருப்பு;பாசி பருப்பு", "chilli_powder" to "மிளகாய் தூள்;மிளகாய்த்தூள்;மிளகாத்தூள்;மிளகா தூள்;milaga thool;milaga podi", "coriander_seed" to "மல்லித்தூள்;மல்லி தூள்;மல்லி பொடி", "turmeric" to "மஞ்சத்தூள்;மஞ்சள்தூள்;manja;manja thool;மஞ்ச தூள்", "cumin" to "ஜீரகம்", "pepper" to "மிளகுத்தூள்;மிளகு தூள்", "coriander_leaves" to "fresh coriander;கொத்தமல்லித்தழை", "gingelly_oil" to "nalla yennai;நல்லெண்ணை", "ladies_finger" to "ladies finger;lady finger;lady fingers", "green_chilli" to "pachamilagai;பச்சமிளகாய்;பச்ச மிளகாய்", "onion" to "pyaz;pyaaz", "potato" to "உருளை;urulai", "broken_wheat" to "wheat rava;samba ravai", "cashew" to "cashewnuts;முந்திரிப்பருப்பு;mundhiri paruppu", "tea_powder" to "thool tea;theyilai thool;டீ தூள்", "bay_leaf" to "biryani leaves;biriyani leaves", "star_anise" to "anasipoo;அன்னாசி பூ", "nutmeg" to "jadhikai", "mace" to "jaathipathiri", "ginger_garlic_paste" to "garlic ginger paste")
         val SPOON = setOf("tsp", "tbsp", "pinch"); val PIECE = setOf(null, "piece", "small", "medium", "large")
         val HOT = setOf("green_chilli", "dry_chilli", "chilli_powder", "turmeric", "mustard_seed", "curry_leaves", "toor_dal_raw", "tamarind", "asafoetida", "salt")
         private fun kinds(words: String, vararg ids: String, pick: (String?, Double?, Set<String>) -> List<String> = { _, _, _ -> ids.toList() }) = Two(ids.toList(), pick).let { t -> words.split(';').map { it to t } }

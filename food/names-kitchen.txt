@@ -1,0 +1,30 @@
+# More spellings of kitchen words: id|name;name. They match only when written exactly so.
+bay_leaf|biryani leaves;biriyani leaves;briyani leaves
+curry_leaves|karivepilai;கறிவேப்பில;கருவேப்பில;கறிவேப்பிலைகள்
+asafoetida|hing powder;பெருங்காயத்தூள்
+star_anise|star aniseed;அன்னாசி பூ
+nutmeg|jadhikai
+mace|jaathipathiri
+ajwain|carom
+tea_powder|thool tea;theyilai thool;தேயிலைத் தூள்
+toor_dal_raw|toor dal;sambar dal;thur dal;தொவரம் பருப்பு
+urad_dal_raw|uluthu;uluthamparuppu;உளுத்தம்பருப்பு;உளுந்து பருப்பு
+chana_dal_raw|channa dal;கடலைபருப்பு
+moong_dal_raw|moong dal;பாசிப்பருப்பு;பாசிபருப்பு
+chilli_powder|red chili powder;மிளகாய்த்தூள்
+coriander_seed|மல்லித்தூள்
+turmeric|மஞ்சத்தூள்;மஞ்சள்தூள்
+cumin|ஜீரகம்
+pepper|மிளகுத்தூள்
+coriander_leaves|fresh coriander;கொத்தமல்லித்தழை
+mint_leaves|புதினா இலை;pudhina
+dry_chilli|dry chillies;red chillies;dry red chillies;dried red chillies
+ginger_garlic_paste|garlic ginger paste
+gingelly_oil|நல்லெண்ணை
+besan|besan
+maida|maida;plain flour
+wheat_flour|wheat flour
+ragi_flour|ragi flour
+ladies_finger|ladies finger
+green_chilli|green chillies;green chilies;pachamilagai;பச்சமிளகாய்;பச்ச மிளகாய்;பச்சைமிளகாய்;chillies
+cashew|cashewnuts;முந்திரிப்பருப்பு;mundhiri paruppu

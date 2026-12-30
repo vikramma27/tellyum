@@ -31,7 +31,7 @@ raspberry|167755|Raspberries|ராஸ்பெர்ரி|raspberry;raspberrie
 passion_fruit|169108|Passion fruit|பேஷன் ஃப்ரூட்|passion fruit;passionfruit;fashion fruit;thaattu poothiri;krishna phal;தாட்பூட் பழம்|fruit|raw|raw|fruit_round|vegan||piece 18,cup 230|piece 3||
 honeydew|169911|Honeydew melon|ஹனிடியூ மெலன்|honeydew;honey dew melon;honey melon;green melon;தேன் முலாம்பழம்|fruit|raw|raw|fruit_melon|vegan||cup 170,slice 125|cup 1||
 dates_medjool|168191|Medjool dates|மெட்ஜூல் பேரீச்சை|medjool dates;medjool;big dates;majdool;soft dates;ajwa dates|fruit|ready|dried|fruit_berries|vegan||piece 24|piece 2||
-mango_dried|169091|Mango bar / dried mango|மாம்பழத் தேரா|mambazha thera;mango thera;aam papad;mango jelly bar;mamidi tandra;dried mango;மாங்கோ பார்|sweet|ready|dried|sweet_square|vegan||piece 20,slice 15|piece 1||
+mango_dried|169091|Mango bar / dried mango|மாம்பழத் தேரா|mambazha thera;mango thera;aam papad;mango jelly bar;mamidi tandra;மாங்கோ பார்|sweet|ready|dried|sweet_square|vegan||piece 20,slice 15|piece 1||
 cranberry_dried|171723|Cranberries, dried and sweetened|உலர் கிரான்பெர்ரி|dried cranberry;cranberries;cranberry;dry cranberries;craisins|fruit|ready|dried|fruit_berries|vegan||tbsp 8,handful 30|tbsp 2||
 tutti_frutti|167781|Tutti frutti (candied fruit)|டூட்டி ஃப்ரூட்டி|tutti frutti;tooti frooti;tuti fruti;tutty fruity;candied fruit;glazed cherry;cherry sweet;செர்ரி மிட்டாய்|sweet|ready|candied|fruit_berries|vegan||tbsp 12,tsp 4|tbsp 1||
 apple_puree|171695|Apple puree|ஆப்பிள் கூழ்|apple puree;stewed apple;apple sauce;applesauce;apple mash;வேகவைத்த ஆப்பிள்|fruit|cooked|stewed|porridge|vegan||katori 130,tbsp 15,cup 205|katori 0.5||
@@ -149,7 +149,7 @@ tomato_juice|170545|Tomato juice|தக்காளி ஜூஸ்|tomato juice
 cranberry_juice|171903|Cranberry juice drink|கிரான்பெர்ரி ஜூஸ்|cranberry juice;cran juice;cranbery juice|drink|ready|bottled|juice|vegan||glass 250,cup 205|glass 1||
 guava_juice|167784|Guava juice|கொய்யா ஜூஸ்|guava juice;koyya juice;koyyapazham juice;guava nectar;guava drink|drink|ready|bottled|juice|vegan||glass 250,cup 205|glass 1||
 passion_juice|169110|Passion fruit juice|பேஷன் ஃப்ரூட் ஜூஸ்|passion fruit juice;passionfruit juice;fashion fruit juice;passion juice|drink|ready|pressed|juice|vegan||glass 250,cup 205|glass 1||
-almond_drink|174832|Almond drink, unsweetened (vegan milk)|பாதாம் பால் (இனிப்பில்லாதது)|unsweetened almond milk;almond drink;vegan milk;nut milk;plant milk|drink|ready|bottled|milk|vegan|nuts|glass 250,cup 205|glass 1||This is the bottled almond drink. For badam milk with cow's milk, choose Badam milk.
+almond_drink|174832|Almond drink, unsweetened (vegan milk)|பாதாம் பால் (இனிப்பில்லாதது)|almond drink;vegan milk;nut milk;plant milk|drink|ready|bottled|milk|vegan|nuts|glass 250,cup 205|glass 1||This is the bottled almond drink. For badam milk with cow's milk, choose Badam milk.
 hot_chocolate|171277|Hot chocolate|ஹாட் சாக்லேட்|hot chocolate;cocoa milk;hot cocoa;drinking chocolate;hot choco|drink|ready|hot|coffee|veg|milk|cup 206,tumbler 155,glass 257|cup 1||
 chocolate_shake|170883|Chocolate milkshake|சாக்லேட் மில்க் ஷேக்|chocolate milkshake;choco milkshake;chocolate shake;choc shake;chocolate milk shake|drink|ready|blended|milk|veg|milk,soy|glass 260,cup 210|glass 1||
 wine_red|173190|Red wine|சிவப்பு ஒயின்|red wine;wine;vine;ஒயின்;ரெட் ஒயின்|drink|ready|fermented|juice|vegan||glass 150,small 100|glass 1||Alcohol supplies most of the energy.
@@ -200,4 +200,4 @@ pasta_sauce|171192|Pasta sauce, tomato|பாஸ்தா சாஸ்|pasta sau
 maple_syrup|169661|Maple syrup|மேப்பிள் சிரப்|maple syrup;mapple syrup;maple sirup;mepil syrup|condiment|ready|bottled|curry_brown|vegan||tbsp 20,tsp 7|tbsp 1||
 chocolate_syrup|170681|Chocolate syrup|சாக்லேட் சிரப்|chocolate syrup;hersheys syrup;hershey syrup;choco syrup;chocolate sauce;சாக்லேட் சாஸ்|condiment|ready|bottled|curry_brown|veg|milk,soy|tbsp 19,tsp 6|tbsp 1||
 caramel_sauce|168841|Caramel sauce|கேரமல் சாஸ்|caramel sauce;butterscotch sauce;caramel syrup;caramel topping|condiment|ready|bottled|curry_brown|veg|milk|tbsp 20,tsp 7|tbsp 1||
-fruit_syrup|167957|Fruit syrup / rose syrup|ரோஸ் சிரப்|rose syrup;rooh afza;fruit syrup;strawberry syrup;nannari syrup;sarbath syrup;ரூஹ் அஃப்சா;நன்னாரி சிரப்|condiment|ready|bottled|juice|vegan||tbsp 20,tsp 7|tbsp 1|E|USDA fruit-flavoured syrup used.
+fruit_syrup|167957|Fruit syrup / rose syrup|ரோஸ் சிரப்|rose syrup;rooh afza;fruit syrup;strawberry syrup;sarbath syrup;ரூஹ் அஃப்சா|condiment|ready|bottled|juice|vegan||tbsp 20,tsp 7|tbsp 1|E|USDA fruit-flavoured syrup used.

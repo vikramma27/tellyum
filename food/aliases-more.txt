@@ -82,7 +82,7 @@ ayira_meen_kuzhambu|loach fish curry
 fish_tawa|karimeen pollichathu;banana leaf fish
 fish_fry|தவா மீன்;tava fish fry;beach fish fry
 karuvadu_fry|unakka meen fry;dried fish fry
-dry_prawn_thokku|chennakunni;dry tiny shrimp
+dry_prawn_thokku|dry tiny shrimp
 egg_noodles_cooked|எக் நூடுல்ஸ்
 chilli_gobi|gobi chilly dry;சில்லி மஷ்ரூம்;மஷ்ரூம் 65
 chicken_roll|shawarma roll
@@ -185,7 +185,7 @@ plum_cake|rich plum cake
 cream_roll|கிரீம் ரோல்
 peanut_butter|pintola peanut butter;pintola
 sugar|chakkarai
-jaggery|achu vellam;panai vellam;chillu karupatti
+jaggery|achu vellam
 honey|dabur honey
 gainer_shake|mass gainer
 mutton_soup|mutton leg soup;attukaal soup
@@ -196,7 +196,7 @@ spinach|பசலைக் கீரை
 pulicha_keerai_kadayal|புளிச்ச கீரை
 boti_fry|intestine fry
 vavval_fry|வாவல் மீன்
-viral_fry|murrel;snakehead
+viral_fry|murrel
 sutta_cholam|roasted corn cob
 tapioca|மரவள்ளிக் கிழங்கு
 masala_pori|bhel

@@ -18,7 +18,7 @@ asafoetida|171327|Asafoetida (perungayam)|பெருங்காயம்|peru
 dry_ginger|170926|Dry ginger (sukku)|சுக்கு|sukku;chukku;dry ginger;dry ginger powder;ginger powder;sonth;saunth;sukku podi;சுக்குப் பொடி;சுக்குத் தூள்|condiment|raw|dried|powder|vegan||tsp 1.8,tbsp 5.4,piece 4,pinch 0.15|tsp 0.5||
 long_pepper|170931|Thippili (long pepper)|திப்பிலி|thippili;thipili;tippili;long pepper;pippali;arisi thippili;அரிசித் திப்பிலி|condiment|raw|dried|powder|vegan||piece 0.3,tsp 2.3|piece 2|E|USDA has no long pepper; black pepper, a close relative, is used.
 white_pepper|170933|White pepper|வெள்ளை மிளகு|white pepper;vellai milagu;white pepper powder;safed mirch;வெள்ளை மிளகுத் தூள்|condiment|raw|dried|powder|vegan||tsp 2.4,tbsp 7,pinch 0.15|tsp 0.25||
-dry_chilli|170932|Dry red chilli, whole|காய்ந்த மிளகாய்|kaintha milagai;kaanja milagai;kanja milagai;kaanja molaga;vara milagai;varamilagai;vatha milagai;vathal milagai;red chilli whole;dry red chilli;dry chilli;dried chilli;dried red chilli;gundu milagai;byadgi chilli;guntur chilli;lal mirch;வர மிளகாய்;வரமிளகாய்;வத்தல் மிளகாய்;குண்டு மிளகாய்|condiment|raw|dried|vegetable|vegan||piece 0.8,tsp 1.8|piece 2||
+dry_chilli|170932|Dry red chilli, whole|காய்ந்த மிளகாய்|kaintha milagai;kaanja milagai;kanja milagai;kaanja molaga;vara milagai;varamilagai;vatha milagai;vathal milagai;red chilli whole;dry red chilli;dry chilli;dried chilli;dried red chilli;gundu milagai;lal mirch;வர மிளகாய்;வரமிளகாய்;வத்தல் மிளகாய்;குண்டு மிளகாய்|condiment|raw|dried|vegetable|vegan||piece 0.8,tsp 1.8|piece 2||
 kashmiri_chilli|171329|Kashmiri chilli powder|காஷ்மீரி மிளகாய்த் தூள்|kashmiri chilli powder;kashmiri chilli;kashmiri mirch;kashmiri red chilli powder;paprika;paprika powder;காஷ்மீரி மிளகாய்|condiment|raw|ground|powder|vegan||tsp 2.3,tbsp 6.8,pinch 0.15|tsp 1||
 chilli_flakes|170932|Chilli flakes|சில்லி ஃப்ளேக்ஸ்|chilli flakes;chili flakes;chilly flakes;red pepper flakes;red chilli flakes;crushed red chilli;சில்லி பிளேக்ஸ்|condiment|raw|ground|powder|vegan||tsp 1.8,tbsp 5.4,pinch 0.15,piece 1|tsp 0.5||
 garlic_powder|171325|Garlic powder|பூண்டுத் தூள்|garlic powder;poondu thool;poondu powder;garlic pwd|condiment|raw|ground|powder|vegan||tsp 3.1,tbsp 9.7,pinch 0.2|tsp 0.5||
@@ -29,7 +29,7 @@ thyme|170938|Thyme, dried|தைம்|thyme;dried thyme|condiment|raw|dried|veg
 rosemary|171333|Rosemary, dried|ரோஸ்மேரி|rosemary;dried rosemary|condiment|raw|dried|vegetable|vegan||tsp 1.2,tbsp 3.3,pinch 0.1|tsp 0.5||
 parsley_dried|170930|Parsley, dried|பார்ஸ்லி|parsley;dried parsley;parsley flakes|condiment|raw|dried|vegetable|vegan||tsp 0.5,tbsp 1.6,pinch 0.05|tsp 0.5||
 sage|170935|Sage, dried|சேஜ் இலை|sage;dried sage|condiment|raw|dried|vegetable|vegan||tsp 0.7,tbsp 2,pinch 0.05|tsp 0.5||
-allspice|171315|Allspice|சர்வசுகந்தி|allspice;all spice;kabab chini;sarvasugandhi|condiment|raw|ground|powder|vegan||tsp 1.9,tbsp 6,pinch 0.1|tsp 0.25||
+allspice|171315|Allspice|சர்வசுகந்தி|allspice;all spice;sarvasugandhi|condiment|raw|ground|powder|vegan||tsp 1.9,tbsp 6,pinch 0.1|tsp 0.25||
 anise_seed|171316|Anise seed|அனிஸ் விதை|anise;anise seed;aniseed;vilayati saunf|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.7,pinch 0.15|tsp 0.5||
 dill_seed|170925|Dill seed|சதகுப்பை|dill seed;dill seeds;sathakuppai;sadhakuppai;suva seeds|condiment|raw|dried|powder|vegan||tsp 2.1,tbsp 6.6,pinch 0.15|tsp 0.5||
 curry_powder|170924|Madras curry powder|கறிப் பொடி|madras curry powder;kari thool;கறித் தூள்|condiment|raw|ground|powder|vegan||tsp 2,tbsp 6.3,pinch 0.15|tsp 1||

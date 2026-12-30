@@ -36,7 +36,7 @@ ice_cream|வெண்ணிலா ஐஸ்கிரீம்;vanilla icecream
 tea_black|black tea without milk
 tea|ginger tea;inji tea;இஞ்சி டீ;elakkai tea;cardamom tea;sukku tea;ஏலக்காய் டீ
 muskmelon|kirni pazham;கிர்ணிப் பழம்
-lemon_juice_drink|நன்னாரி சர்பத்;sarbath;sarsaparilla juice;nannari;sharbat
+lemon_juice_drink|நன்னாரி சர்பத்;sarbath;sarsaparilla juice;sharbat
 banana|valapalam;mashed banana;வாழைப்பழ மசியல்;banana mash;poovan;பூவன் பழம்;ரஸ்தாளி
 tender_coconut_water|தேங்காய் தண்ணீர்;thengai thanni;elaneer thanni
 kamala_orange|kichili pazham;kitchili pazham;கிச்சிலிப் பழம்
