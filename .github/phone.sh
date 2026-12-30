@@ -22,6 +22,10 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   says() { adb shell dumpsys notification --noredact | grep "android.title" | grep -q "$1"; }
   wait_for() { for i in $(seq $2); do says "$1" && return 0; sleep 2; done; return 1; }
   close() { adb shell input keyevent 3; for i in $(seq 30); do adb shell am kill $PKG; sleep 1; [ -z "$(adb shell pidof $PKG)" ] && return 0; done; fail "the app does not close"; }
+  # Before Android 13 nothing but the switch in the settings turns the messages of an app off.
+  messages() { if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then if [ "$1" = on ]; then adb shell appops set $PKG POST_NOTIFICATION allow; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; else adb shell appops set $PKG POST_NOTIFICATION ignore; fi; return 0; fi
+    adb shell am start -W -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE $PKG; sleep 4; adb shell uiautomator dump /sdcard/w.xml > /dev/null; P=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*class="android.widget.Switch"[^>]*>' | head -1 | grep -o 'bounds="[^"]*"' | tr -c '0-9\n' ' '); [ -n "$P" ] || fail "no switch for messages"
+    set -- $P; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; adb exec-out screencap -p > shots/closed-messages-$(date +%s).png; adb shell input keyevent 3; sleep 2; }
   step before; adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow; adb shell am start -W -n $PKG/tellyum.app.Main; sleep 12; close; says "BP tablet" && fail "too early"
   adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb shell cmd deviceidle force-idle deep; adb shell cmd deviceidle get deep
   wait_for "BP tablet" 210 || fail "a sleeping phone with a closed app does not remind"; date; adb shell cmd deviceidle unforce; adb shell dumpsys battery reset; adb shell settings put global low_power 0
@@ -33,8 +37,8 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   wait_for "Noted, taken" 30 || fail "the touch was lost"; adb exec-out screencap -p > shots/closed-taken.png; adb shell cmd statusbar collapse; sleep 5; step after
   # Exact alarms are taken away: Android drops them and closes the app, the calm one has to stay.
   adb shell am start -W -n $PKG/tellyum.app.Main; sleep 10; adb shell appops set $PKG SCHEDULE_EXACT_ALARM deny; sleep 4; adb shell dumpsys alarm | grep -A2 "$PKG" | grep -q ":guard" || fail "no alarm is left"
-  for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; adb shell appops set $PKG POST_NOTIFICATION ignore
-  step refused; adb shell appops set $PKG POST_NOTIFICATION allow; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; step allowed
+  for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; messages off
+  step refused; messages on; step allowed
 else run "$CLASS"; fi
 adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -60; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
 grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^OK|FAILURES|shortMsg" result.txt | sort | uniq -c | head -40
