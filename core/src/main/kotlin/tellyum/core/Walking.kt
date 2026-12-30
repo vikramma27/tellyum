@@ -17,6 +17,7 @@ import kotlin.math.sqrt
 @Serializable data class Hours(val steps: List<Int> = List(24) { -1 }, val seconds: List<Int> = List(24) { 0 }) {
     val count get() = steps.sumOf { maxOf(0, it) }
     fun plus(h: Int, n: Int, time: Int) = Hours(steps.mapIndexed { i, x -> if (i == h) maxOf(0, x) + n else x }, seconds.mapIndexed { i, x -> if (i == h) x + time else x })
+    companion object { /** Back from the diary, which keeps the minutes of the whole day only. */ fun of(s: Steps): Hours? { val h = s.hours ?: return null; val time = (s.minutes ?: 0) * 60; val all = h.sumOf { maxOf(0, it) }; return Hours(h, h.map { if (all == 0) 0 else (time.toLong() * maxOf(0, it) / all).toInt() }) } }
 }
 
 /** The counter as this phone remembers it between two looks. [days]: those that may still change; [fresh]: those the diary has not got yet. */

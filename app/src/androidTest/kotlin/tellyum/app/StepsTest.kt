@@ -56,6 +56,7 @@ class StepsTest {
 
     @Test fun e_restartClearAndTakenBack() { byDay(); fresh { app.steps.begin(); chip.walk(900, 9); app.steps.look() }; chip.boots = 2; chip.start = -5 * 3_600_000L + 600_000; chip.made.value = 150; runBlocking { app.steps.look(true) }; assertEquals("after a restart the counter begins at nothing", 1050, steps().sumOf { it.count })
         chip.allows = false; touch("You"); touch("Steps"); wait("Android no longer allows counting", true); shot("steps-23-taken-back"); chip.allows = true; chip.walk(100, 1); runBlocking { app.steps.look(true) }; assertEquals(1150, steps().sumOf { it.count })
+        runBlocking { app.steps.end(); app.steps.begin(); chip.walk(100, 1); app.steps.look(true) }; assertEquals("stopped and begun again on the same day", 1250, steps().sumOf { it.count })
         runBlocking { app.store.clear() }; r.waitUntil(8000) { !app.steps.on }; runBlocking { app.steps.look(true) }; assertTrue("deleted is deleted", steps().isEmpty()) }
 
     @Test fun f_noChip() { chip.on = false; fresh(); wait("What was the first thing you ate?"); r.onNodeWithText("Shall I count your steps, too?").assertDoesNotExist(); touch("You"); touch("Steps"); wait("This phone has no step counter", true); shot("steps-24-no-chip") }

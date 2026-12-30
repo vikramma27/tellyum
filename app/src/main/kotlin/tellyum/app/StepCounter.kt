@@ -82,8 +82,8 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
         if (new.isNotEmpty()) store.putAll(new); state.value = c.written(t, at); keep()
     }
 
-    /** The person has turned it on, and Android allows it. What was walked before is not known. */
-    suspend fun begin() { turn.withLock { state.value = state.value.copy(on = true, look = ask()?.look()); keep() }; again.value++; rings() }
+    /** The person has turned it on, and Android allows it. What was walked before is not known; what this phone already counted today goes on. */
+    suspend fun begin() { turn.withLock { val t = day(); val c = state.value; val had = if (t in c.days) null else (store.one(id(t))?.body as? Steps)?.let(Hours::of); state.value = c.copy(on = true, look = ask()?.look(), days = if (had == null) c.days else c.days + (t to had)); keep() }; again.value++; rings() }
     suspend fun end() { look(true); turn.withLock { state.value = Counter(); keep() }; quiet() }
     private fun rings() { next(); WorkManager.getInstance(a).enqueueUniquePeriodicWork(KEY, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<StepWork>(3, TimeUnit.HOURS).build()) }
     private fun quiet() { a.getSystemService(AlarmManager::class.java).cancel(ring()); WorkManager.getInstance(a).cancelUniqueWork(KEY) }

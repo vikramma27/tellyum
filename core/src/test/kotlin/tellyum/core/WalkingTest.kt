@@ -82,4 +82,6 @@ class WalkingTest {
         assertEquals(StepWish.What.WAY, what("how far did I walk today")); assertEquals(StepWish.What.GOAL, what("what is my step goal")); assertEquals(8000, of("set my step goal to 8000")!!.told); assertEquals(StepWish.What.BALANCE, what("how many calories are left after walking, what did i eat minus steps"))
         assertEquals(5000, of("I walked 5,000 steps today")!!.told); assertEquals(StepWish.What.TOLD, what("I walked 5000 steps"))
         for (s in listOf("I walked 30 minutes", "3 idli and sambar", "how do I cook sambar step by step", "what are the steps to make dosa", "I walked for half an hour", "went for a walk after dinner and ate 2 dosas", "2 km walk", "how much protein today", "I burnt the dosa", "இட்லி சாப்பிட்டேன்", "30 நிமிடம் நடந்தேன்", "what did I eat after the walk?")) assertNull(s, of(s)) }
+
+    @Test fun backFromTheDiaryTheDayGoesOn() { val h = Hours().plus(6, 3000, 1800).plus(9, 1000, 600); val w = Walking.walker(Profile(heightCm = 160.0), 60.0); val r = Walking.record(9, h, 7000, w); assertEquals(h, Hours.of(r)); assertEquals(4500, Hours.of(r)!!.plus(10, 500, 300).count); assertNull(Hours.of(r.copy(hours = null))) }
 }
