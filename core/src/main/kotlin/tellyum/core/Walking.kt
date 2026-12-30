@@ -21,12 +21,17 @@ import kotlin.math.sqrt
 }
 
 /** The counter as this phone remembers it between two looks. [days]: those that may still change; [fresh]: those the diary has not got yet. */
-@Serializable data class Counter(val on: Boolean = false, val look: StepLook? = null, val days: Map<Int, Hours> = emptyMap(), val fresh: Set<Int> = emptySet(), /** When the diary got it last. */ val wrote: Long = 0) {
+@Serializable data class Counter(val on: Boolean = false, val look: StepLook? = null, val days: Map<Int, Hours> = emptyMap(), val fresh: Set<Int> = emptySet(), /** When the diary got it last. */ val wrote: Long = 0, /** A reading below the last look: a slip of the chip, or the counter began anew. The next looks tell. */ val odd: StepLook? = null) {
     /** Look and numbers change together: a phone that goes out in between counts nothing twice. */
     fun note(new: StepLook): Counter {
-        val old = look ?: return copy(look = new); val d = HashMap(days); val f = HashSet(fresh)
+        val old = look ?: return copy(look = new, odd = null)
+        // Some chips say 0 or an old number for a moment. Taken for a new beginning, everything since the start of the phone would count again. So a smaller number counts nothing
+        // yet; only when the counter goes on from there, at least a minute later and still below the last look, has it begun anew.
+        if (new.boot == old.boot && new.up >= old.up && new.count < old.count) { val o = odd?.takeIf { it.boot == new.boot && it.up <= new.up }
+            if (o == null || new.count < o.count) return copy(odd = new); if (new.count == o.count || new.up - o.up < 60_000) return copy(odd = o) }
+        val d = HashMap(days); val f = HashSet(fresh)
         Walking.between(old, new).forEach { s -> Walking.spread(s) { day, h, n, time -> d[day] = (d[day] ?: Hours()).plus(h, n, time); f += day } }
-        return copy(look = new, days = d, fresh = f)
+        return copy(look = new, days = d, fresh = f, odd = null)
     }
     /** The diary has everything now. A day stays while steps may still be added to it. */
     fun written(today: Int, at: Long = 0) = copy(days = days.filterKeys { it >= today - 1 }, fresh = emptySet(), wrote = at)
@@ -53,8 +58,9 @@ object Walking {
     /** What is known after the look [new], when the one before was [old]. Left out is what the counter cannot know: the time before a restart, and numbers nobody can walk. */
     fun between(old: StepLook, new: StepLook): List<Stretch> {
         val same = old.boot == new.boot && new.up >= old.up
-        // The counter began anew without a start of the phone: all it has was made since the last look.
-        val steps = if (same && new.count >= old.count) new.count - old.count else new.count
+        // Smaller than before: the counter began anew, and all it has is new. Some phones go on counting through a restart: soon after one, a number that is no smaller is taken for that.
+        // At worst a few steps are missing then; the other way, everything ever counted would come twice.
+        val steps = if (new.count >= old.count && (same || new.up < 3_600_000)) new.count - old.count else new.count
         val span = if (same) new.up - old.up else new.up; val zone = if (same) old.zone else new.zone
         if (span !in 1..FAR || steps < 0 || steps > most(span / 1000.0)) return emptyList()
         // Since the last step nobody has walked.

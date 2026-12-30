@@ -28,6 +28,7 @@ interface StepSource {
     val there: Boolean
     fun allowed(): Boolean
     /** The count now and at every further step, as long as somebody listens. */ fun counts(): Flow<Counted>
+    /** The same for as long as the app lives, brought in bundles of up to ten minutes, so that it wakes nothing. */ fun hold(): Flow<Counted> = counts()
     fun up(): Long = SystemClock.elapsedRealtime()
     fun boot(): Int
     fun now(): Long = System.currentTimeMillis()
@@ -40,16 +41,18 @@ class PhoneSteps(private val c: Context) : StepSource {
     /** Android 9 has no such permission. */
     override fun allowed() = Build.VERSION.SDK_INT < 29 || ContextCompat.checkSelfPermission(c, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
     override fun boot() = Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT, 0)
-    override fun counts(): Flow<Counted> = callbackFlow {
+    override fun counts() = hear(0)
+    override fun hold() = hear(600_000_000)
+    private fun hear(late: Int): Flow<Counted> = callbackFlow {
         val hears = object : SensorEventListener { override fun onSensorChanged(e: SensorEvent) { trySend(Counted(e.values[0].toLong(), e.timestamp / 1_000_000)) }
             override fun onAccuracyChanged(s: Sensor?, n: Int) = Unit }
-        val on = chip?.let { s -> runCatching { all!!.registerListener(hears, s, SensorManager.SENSOR_DELAY_NORMAL, 0, Handler(Looper.getMainLooper())) }.getOrDefault(false) } == true
+        val on = chip?.let { s -> runCatching { all!!.registerListener(hears, s, SensorManager.SENSOR_DELAY_NORMAL, late, Handler(Looper.getMainLooper())) }.getOrDefault(false) } == true
         if (!on) close(); awaitClose { all?.unregisterListener(hears) } }.conflate()
 }
 
 /**
  * Looks at the step counter now and then: just after each quarter of an hour with an alarm that wakes no sleeping phone, when the app is opened or left, after a restart, and when the clock
- * or the place changes. Nothing runs in between. What lies between two looks is not lost, for the chip goes on counting. Taken over from this owner's messenger, where it is proven.
+ * or the place changes. While the app happens to live, it also stays registered with the chip, which reports in bundles. No service holds it alive. What lies between two looks is not lost, for the chip goes on counting. Taken over from this owner's messenger, where it is proven.
  */
 class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     private val turn = Mutex(); private val store get() = a.store; private var kept = 0L
@@ -64,6 +67,8 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
         // All data were deleted: counting ends with them.
         a.scope.launch { store.watch(KEY).collect { if (it == null && on) turn.withLock { if (withContext(Dispatchers.IO) { store.get(KEY) } == null) { state.value = Counter(); quiet() } } } }
         a.scope.launch { ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) { try { combine(state.map { it.on }.distinctUntilChanged(), watched.map { it > 0 }.distinctUntilChanged(), again) { o, w, _ -> o to w }.collectLatest { (o, w) -> if (o && w) follow() else if (o) look() } } finally { a.scope.launch { look(true) } } } }
+        // Android wants a listener to stay for as long as steps are to be counted; some chips rest without one.
+        a.scope.launch { combine(state.map { it.on }.distinctUntilChanged(), again) { o, _ -> o }.collectLatest { if (it && source.there && source.allowed()) source.hold().collect(::hear) } }
         if (on) rings()
     }
     private suspend fun ask(): Counted? = if (!source.there || !source.allowed()) null else withTimeoutOrNull(3000) { source.counts().firstOrNull() }
@@ -72,7 +77,8 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
 
     /** [save]: the diary gets it now and not within the hour. A phone that gives no number in the background loses nothing: the next look has it all. */
     suspend fun look(save: Boolean = false) = turn.withLock { if (on) { ask()?.let { state.value = state.value.note(it.look()); keep() }; diary(save) } }
-    private suspend fun follow() { if (source.there && source.allowed()) source.counts().collect { x -> turn.withLock { if (on) { state.value = state.value.note(x.look()); if (SystemClock.elapsedRealtime() - kept > 60_000) { keep(); diary(false) } } }; delay(2000) } }
+    private suspend fun follow() { if (source.there && source.allowed()) source.counts().collect { hear(it); delay(2000) } }
+    private suspend fun hear(x: Counted) = turn.withLock { if (on) { state.value = state.value.note(x.look()); if (SystemClock.elapsedRealtime() - kept > 60_000) { keep(); diary(false) } } }
 
     /** The diary is written once an hour, when the app is left, and when a day is over, not at every step. */
     private suspend fun diary(now: Boolean) {

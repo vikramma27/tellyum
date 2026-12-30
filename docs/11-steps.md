@@ -3,7 +3,9 @@
 What was eaten and what was walked stand together: on Today, on the page Steps, in the diary and in the chat. The logic is in `core/Walking.kt`, the phone part in `app/StepCounter.kt`, the pages in `app/ui/Steps.kt`.
 
 ## Counting
-The chip in the phone counts by itself. The app looks at its number just after each quarter of an hour (an alarm that does not wake a sleeping phone), every three hours by WorkManager as a second leg, when the app is opened or left, after a restart, and when the clock or the place changes. While a page with the number is open, it follows every two seconds.
+The chip in the phone counts by itself. The app looks at its number just after each quarter of an hour (an alarm that does not wake a sleeping phone), every three hours by WorkManager as a second leg, when the app is opened or left, after a restart, and when the clock or the place changes. While a page with the number is open, it follows every two seconds. As long as Android lets the app live, it also stays registered with the chip, which then reports in bundles of up to ten minutes; no service holds the app alive for it. A day goes from midnight to midnight.
+
+The messenger also uses Google's Recording API for the time in which the app is dead. Tellyum does not: it would need Google Play services, which this app does without.
 
 | Case | What holds | Test |
 |---|---|---|
@@ -11,6 +13,9 @@ The chip in the phone counts by itself. The app looks at its number just after e
 | Two looks in two hours or two days | each gets its share | `stepsGoIntoTheirHours`, `midnightDividesTheDays` |
 | Many hours without a look | spread evenly, no step lost | `aLongTimeWithoutALookLosesNothing` |
 | The phone says when the last step was | after it nobody walked: a zero, no gap | `afterTheLastStepNobodyWalked` |
+| The chip says 0 or an old number for a moment | nothing counts until it goes on from there, a minute later and still below the last look | `aSlipOfTheChipCountsNothingTwice`, StepsTest e |
+| The counter begins anew without a restart | seen at the second look, then all of it counts | `aCounterThatBeginsAnewWithoutARestart` |
+| A phone that counts on through a restart | only the difference counts, within an hour of the start | `aPhoneThatCountsOnThroughARestart` |
 | Restart | the counter begins at 0; the time while it was off is a gap | `aRestartBeginsAtNothing`, StepsTest e |
 | Numbers nobody can walk | left out | `jumpsNobodyCanWalkAreLeftOut` |
 | Clock set by hand, travel, summer time | no step moves or is lost | `aClockSetByHandMovesNoSteps`, `anotherPlaceCountsByItsOwnClock`, `summerTimeLosesNothing` |
