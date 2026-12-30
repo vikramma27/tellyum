@@ -26,7 +26,8 @@ Tellyum is built with the work of others. Thank you.
 ## Downloaded only when you ask for it
 
 - Qwen3.5 0.8B, Copyright Alibaba Cloud. Apache License 2.0. GGUF files by Unsloth and ggml-org.
-- SigLIP 2 base, Copyright Google LLC. Apache License 2.0. ONNX file by onnx-community. The app adds its own list of dishes, learnt from freely licensed photos on Wikimedia Commons; the photos are not in the app and are credited in eyes/credits.tsv.
+- Photo reader, recogniser: SigLIP 2 base, Copyright Google LLC. Apache License 2.0. Its last layers were trained further for Tellyum, and the app adds its own list of dishes.
+- Photo reader, finder: D-FINE nano, by Yansong Peng, Hebei Li, Peixi Wu, Yueyi Zhang, Xiaoyan Sun and Feng Wu. Apache License 2.0. Trained further for Tellyum to find any food. The photos both were trained with are credited below; none of them is in the app or in this repository.
 - Whisper base, Copyright OpenAI. MIT.
 - IndicConformer for Tamil, Copyright AI4Bharat, huggingface.co/ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large. MIT. ONNX file by OpenVoiceOS.
 - Silero VAD, Copyright Silero Team. MIT.
@@ -38,5 +39,40 @@ Tellyum is built with the work of others. Thank you.
 ## Pictures
 
 - Dishes, leaf, table and icon were made for this app.
+
+## Photos the photo reader learnt from
+
+Thank you to everybody who photographed, sorted and shared. Tellyum is free and non-commercial. Some of these collections allow only that, and some state no licence; whoever wants to use the reader commercially must train it again without them.
+
+| Collection | By | Licence as stated |
+|---|---|---|
+| Food Recognition Benchmark 2022 (AIcrowd, MyFoodRepo), [prepared](https://huggingface.co/datasets/zhiyingzou0202/food_recognition_2022_processed) by zhiyingzou0202 | AIcrowd and EPFL | no licence stated there |
+| [Food121](https://huggingface.co/datasets/ItsNotRohit/Food121-224), which contains Food-101 | ItsNotRohit; Food-101 by Bossard, Guillaumin and Van Gool | MIT |
+| [Enhanced Indian food classification](https://huggingface.co/datasets/SohlHealth/enhanced-indian-food-classification) | Sohl Health | CC BY 4.0 |
+| [Multidish](https://huggingface.co/datasets/SohlHealth/sohl-multidish-yolo-dataset) | Sohl Health | MIT |
+| [South Indian Food](https://www.kaggle.com/datasets/anushachintalapati/south-indian-food) | Anusha Chintalapati | MIT |
+| [Indian Food Images Dataset](https://www.kaggle.com/datasets/ashishpadala/indian-food-images) | Ashish Padala | Apache 2.0 |
+| [indian food vlm dataset](https://www.kaggle.com/datasets/patilketan03/indian-food-vlm-dataset) | Ketan Patil | CC BY 4.0 |
+| [Indian Cooked Food Images Dataset](https://www.kaggle.com/datasets/ps2004/food-dataset) | Pragya | no licence stated |
+| [Indian Dishes and Fruits(80 classes)](https://www.kaggle.com/datasets/darkwanderor/indian-dishes-and-fruits80-classes) | Darkwanderor | no licence stated |
+| [Bengali_food_58](https://www.kaggle.com/datasets/wasiffuad/bengali-food-58) | Wasif Fuad | no licence stated |
+| [DeshiFoodBD](https://www.kaggle.com/datasets/shaidurpranto/deshifoodbd) | Shaidur Pranto | CC BY 4.0 |
+| [Tray-food](https://www.kaggle.com/datasets/luongnhatminh/trayfood) | Luong Nhat Minh | no licence stated |
+| [FoodTrayDL](https://www.kaggle.com/datasets/tommyngx/foodtraydl) | Tommy NgX | CC0 |
+| [Indian Food Images (2026)](https://www.kaggle.com/datasets/kashyap077/indian-food-images-for-model-fine-tuning-2026) | KASHYAP | CC BY-NC-SA 4.0 |
+| [FoodSight-100-Dataset](https://www.kaggle.com/datasets/maestros231/foodsight-100-dataset) | Maestros231 | CC BY 4.0 |
+| [Indian Food 16](https://www.kaggle.com/datasets/aryan401/indian-food-16) | Aryan Garg | Apache 2.0 |
+| [Food Image Dataset](https://www.kaggle.com/datasets/josephvettom/food-image-dataset) | Joseph Jose Vettom | CC BY-SA 4.0 |
+| [FoodBD A Polygon-Annotated Meal Image Dataset](https://www.kaggle.com/datasets/mirzaashifmugdho/foodbd-a-polygon-annotated-meal-image-dataset) | Mirza Ashif (Mugdho) | CC BY-SA 4.0 |
+| [food20 dataset(indian food)](https://www.kaggle.com/datasets/cdart99/food20dataset) | batman | CC0 |
+| [Indian Food Image Dataset](https://www.kaggle.com/datasets/bhavikjikadara/indian-food-image-dataset) | Bhavik Jikadara | CC BY 4.0 |
+| [The-massive-Indian-Food-Dataset](https://www.kaggle.com/datasets/anshulmehtakaggl/themassiveindianfooddataset) | Anshul Mehta | CC0 |
+| [Indian-Sweets-and-Savouries-Classification](https://www.kaggle.com/datasets/chidvilaskumkapalla/indian-sweets-and-savouries-classification) | chidvilas kumkapalla | MIT |
+| [Indian Food Images (12 different Dishes)](https://www.kaggle.com/datasets/deeprodge/indian-food-images-12-different-dishes) | Deep Rodge | no licence stated |
+| [Indian Food Dataset - Cleaned](https://www.kaggle.com/datasets/dipanshukalra/food-dataset-cleaned) | Dipanshu Kalra | no licence stated |
+| [5000 Indian Cuisines Dataset(with images)](https://www.kaggle.com/datasets/campusx/5000-indian-cuisines-datasetwith-images) | CampusX | CC0 |
+| [Parikar (Nepali Food)](https://www.kaggle.com/datasets/aaravsubedi/parikar-nepali-food) | Aarav Subedi | CC0 |
+| [Indian Food and Its Recipes Dataset (With Images)](https://www.kaggle.com/datasets/kishanpahadiya/indian-food-and-its-recipes-dataset-with-images) | KishanPahadiya | CC0 |
+| Wikimedia Commons, single photos | the photographers in [eyes/credits.tsv](eyes/credits.tsv) | free licences, named there for each photo |
 
 The full licence texts, with the notices of everything inside ONNX Runtime, are in licences/all-texts.txt and in the app under Licences, Full texts.
