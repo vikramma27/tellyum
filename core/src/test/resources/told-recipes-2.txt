@@ -18,7 +18,7 @@ Soak 1 cup of urad dal overnight. Grind it with 2 green chillies. Deep fry in oi
 It makes 5 servings and after cooking it weighs 1.5 kg. I put 2 cups of rice and 500 grams of beans => serves=5; cooked=1500; rice_white_raw 2 cup; beans 500 g
 # --- Tanglish
 modhalla rendu cup arisi eduthukonga, appuram naalu cup thanni oothunga => rice_white_raw 2 cup; water 4 cup
-kaal kilo kathirikai, oru periya vengayam, konjam puli, rendu spoon kuzhambu thool => brinjal 0.25 kg; onion 1 #; tamarind ~; sambar_powder/odd 2 tsp
+kaal kilo kathirikai, oru periya vengayam, konjam puli, rendu spoon kuzhambu thool => brinjal 0.25 kg; onion 1 #; tamarind ~; sambar_powder/kuzhambu_powder/odd 2 tsp
 oru cup rava, onnarai cup thanni, uppu thevaikku => rava 1 cup; water 1.5 cup; salt ~
 anju per saapidalam. oru kilo mutton, arai cup thayir => serves=5; mutton_raw 1 kg; curd 0.5 cup
 oru cup paal, moonu spoon sakkarai >> sakkarai rendu spoon podhum => milk 1 cup; sugar 2 tsp

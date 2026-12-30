@@ -70,6 +70,9 @@ fun grams(g: Double) = if (g < 1) tr("under 1 g", "1 கிராமுக்க
 class RecipeDraft { /** Words explained just now. The whole list takes a moment until it knows them too. */ val words = HashMap<String, Food>(); private val one = kotlinx.coroutines.sync.Mutex(); private var made: Triple<Foods, Int, RecipeTeller>? = null
     /** The rules know every name in the list. Reading them takes a moment, so they are kept, and the kitchen begins early. */
     suspend fun teller(f: Foods, ml: Int): RecipeTeller { one.lock(); try { made?.let { if (it.first === f && it.second == ml) return it.third }; return withContext(Dispatchers.Default) { RecipeTeller(f, ml) }.also { made = Triple(f, ml, it) } } finally { one.unlock() } }
+    /** One after the other, so that the last pot is the one that stays. */ private val pen = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    fun write(s: Store, talk: String?) { pen.launch { s.set("pot", talk) } }
+    suspend fun read(s: Store): String? = withContext(pen.coroutineContext.minusKey(Job)) { s.get("pot") }
     /** A recipe being told, kept when somebody leaves the page. */ var talk by mutableStateOf<String?>(null); var key by mutableStateOf(""); var value by mutableStateOf(Recipe("", 4.0, emptyList())) }
 
 /** The meal plan is the week ahead. */ @Composable fun PlanPage() = WeekPage()

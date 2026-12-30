@@ -1,0 +1,54 @@
+# Written after the rules were fitted to the four other sets, and scored before anything was changed for it: 44 of 50. That is how the rules do on words nobody tried. Later scores are not.
+# Format as in told-recipes.txt.
+# --- Names
+3 kathrika => brinjal 3 #
+250 grams vendaikkai => ladies_finger 250 g
+2 tomatoe => tomato 2 #
+1 cup kothavarangai => cluster_beans 1 cup
+1 cup lobia => karamani_raw 1 cup
+1 cup rajma => rajma_raw 1 cup
+2 karela => bitter_gourd 2 #
+1 spoon jeerakam => cumin 1 tsp
+1 spoon perunjeeragam => fennel 1 tsp
+half spoon hing => asafoetida 0.5 tsp
+1 cup chick peas => chickpeas_raw/chickpeas_boiled 1 cup
+2 spoons sesame seeds => sesame 2 tsp
+1 cup cocconut milk => coconut_milk 1 cup
+3 clove garlic => garlic 3 clove
+2 tablespoons corriander leaves => coriander_leaves 2 tbsp
+1 cup whole wheat flour => wheat_flour 1 cup
+1 cup toovar dal => toor_dal_raw 1 cup
+1 cup masoor dal => masoor_dal_raw 1 cup
+half cup ground nuts => peanut 0.5 cup
+10 almonds => almond 10 #
+10 badam => almond 10 #
+1 cup pasalai keerai => spinach 1 cup
+1 cup murungai keerai => drumstick_leaves 1 cup
+2 carrats => carrot 2 #
+1 cup cabage => cabbage 1 cup
+1 cup caulliflower => cauliflower 1 cup
+2 spoon thengenna => coconut_oil 2 tsp
+1 cup moru => buttermilk 1 cup
+1 spoon neyyi => ghee 1 tsp
+2 vazhaipoo => banana_flower ~
+1 inch inji => ginger ~
+1 spoon milagu podi => pepper 1 tsp
+மூணு தக்காளிப்பழம் => tomato 3 #
+ஒரு கப் கடலைப்பருப்பு => chana_dal_raw 1 cup
+ஒரு ஸ்பூன் கருவேப்பிலை பொடி, ரெண்டு பச்சைமிளகா => green_chilli 2 #; odd=கருவேப்பிலை
+நாலு பல் பூண்டு => garlic 4 clove
+half kilo mutton => mutton_raw 0.5 kg
+1 cup chocolate milk => dish=chocolate milk
+2 red onions => onion 2 #
+1 cup desiccated coconut => coconut_dry 1 cup
+# --- Recipes
+1 cup rava, 2 onions, 1 spoon ulutham paruppu >> make it 2 cups of sooji => rava 2 cup; onion 2 #; urad_dal_raw 1 tsp
+2 potatoes, 1 spoon haldi >> skip the manjal => potato 2 #
+half kilo prawns, 3 tomatoes >> add 250 grams more eral => prawn_raw 0.75 kg; tomato 3 #
+1 cup curd rice, 1 carrot => carrot 1 #; dish=curd rice
+2 cups milk, half cup sugar, 2 mangoes => milk 2 cup; sugar 0.5 cup; mango 2 #
+4 eggs, 2 onions, salt, 1 spoon pepper. Beat the eggs and fry on a pan. For 2 => egg_raw 4 #; onion 2 #; salt ~; pepper 1 tsp; steps; serves=2
+1 cup dal >> no it is moong dal => moong_dal_raw 1 cup
+2 onions >> 1 cup dhal >> no no, 3 onions => onion 3 #; toor_dal_raw 1 cup
+1 spoon oil, 1 spoon ghee >> no ghee => sunflower_oil 1 tsp
+kaal kilo vendakkai, rendu vengayam, konjam uppu >> vengayam vendam => ladies_finger 0.25 kg; salt ~

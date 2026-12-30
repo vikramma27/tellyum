@@ -1,0 +1,45 @@
+# Fourth set: whole recipes with second names, corrections by another name, odd amounts and changes of mind. Written and committed before any rule was changed for it.
+# dish=word: a finished dish that must be asked about once.
+# --- One thing, two names
+2 brinjals and 1 onion >> and one more kathirikai => brinjal 3 #; onion 1 #
+3 brinjals, 2 tomatoes >> take out the eggplant => tomato 2 #
+2 potatoes, 1 cup peas >> no, 3 urulaikizhangu => potato 3 #; green_peas 1 cup
+1 teaspoon jeera, 1 teaspoon mustard >> make the cumin 2 teaspoons => cumin 2 tsp; mustard_seed 1 tsp
+1 cup curd, half teaspoon salt >> remove the thayir => salt 0.5 tsp
+200 grams okra, 2 onions >> 100 grams more vendakkai => ladies_finger 300 g; onion 2 #
+4 green chillies, 1 inch ginger >> only 2 pachai milagai => green_chilli 2 #; ginger ~
+1 cup toor dal, 2 tomatoes >> use moong dal instead of thuvaram paruppu => moong_dal_raw 1 cup; tomato 2 #
+ரெண்டு கத்திரிக்காய், ஒரு வெங்காயம் >> brinjal மூணு => brinjal 3 #; onion 1 #
+2 spoon nallennai, 1 spoon kadugu >> gingelly oil 3 spoons => gingelly_oil 3 tsp; mustard_seed 1 tsp
+# --- Near things side by side
+1 teaspoon coriander seeds, a handful of coriander leaves, 2 green chillies and 4 dry red chillies => coriander_seed 1 tsp; coriander_leaves ~; green_chilli 2 #; dry_chilli 4 #
+1 cup grated coconut, 1 cup coconut milk, 1 tablespoon coconut oil => coconut 1 cup; coconut_milk 1 cup; coconut_oil 1 tbsp
+10 small onions, 2 big onions >> remove the small onions => onion 2 #
+1 cup rice, 2 tablespoons rice flour >> remove the rice flour => rice_white_raw 1 cup
+1 cup curd, 2 cups buttermilk >> make the buttermilk 1 cup => curd 1 cup; buttermilk 1 cup
+2 raw bananas, 1 raw mango, salt as needed => raw_banana 2 #; raw_mango 1 #; salt ~
+1 cup urad dal, half cup black urad, 1 teaspoon fenugreek seeds => urad_dal_raw 1 cup; black_urad 0.5 cup; fenugreek_seed 1 tsp
+# --- Amounts
+one and a half cups of rice, 2-3 green chillies, a small cup of peas, salt to taste => rice_white_raw 1.5 cup; green_chilli ~; green_peas ~; salt ~
+an inch of ginger, a sprig of curry leaves, 5 cloves of garlic, 3 cloves => ginger ~; curry_leaves 1 sprig; garlic 5 #; cloves 3 #
+onions, 1 cup dal => onion ?; toor_dal_raw 1 cup
+25 kg rice, 200 onions => rice_white_raw ?; onion 200 #
+onnara cup arisi, mukkal cup paruppu, kaal spoon manjal => rice_white_raw 1.5 cup; toor_dal_raw 0.75 cup; turmeric 0.25 tsp
+ஒன்றரை கப் அரிசி, முக்கால் கப் பருப்பு, கால் ஸ்பூன் மஞ்சள் தூள் => rice_white_raw 1.5 cup; toor_dal_raw 0.75 cup; turmeric 0.25 tsp
+half a kilo chicken, quarter cup oil, a couple of onions => chicken_lean_raw 0.5 kg; sunflower_oil 0.25 cup; onion 2 #
+a dozen eggs, 1 litre milk => egg_raw 12 #; milk 1 l
+1/2 cup sugar, 1 1/2 cups milk, 3/4 teaspoon cardamom powder => sugar 0.5 cup; milk 1.5 cup; cardamom 0.75 tsp
+2 cups rice, 1 onion. It serves 4 >> no, it is for 6 => rice_white_raw 2 cup; onion 1 #; serves=6
+# --- Corrections of corrections
+2 onions, 1 tomato >> no, 3 onions >> no, 4 onions => onion 4 #; tomato 1 #
+2 onions, 1 tomato >> remove the onions >> put the onions back => onion ~; tomato 1 #
+2 cups rice >> no, 3 cups >> sorry, 2 and a half cups => rice_white_raw 2.5 cup
+2 onions, 1 cup dal >> make it double >> make it half => onion 2 #; toor_dal_raw 1 cup
+rendu thakkali, oru vengayam >> illa, moonu thakkali >> illa rendu podhum => tomato 2 #; onion 1 #
+# --- Finished dishes
+1 cup rice, 1 cup sambar => rice_white_raw 1 cup; dish=sambar
+2 idlis, 1 onion, 1 teaspoon mustard => onion 1 #; mustard_seed 1 tsp; dish=idlis
+1 cup sambar powder, 2 tablespoons rasam powder => sambar_powder 1 cup; rasam_powder 2 tbsp
+# --- Long
+1 cup toor dal, 2 brinjals, 1 drumstick, 10 small onions, 2 tomatoes, 1 carrot, 1 potato, 2 green chillies, 1 sprig curry leaves, half teaspoon turmeric, 2 teaspoons sambar powder, 1 teaspoon chilli powder, 1 teaspoon coriander powder, a pinch of asafoetida, 1 teaspoon mustard, 1 teaspoon cumin, half teaspoon fenugreek seeds, 2 dry red chillies, 1 tablespoon tamarind, 1 teaspoon jaggery, 2 teaspoons salt, 2 tablespoons gingelly oil, 1 teaspoon ghee, 4 cups water, 1 cup pumpkin, 1 cup beans, 1 radish, 2 tablespoons coconut, 1 tablespoon chana dal, 1 tablespoon coriander leaves, 1 teaspoon rice flour => toor_dal_raw 1 cup; brinjal 2 #; drumstick 1 #; shallot 10 #; tomato 2 #; carrot 1 #; potato 1 #; green_chilli 2 #; curry_leaves 1 sprig; turmeric 0.5 tsp; sambar_powder 2 tsp; chilli_powder 1 tsp; coriander_seed 1 tsp; asafoetida 1 pinch; mustard_seed 1 tsp; cumin 1 tsp; fenugreek_seed 0.5 tsp; dry_chilli 2 #; tamarind 1 tbsp; jaggery 1 tsp; salt 2 tsp; gingelly_oil 2 tbsp; ghee 1 tsp; water 4 cup; pumpkin 1 cup; beans 1 cup; radish 1 #; coconut 2 tbsp; chana_dal_raw 1 tbsp; coriander_leaves 1 tbsp; rice_flour 1 tsp
+2 cups idli rice, 1 cup urad dal, 1 teaspoon fenugreek seeds, salt. Soak for four hours and grind. >> how much protein is in urad dal? >> it feeds five => rice_parboiled_raw 2 cup; urad_dal_raw 1 cup; fenugreek_seed 1 tsp; salt ~; steps; serves=5
