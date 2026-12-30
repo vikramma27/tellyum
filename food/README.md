@@ -18,8 +18,11 @@ Two lists. `foods.json` holds the dishes and foods chosen and named by hand, in 
 - `direct.txt`: one line per food taken from one FDC id, or from one CoFID row (`cofid:13-277`).
 - `recipes.txt`: one line per dish, with raw ingredients in grams, cooked yield and cooking loss.
 - `direct-*.txt`, `recipes-*.txt`: more of the same, by theme (spices, pot, meals, snacks, sweets, world, kitchen). `aliases*.txt`: more spellings, `id|name;name`.
+- `cook.txt`: which foods are ingredients, decided one by one. The search while writing a recipe shows only these. The build stops when a raw food is in neither of its two lists.
+- `names*.txt`: names in Hindi, Telugu, Malayalam, Kannada, Marathi, Bengali, British and American English, `id|name;name`. They match only when written exactly so; a misspelt word is never taken for one of them.
+- `maybe.txt`: `word;word|id id`. What a word means in a kitchen: "corn flour" is the starch or ground maize, "karamani" the dry bean or the long pod. Likeliest first; all of them are offered.
 - `cofid.py`: takes the rows in use from the CoFID spreadsheet into `cofid.txt`. Needed only when a new row is used.
-- `core/src/test/resources/kitchen.txt`: 610 things that Indian kitchens cook with, each by its English, romanised and Tamil name. A core test looks up every name.
+- `core/src/test/resources/kitchen.txt`: 610 things that Indian kitchens cook with, each by its English, romanised and Tamil name, and some in four more languages. A core test looks up every name.
 - `catalogue.py`: builds `app/src/main/assets/catalogue.tfc`.
 - `build.mjs`: reads both tables and the CSVs, writes `core/src/main/resources/foods.json`. Same input, same output.
 - `check.mjs`: checks the finished file by itself. `--table` prints every dish for reading.

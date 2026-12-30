@@ -231,3 +231,5 @@ coffee_ground|171893|Coffee powder, for filter coffee|காபித் தூ�
 varagu_flour|172023|Varagu flour|வரகு மாவு|varagu flour;varagu maavu;kodo millet flour;kodo flour|grain|raw|ground|powder|vegan||cup 120,tbsp 8|cup 1|E|USDA's one millet flour is used in place of varagu flour.
 samai_flour|172023|Samai flour|சாமை மாவு|samai flour;samai maavu;little millet flour|grain|raw|ground|powder|vegan||cup 120,tbsp 8|cup 1|E|USDA's one millet flour is used in place of samai flour.
 kuthiraivali_flour|172023|Kuthiraivali flour|குதிரைவாலி மாவு|kuthiraivali flour;kuthiraivali maavu;barnyard millet flour;samo flour;vrat flour|grain|raw|ground|powder|vegan||cup 120,tbsp 8|cup 1|E|USDA's one millet flour is used in place of kuthiraivali flour.
+sweet_potato_raw|168482|Sweet potato, raw|சர்க்கரைவள்ளிக் கிழங்கு (பச்சை)|raw sweet potato;sweet potato raw;sakkaravalli kizhangu raw|vegetable|raw|raw|vegetable|vegan||cup 130,medium 130,piece 130|medium 1||
+tomato_puree|170460|Tomato puree, bought|தக்காளி கூழ்|tomato puree bought;tinned tomato puree;tomato puree tin;thakkali koozh|condiment|raw|tinned|chutney_red|vegan||tbsp 16,tsp 5.3,cup 250|tbsp 2||

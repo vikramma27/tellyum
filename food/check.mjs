@@ -10,7 +10,7 @@ const db = JSON.parse(text);
 const errors = [], warnings = [];
 const byId = new Map(db.foods.map(f => [f.id, f]));
 const bad = (f, m) => errors.push(`${f.id}: ${m}`);
-const KEYS = new Set(['id', 'en', 'ta', 'alias', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe']);
+const KEYS = new Set(['id', 'en', 'ta', 'alias', 'other', 'said', 'cook', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe']);
 
 if (db.version !== 1 || !/^\d{4}-\d\d-\d\d$/.test(db.generated)) errors.push('header is wrong');
 if (byId.size !== db.foods.length) errors.push('duplicate ids');
@@ -35,7 +35,8 @@ for (const f of db.foods) {
   if (!f.units.length) bad(f, 'no units');
   for (const [u, g] of f.units) if (!UNITS.has(u) || !(g > 0 && g <= 1000)) bad(f, `unit ${u} ${g}`);
   if (!f.units.some(u => u[0] === f.def[0]) || !(f.def[1] > 0)) bad(f, 'default unit');
-  for (const a of new Set([f.en, f.ta, ...f.alias].map(norm))) {
+  if (f.cook && f.state === 'cooked' && f.id !== 'egg_boiled') bad(f, 'a cooked thing among the ingredients');
+  for (const a of new Set([f.en, f.ta, ...f.alias, ...(f.other ?? [])].map(norm))) {
     if (owner.has(a)) bad(f, `name "${a}" also in ${owner.get(a)}`);
     owner.set(a, f.id);
   }

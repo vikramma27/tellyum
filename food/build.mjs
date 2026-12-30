@@ -123,9 +123,35 @@ for (const f of foods.values()) {
   }
 }
 
+// cook.txt: which foods are ingredients. maybe.txt: what a word means in a kitchen, likeliest first. names*.txt: other languages, never used to guess at a slip of the finger.
+const text = f => fs.readFileSync(path.join(here, f), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#'));
+const not = new Set();
+for (const l of text('cook.txt')) for (const id of l.replace(/^not:/, '').trim().split(/\s+/)) {
+  if (l.startsWith('not:')) { not.add(id); continue; }
+  const f = foods.get(id); if (!f) fail(`cook: no food ${id}`); else if (f.cook) fail(`cook: ${id} twice`); else f.cook = true;
+}
+for (const f of foods.values()) if (f.state === 'raw' && !f.cook && !not.has(f.id)) fail(`cook: is ${f.id} an ingredient?`);
+const said = new Set();
+for (const [words, ids] of rows('maybe.txt', 2)) for (const w of new Set(list(words, ';').map(norm))) {
+  if (said.has(w)) fail(`maybe: "${w}" twice`); said.add(w);
+  ids.split(' ').forEach((id, i) => { const f = foods.get(id); if (!f?.cook) fail(`maybe: ${id} is no ingredient`); else (f.said ??= {})[w] = i; });
+}
+for (const [id, more] of files('names').flatMap(f => rows(f, 2))) {
+  const f = foods.get(id); if (!f) { fail(`names: no food ${id}`); continue; }
+  for (const n of new Set(list(more, ';').map(norm))) {
+    if (owner.get(n) === id || said.has(n)) continue;
+    if (owner.has(n)) {
+      // A dish keeps its name at the table; in the kitchen the word means the raw thing.
+      if (foods.get(owner.get(n)).cook) fail(`names: "${n}" for ${id} is already ${owner.get(n)}`); else { said.add(n); (f.said ??= {})[n] = 0; }
+      continue;
+    }
+    owner.set(n, id); (f.other ??= []).push(n);
+  }
+}
+
 if (show) for (const f of foods.values()) console.log([f.id, f.src === 'recipe' ? '' : `${f.src} ${want.get(f.src.replace('fdc:', '')).d}`, f.n.join(' '), f.conf].join(' | '));
 if (errors.length) { console.error(errors.join('\n')); console.error(`${errors.length} errors, nothing written`); process.exit(1); }
-const order = ['id', 'en', 'ta', 'alias', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe'];
+const order = ['id', 'en', 'ta', 'alias', 'other', 'said', 'cook', 'cat', 'state', 'prep', 'look', 'diet', 'allergens', 'n', 'units', 'def', 'src', 'conf', 'note', 'recipe'];
 const line = f => JSON.stringify(Object.fromEntries(order.filter(k => f[k] !== undefined).map(k => [k, f[k]])));
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `{"version":1,"generated":"2026-12-29","foods":[\n${[...foods.values()].map(line).join(',\n')}\n]}\n`);

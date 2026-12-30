@@ -1,0 +1,384 @@
+# Names in other Indian languages, British and American English, in Roman letters: id|name;name.
+# They match only when written exactly so; the app never takes a misspelt word for one of them. Words with several meanings stand in maybe.txt.
+onion|pyaz;pyaaz;piyaz;ullipaya;ulligadda;savala;sabola;eerulli;irulli;neerulli;kanda pyaz;brown onion;vengayam;vengaayam
+shallot|sambar onion;pearl onion;chuvannulli;cheriya ulli;chinna ulli;sanna eerulli;chinna vengaayam;chota pyaz;baby onion;button onion
+tomato|tamatar;tamata;tameta;ramulaka;thakkaali;takkali;tomatoes;tamaatar
+potato|aloo;aaloo;batata;urulakizhangu;urulaikizhangu;urulai kilangu;urulai;bangaladumpa;alugadda;aalugadde;alugedde;potatoes;uralakizhangu
+brinjal|baingan;baigan;vankaya;vazhuthananga;vazhuthinanga;badanekai;badanekayi;vangi;begun;eggplant;aubergine;kathirikai;kathirikkai;kathrikai;katharikai;kattirikai;brinjals
+ladies_finger|bhindi;bendakaya;bendekai;bendekayi;vendakka;vendakkai;vendaikai;vendaikkai;okra;ladyfinger;lady finger;lady s finger;dharosh;bhendi
+drumstick|murungakkai;murungakai;murungaikai;murungaikkai;muringakka;munagakaya;mulakkada;nuggekai;nuggekayi;sahjan;saijan;shevga;moringa pods;sojne data
+drumstick_leaves|moringa leaves;muringayila;munagaku;nugge soppu;sahjan patta;shevga leaves;murungai ilai;murunga keerai;murungaikeerai
+carrot|gajar;gaajar;gajjari;carrots;kerat
+beans|farasbi;fansi;green beans;string beans;runner beans;haricots verts;hurulikai;hurali kayi;binnis;beens
+cluster_beans|gawar;guar;gavar;gorikayalu;goru chikkudu;gorikayi;chavalikai;kothavara;kothavarangai;kothavarakkai;kothavaranga;kothavarai;guar phali;gawar phali
+avarakkai|chikkudukaya;chikkudu;avarekai;sem phali;amara payar;indian beans;flat beans;avarakai;avaraikai;avaraikkai;papdi;surti papdi;hyacinth bean pods
+long_beans|vanpayar;payar kai;alasande kayi;alasandekai;bobbarlu kaya;bobbarlu kayalu;snake beans;asparagus beans;chinese long beans;pattani payar;kurutholapayar
+bitter_gourd|karela;kakarakaya;kayppakka;pavakka;pavaikka;hagalakai;hagalakayi;bitter melon;pavakai;paavakkai;pagarkai;pagalkai;paagarkai;karle;korola;uchche
+bottle_gourd|lauki;ghiya;doodhi;dudhi;sorakaya;anapakaya;churakka;chorakka;sorekai;sorekayi;suraikai;suraikkai;surakkai;sorakkai;surakai;calabash;lau;kaddu lauki
+snake_gourd|chichinda;padwal;potlakaya;padavalanga;padavalakai;padavalakayi;pudalangai;pudalankai;pudalai;chichinga
+ridge_gourd|turai;torai;beerakaya;peechinga;heerekai;heerekayi;dodka;peerkankai;peerkangaai;pirkangai;peerkankaai;ridged gourd;angled luffa;jhinge;chinese okra
+ash_gourd|winter melon;white pumpkin;wax gourd;boodida gummadikaya;boodidha gummadi;kumbalanga;elavan;boodu kumbalakai;neer poosanikai;vellai poosani;poosanikai;vellai pusani;safed kaddu;kohala;chal kumro
+pumpkin|gummadikaya;mathanga;mathan;kumbalakai;sihi kumbalakai;kashiphal;sitaphal pumpkin;parangikai;parangikkai;parangikaai;pusanikai;manjal poosani;red pumpkin;butternut squash;lal bhopla;kumro;kumbala
+chow_chow|chayote;seemai kathirikai;bangalore vankaya;seeme badanekai;seeme badane kai;chayote squash;choko;bengaluru brinjal;iskus;squash chow chow;sayote
+cucumber|kheera;khira;dosakaya keera;keera dosakaya;vellarikka;southekai;southekayi green;vellarikai;vellarikkai;vellarika;cucumbers;shosha
+kovakkai|tindora;tendli;tondli;dondakaya;kovakka;koval;tondekai;tondekayi;kundru;kovaikai;kovaikkai;ivy gourd;gherkin gourd;scarlet gourd;telakucha
+parwal|padwal parwal;potoler;chirupotla;adavi potla;kaadu padavala
+kantola|agakara;aakakarakaya;boda kakara;madahagala;madahagalakayi;erumapaval;nei paval;kartoli;ghi korola
+tinda|tindsi;tinde
+raw_banana|kaccha kela;kacha kela;kachcha kela;aratikaya;arati kaya;pacha kaya;nendra kaya;balekai;balekayi;vazhakka;valakkai;valaikai;vaazhaikai;vazhaikkai;vazhaikai;green banana;cooking banana;kanchkola
+banana_flower|vazhaipoo;vazhaipoo flower;valaipoo;vaazhaipoo;vazhapoo;arati puvvu;vazhakoombu;koombu;balehoovu;bale hoovu;kele ka phool;mocha flower;banana blossom;mochar ghonto flower
+banana_stem|vazhaithandu;vazhai thandu;valaithandu;vaazhai thandu;arati doota;arati dhavva;vazhapindi;unnipindi;baledindu;bale dindu;kele ka tana;banana pith
+taro|arbi;arvi;chamadumpa;chama dumpa;chembu;kesavedanta;seppankizhangu;seppan kizhangu;seppang kizhangu;chepan kizhangu;seppakizhangu;colocasia;colocasia root;eddo;kochu;ghuiyan;seppakilangu
+yam|jimikand;suran;chena;kanda gadda;kandagadda;suvarnagadde;senaikizhangu;chenai kizhangu;senaikilangu;elephant foot yam;zimikand
+tapioca|kappa;maracheeni;karra pendalam;karrapendalam;mara genasu;maragenasu;maravalli kizhangu;maravalli;maravalli kilangu;kuchi kizhangu;cassava;cassava root;yuca;manioc;mandioca;simla alu
+koorka|koorkka;sirukizhangu;siru kizhangu;sambrani gadde;chinese potato;country potato;hausa potato
+purple_yam|kaachil kizhangu;pendalam;dandagadda;chupri alu;khamalu;konfal
+beetroot|chukandar;beet;beets;beet root;red beet;table beet
+radish|mooli;muli;mullangi;moolangi;mullangikizhangu;moolaka;daikon;white radish;mullanki
+turnip|shaljam;salgam;swede turnip;erra mullangi
+kohlrabi|ganth gobi;gaanth gobi;knol kol;navilu kosu;navalkol;monji haakh;ol kopi;noolkhol;german turnip;noolkool
+cabbage|patta gobi;pattagobi;bandh gobi;muttaikose;muttaikosu;muttaikos;muttagosu;mutta cose;muttacose;yele kosu;elekosu;kosu;bandhakopi;muttai kose;kobi
+cauliflower|phool gobi;phoolgobi;gobi;gobhi;cauliflower puvvu;hoo kosu;hookosu;kovippu;poo kosu;pookosu;phulkopi;flower gobi;cauli flower
+capsicum|shimla mirch;simla mirchi;kudaimilagai;kudai milagai;kodaimilagai;kudamilagai;dodda menasinakai;donne menasinakai;bell pepper;green pepper;sweet pepper;green bell pepper;kuda milagai;green capsicum
+red_capsicum|red bell pepper;red pepper sweet;lal shimla mirch;sigappu kudaimilagai
+yellow_capsicum|yellow bell pepper;manjal kudaimilagai;peeli shimla mirch
+green_chilli|hari mirch;hari mirchi;pachi mirchi;pachimirchi;pacha mulaku;pachamulaku;hasi menasinakai;hasimenasinakai;pachai milagai;pachamilaga;pacha milagai;patcha milagai;green chili;green chile;kancha lonka;kacha morich
+dry_chilli|sukhi lal mirch;lal mirch;sabut lal mirch;endu mirchi;endumirchi;unakka mulaku;vattal mulaku;kondattam mulaku;ona menasinakai;varamilagai;vara milagai;vatha milagai;kanja milagai;kaanja milagai;sivappu milagai;milagai vatral;dry red chili;dried chile
+green_peas|matar;mutter;hara matar;pachi batani;batani;pacha pattani;batani kaalu;hasi batani;pachai pattani;garden peas;english peas;koraishuti
+corn|makai;makki;bhutta;mokkajonna;mokka jonna;cholam makka;musukina jola;mekke jola;makka cholam kathir;corn on the cob;corn cob;maize cob;bhutta corn
+baby_corn|chinna makka cholam;baby makka;baby maize
+sweet_potato_raw|shakarkand;shakarkandi;chilagada dumpa;chilakada dumpa;genasu;sihi genasu;madhurakizhangu;cheeni kizhangu;sakkaravalli kizhangu;sakkaravalli kilangu;sarkaravalli;ranga alu;mitha alu;ratalu sweet
+mushroom|kumbh;khumb;khumbi;puttagodugu;puttagodugulu;anabe;kukurmutta;button mushroom;white mushroom;champignon;mushrooms;kaalaan;kaalaanu
+spring_onion|hara pyaz;hare pyaz;ulli kadalu;ullikaadalu;ulli thandu;vengaya thaal;vengayathaal;vengaya thal;eerulli soppu;scallion;scallions;green onion;green onions;salad onion;pati pyaz
+lotus_root|kamal kakdi;kamal kakri;nadru;nadur;thamarai kizhangu;thamara kizhangu;thamarai thandu;tamara veru;lotus stem;tavare beru
+ginger|adrak;allam;inji;enji;shunti;hasi shunti;aada;fresh ginger;ginger root
+garlic|lahsun;lasun;lehsun;vellulli paya;veluthulli;velluthulli;bellulli;vellapoondu;vellaipoondu;vellai poondu;poondu pal;rosun;garlic cloves;garlic pods;poondhu
+coriander_leaves|hara dhania;hara dhaniya;kothimeera;kothimira;kothimeer;kothambari soppu;kottambari soppu;malli ila;malliyila;malli ilai;malli thazhai;kothamalli;kotthamalli;kothamali;kotamalli;kothamalli ilai;dhania patta;coriander greens;dhone pata;kothmir
+mint_leaves|pudina patta;pudina;puthina;puthinaa;pudheena;pudina aaku;pudina soppu;fresh mint;spearmint
+curry_leaves|kadi patta;kadipatta;kari patta;karivepaku;karivepaaku;kariveppila;kariveppilai;karuveppilai;karuvepillai;karibevu;karibevu soppu;meetha neem;curry leaf;sweet neem leaves
+spinach|palak;palakura;palakoora;basale palak;palak soppu;paalak;palak leaves;baby spinach;palang shaak
+amaranth_leaves|chaulai;cholai;thotakura;totakura;dantu soppu;dantina soppu;harive soppu;cheera;chuvanna cheera green;notey shaak;math bhaji;amaranthus;thandukeerai;araikeerai;sirukeerai;mulaikeerai;green amaranth
+sorrel|ambadi;gongura leaves;pundi soppu;pundi palle;mathipuli;pulichakeerai;pulichai keerai;pulicha keera;pitwaa;red sorrel;roselle;kenaf leaves;mesta pata
+fenugreek_leaves|methi bhaji;menthi kura;menthikura;menthe soppu;menthya soppu;uluva ila;uluva cheera;vendhayakeerai;vendhya keerai;vendaya keerai;methi saag;methi shaak
+purslane_raw|kulfa;luni bhaji;payala koora;ganga payala;goni soppu;kozhuppa;parupu keerai;paruppukeerai;pigweed
+taro_leaves_raw|arbi ke patte;chamaku;chembila;kesuvina ele;taro greens;kochu pata
+pumpkin_leaves_raw|poosani ilai;parangi ilai;kumro shaak;pumpkin greens;mathan ila;kaddu ke patte
+malabar_spinach|bachali kura;bachalikoora;basale soppu;mayalu;vasala cheera;valli cheera;indian spinach;kodipasalai;pui shaak;ceylon spinach
+mustard_leaves|sarson ka saag leaves;avakoora;aavakura;sasive soppu;kaduku ila;mustard spinach;shorshe shaak
+radish_leaves|mullangi aaku;moolangi soppu;mooli bhaji;mula shaak
+dill_leaves|sowa;sowa bhaji;sabbasige soppu;sabasige soppu;soya koora;dill weed;savaa;sholpa
+water_spinach|thooti koora;kalmi shaak;morning glory;vallalkeerai;river spinach;kangkung
+bathua|parippu cheera;chakkotha soppu;chakravarthi soppu;pappu koora;chakvat;beto shaak;lamb s quarters
+agathi_leaves|agastya leaves;avisa aaku;avise aaku;agathi cheera;agase soppu;agathikeerai;agasti;hummingbird tree leaves
+manathakkali_leaves|makoy leaves;kamanchi aaku;kachi pandu aaku;ganike soppu;kakamachi;manathakkalikeerai;manithakkali keerai;manathakkali keerai leaves;milagu thakkali keerai;sukkutti keerai
+vallarai_leaves|brahmi booti;saraswathi aaku;saraswati aaku;ondelaga;kudangal;muthil;vallaraikeerai;centella;indian pennywort;brahmi soppu
+ponnanganni_raw|ponnanganti koora;ponnaganti koora;honagonne soppu;ponnamkanni cheera;gudari sag;sessile joyweed;ponnankanni keerai;ponnanganikeerai
+mudakathan_leaves|budda kakara;buddakakara;uzhinja;agni balli;kanphuti;mudakkathan ilai;mudakathankeerai
+raw_mango|kaccha aam;kachcha aam;kairi;mamidikaya;pachi mamidikaya;pacha manga;pachamanga;maavinakai;mavinakai;mavinakayi;maangai;maangaai;unripe mango;kancha aam
+raw_papaya|kaccha papita;boppayi kaya;pachi boppayi;pappaya pacha;pacha papaya;parangi kayi;pappalikkai;pappalikai;unripe papaya;kancha pepe
+raw_jackfruit|kacha kathal;panasakaya;panasa kaya;pacha chakka;idichakka;halasinakai;halasinakayi;palaakkai;kanthal;unripe jackfruit;jackfruit green;phanas raw;enchor
+jackfruit|kathal pakka;panasa pandu;panasapandu;chakka pazham;halasina hannu;pala pazham;palapazham;palaapazham;phanas
+jackfruit_seed_raw|kathal ke beej;panasa ginjalu;chakkakuru;chakka kuru;halasina beeja;palakottai;pala kottai;palaakottai;jackfruit seeds;kanthal bichi
+banana|arati pandu;aratipandu;pazham banana;balehannu;bale hannu;vazhapazham;vaazhaipazham;vazhaipazham;bananas;robusta banana
+nendran_ripe|ethapazham;ethakka pazham;nendra pazham;nendrapazham;nendhiram pazham;ripe plantain;kerala banana;nenthra pazham
+mango|mamidi pandu;mamidipandu;manga pazham;mambazham;mampazham;maavina hannu;mavinahannu;mangoes;ripe mango
+papaya|papita;boppayi;boppayi pandu;boppaya;parangi hannu;pappali;pappali pazham;pappalipazham;omakka;pawpaw
+guava|amrood;amrud;jama pandu;jaamakaya;jamakaya;perakka;seebe hannu;seebekai;koiyapazham;koyyapazham;koyya;koyyakkai;peyara;koiya pazham
+pomegranate|anar;danimma;danimma pandu;mathalam;mathalanaranga;dalimbe;madhulai;mathulai;maadhulai;mathulam pazham;madhulam pazham;dalim;anaar
+apple|seb;apple pandu;sebu;apples;aapil;aappil
+orange|santra;narangi;kamala pandu;naranja;kittale;kithale hannu;orange pazham;kamala lebu
+sweet_lime|mosambi fruit;battayi;bathayi;musambi;mosambe;sathukodi;sathukudi pazham;malta sweet lime;sweet orange indian
+grapes|angoor;angur;draksha pandu;mundhiri pazham;munthiringa;drakshi;dhratchai;thiratchai;dratchai pazham;green grapes
+watermelon|tarbooj;tarbuj;kalingad;puchakaya;puchchakaya;thannimathan;thannimathan pazham;kallangadi;tharpoosani;dharpoosani;tharbusani;darbusani;tarbuz
+muskmelon|kharbooja;kharbuja;karbooja;kharbuza;mulam pazham;mulampazham;cantaloupe;rockmelon;kharbooj;karbuja hannu;kirni pazham
+pineapple|ananas;anasa;anasa pandu;kaithachakka;annasipazham;annachi pazham;annaasi pazham;anaras
+sapota|chikoo;chiku;cheeku;sapota pandu;sappotta;sapota hannu;sapodilla;chickoo;sabeda;sapotta pazham
+custard_apple|sitaphal;seethaphal;seetha phalam;sitaphalam;aathachakka;seethapazham;seetha pazham;sitapazham;sugar apple;sharifa;ata fruit;sweetsop
+nelli|amla;aamla;awla;usirikaya;usiri;nellikka;nellikai;nellikkai;nelikai;bettada nellikai;nellikayi;indian gooseberry;emblic;amloki;periya nellikai
+star_gooseberry|harfarauri;rasa usiri;arinelli;ara nelli;aranellikai;ari nellikai;arinellikai;kiru nelli;noad
+naval|jamun fruit;jambul;neredu pandu;neredu;njaval pazham;njaval;nerale hannu;nerale;nagapazham;naga pazham;naval pazham;java plum;black plum;kala jamun fruit;jambhul
+ber|ber fruit indian;regi pandu;regipandu;elantha pazham;ilanthai pazham;ilandhai;elandhai pazham;elachi hannu;bore hannu;jujube;indian jujube;elanthai
+fig|anjeer fresh;athi pallu;medi pandu;athipazham;anjura;fresh fig;fresh figs
+figs_dried|anjeer;anjir;dry anjeer;ular athipazham;dry fig;dry figs;dried anjeer
+lemon|nimbu;neebu;nimma;nimmakaya;nimmakai;cherunaranga;naranga;nimbe hannu;nimbehannu;elumichai;elumichai pazham;elumichampazham;elumichambazham;yelumichai;limbu;lebu;lemons;limes
+citron|dabbakaya;vadukapuli;vadukapuli naranga;herale kai;heralekayi;bijora;gal gal;galgal;narthankaai
+tender_coconut_flesh|malai coconut;elaneer vazhukkai;ilaneer vazhukkai;lekha kobbari;karikku;elaneeru ganji;daab er shaas;tender coconut meat;vazhukkai
+tender_coconut_water|nariyal pani;kobbari neellu;kobbari bondam;karikkin vellam;elaneeru;ilaneer;yelaneer;daab;coconut water
+nungu|tadgola;taati munjalu;thati munjalu;munjalu;panam nongu;nongu;tatinungu;taal shaansh;ice apples;palmyra fruit;nungoo
+coconut|nariyal;naariyal;kobbari;kobbari kaya;thenga;tengina kai;tenginakai;thengaai;tengai;thengaai thuruval;narkel;nalikeram;naral;shredded coconut fresh
+coconut_dry|sukha nariyal;endu kobbari;kobbari koru;kopra;khopra;kona kobbari;ona kobbari;copra;desiccated coconut;desicated coconut;dessicated coconut;dry coconut powder;kopparai;kopparai thengai;ular thengai
+coconut_milk|nariyal ka doodh;kobbari paalu;thenga paal;thengapal;thengai paal;thengaipal;thengai pal;tengina haalu;narkel dudh;canned coconut milk
+rice_white_raw|chawal;chaawal;kaccha chawal;biyyam;akki;pacharisi;pachari;pacha arisi;pachcharisi;white rice;tandul;tandool;raw white rice;sadha arisi;long grain rice;kacha chawal
+rice_parboiled_raw|ukda chawal;usna chawal;sela rice;uppudu biyyam;puzhukkalari;puzhungalari;kuthari white;kusubalakki;kucchalakki;kusubalakki rice;boiled rice raw;pulungal arisi;puzhungalarisi;puzhungal rice;siddha chal;converted rice
+rice_brown_raw|brown chawal;dampudu biyyam;muduru biyyam;thavittu ari;kempakki brown;whole grain rice;unpolished rice
+red_rice_raw|laal chawal;lal chawal;erra biyyam;chuvanna ari;kempakki;kempu akki;sivapparisi;sigapparisi;kerala red rice other
+black_kavuni_raw|kala chawal;nalla biyyam;karutha ari;kappu akki;karuppu arisi;karupparisi;emperor rice;purple rice;karuppu kavuni rice;kavuni rice black
+samba_rice_raw|kichili samba;kichili samba rice;seeragasamba;jeera rice raw;jeerakasambha;zeera samba;sonamasuri;hmt rice;ir rice
+broken_rice|nookalu;nukalu;nuchakki;nucchu;podiyari;podi ari;kanki rice;kanika;khud;arisi kuruna;rice grits;broken rice noi
+aval|poha;pohe;powa;chivda poha;atukulu;avalakki;avil;avul;aval thick;chira;chire;flattened rice;beaten rice;rice flakes;getti aval;jada poha
+pori|murmure;kurmura;borugulu;maramaralu;mandakki;puri rice;churumuri;muri;laiya;puffed rice pori;arisi pori
+rice_flour|chawal ka atta;biyyam pindi;biyyapu pindi;arippodi;ari podi;akki hittu;arisi maavu;arisi mavu;arisimaavu;arisi maav;pacharisi maavu;chaler guro;rice powder;tandul pith
+wheat_whole|gehu;gehun;gehoon;godhumalu;godhuma;gothambu;godhi;godhumai;gothumai;kothumai;wheat berries;whole wheat grain
+wheat_flour|gehu ka atta;godhuma pindi;gothambu podi;gothambu maavu;godhi hittu;godhumai maavu;gothumai maavu;kothumai maavu;godhuma maavu;chapati flour;chapati maavu;chapathi maavu;whole wheat flour;wholemeal flour;ata;aashirvaad atta
+maida|maida pindi;maida hittu;maida maavu;mythaa;maidha;maidha maavu;all purpose flour;all purpose;refined flour;white flour;cake flour;bread flour;moida
+rava|sooji;suji;soji;bombay rava;upma rava;uppma rava;ravva;ravai;rawa;chiroti rava;semolina flour;bombai rava;sooji rava;farina;shuji;vellai ravai
+broken_wheat|dalia;daliya;lapsi;godhuma rava;gothambu nurukku;nurukku gothambu;godhi nucchu;godhumai rava;godhumai ravai kothi;bulgur;bulgur wheat;cracked wheat;gothumai ravai
+semiya_raw|sevai wheat;sevaiyan;shavige;semiya packet;bambino;semiyaa raw;simui;shevaya;roasted vermicelli
+ragi_flour|nachni atta;mandua atta;ragi pindi;ragi hittu;ragi podi;panji pullu podi;nachni flour;kelvaragu maavu;kezhvaragu mavu;keppai maavu;kepai maavu;marua atta
+ragi_raw|ragulu;panjappullu;muthari;koovaragu;nachani;marua;kelvaraku;keppai grain
+kambu_raw|bajra;bajri;sajjalu;sajje;cambu;kamboo;pearl millet;kambu arisi;bajra whole
+kambu_flour|bajra atta;bajra flour;sajja pindi;sajje hittu;kambu maavu;kambu mavu;kambu podi;bajri atta
+cholam_raw|jonnalu;jola;jwari;jowar;jowar whole;great millet;sorghum grain;vellai cholam;white sorghum;cholam arisi
+cholam_flour|jowar atta;jonna pindi;jola hittu;jolada hittu;jwari atta;jowari flour;vellai chola maavu;sorghum flour
+thinai_raw|kakum;kangani;korralu;korra biyyam;thina;thinna;tinai;thenai;thinai rice raw;italian millet;kauni
+samai_raw|samalu;moraiyo little;chama ari;same akki;saamai arisi;samai rice raw;shavan
+varagu_raw|kodo;koden;arikalu;harka;haraka;varaku;kodo rice;varagarisi
+kuthiraivali_raw|sanwa rice;jhangora;udalu;oodalu;oodala;kavadapullu;moraiyo;mordhan;vari rice;samak;samak rice;samvat rice;kudiraivali arisi;kuthirai vaali
+korale_raw|hari kangni;andu korralu;andukorralu;makra;pala pullu;pedda sama
+proso_millet|chena millet;barri;variga;varigalu;baragu;panivaragu;pani varagu;panivaragu arisi;broomcorn millet
+sago_raw|sabudana;sabudaana;sago;saggubiyyam;sagubiyyam;chowwari;chavvari;sabakki;sabbakki;javvarisi;javarisi;jawarisi;jevvarisi;tapioca pearls;sabu dana
+oats_raw|oatmeal;rolled oats;oat;oats grain;quick oats;instant oats plain;porridge oats;oat flakes
+barley_raw|jau;barley arisi;yavalu;barli;jave godhi;pearl barley;barley biyyam
+quinoa_raw|kinwa;keenwa;kinoa
+corn_flour|cornstarch;corn starch;cornflour starch;makka maavu starch;corn flour white;makkai starch;custard starch
+corn_flour_whole|makke ka atta;makai atta;makai ka atta;mokkajonna pindi;musukina jolada hittu;makka chola maavu;makkacholam maavu;masa harina
+besan|senaga pindi;senagapindi;kadalai mavu;kadala maavu;kadalamavu;kadale hittu;kadali hittu;bengal gram flour;kadalaimaavu;chana flour;chickpea flour besan;kadalai maav;boshon
+toor_dal_raw|arhar dal;tuvar dal;tuver dal;toovar dal;kandi pappu;kandipappu;thuvara parippu;tuvara parippu;thuvaran parippu;togari bele;thogari bele;thuvaram paruppu;thuvaramparuppu;tuvaram paruppu;thuvarai paruppu;split pigeon peas;arhar;orohor dal;toovar
+moong_dal_raw|moong dhuli;dhuli moong dal;pesara pappu;pesarapappu;cherupayar parippu;cheru parippu;hesaru bele;hesarubele;paasi paruppu;pasiparuppu;paasiparuppu;payatham paruppu;payathamparuppu;yellow moong dal;split moong;moog dal;sona moong;mug dal
+green_gram_raw|moong;mung bean;mung beans;moong bean;pesalu;pesarlu;cherupayar;cheru payar;hesaru kaalu;hesarukalu;pachaipayaru;pachapayaru;paasi payaru;pasi payaru;pachai payir;green moong;moong sabut
+urad_dal_raw|urad dhuli;minapappu;minapa pappu;minappappu;uzhunnu parippu;uzhunnu;uzhunnuparippu;uddina bele;uddinabele;ulundham paruppu;ulundu paruppu;ulutham parupu;ulundhu paruppu;ulundham parupu;white urad dal;white lentil;biulir dal;kolai dal;udad dal
+black_urad|minumulu;minapa gundlu;karutha uzhunnu;uddina kaalu;karuppu uludhu;kali urad;kaali dal;maa ki dal;kala urad;black lentils;black gram whole
+chana_dal_raw|chana dhal;senaga pappu;senagapappu;sanaga pappu;pacchi senaga pappu;kadala parippu;kadalaparippu;kadale bele;kadalebele;kadalaparuppu;kadalai parupu;kadalaiparuppu;split bengal gram;split chickpeas;chholar dal;harbhara dal
+chickpeas_raw|kala chana;kaala chana;black chana;senagalu;sanagalu;nalla senagalu;kadala kerala;kadale kaalu;kadale kalu;karuppu kondakadalai;karuppu kondaikadalai;kondai kadalai;kondakadalai;kondakkadalai;konda kadalai;chola boot;bengal gram whole;harbhara
+white_chickpeas_raw|kabuli channa;safed chana;kabuli senagalu;bombai senagalu;vella kadala;vellakadala;kabuli kadale;bili kadale;garbanzo;garbanzos;garbanzo bean;chole raw;channa white;kabuli kadalai;vella kondakadalai;dhobli chola
+rajma_raw|raajma;rajmah;rajma beans;kidney bean;kidney beans;red kidney beans;red beans;kempu rajma;sivappu rajma;kidney beans raw
+masoor_dal_raw|masoor;masur dal;masur;musur dal;erra pappu;errapappu;mysore pappu;masoor parippu;mysore paruppu;masoor bele;kesari bele;red lentil;red lentils;masoor dhal;mysur paruppu;orange lentils
+kollu_raw|kulthi;kulith;kulthi dal;ulavalu;vulavalu;muthira;mudhira;hurali;hurali kaalu;huruli;kollu paruppu;horsegram;horse gram;gahat;gahath;madras gram
+karamani_raw|lobia beans;chavli;rongi;alasandalu;alasandulu;bobbarlu;vanpayar dry;van payar;alasande;alasande kaalu;alasandi;thattapayaru;thattai payaru;thattapayir;kaaramani;karaamani;black eyed beans;black eye peas;blackeye beans;barbati beans;southern peas
+moth_beans_raw|matki;moth dal;kunkuma pesalu;bobbera;narippayaru;naripayaru;nari payaru;madike kaalu;mataki;moat bean;dew bean
+mochai_raw|val beans;anumulu;mochakottai;mochai kottai;mochakkottai;mochai payaru;avarekaalu dry;lablab beans;hyacinth beans dry;butter beans country;pavta;ballar;mochakottai dry
+val_dal|vaal;vaal beans;kadve vaal;dalimbi;avare bele;anapa pappu;split lablab
+dried_peas_raw|safed matar;safed vatana;vatana;watana;sukha matar;endu batani;tella batani;unakka pattani;batani dry;white vatana;vellai pattani;vella pattani;dry peas;matar dal;ghugni matar;kancha pattani
+peanut|moongphali;mungfali;mungphali;singdana;shengdana;verusenaga;palleelu;pallilu;verusanaga;nilakkadala;nilakadala;kappalandi;kadlekai;kadalekai;kadale kai;shenga;nilakadalai;nilakkadalai;verkkadalai;kadalakkai;mallattai;groundnuts;peanuts;monkey nut;monkey nuts;badam peanut;chinabadam;manilakottai;verkadala
+soya_bean_raw|soybean;soybeans;soya beans;bhatmas;soya chikkudu;soya payaru;soya mochai;soyabean;soyabeans;edamame dry
+soya_chunks_raw|nutrela;nutri nuggets;meal maker raw;soya nuggets;soya badi;soya wadi;soya chunk;mealmaker;textured vegetable protein;tvp;soya vadi
+roasted_gram|bhuna chana dal;dalia split;daliya roasted;putnalu;putnala pappu;pappulu;pottukadala;pori kadala;hurigadale;huri kadale;pottukadalai;pottu kadalai;pottukkadalai;pori kadalai;porikadalai;udaicha kadalai;udacha kadalai;udaitha kadalai;chutney dal;fried gram;dalia dal;phutana dal;chutney kadalai;chutney gram
+moong_sprouts|ankurit moong;molakettina pesalu;mulappicha payar;mulappicha cherupayar;molake kaalu;moong sprout;mulaikattiya payaru;mulai payaru;bean sprouts;bean sprout;mung bean sprouts;sprouts moong
+tofu|soya paneer;soy paneer;bean curd;soya bean curd;soybean curd;silken tofu;firm tofu
+paneer|panir;paneeru;pannir;cottage cheese indian;indian cottage cheese;indian cheese;fresh paneer;malai paneer
+chenna|chhena;chena paneer;chhana;channa cheese;soft paneer;fresh cheese curds;crumbled paneer
+khoya|mawa;mava;khoa;khowa;kova;palkova unsweetened;pal khoya;kowa;paal kova unsweetened;palagova plain;evaporated milk solids
+curd|dahi;perugu;thairu;tair;mosaru;tayir;thayiru;doi;plain yogurt;plain yoghurt;natural yogurt;natural yoghurt;katti thayir;curds;fresh curd
+buttermilk|chaas;chaach;chhaas;mattha;majjiga;sambharam;majjige;mor;taak;thakra;ghol buttermilk;neer mor
+milk|doodh;dudh;paalu;palu;haalu;halu;dhoodh;whole milk;full fat milk;full cream;pacha paal;gai ka doodh;nandini milk
+milk_powder|doodh powder;paala podi;paal powder;pal powder;halina pudi;dried milk;milkmaid powder;everyday milk powder;whole milk powder;paal podi;pal podi
+cream|fresh cream;meegada;paalada;paal aadai;paaladai;heavy cream;double cream;single cream;amul cream;cooking cream
+butter|makhan;makkhan;venna;vennai;vennei;benne;salted butter;table butter;makhon;amul butter
+ghee|desi ghee;shuddh ghee;neyyi;neyi;tuppa;thuppa;nei;neyy;toop;clarified butter;ghrita;cow ghee;paasu nei;butter oil
+vanaspati|dalda;vegetable ghee;vegetable shortening;shortening;vanaspathi;dalda nei;crisco;hydrogenated fat
+sunflower_oil|surajmukhi tel;suryakanthi oil;suryakanti enne;poddu tirugudu nune;suryakanthi ennai;suriyakanthi ennai;refined oil;cooking oil;gold winner;soorajmukhi tel;sunflower ennai;poddutirugudu noone;fortune oil
+gingelly_oil|til ka tel;til oil;nuvvula nune;nuvvula noone;manchi nune;manchi noone;nalla enna;ellenna;ellenne;yellenne;ellu ennai;nallennei;nalennai;sesame oil;idhayam oil;gingely oil;til tel
+coconut_oil|nariyal tel;nariyal ka tel;kobbari nune;kobbari noone;velichenna;thenga enna;kobbari enne;tengina enne;thengaennai;thenga ennai;thengaai ennai;thengaennei;copra oil;narkel tel
+groundnut_oil|moongphali ka tel;mungfali tel;sing tel;verusenaga nune;palli oil;palli nune;kadala enna;kadalekai enne;shenga enne;kadala ennai;kadalai ennei;kadalaennai;verkadalai ennai;arachis oil;nilakkadala enna
+mustard_oil|sarson ka tel;sarson tel;sarso tel;aava nune;aava noone;kaduku enna;sasive enne;kadugu ennai;kadugennai;shorsher tel;kachi ghani;rai tel
+rice_bran_oil|chawal bhusi tel;thavudu nune;thavittenna;thavidu enne;thavittu ennai;rice bran ennai;ricebran oil
+palm_oil|palmolein oil;palm tel;pamoil;pam oil;red palm oil;panai ennai;palm ennai
+olive_oil|jaitun tel;jaitoon ka tel;zaitun oil;extra virgin olive oil;olive ennai;aaliv ennai;evoo
+soybean_oil|soya oil;soyabean oil;soya tel;soybean tel;soya ennai;soyabean ennai
+castor_oil|arandi ka tel;aamudam;amudam;aavanakkenna;avanakkenna;haralenne;harale enne;vilakkenna;vilakkennei;erandi tel
+salt|namak;uppuu;lavanam;crystal salt;rock crystal salt;sada namak;lobon;kosher salt;cooking salt;podi uppu;meeth
+rock_salt|sendha;sendha noon;saindhava uppu;saindhava lavana;vrat ka namak;induppu;inthuppu;indhuppu salt
+black_salt|sulemani namak;nalla uppu;karutha uppu;kappu uppu;beet noon;kaala namak;bit noon
+sugar|cheeni;shakkar white;panchadara;chakkera;panjasara;panchasara;sakkare;sakkarai;sarkkarai;sarkarai;seeni sugar;white sugar;granulated sugar;caster sugar;castor sugar;vellai sakkarai;vella sakkarai;saakhar;chini white
+jaggery|gudd;gur jaggery;bellam;sarkkara;sharkara;vellam jaggery;achchu vellam;mandai vellam;urundai vellam;paagu vellam;vellamm;akher gur;jaggery powder;cane jaggery;unrefined cane sugar
+country_sugar|desi shakkar;nattu chakkarai;naatu chakkarai;naattu sarkkarai;nattuchakkarai;nattusakkarai;raw sugar;cane sugar unrefined;muscovado
+palm_jaggery|taati bellam;thati bellam;karippatti;karupetti;thaati bella;ole bella;karupattii;karuppukatti;panavellam;taal gur;toddy palm jaggery
+palm_candy|tal mishri;taal misri;taati kalakanda;panam kalkandam;kallu sakkare palm;panakarkandu;tala mishri
+rock_candy|mishri;misri;patika bellam;kalkandam;kallu sakkare;kalkandu;karkandu;kalkkandu;kandu sugar;sugar candy;michri;candy sugar
+honey|shahad;shehad;thene;tene;thaen;jenu;jenu tuppa;jentuppa;malai then;modhu;kombu then
+tamarind|imli;chintapandu;chinthapandu;valan puli;vaalan puli;hunase hannu;hunasehannu;hunase;puli pazham;tetul;chinch;puliyam pazham;tamarind pulp dry;seedless tamarind;kottai puli
+kokum|kudampuli;kodumpuli;kudam puli;kodam puli;meen puli;brindleberry;gamboge;amsul;aamsul;murugalu;punarpuli;garcinia;cambogia;fish tamarind
+amchur|amchoor;aamchur;amchur powder;mamidi podi;endu mamidi podi;maavinakai pudi;manga podi dry;mangai podi;maangai podi;raw mango powder;mango powder;dry mango podi
+vinegar|sirka;kadi vinegar;vinagiri;surka;white vinegar;apple cider vinegar;vinigar;synthetic vinegar;rice vinegar;choruka
+turmeric|haldi;haldi powder;pasupu;manjal podi;arishina;arisina;haridra;manjalpodi;manjal thool;manjal;manja thool;holud;halad;manjathool;halud
+chilli_powder|lal mirch powder;laal mirch;mirchi powder;karam podi;mulaku podi;mulakupodi;khara pudi;kharada pudi;achakarada pudi;milagai thool;milaga thool;milagaai thool;milagai thul;milakaithool;chili powder;chile powder;cayenne;cayenne pepper;red pepper powder;mirch powder;tikhalal;lonka guro
+kashmiri_chilli|kashmiri mirch;kashmiri lal mirch;kashmiri mulaku podi;kashmiri mirchi;kashmiri chili powder;kashmiri chilli powder;degi mirch;deggi mirch;kashmiri milagai thool;paprika
+coriander_seed|dhaniya powder;dhaniyalu;dhaniyala podi;malli podi seed;malli vithu;kothambari beeja;kottambari beeja;kothamalli vidhai;kothamalli vithai;malli vidhai;malli thool;mallithool;coriander powder;coriander seeds;dhania seeds;dhania seed;sabut dhania;kothambari kaalu;dhone guro;varakothamalli;vara kothamalli;ground coriander;dhaniyaa
+cumin|zeera;jira;jeelakarra;jeelakara;jilakara;jeerakam;nalla jeerakam;jeerige;jeeragam;seeragam;siragam;seerakam;cheeragam;jeera seeds;cumin seed;cumin seeds;jire;sada jeera;safed jeera;ground cumin
+pepper|kali mirch;kaali mirch;miriyalu;kurumulaku;nalla mulaku;karimenasu;kari menasu;menasu;milagu;milaku;milaghu;black peppercorn;gol morich;whole black pepper;kurumilagu;ground pepper;black pepper powder
+white_pepper|safed mirch;tella miriyalu;vella kurumulaku;bili menasu;vellai milagu;vellai milaku;white peppercorn;white pepper powder;dakhni mirch
+mustard_seed|rai;sarson black;aavalu;avalu;kaduku;kadugu;kaduhu;kadugu seed;sasive;sasve;saasive;mohri;black mustard;mustard seeds;brown mustard seeds;shorshe;kala rai
+fenugreek_seed|methi dana;methi seeds;methi seed;menthulu;mentulu;uluva;menthya;menthe;menthe kaalu;vendhayam;venthayam;vendayam;vendhiyam;venthiyam;fenugreek;fenugreek seeds;helba
+fennel|sauf;moti saunf;badi saunf;sopu ginjalu;pedda jeelakarra;perumjeerakam;perinjeerakam;perum jeerakam;sompu;dodda jeerige;badishep;sombhu;sompu seeds;sombu;perunjeeragam;perunseeragam;fennel seed;mouri;peruncheeragam
+anise_seed|vilayati saunf;choti saunf;kuppi sopu;aniseed;anise;aniseeds;shombu anise
+ajwain|ajwaain;vamu;vaamu;ayamodakam;omakaalu;oma kaalu;om kaalu;omam;omum;oomam;bishops weed;bishop s weed;carom seed;thymol seeds
+asafoetida|heeng;hing;inguva;kaayam;kayam;ingu;hingu;perungayam;perunkayam;perungaayam;peringayam;perungayam thool;katti perungayam;kooti perungayam;asafetida;asafoetida powder;lg hing;asafoetida katti
+cinnamon|dalchini;daalchini;dalchina chekka;dalchinachekka;karuvapatta;karugapatta;karuga patta;chakke;dalchinni;pattai;pattay;lavanga pattai;cassia;cassia bark;cinnamon stick;cinnamon sticks;cinnamon powder;daruchini;ilavangapattai
+cloves|laung;lavang;lawang;long clove;lavangam;lavangalu;karayampoo;grambu;grampoo;kirambu;krambu;kraambu;ilavangam;lavanga;karambu;kirampu;clove powder;labongo;lobongo
+cardamom|elaichi;ilaichi;choti elaichi;yelakulu;elakulu;yalakulu;elakka;elakkai;elakki;yelakki;yelakkai;ealakkai;green cardamom;cardamom powder;elakkai podi;velchi;velchi powder;elakai;cardamon;cardamom pods
+black_cardamom|badi elaichi;kali elaichi;moti elaichi;pedda yelakulu;valiya elakka;karuppu elakkai;karuppu yelakkai;dodda yelakki;masala elaichi;brown cardamom;boro elach
+star_anise|chakri phool;chakra phool;anas puvvu;anasa puvvu;thakkolam;takkolam;anasipoo;annasi poo;annaasi poo;annasipoo;nakshatra moggu;chakri moggu;badian;biryani poo;anasi mokku
+bay_leaf|tej patta;tejpatta;tej pata;biryani aaku;biryani aku;vayanayila;vayana ila;karuvapatta ila;palav ele;pulao ele;pulav ele;birinji ilai;brinji ilai;brinji elai;briyani ilai;biriyani ilai;bay leaves;tejpata;pattai ilai;laurel leaf;indian bay leaf
+nutmeg|jaiphal;jaifal;jajikaya;jaaji kaya;jathikka;jathikkai;jadhikkai;jaathikai;jathikai;jaathikkai;jaikai;jaayikaayi;jayphal;nutmeg powder;jayfol
+mace|javitri;javithri;japatri;jaapathri;jathipathri;jathipoo;jathi pathiri;jadhipathri;jaathi pathiri;japathre;jaypatri;jathipatri;mace blades;joitri
+kalpasi|dagad phool;dagadphool;pathar ke phool;patthar phool;raathi puvvu;rathi puvvu;kallu hoovu;kalluhoo;kallu huvvu;kal pasi;kalpaasi;kallupasi;black stone flower;kalpasam;celeyam poovu
+marathi_mokku|marathi moggu;maratha mokku;marati moggu;maratti mokku;mokku;moggu;shalmali;semal gond bud;kapok bud
+saffron|kesar;zafran;jafran;kumkuma puvvu;kunkuma puvvu;kunkuma poo;kunkumapoo;kungumapoo;kunguma poo;kumkumapoo;kesari hoovu;kumkuma kesari;kungumappoo
+poppy_seed|khus khus;khuskhus;khas khas;khaskhas;khuskhas;gasagasalu;gasalu;kashkash;kasa kasa;kasakasa;gasagase;white poppy seeds;posto;posto dana;kas kas
+sesame|til;safed til;nuvvulu;nuvulu;ellu;yellu;bili ellu;ellu seeds;tella nuvvulu;sesame seed;sesame seeds;tilo;ezhl
+black_sesame|nalla nuvvulu;karutha ellu;kari ellu;karuppu ellu seeds;kaala til
+kalonji|mangrail;nalla jeelakarra;karinjeerakam;karim jeerakam;krishna jeerige;kari jeerige;karunjeeragam;karunjeerakam;karum jeeragam;karun jeeragam;nigella;nigella seeds;nigella seed;black seed;kalo jeere;onion seeds;black onion seeds
+shahi_jeera|kala jeera;siya jeera;shah jeera;shahjeera;sajeera;saajeera;sah jeera;shahi jira;caraway;caraway seeds;caraway seed;black cumin;sajira;shajeera
+dry_ginger|saunth;sonth;sukku;chukku;sonti;shonti;sonthi;ona shunti;vena shunti;ginger powder;ground ginger;sukku podi;chukku podi;sunth;sukku thool
+long_pepper|pippali;pipli;peepli;pippallu;pippalu;thippili;tippili;thippali;tippali;hippali;kanda thippili;arisi thippili;pipul
+garam_masala|garam masala powder;garam masala podi;karam masala;garam masaala;garam masala thool;masala podi;gorom moshla;masala pudi
+sambar_powder|sambhar powder;sambar masala;sambar podi;sambaar podi;sambhar masala;sambhar podi;saaru pudi sambar;huli pudi;sambar pudi;sambar thool;sambaar thool;kootu podi
+rasam_powder|rasam podi;charu podi;chaaru podi;saaru pudi;saarina pudi;rasam masala;rasam thool;rasa podi;rasapodi;rasam pudi
+curry_masala_powder|chicken masala powder;kozhi masala podi;chicken masala podi;chicken masala thool;kuruma masala;korma masala powder;chicken masala pudi
+mutton_masala_powder|mutton masala podi;mutton masala thool;meat masala mutton;aattu kari masala;gosht masala;mutton curry powder
+fish_masala_powder|fish masala podi;meen masala podi;meen masala thool;meen kuzhambu powder;fish curry masala;fish curry powder;fish fry masala;meen podi;chepala masala;machli masala
+biryani_masala|biryani masala powder;biriyani masala;briyani masala;biryani masala podi;biryani powder;briyani powder;biriyani masala thool;biryani masala thool
+chaat_masala|chat masala;chaat masala powder;chat masala powder;chaat masaala;chaat podi
+curry_powder|madras curry powder;curry podi;kari podi;kari powder;curry thool;kari thool
+ginger_garlic_paste|adrak lahsun paste;adrak lasun paste;allam vellulli paste;allam velluli mudda;inji veluthulli paste;inji poondu paste;inji poondu vizhudhu;inji poondu viluthu;shunti bellulli paste;gg paste;ginger garlic;ginger garlic masala;ada roshun bata
+idli_podi|milagai podi idli;chutney podi;chutney powder;chutney pudi;idli karam podi;karam podi idli;mulagapodi;molagapodi;chammanthi podi idli;idli milagai podi;dosai milagai podi
+paruppu_podi|kandi podi;kandi pappu podi;pappula podi;parippu podi;parupu podi;dal powder;dal podi;gun powder dal;thuvara podi
+karuveppilai_podi|karivepaku podi;curry leaves powder;curry leaves podi;kariveppila podi;karibevu pudi;karuveppilai thool;karuvepillai podi;kadi patta powder
+baking_soda|meetha soda;khane ka soda;khaane ka soda;vanta soda;tinuva soda;appa soda;aappa soda;apposoda;aappasoda;adige soda;cooking soda;soda uppu;soda bicarbonate;bicarbonate of soda;bicarb;sodium bicarbonate;samayal soda;eating soda;khabar soda
+baking_powder|baking podi;beking powder;double acting baking powder
+yeast|khameer;khamir;east yeast;dry yeast;instant yeast;active dry yeast;baker s yeast;eestu;yeast granules
+tea_powder|chai patti;chai patta;chaipatti;tea podi;teyaku podi;chaya podi;chayapodi;chaha pudi;tea thool;theyilai;teyilai;theilai thool;tea leaves;tea leaf;black tea leaves;tea dust
+coffee_instant|instant kaapi;instant kapi;sunrise coffee;instant coffee granules;coffee granules
+coffee_ground|kaapi podi;kapi podi;kaapi pudi;coffee podi;coffee pudi;degree coffee powder;filter kaapi podi;kapi thool;degree coffee podi;roasted coffee powder;coffee beans;kaapi kottai
+cocoa|cocoa powder;cacao;cacao powder;koko powder;unsweetened cocoa;coco powder;koko
+cashew|kaju;kaaju;kajoo;jeedi pappu;jeedipappu;jeedipappulu;andiparippu;parangi andi;kashuvandi;godambi;gerubeeja;mundhiri;munthiri;mundiri;mundhiriparuppu;mundiri paruppu;munthiri paruppu;cashews;cashew nut;kaju badam cashew;kaju tukda
+almond|badam;baadam;badaam;badam pappu;baadam pappu;badam parippu;badami;badham;baadham;badham paruppu;badam paruppu;paadhaam;vadhumai;vaadhumai;vathumai;almonds;kaath badam
+pista|pistachio;pistachios;pistha;pista pappu;pista paruppu;pistha paruppu;pista nuts;pesta;pistachio nut
+walnut|akhrot;akrot;akrotu;akroot;akrut;akhrot giri;walnuts;akhrod;aakrot;vaalnut;akhroth
+raisins|kishmish;kismis;kismiss;kissmiss;kis mis;endu draksha;unakka munthiri;ona drakshi;ular thiratchai;ular dhratchai;kaintha dratchai;kaindha dratchai;ular thratchai;sultanas;sultana;golden raisins;kishmis;manuka golden;currants dry
+dates|khajoor;khajur;kharjuram;kharjooram;eenthapazham;eethapazham;karjura;kharjura;pericham pazham;perichampazham;perichai;pericham;pereecham pazham;perichambazham;khejur;peritcham pazham
+flax|alsi;alsi seeds;avise ginjalu;avisa ginjalu;cheru chana vithu;cheruchana vithu;agase beeja;agasi;agase;aali vidhai;aazhi vidhai;ali vidhai;aali vithai;flax seed;flax seeds;linseed;linseeds;jawas;javas;tishi;flaxseed;flaxseeds
+chia|chia seeds;chia seed;chia vidhai;siya seeds;chiya seeds;chia vithai
+sabja_seed|sabja;sabza;subja;sabja seeds;tukmaria;tukmalanga;takmaria;kasa kasa sabja;kamakasturi;kama kasturi;tulsi beej;basil seed;sabja vidhai;sabja vithai;falooda seeds;thiruneetru vidhai;tukmuria;kasakasa falooda
+pumpkin_seed|kaddu ke beej;gummadi ginjalu;gummadi vithanalu;mathanga vithu;kumbala beeja;poosani vidhai;poosani vithai;parangi vidhai;pusani vidhai;pumpkin seeds;pepitas;kumro bichi;magaj pumpkin
+sunflower_seed|surajmukhi ke beej;surajmukhi beej;poddu tirugudu ginjalu;suryakanthi vithu;suryakanti beeja;suryakanthi vidhai;suriyakanthi vidhai;sunflower seeds;sooryakanthi vidhai
+watermelon_seed|magaz;magaj;char magaz;charmagaz;tarbooj ke beej;puchakaya ginjalu;puchakaya vithanalu;tharpoosani vidhai;kallangadi beeja;watermelon seeds;melon seed;kharbuja seeds
+makhana|makana;makhane;lotus seed popped;phool makhane;thamara vithu;thamarai vithai;tamara ginjalu;tavare beeja;foxnut;puffed lotus seeds;gorgon nut;fox nut;makhanna
+charoli|chirongi;chironjee;charoli seeds;sara pappu;saarapappu;saara pappu;charpoppu;nuru kaalu;morata pappu
+edible_gum|gond;gondh;goond;badam gum;badam pisin;badampisin;badam pisini;badham pisin;almond gum;gond katira;gondh katira;katira;tragacanth;tragacanth gum;gum arabic;acacia gum;vepam pisin;baadam banka;karuvelam pisin
+agar|agar powder;agar agar powder;kadalpasi powder;china grass powder;veg gelatin
+kadal_paasi|china grass;chinagrass;kadalpasi;kadal pasi;agaragar;kadal paasi strips;agar agar;agar-agar strip;samudra paachi;kadalpaasi
+psyllium|isabgol;isapgol;isabgul;ishapgol;sat isabgol;isabgol husk;isapgol vithulu;isabgolu;psyllium husk;ispaghula;isapkol virai;eshabgul
+papad_raw|papad;paapad;papadam;pappadam;pappadum;papadum;poppadom;poppadum;appadam;appadalu;happala;appala;appalam raw;aplam;poppadam;papadom;papor
+egg_raw|guddu;kodi guddu;gudlu;mutta;kozhi mutta;motte;kozhi muttai;muttai;muttaai;kodiguddu;egg;eggs;broiler egg;hen egg
+egg_country|desi anda;natu kodi guddu;naatu kodi guddu;nadan mutta;nati koli motte;nattu muttai;naattu muttai;nattu kozhi muttai;naattu kozhi muttai;naatu muttai;free range egg;organic egg
+egg_duck|batakh ka anda;baatu guddu;baathu guddu;thaaravu mutta;tharavu mutta;baathu motte;vathu muttai;vaathu mutai;duck eggs;hasher dim
+egg_quail|bater ka anda;bater anda;kamju pitta guddu;kaada mutta;kada mutta;goujala motte;kaada muttai;kada muttai;kaadai mutai;quail eggs;koyel dim
+egg_white|ande ki safedi;anda white;guddu tella sona;mutta vella;muttai vellai karu;vellai karu;vellaikaru;egg whites;albumen;motte bili;vella karu
+egg_yolk|ande ki zardi;anda yellow;guddu pacha sona;mutta manja;manjal karu;manjalkaru;egg yolks;yolk;manja karu;muttai manjal karu;motte haladi
+chicken_lean_raw|murgh;murga;murgi;kodi mamsam;kodimamsam;koli mamsa;koli;kozhi irachi;kozhiyirachi;kozhikari;kozhi iraichi;kozhikkari;koli kari;murgi mangsho;chicken meat;skinless chicken;chicken pieces;komdi
+chicken_raw|natu kodi;naatu kodi;nadan kozhi;nati koli;nattu kozhi;naattu kozhi;naatu kozhi;nattukozhi;country chicken;desi chicken;desi murga;whole chicken;chicken with skin;free range chicken;gavran chicken
+chicken_breast|chicken breasts;kozhi nenju;kozhi nenju kari;murgh seena;chicken breast raw;breast fillet;chicken fillet;kozhi marbu;chicken breast boneless
+chicken_leg_raw|chicken leg;leg piece raw;kozhi kaal;tangdi;tangri;kodi kaalu;kozhi thudai;chicken thigh;chicken thighs;kozhi kaal piece;drumstick chicken;chicken legs;chicken drumsticks
+chicken_wing_raw|chicken wing;chicken wings;kozhi rekkai;kozhi irakkai;kozhi sirakku;wings raw;kodi rekkalu
+chicken_liver_raw|murgh kaleji;chicken kaleji;kodi karjam;kodi liver;kozhi karal;kozhi eeral;kozhieeral;koli liver;kozhi iral;chicken livers;kozhi eeral raw
+gizzard_raw|chicken pathri;sangdana;kandanakaya;kandanakaayalu;kozhi kanthanam;kozhi manneeral;kozhi iraipai;kozhi iraippai;kozhi kallu;gizzards;chicken gizzards
+mutton_raw|bakra;bakre ka gosht;bakra gosht;gosht;meka mamsam;mekamamsam;veta mamsam;vetamamsam;aattirachi;aatirachi;aattu irachi;kuri mamsa;aadu mamsa;aattu kari;aatu kari;aattukari;aattukkari;aattu iraichi;aattiraichi;aatukari;goat meat;goat;chevon;khasi;khashi mangsho;patha mangsho;velladu;vellaattu kari;bokdache mutton
+lamb_raw|bhed ka gosht;gorre mamsam;chemmariyadu;kuri lamb;semmari aattu kari;semmariyaadu;semmari aadu;sheep meat;lamb meat;lamb;mutton sheep;hogget
+beef_raw|gomamsam;gomamsa;pothirachi beef;maattirachi;dana mamsa;goru mangsho;mattu kari;maattu kari;maatu kari;maattukari;maattukkari;beef meat;bade ka gosht;mattukkari
+pork_raw|suar ka gosht;pandi mamsam;panni irachi;panniyirachi;pannirachi;handi mamsa;pandi mamsa;panri kari;pandri kari;panni kari;pannikari;panri iraichi;pork meat;shuorer mangsho;pandhi kari;dukkar mamsa;pig meat
+duck_raw|batakh;bathaku mamsam;baathu mamsam;tharavu irachi;thaaravu irachi;tharavu;baathu koli;baathukoli;vaathukari;vathu kari;duck meat raw;haser mangsho
+quail_raw|batair;kamju pitta;kamju;kaada irachi;goujala hakki;kaadai kari;kaadai;kadai kari;kaadakari;quail meat;koyel bird
+rabbit_raw|khargosh;kundelu mamsam;kundelu;muyal irachi;muyal;mola mamsa;muyalkari;muyal iraichi;rabbit meat;khorgosh
+turkey_raw|peru pakshi;tarkee;seema kodi;kalkkam;turkey koli;vaankozhi kari;vankozhi;vaankozhi;vaan kozhi kari;turkey meat;girraja
+mutton_liver_raw|kaleji;kalegi;bakra kaleji;meka karjam;karjam;aattu karal;karal;pitthajanaka;liver mutton;aatu eeral;aattueeral;eeral;goat liver raw;lamb liver
+kidney_raw|gurda;gurde;moothra pindam;vrukka;siruneeragam;goat kidney;kidneys;aattu kidney;sirunirakam;lamb kidney;gurda goat
+heart_raw|dil gosht;aattu hrudayam;goat heart;hridaya;idhayam kari;aattu idhayam;lamb heart;goat hearts
+lung_raw|phephda;fefda;oopiri thithulu;shwasakosham;shwasakosha;nurai eeral;goat lung;lamb lungs;nurayeeral;foofoosh
+spleen_raw|tilli;tilli goat;pleeham;suvarotti;suvarotty;suvorotti;manneral;manneeral goat;goat spleen;lamb spleen;gulma
+brain_raw|bheja;bheja raw;maghaz;medhadu;meka medhadu;thalachoru;medulu;mooli brain;moolai;aattu moolai;goat brain;lamb brain;aatu moolai;brains
+tripe_raw|ojhri;ojri;but gosht;boti raw;meka peegulu;peegulu;boti intestines;aattu kudal;kudal;aatu kudal;aattukudal;goat intestine;goat intestines;intestine;vajri;vajadi;wajri;bhuri;tripe;lamb tripe;boti
+goat_trotters|paaya;payya;bakre ke paye;meka kaallu;kaallu meka;attin kaal;aattin kaal;kaal soup leg;aattukkaal;aatukkal;aattu kaalu;trotters;goat legs;goat feet;kal soup bones
+goat_blood_raw|meka nethuru;nethuru;aattu chora;aattu raththam;raththam;goat s blood;rakta goat;ratham raw
+goat_head|bakre ki siri;meka thalakaya;talakaya;thalakaya;aattin thala;tale mamsa;aattuthalai;thalai kari meat;goat s head
+fish_vanjaram_raw|surmai;surmayi;vanjaram;vanjiram;vanjaram chepa;vanjaram fish;konema;neymeen;nei meen;neimeen;aikoora;ayakoora;arkula;vanjaram meen;vanchiram;vanjram;seer fish;seerfish;king fish;kingfish;king mackerel;spanish mackerel;surmai fish
+fish_sardine_raw|tarli;tarle;pedvey;kavallu;kavalu;kavala chepa;chaala;chala;mathy;mathi fish;boothai;bootai;baige;bhutai;mathi fish raw;sardines;indian oil sardine;khoira;chalai;saalai meen
+fish_ayala_raw|bangda fish;kanagurtha;kanagurthalu;kaana gurtha;ayila meen;ayla;bangude meenu;bangdo;ayilai meen;kaana keluthi;kaanan keluthi;kanankeluthi;mackerels;ayala fish
+fish_rohu_raw|rui;rohu machli;labeo;bocha gande;seelavathi;silavathi;rohitham;rohu meenu;rui mach;roghu meen;ruhi;tapra;rohu carp;rahu
+fish_catla_raw|bhakura;botche;botcha chepa;karakatla;katla meen;kaatla;katla meenu;katla mach;bhakur;katla raw;karavai katla;catla fish
+fish_kendai_raw|cyprinus;bangaru teega;gande menu;samanya gande;kendai fish;kenda;koormeen;kendaimeen;common karp;kendei
+pomfret_raw|paplet;pamplet;safed paplet;chanduva;tella chanduva;chanduva chepa;aavoli;avoli;vella avoli;velutha avoli;bili maanji;vavval meen;vaval;vaaval;vavvaal;white pomfret;silver pomfret;pomfret fish;roopchanda;vavvalmeen;vaavaal meen
+black_pomfret_raw|kala paplet;nalla chanduva;karuthavoli;karutha aavoli;kari maanji;karuppu vaval;karuppu vavaal;halva fish;karuvavval;black pamplet
+prawn_raw|jhinga;jheenga;royyalu;royya;chemmeen;chemmeen raw;konju small;seegadi;sigadi;sigdi;eral;iral;yeral;eraal;iraal;chingri;kolambi;shrimp;shrimps;prawns;prawn meat;tiger prawn;tiger prawns
+crab_raw|kekda;kekada;peetha;peethalu;endrakaya;njandu;njend;nandu;nandhu;crabs;crab meat;kakra;chimbori;kurlya;nandoo
+squid_raw|squids;koonthal;kunthal;koondhal;kanava;kanavaai;kanavai;kadamba;kadama squid;narasinga;bondas squid;makul;calamari;calamary;oosi kanavai;maakul;bondaas
+cuttlefish_raw|kallan kanava;kallan koonthal;mankana;kanavai ottu;sepia;mankyo;cuttlefishes
+clam_raw|tisrya;tisrio;kakka irachi;kakkairachi;marwai;maruvai;aalchippalu;matti clam;shimpla;shellfish clams;clam meat;khubbe;tisriya
+mussel_raw|kallummakkaya;kallumakaya;kadukka;pachile;neeli kallu;shinane;shinanio;aali kadal;mussels meat;green mussel;kallumekai;xinaneo
+oyster_raw|muringa oyster;kalva;kaluva;kalvam;oysters;sippi;chippi meen;muthu sippi;muthuchippi;aali kadal sippi;aalchippa;kalwa
+lobster_raw|shevand;shevandi;raati royya;konju lobster;konchu;singi raal;singi iral;singi era;lobsters;crayfish;crawfish;shingadi;galda;sigadi dodda;singiraal
+tuna_raw|choora;choora meen;chooraa;kuppa chepa tuna;tuna fish;kedar;surai;soorai meen;choorai;sooraimeen;bugudi;tuna steak;bonito;gedar
+seabass_raw|bhetki;bhekti;koral;pandugappa;pandu gappa;kalanji;narimeen;kaalanchi;koduva;kodvaa;koduva meen fresh;asian seabass;sea bass;barramundi;kuravai;khajura fish;narimeen fish;kurudi;jitada;koduvai
+snapper_raw|tambusa;chempalli;chemballi;chempally;thundava;red snapper;sankara;sankara meen;sankaraa;shankara;sankara fish;chengala;shankara meen;snapper;kempu meenu;sangara;sankaraameen
+shark_raw|sora chepa;sorrah;sravu;sraavu;shaarak;thaate;sura;sura meen;suraa;paal sura;pal sura;shark meat;baby shark;suraameen;hangor
+anchovy_raw|mandeli;nethallu;nettallu;netholi;nethili;natholi;kozhuva;kolluru;bolinjir;netthili;nethili meen;nethal;nethli;nethili fish;nethallu fresh;anchovies;phasa;motyale;podimeen;bhurnu
+catfish_raw|singhara fish;singara;jella;jellalu;kuri meenu;shede;keluthi;keluthi meen;keluththi;kezhuthi;kezhuthi meen;catfish;kelithi
+croaker_raw|ghol fish;dhoma;dhomi;gorasa;goraka;kora fish;kora meen;kathalai;kathaalai;kaththaalai;kathalai meen;croaker;jew fish;pannaa;bhola;dhoti;kattalai meen;panna meen
+fish_tilapia_raw|jalebi fish;jilabi meen;jilebi kendai;jilabi kendai;jilebi fish;jilapi kendai;china gorka;cheena gorasa;philopi;thilopia;tilapia;tilapia fish;thilapiya;pilopia;telapia;chilappi
+cod_raw|cod;cod fish;codfish;panna cod;gobro;cod fillet;white fish fillet
+roe_raw|machli ke ande;chepa guddlu;meen mutta;meen panjhi;meen muttai;fish egg;fish eggs;roe;macher dim;gaboli;gabholi;sinai;meen sene;caviar plain
+karimeen_raw|karimeen fish;duvvena;duvvenalu;karimeenu;kalundar;pearl spot fish;kalandar;sethukenda;pearlspot fish
+hilsa_raw|pulasa chepa;polasa;palasa;ilisha;elisha;ilish mach;eelish;hilsha;ullam fish;modar;paluva;shad;bhing
+kaala_meen_raw|rawas fish;budatha maga;vazhmin;ramose;ramas;ravas;kaalaa;thaazhai meen;threadfin fish;gurjaoli
+vaalai_raw|bala fish;savaalai;savalla;paambada;pambada;talwar;thalayan;ribbon meen;vaalaimeen;chooda;churi fish;belt fish;pambole
+thirukkai_raw|pakat;pakhat;thekku;therandy;thirandi;thorake;torake;sting ray;skate;skates;thirukai;thirukkaimeen;shankush;shankar mach;waghole
+sheela_raw|tonki;tonk fish;gachu;seelavu;sheelavu;cheelaav;kandai fish;sheelaa;sheela fish;barracudas;seelaameen;gozzila;theeyan
+trevally_raw|kokar;kakkera;paara;vatta paara;vattapara;parava;mookudu;kokri;para meen;paarai meen;paarai fish;trevallies;manjal paarai;giant trevally;kannadi paarai;paaraimeen;parrai
+murrel_raw|korameenu;korrameenu;korramatta;varaal meen;bral;braal;varal;varaal fish;shol;sol fish;kuchinda;murrul;murgodu;viral fish raw;viraal;viraal meen;viraameen;sowl;shoal fish;marral
+mullet_raw|bontha;kathi parai;kanambu fish;thirutha meen;paare;mangan;manalai;madavai fish;madava;madavaimeen;bhangon;kundala chepa
+fish_dry|sukhi machli;sukhi macchi;endu chepalu;enduchepalu;unakka meen;unakkameen;unakkamin;ona meenu;onameenu;karuvaattu;karvaadu;karuvattu meen;karuvaad;shutki;shutki mach;sukat;sukha masala fish;dried salted fish;unakka
+dried_prawns|sukha jhinga dry;endu royyalu;enduroyyalu;endu royya;unakka konju;unakkachemmeen;ona sigadi;chenna konni;chennaakunni;kaaintha eral;era karuvadu;eral karuvadu dry;kuchha chingri;sukat prawn;kardi;galmo;dry shrimp;unakka chemmin
+wood_apple|kaith;kathbel;velaga pandu;velagapandu;velaga;vlarmbazham;vilanga;vilaam kai;belada hannu;belalu;bela hannu;kavath;kawath;vilankai;vilaangai;vilaam pazham;vlaam pazham;monkey fruit;elephant apple wood;vilamkai;koth bel
+bael|bel patra fruit;maredu;maredu pandu;koovalam;koovalam kaya;bilva;bilva fruit;bilvapatre kayi;vilvakkai;vilva kai;bengal quince;golden apple
+cherry_tomato|cherry thakkali;cherry tomatoes;grape tomato;grape tomatoes;cherry tamatar
+zucchini|courgette;courgettes;zuccini;zukini;sukkini;zuchini;summer squash
+broccoli|brokoli;hari gobi;hari phool gobhi;brocoli;brocolli;broccolli
+lettuce|salad patta;salad leaves;salad ilai;iceberg lettuce;iceberg;romaine;letuce;lettus;lettis;romaine lettuce
+celery|ajmoda leaves;selery;celery stick;celery stalks;celeri;ajmud leaves;celery sticks
+leek|leeks;leek onion;vilayati pyaz;leaks vegetable
+parsley_fresh|parsley;ajmod patta;parsley leaves;italian parsley;flat leaf parsley;curly parsley
+asparagus|asparagus spears
+avocado|makhanphal;makhan phal;venna pandu;vennai pazham;vennaipazham;vennapazham;benne hannu;butter fruit;butterfruit;alligator pear;avacado;avocados;avacodo;avokado
+strawberry|strawberries;straberry;strawberi;strobery
+kiwi|kiwifruit;kiwi fruit;kivi;kiwis;kivi pazham;pasalippazham
+pear|nashpati;naspati;berikai;berikaya;perikkai;berikkai;berikayi;pears;sabarjali;sabarjelly;babbugosha;pearikai
+plum|alubukhara;alu bukhara;aalubukhara;alpagoda pandu;plums;plum pazham;aloo bukhaara;alpagoda;aalpakada
+peach|aadoo;aarhoo;aroo;aru fruit;peaches;pichees;peach pazham;kuzhipperi
+apricot|khurmani;khubani fresh;khumani;jardalu fresh;sarkkarai badami;apricots;zardalu fresh
+apricot_dried|khubani;jardalu;zardalu;jardaloo;dry apricot;dry apricots;dried apricots;kurbani;khurbani;qubani
+prunes|sukha aloo bukhara;dried plum;dried plums;prune;dry plum;ular plum;dry plums
+lychee|litchi;lichi;leechi;lichee;litchee;litchis;lichu;vilazhi pazham;lychees;vilasipazham
+starfruit|kamrakh;karambola;carambola;ambanamkaya;caturam puli;chathurapuli;thamarathai;thambaratham;thamarathankai;kamaraksha;star fruit;vilimbi star;kamranga;karmal;natchathira pazham;kamarak
+red_banana|lal kela;erra arati;yerra arati;chuvanna pazham;kappa pazham;chenkadali;chandra bale;kempu bale;sevvazhai;sevvazha;sevvaazhai;sivappu vazhai;chevvazhai;sevvalai;red bananas;sevvazhaipazham
+hill_banana|malai vazhai;malai pazham;malaipazham;malaivazhai;malai vazhaipazham;kodaikanal banana;sirumalai banana;virupakshi;mountain banana
+yelakki_banana|elaichi kela;elaichi banana;yelakki bale;elakki bale;amrutapani small;chakkarakeli small;yelakki;elakki pazham;yelakki pazham;njalipoovan;njali poovan;yelarisi pazham;ney poovan;velchi kela
+cream_cheese|philadelphia;philadelphia cheese;krim cheese;soft cheese;cream chees
+cheese_mozzarella|mozarella;mozzarella;mozarella cheese;mozzarella cheese;pizza cheese;mozerella;motsarella;mozzerella
+cheese_cheddar|cheddar;cheddar cheese;cheese block;cheese cubes;chedar;processed cheese block;grated cheese
+cheese_slice|cheese slice;cheese slices;american cheese;processed cheese slice;amul slice;cheese singles;britannia cheese slice
+condensed_milk|milkmaid;mithai mate;sweetened condensed milk;condense milk;condensed paal;milk maid;amul mithai mate;getti paal sweet;condenced milk
+soy_sauce|soya sauce;soyasauce;soy sos;soya sos;dark soy sauce;light soy sauce;soyaa sauce;shoyu
+ketchup|tomato sauce;tomato ketchup;tomato sos;catsup;kissan ketchup;maggi sauce;thakkali sauce;tomoto sauce;ketchap;tamatar sauce
+mayonnaise|mayo;mayonaise;mayonise;egg mayonnaise;eggless mayonnaise;veg mayonnaise;mayonese;mayoneez
+bread_crumbs|breadcrumbs;panko;rusk powder;rusk thool;bread powder;bread thool;bread crumb;bread podi;double roti crumbs;panko crumbs
+bread_white|white bread;bread slice;bread slices;double roti;sandwich bread;milk bread;bread;paan roti;modern bread;rotti bread;paav roti
+instant_noodles_raw|maggi raw;maggi packet;yippee noodles packet;ramen dry;ramen noodles;top ramen packet;maggi noodles raw;instant noodles dry;noodles cake
+noodles_plain_dry|hakka noodles;hakka noodles raw;chowmein noodles;egg noodles plain;chow mein noodles;noodles raw;plain noodles dry
+agathi_flower|agati phool;avisa puvvu;agathi poovu;agase hoovu;agasti phool;agathipoovu;bokful
+water_chestnut|singhade;singada;paniphal fresh;kubyakam;singhara fruit;water caltrop;panifal
+turmeric_fresh|kacchi haldi;pachi pasupu;pacha manjal;hasi arishina;kaccha haldi;manjal kizhangu;pasumanjal;pasu manjal;kancha holud;pachamanjal
+bamboo_shoot|bans ka kopal;baans;veduru chiguru;veduru kommulu;mulamkoombu;mulankoombu;kalale;kalile;kanile shoots;moongil kurutthu;bansher koral;baas gaj;bans kareel;moongil thaliru
+liquorice|yashtimadhu;atimadhuram;ati madhuram;irattimadhuram;iratti madhuram;jyeshtamadhu;jyeshtha madhu;yashtimadhuka;athimadhuram root;jethimadh;licorice;mulathi;jestha madhu;adhi madhuram;mulhathi
+chitharathai|kulinjan;kulanjan;dumparashtrakam;dumpa rashtram;chittaratha;chitharatha;sugandha vacha;chittarathai;sitharathai;siththarathai;small galangal;kulanjana
+sundakkai|bhurat;usthikaya;ustikaya;chundakka;chundanga;sundekai;sundekayi;sundaikai;sundaikkai;sundakai;turkeyberry;pea eggplant;pea aubergine;wild eggplant;gota begun
+tomato_puree|tamatar puree;tomato paste;tomato puree packet;thakkali puree;tomato pulp;passata;thakkali paste

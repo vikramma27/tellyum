@@ -105,3 +105,4 @@ nannari_syrup|நன்னாரி
 sattu_drink|sattu
 lemon_juice_drink|nannari
 semiya_raw|wheat vermicelli
+egg_country|country egg;நாட்டுக்கோழி முட்டை
