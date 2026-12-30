@@ -19,7 +19,7 @@ ribbon_pakoda|nada pakoda;naada pakoda
 veg_puff|வெஜ் பப்ஸ்
 egg_puff|முட்டை பப்ஸ்
 ellu_mittai|எள்ளு மிட்டாய்;sesame chikki;எள்ளு உருண்டை
-maggi|ராமென்;korean noodles;korean ramen;buldak
+maggi|korean noodles;korean ramen;buldak
 tomato_pasta|ரெட் சாஸ் பாஸ்தா;masala macaroni
 pizza_chicken|சிக்கன் பீட்சா
 pizza_cheese|வெஜ் பீட்சா;corn pizza

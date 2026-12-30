@@ -70,7 +70,6 @@ nattu_kozhi_varuval|pallipalayam chicken fry
 chicken_roast|half grill;full grill
 barbecue_chicken|peri peri alfaham
 nuggets|frozen nuggets
-chicken_lollipop|bbq wings;hot wings
 gizzard_fry|கோழி மாங்காய்
 chicken_grilled|pan grilled chicken breast;grilled breast
 kerala_chicken_curry|nadan kozhi roast

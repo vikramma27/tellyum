@@ -44,7 +44,7 @@ sambar|vegetable sambar;veg sambar;home sambar
 rasam|பூண்டு ரசம்;garlic rasam;thakkali saaru;milagu saaru
 vatha_kuzhambu|வத்தக்குழம்பு;vathal kulambu;வத்தல் குழம்பு
 mor_kuzhambu|more kulambu;poosanikai mor kuzhambu;mor kolambu
-egg_curry|முட்டை குழம்பு;egg kurry;muttai gravy;முட்டை மசாலா
+egg_curry|முட்டை குழம்பு;egg kurry;muttai gravy
 veg_kurma|veg kuruma;vegetable kuruma;kaikari kurma;chapati kurma gravy
 potato_masala|பூரி கிழங்கு மசாலா;poori kizhangu masala;yellow potato masala;puri kilangu
 paruppu|kattu paruppu;ghee dal;நெய் பருப்பு
