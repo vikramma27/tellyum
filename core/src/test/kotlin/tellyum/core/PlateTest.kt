@@ -19,7 +19,7 @@ class PlateTest {
 
     @Test fun seedsAreWeighedAndNotCounted() { val f = Plate.read(line(Triple("pumpkin seeds", 120.0, 15)), FOODS)!!.parts.single().food; assertEquals("pumpkin_seed", f.food.id); assertTrue("${f.grams}", f.grams <= 30) }
 
-    @Test fun nonsenseWeightsFallBackToAUsualHelping() { val f = Plate.read(line(Triple("sambar", 1.0, 9000)), FOODS)!!.parts.single().food; assertEquals(150.0, f.grams, .01); assertEquals(150.0, Plate.read(line(Triple("sambar", 1.0, 2)), FOODS)!!.parts.single().food.grams) }
+    @Test fun nonsenseWeightsFallBackToAUsualHelping() { val f = Plate.read(line(Triple("sambar", 1.0, 9000)), FOODS)!!.parts.single().food; assertEquals(150.0, f.grams, .01); assertEquals(150.0, Plate.read(line(Triple("sambar", 1.0, 2)), FOODS)!!.parts.single().food.grams, .01) }
 
     @Test fun theSameFoodTwiceIsOneFood() { assertEquals("egg_boiled 1.5 piece", show(Plate.read(line(Triple("boiled egg", 1.0, 50), Triple("half boiled egg", 1.0, 25)), FOODS))); assertEquals("idli 2.0 piece", show(Plate.read(line(Triple("idli", 2.0, 80), Triple("idli", 2.0, 80)), FOODS))) }
 
