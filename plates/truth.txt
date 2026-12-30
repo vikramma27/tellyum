@@ -1,0 +1,49 @@
+# sheet number | food (words that count as right, split by /) ; food=count when it can be counted. Written by eye before any model answered.
+2 | flatbread/roti/chapati/bhakri/naan ; curry/gravy/mutton/chicken/meat ; onion ; lime/lemon ; curd/yogurt/raita/kadhi/white
+4 | flatbread/roti/paratha/bhakri/naan/bread ; curry/gravy/soup/rassa/dal ; onion ; chicken/mutton/meat ; soup/dal/kadhi/yellow/rassa/sol
+5 | rice ; naan/flatbread/roti/paratha/bread ; curd/yogurt/raita ; curry/gravy ; kebab/seekh/sausage ; salad/onion
+6 | rice ; curry/gravy/saag/fish ; kebab/seekh ; onion ; tomato ; flatbread/roti/naan/chapati/paratha ; lime/lemon
+7 | rice ; roti/chapati/flatbread/naan ; curd/yogurt/raita ; sambar/dal/curry ; fried/chicken/fish/meat
+8 | rice ; naan/flatbread/roti/paratha/bread ; curd/yogurt/raita ; curry/gravy ; kebab/seekh/sausage ; salad/onion
+9 | rice ; fish ; lemon/lime ; chilli/chili/pepper ; tofu/paneer/cheese/bread/cake ; salad/vegetable
+12 | roti/chapati/flatbread/naan=2 ; chicken/meat/mutton ; curry/gravy/soup/rassa ; onion ; lime/lemon
+13 | naan/roti/flatbread/chapati/bread=1 ; rice/biryani/pulao ; curry/gravy/chicken/mutton/meat ; curd/yogurt/raita
+14 | rice ; papad/appalam/papadum/pappadam/cracker/puri ; beetroot/beet/pachadi ; pickle ; chips/banana ; curry/avial/thoran/vegetable
+18 | rice ; vada/bonda/fritter/bajji/pakora=4 ; roti/chapati/flatbread/holige/poli/obbattu/pancake ; dal/sambar/curry/gravy ; vegetable/poriyal/palya/thoran/curry
+20 | rice ; papad/appalam/papadum/pappadam/cracker/puri=1 ; pickle/chutney ; curry/sambar/gravy ; vegetable/thoran/avial/poriyal/pachadi/kootu
+21 | rice ; papad/appalam/papadum/pappadam/cracker/puri ; banana=1 ; beetroot/beet/pachadi ; pickle/chutney ; curry/dal/parippu/sambar/gravy
+22 | rice ; papad/appalam/papadum/pappadam/cracker/puri ; sambar/dal/curry/gravy ; chips/banana ; vegetable/thoran/salad/kosambari/avial/poriyal
+23 | rice ; papad/appalam/papadum/pappadam/cracker/puri=1 ; chips/banana ; curry/dal/sambar/gravy ; pickle/ginger/inji/chutney ; vegetable/avial/kootu/thoran
+24 | rice ; puliyodarai/tamarind/puliyogare/spiced/fried/seasoned/variety/orange/flavored/flavoured/biryani/yellow/lemon ; pickle ; curry/vegetable/kootu/poriyal ; roti/poli/flatbread/bread/pancake/paratha/holige
+25 | rice ; papad/appalam/papadum/pappadam/cracker/puri=1 ; curry/vegetable ; raita/pachadi/curd/yogurt/white
+26 | rice ; papad/appalam/papadum/pappadam/cracker/puri=1 ; banana=1 ; dal/parippu/curry/sambar ; pickle/chutney
+33 | rice ; chilli/chili/pepper=1 ; meat/beef/chicken/curry/tempeh/rendang ; egg/omelette/omelet/tofu
+40 | pineapple/jackfruit/yellow/corn/cassava/breadfruit/chayote/luffa ; carrot/papaya/sweet potato/pumpkin ; taro/yam
+46 | chicken/meat/tikka/fish/65=7 ; onion ; cucumber ; lemon/lime
+50 | rice ; papad/appalam/papadum/pappadam/cracker/flatbread=1 ; beetroot/beet ; chicken/meat/fish/fried ; curry/gravy ; pickle
+54 | puri/poori/bun/bread/bhatura/luchi/kachori/bonda=2 ; curry/dal/gravy/korma/kurma/saagu/masala
+55 | dosa/crepe/pancake=1 ; millet/seed/grain/jowar/sorghum/lentil/dal/chickpea/barley
+56 | rice/biryani/pulao/mandi=2
+57 | biryani/rice/pulao
+59 | biryani/rice/pulao ; chicken/meat ; raita/yogurt/curd ; gravy/curry/salan/sauce
+60 | biryani/rice/pulao ; raita/yogurt/curd ; gravy/curry/salan/sauce/dal ; onion ; lemon/lime
+61 | biryani/rice/pulao ; raita/yogurt/curd ; gravy/curry/salan/dal
+62 | rice/biryani/pulao ; egg ; naan/bread/roti/flatbread
+63 | rice/biryani/mandi ; chicken/meat=2 ; cucumber ; sauce/chutney/dip/raita/yogurt
+65 | rice/biryani/pulao ; egg=4 ; mint
+66 | rice/biryani/pulao ; cashew ; pomegranate/cherry ; pepper/capsicum/cucumber
+69 | biryani/rice/pulao ; gravy/curry/salan/sauce ; raita/yogurt/curd ; onion ; lemon/lime
+71 | rice ; curry/stew/gravy/beans ; salad/tomato/kachumbari ; cabbage ; greens/spinach/kale/sukuma
+72 | biryani/rice/pulao ; raita/yogurt/curd
+73 | biryani/rice/pulao ; curry/gravy/chicken/meat
+74 | egg=1 ; raita/yogurt/curd ; chutney/sauce ; potato/kebab/meatball/skewer ; biryani/rice
+78 | biryani/rice ; chicken/meat ; lemon/lime ; raita/yogurt/curd ; mint
+79 | biryani/rice/pulao ; egg=2 ; cashew ; raisin ; mutton/meat/chicken
+80 | biryani/rice/pulao ; chicken/meat/drumstick=3 ; onion ; carrot
+81 | biryani/rice/pulao/kabsa ; chicken/meat ; cucumber/zucchini/courgette
+83 | rice/biryani/pulao
+85 | biryani/rice/pulao ; egg=4
+87 | rice/biryani/pulao ; pizza=1 ; chicken/tandoori=2 ; carrot ; cake/pastry=1 ; curry/sauce/gravy
+88 | rice/biryani/pulao ; chicken/meat=2 ; egg/potato=1 ; onion ; cucumber/lime/lemon ; curry/gravy
+90 | biryani/rice/pulao/kothu/noodles ; egg=2 ; curd/yogurt/raita/cream ; cashew
+91 | rice/biryani/pulao/upma ; egg=1

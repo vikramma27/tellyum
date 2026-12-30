@@ -1,0 +1,74 @@
+# Recipes as people tell them. Written before the rules that read them (see RecipeTellerTest).
+# turns, separated by >>  =>  everything that must be in the pot afterwards, separated by ;
+# food amount unit   # = any counted unit   ~ = the app may guess the amount   ? = the app must ask for the amount
+# name=  serves=  cooked= (grams)  steps (some were kept)  odd=word (asked about)  save (a clear yes was given)
+# --- English
+2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric => water 2 glass; bay_leaf 3 leaf; salt 1 pinch; turmeric 1 tbsp
+Two cups of raw rice and one cup of toor dal => rice_white_raw 2 cup; toor_dal_raw 1 cup
+I take half a kilo of chicken, two big onions, three tomatoes and salt to taste. => chicken_lean_raw 0.5 kg; onion 2 #; tomato 3 #; salt ~
+200 grams paneer, 2 capsicums, 1 onion, 2 tablespoons oil => paneer 200 g; capsicum 2 #; onion 1 #; sunflower_oil 2 tbsp
+4 cloves of garlic, 1 inch ginger, 2 green chillies => garlic 4 clove; ginger 1 inch; green_chilli 2 #
+one stick of cinnamon, 3 cloves, 2 cardamoms and a bay leaf => cinnamon 1 stick; cloves 3 #; cardamom 2 #; bay_leaf 1 #
+1 cup besan, a handful of curry leaves, a little asafoetida, oil for frying => besan 1 cup; curry_leaves 1 handful; asafoetida ~; sunflower_oil ~
+rice 2 cups, water 4 cups, salt 1 teaspoon => rice_white_raw 2 cup; water 4 cup; salt 1 tsp
+2 onions >> no, 3 onions => onion 3 #
+2 onions, 1 cup rice >> remove the onions => rice_white_raw 1 cup
+4 eggs, 2 onions, 1 tsp pepper >> make it half of everything => egg_raw 2 #; onion 1 #; pepper 0.5 tsp
+1 cup of rice, 2 tomatoes >> one more tomato => rice_white_raw 1 cup; tomato 3 #
+2 tbsp oil and 1 tsp mustard seeds >> use ghee instead of oil => ghee 2 tbsp; mustard_seed 1 tsp
+This is my amma's sambar. 1 cup toor dal, 1 tablespoon sambar powder. It serves 4 people. => name=Amma's sambar; toor_dal_raw 1 cup; sambar_powder 1 tbsp; serves=4
+Lemon rice for 2 people: 2 cups cooked rice, 1 lemon, 2 tablespoons of peanuts => name=Lemon rice; serves=2; rice_cooked 2 cup; lemon 1 #; peanut 2 tbsp
+250 ml of milk, 2 spoons of sugar, 1 tsp tea powder => milk 250 ml; sugar 2 tsp; tea_powder/odd 1 tsp
+1 cup rice, 3 cups water. Pressure cook for three whistles and let it rest for 10 minutes. => rice_white_raw 1 cup; water 3 cup; steps
+Heat 2 tablespoons of oil, add 1 teaspoon mustard and fry till it splutters => sunflower_oil 2 tbsp; mustard_seed 1 tsp; steps
+I want to make tomato rasam. 3 tomatoes, some tamarind, 1 tsp pepper, 1 tsp cumin => name=Tomato rasam; tomato 3 #; tamarind ~; pepper 1 tsp; cumin 1 tsp
+2 spoons of glorpal and 1 cup of rice => rice_white_raw 1 cup; odd=glorpal
+onions and tomatoes => onion ?; tomato ?
+onions >> two => onion 2 #
+1 kg mutton, half a cup of curd, 2 tbsp ginger garlic paste, 5 cups basmati rice >> it feeds ten => mutton_raw 1 kg; curd 0.5 cup; ginger/ginger_garlic_paste 2 tbsp; rice_white_raw 5 cup; serves=10
+one and a half cups of rava, 3 cups of water, 2 carrots, 10 cashews => rava 1.5 cup; water 3 cup; carrot 2 #; cashew 10 #
+1 cup rice, 1 onion >> that's all >> 3 >> Onion rice >> yes => rice_white_raw 1 cup; onion 1 #; serves=3; name=Onion rice; save
+1 cup rice, 1 onion >> that's all >> 3 >> Onion rice >> no, 2 onions => rice_white_raw 1 cup; onion 2 #; serves=3; name=Onion rice
+half teaspoon each of turmeric, chilli powder and coriander powder => turmeric 0.5 tsp; chilli_powder 0.5 tsp; coriander_seed 0.5 tsp
+500 g potatoes, boiled and peeled. It weighs 450 grams when cooked. => potato 500 g; cooked=450
+a lemon sized ball of tamarind, 1 drumstick, 10 small onions => tamarind ~; drumstick 1 #; shallot 10 #
+2 onions, 1 tsp salt >> change the salt to half a teaspoon => onion 2 #; salt 0.5 tsp
+2 onions, no wait, 3, and one tomato => onion 3 #; tomato 1 #
+3 eggs, a splash of milk, salt and pepper => egg_raw 3 #; milk ~; salt ~; pepper ~
+# --- Tanglish
+rendu tumbler thanni, oru cup arisi, konjam uppu => water 2 tumbler; rice_white_raw 1 cup; salt ~
+arai kilo chicken, moonu vengayam, rendu thakkali, oru spoon manjal thool => chicken_lean_raw 0.5 kg; onion 3 #; tomato 2 #; turmeric 1 tsp
+oru cup thuvaram paruppu, oru sittigai perungayam, thevaiyana alavu uppu => toor_dal_raw 1 cup; asafoetida 1 pinch; salt ~
+vengayam rendu, pachai milagai naalu, karuveppilai oru kothu => onion 2 #; green_chilli 4 #; curry_leaves 1 sprig
+naalu pal poondu, oru thundu inji, rendu spoon nallennai => garlic 4 clove; ginger 1 #; gingelly_oil 2 tsp
+rendu vengayam >> illa, moonu vengayam => onion 3 #
+rendu vengayam, oru cup arisi >> vengayam venam => rice_white_raw 1 cup
+rendu cup rava, naalu cup thanni >> ellam paathiya podu => rava 1 cup; water 2 cup
+idhu naalu peruku podhum. oru cup paasi paruppu, rendu cup arisi => serves=4; moong_dal_raw 1 cup; rice_white_raw 2 cup
+oru kaipidi kothamalli, oru spoon milagu, oru spoon seeragam => coriander_leaves 1 handful; pepper 1 tsp; cumin 1 tsp
+murungakkai sambar seiya poren. rendu murungakkai, oru cup paruppu => name=Murungakkai sambar; drumstick 2 #; toor_dal_raw 1 cup
+porikka ennai, oru cup kadalai maavu, rendu vazhakkai => sunflower_oil ~; besan 1 cup; raw_banana 2 #
+arisi oru kilo, mutton oru kilo, thayir oru cup, pudina oru kattu => rice_white_raw 1 kg; mutton_raw 1 kg; curd 1 cup; mint_leaves 1 bunch
+vengayam, thakkali vathakki, rendu glass thanni oothi kothika vidu => onion ?; tomato ?; water 2 glass; steps
+oru cup arisi, konjam nei >> avlo dhan >> rendu peruku >> nei sadam >> seri => rice_white_raw 1 cup; ghee ~; serves=2; name=Nei sadam; save
+rendu muttai, oru vengayam >> innum oru muttai => egg_raw 3 #; onion 1 #
+elumichai alavu puli, rendu spoon sambar podi, oru spoon uppu => tamarind ~; sambar_powder 2 tsp; salt 1 tsp
+oru cup semiya, oru spoon nei, pathu mundhiri, rendu elakkai => semiya_raw 1 cup; ghee 1 tsp; cashew 10 #; cardamom 2 #
+# --- Tamil
+இரண்டு டம்ளர் தண்ணீர், மூன்று பிரியாணி இலை, ஒரு சிட்டிகை உப்பு, ஒரு தேக்கரண்டி மஞ்சள் தூள் => water 2 tumbler; bay_leaf 3 leaf; salt 1 pinch; turmeric 1 tsp
+ஒரு கப் துவரம் பருப்பு, ரெண்டு தக்காளி, தேவையான அளவு உப்பு => toor_dal_raw 1 cup; tomato 2 #; salt ~
+அரை கிலோ சிக்கன், மூணு வெங்காயம், ரெண்டு ஸ்பூன் மிளகாய் தூள் => chicken_lean_raw 0.5 kg; onion 3 #; chilli_powder 2 tsp
+ஒரு கப் அரிசி ரெண்டு கப் தண்ணீர் கொஞ்சம் உப்பு => rice_white_raw 1 cup; water 2 cup; salt ~
+வெங்காயம் ரெண்டு, பச்சை மிளகாய் மூணு, கறிவேப்பிலை ஒரு கொத்து => onion 2 #; green_chilli 3 #; curry_leaves 1 sprig
+ரெண்டு வெங்காயம் >> இல்ல, மூணு வெங்காயம் => onion 3 #
+ரெண்டு வெங்காயம், ஒரு கப் அரிசி >> வெங்காயம் வேண்டாம் => rice_white_raw 1 cup
+நாலு முட்டை, ரெண்டு வெங்காயம் >> எல்லாம் பாதியா பண்ணு => egg_raw 2 #; onion 1 #
+நாலு பேருக்கு சாம்பார். ஒரு கப் துவரம் பருப்பு, ரெண்டு முருங்கைக்காய் => serves=4; name=சாம்பார்; toor_dal_raw 1 cup; drumstick 2 #
+நாலு பல் பூண்டு, ஒரு துண்டு இஞ்சி, ஒரு கைப்பிடி கொத்தமல்லி => garlic 4 clove; ginger 1 #; coriander_leaves 1 handful
+பொரிக்க எண்ணெய், ஒரு கப் கடலை மாவு, ஒரு ஸ்பூன் உப்பு => sunflower_oil ~; besan 1 cup; salt 1 tsp
+எண்ணெய் ரெண்டு மேசைக்கரண்டி, கடுகு ஒரு ஸ்பூன், உளுத்தம் பருப்பு ஒரு ஸ்பூன் => sunflower_oil 2 tbsp; mustard_seed 1 tsp; urad_dal_raw 1 tsp
+வெங்காயத்தை நல்லா வதக்கி, ரெண்டு கப் தண்ணீர் ஊத்தி கொதிக்க விடு => onion ?; water 2 cup; steps
+இருநூறு கிராம் பன்னீர், அம்பது கிராம் வெண்ணெய் => paneer 200 g; butter 50 g
+ஒரு கப் அரிசி, ரெண்டு ஸ்பூன் நெய் >> அவ்ளோதான் >> மூணு பேர் >> நெய் சாதம் >> சரி => rice_white_raw 1 cup; ghee 2 tsp; serves=3; name=நெய் சாதம்; save
+ஒரு பட்டை, மூணு கிராம்பு, ரெண்டு ஏலக்காய், ஒரு பிரியாணி இலை => cinnamon 1 #; cloves 3 #; cardamom 2 #; bay_leaf 1 #
+நெல்லிக்காய் அளவு புளி, ஒரு ஸ்பூன் மிளகு, ஒரு ஸ்பூன் சீரகம், ரெண்டு தக்காளி => tamarind ~; pepper 1 tsp; cumin 1 tsp; tomato 2 #

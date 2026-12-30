@@ -22,6 +22,18 @@ Under Kitchen, Diet plan, choose the PDF from your dietitian, or share it to Tel
 
 The app only repeats the plan. Questions about your health belong to the person who wrote it.
 
+## Medicines
+
+Under You, Medicines, say what you take: "BP tablet after breakfast, vitamin D on Sundays after lunch". The app reminds you, and you answer in the message itself: Taken, Later or Skip. You can also tell it in the conversation: "I took my morning tablet", or ask: "did I take my tablet yesterday?" Without a tick the app says that it does not know.
+
+It reminds and keeps the ticks, nothing more. What to take, how much, and what to do about a missed one is for your doctor or pharmacist.
+
+If reminders come late, allow exact times under Medicines. Some phones also stop apps to save battery; then take Tellyum out of the battery saving in the settings of the phone.
+
+## Home and work
+
+Under You, Home and work, type when you leave, or say "I leave office at 5 pm". Before you leave home, one message tells you what to take now and what to carry. Half an hour before you leave work, you hear what tomorrow needs. If you like, the app learns the times by itself; that takes a week or two and works only on this phone.
+
 ## Voice
 
 Choose the language you speak below the text field. You can correct the words before you send them.

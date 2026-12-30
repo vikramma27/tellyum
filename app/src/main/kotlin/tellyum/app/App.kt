@@ -15,7 +15,8 @@ class App : Application() {
     /** Something could not be written, most likely because the phone is full. The screens say so. */ val unsaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> if (e is android.database.sqlite.SQLiteException) unsaved.tryEmit(Unit) else Thread.currentThread().let { t -> (t.uncaughtExceptionHandler ?: Thread.getDefaultUncaughtExceptionHandler())?.uncaughtException(t, e) } })
     val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { Ears(this) { foods.value } }
-    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val sight by lazy { Sight(this, models, store, foods, scope) }; val desk by lazy { PlanDesk(this, foods, scope) }
+    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val sight by lazy { Sight(this, models, store, foods, scope) }; val plates by lazy { Plates(models, brain, sight, foods) }; val desk by lazy { PlanDesk(this, foods, scope) }; val bend by lazy { Bending(this) }
+    val steps by lazy { StepCounter(this) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
     /** A picture on its way to the page that looks at it. */ var shot: android.net.Uri? = null
     /** A photo the app could not name; the dish the person logs for it is learnt. */ var toLearn: Seen? = null
@@ -28,8 +29,7 @@ class App : Application() {
         val list = withContext(Dispatchers.IO) { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.use { it.readBytes().decodeToString() }).with(lazy { shelf() }) }; foods.value = list
         val p = withContext(Dispatchers.IO) { store.one(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: withContext(Dispatchers.IO) { (store.get("lang") ?: resources.configuration.locales[0].language.also { store.set("lang", it) }) == "ta" }; store.warm()
         scope.launch { combine(store.ownFoods, store.recipes, store.memories) { o, r, m -> (o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) }) to m.map { it.second }.filter { it.kind == MemoryKind.CORRECTION && it.foodId == null && it.toFoodId != null }.associate { it.text to it.toFoodId!! } }.distinctUntilChanged().collect { (own, called) -> foods.value = withContext(Dispatchers.Default) { list.with(own, called) } } }
-        scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders, store.diets.value) } }
-        scope.launch { store.diets.drop(1).collect { Reminders.plan(this@App, store.prefs.value.reminders, it) } }
+        scope.launch { store.prefs.drop(1).collect { tamil = it.tamil } }
         startParts(this); models.start(); online.start(); online.follow(); started.value = true
         scope.launch(Dispatchers.IO) { store.scrub(); val used = store.photoInUse(); photos.tidy(used); desk.tidy(store.diets.value.mapNotNull { it.second.file }.toSet()) }
     }

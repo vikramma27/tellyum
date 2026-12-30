@@ -71,3 +71,5 @@ Every screen has loading, empty, error, offline, success and accessibility state
 | 29 | Downloads | What each model adds, size, memory | No space, broken download, wrong checksum, phone too small |
 | 30–31 | Backup, account, devices | Not signed in | Last success, waiting changes, damaged record, missing key |
 | 32–33 | Settings, privacy | n/a | n/a |
+| 34–35 | Medicines, one medicine | "Which tablets do you take?", with an example to say | Notifications or exact times not allowed; a sentence without a medicine in it |
+| 36 | Home and work | Times "not known yet", can be typed | No permission, only while open, location switched off: each says what still works |

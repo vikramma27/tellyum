@@ -15,7 +15,7 @@ import java.security.MessageDigest
 
 @Serializable class Part(val path: String, val url: String, val size: Long, val sha256: String)
 /** Something that can be fetched. [memory]: how much the phone should have in all. */
-class Pack(val id: String, val kind: Kind, val name: String, val licence: String, val parts: List<Part>, val memory: Long) { enum class Kind { BRAIN, EYES, EARS_EN, EARS_TA, VOICE_EN, VOICE_TA, /** More English voices, American ones. */ VOICE_US }; val size = parts.sumOf { it.size } }
+class Pack(val id: String, val kind: Kind, val name: String, val licence: String, val parts: List<Part>, val memory: Long) { enum class Kind { BRAIN, /** Lists every food on a photo. */ PLATE, EYES, EARS_EN, EARS_TA, VOICE_EN, VOICE_TA, /** More English voices, American ones. */ VOICE_US }; val size = parts.sumOf { it.size } }
 enum class Got { NO, WAITING, COMING, CHECKING, YES, FAILED }
 class Progress(val got: Got, val share: Float = 0f, val why: String = "")
 
@@ -26,6 +26,7 @@ class Models(private val c: Context, private val store: Store, private val scope
     private val voices: Map<String, List<Part>> by lazy { runCatching { json.decodeFromString<Map<String, VoiceSet>>(c.assets.open("voices.json").bufferedReader().readText()).mapValues { it.value.files } }.getOrDefault(emptyMap()) }
     val all: List<Pack> by lazy { listOf(
         Pack("qwen", Pack.Kind.BRAIN, "Qwen3.5 0.8B", "Apache-2.0", listOf(Part("text.gguf", "$hf/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q4_K_M.gguf", 532517120, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517")), 3_600_000_000),
+        Pack("plate", Pack.Kind.PLATE, "MiniCPM-V 4.7, 1B", "Apache-2.0", listOf(Part("text.gguf", "$hf/openbmb/MiniCPM-V-4.7-1B-gguf/resolve/e81247fa2eac0d99e43aeac55da199221959af15/MiniCPM-V-4_7-1B-Q4_K_M.gguf", 672003680, "f18f594747e5317ab490cff9c06339c9cfb89acbe2f02ebc48a4e167bc23576d"), Part("eyes.gguf", "$hf/openbmb/MiniCPM-V-4.7-1B-gguf/resolve/e81247fa2eac0d99e43aeac55da199221959af15/mmproj-model-f16-4x.gguf", 901033888, "1e0ab439877e6896ded59ff24cdd242fdffb236394f6fc4a5b019cbd60bb5f4a")), 5_000_000_000),
         Pack("ears-en", Pack.Kind.EARS_EN, "Whisper base", "MIT", listOf(Part("model.bin", "$hf/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin", 59707625, "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"), vad), 2_500_000_000)) +
         listOfNotNull(voices["eyes"]?.let { Pack("eyes", Pack.Kind.EYES, "SigLIP 2, base", "Apache-2.0", it, 2_500_000_000) }, voices["listener-tamil"]?.let { Pack("ears-ta", Pack.Kind.EARS_TA, "IndicConformer, Tamil", "MIT", it, 2_500_000_000) }, voices["indian"]?.let { Pack("voice-in", Pack.Kind.VOICE_EN, "Indic Tiny TTS, Indian English", "CC-BY-4.0", it, 2_500_000_000) }, voices["tamil"]?.let { Pack("voice-ta", Pack.Kind.VOICE_TA, "Indic Tiny TTS, Tamil", "CC-BY-4.0", it, 2_500_000_000) }, voices["english"]?.let { Pack("voice-us", Pack.Kind.VOICE_US, "KittenTTS 2 Mini", "Apache-2.0", it, 2_500_000_000) }) }
     val state = MutableStateFlow<Map<String, Progress>>(emptyMap())

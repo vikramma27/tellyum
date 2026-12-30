@@ -8,8 +8,9 @@ import tellyum.core.*
 import tellyum.runtime.*
 
 /** A meal the app proposes. Nothing is saved before the person says so. */
-data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items, /** "plan/slot", when a diet plan asked for it. */ val plan: String? = null) { val total get() = Nutrition.of(items) }
-sealed interface Card { class MealCard(val draft: Draft) : Card; class WaterCard(val ml: Int, val day: Int) : Card; class MoveCard(val a: Activity) : Card; class WeightCard(val kg: Double) : Card; class LikeCard(val food: Food, val likes: Boolean) : Card }
+data class Draft(val items: List<MealItem>, val type: MealType, val day: Int, val origin: Origin, val unknown: List<String> = emptyList(), val question: String? = null, val photo: String? = null, val name: String = "", /** An existing meal that is being changed. */ val editing: String? = null, /** What the app had proposed, to learn from changes. */ val proposed: List<MealItem> = items, /** "plan/slot", when a diet plan asked for it. */ val plan: String? = null, /** For items out of a photo: what else each could be. */ val others: Map<String, List<String>> = emptyMap(), /** Perhaps on the photo too, to add with one touch. */ val also: List<MealItem> = emptyList()) { val total get() = Nutrition.of(items) }
+sealed interface Card { class MealCard(val draft: Draft) : Card; class WaterCard(val ml: Int, val day: Int) : Card; class MoveCard(val a: Activity) : Card; class WeightCard(val kg: Double) : Card; class LikeCard(val food: Food, val likes: Boolean) : Card
+    /** Anything else that waits for a yes. [act] does it and says what was done; [no]: when it was refused. */ class Do(val text: String, val no: (suspend () -> Unit)? = null, val act: suspend () -> String) : Card }
 
 /** Talks with the person. Written rules answer first; the local model helps with what they cannot. */
 class Companion(private val store: Store, private val models: Models, private val brain: MultimodalAssistant, private val foods: StateFlow<Foods>, private val scope: CoroutineScope) {
@@ -34,12 +35,19 @@ class Companion(private val store: Store, private val models: Models, private va
 
     /** Parts of the app that answer some sentences themselves: medicines, the week ahead, what was eaten when. The first that gives an answer wins; null: not about it. */
     val helpers = ArrayList<suspend (String, Origin) -> String?>()
+    /** What walking adds to the energy goal of a day. */ var room: suspend (Int) -> Int = { 0 }
+
+    /** Called after every saved meal; what they say is told along with it. */ val after = ArrayList<suspend (String, Meal) -> String?>(); private var remark = ""
+    /** True while a yes from the talk is carried out: only then may a question follow as a card. */ var accepting = false; private set
+    /** The planned meal that the next thing told is for, until something was logged or the person went on to something else. */ var filling: Filling? = null
+    /** Puts what was told, searched or photographed in the place of the planned meal it was meant for. [meal], [day]: what the person said about it, if anything. */
+    fun fill(d: Draft, meal: MealType? = null, day: Int? = null): Draft { val f = filling ?: return d; return if (d.editing != null || d.plan != null || meal != null && meal != f.type || day != null && day != f.day) d else d.copy(plan = f.tag, day = f.day, type = f.type) }
 
     private suspend fun answer(text: String, origin: Origin) {
         for (h in helpers) h(text, origin)?.let { if (it.isNotEmpty()) say(it); return }
         plan(text)?.let { (s, d) -> if (d != null) { fresh.clear(); fresh += Card.MealCard(d); offer() }; say(s); return }
         val acts = withContext(Dispatchers.Default) { parser().read(text) }
-        when (acts[0]) { Act.Yes -> { if (cards.value.isNotEmpty()) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { cards.value = emptyList(); say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }
+        when (acts[0]) { Act.Yes -> { if (cards.value.isNotEmpty()) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { cards.value.toList().forEach(::refuse); say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }
         val eat = acts.filterIsInstance<Act.Eat>().firstOrNull()
         // Something in the sentence was not understood: with a model, ask it before bothering the person.
         if ((eat != null && eat.rest.isNotEmpty() || acts[0] is Act.Open) && aiOn) { fresh.clear(); if (model(text, origin, eat)) { together { acts.filter { it !is Act.Eat && it !is Act.Open }.forEach { act(it, origin, text) } }; offer(); return } }
@@ -53,7 +61,7 @@ class Companion(private val store: Store, private val models: Models, private va
     fun item(f: Found): MealItem { val m = store.memories.value.firstOrNull { it.kind == MemoryKind.CORRECTION && it.state == MemoryState.CONFIRMED && it.foodId == f.food.id }?.toFoodId?.let(::find); return if (m != null) (parser().make(m, f.amount, f.unit, f.sure) ?: f).item() else f.item() }
 
     private suspend fun act(a: Act, origin: Origin, text: String) { val t = today(); when (a) {
-        is Act.Eat -> { val d = Draft(a.items.map(::item), a.meal ?: MealType.at(hour()), t - a.daysAgo, origin, a.rest); fresh += Card.MealCard(d); say(propose(d)) }
+        is Act.Eat -> { val d = Draft(a.items.map(::item), a.meal ?: MealType.at(hour()), t - a.daysAgo, origin, a.rest).let { fill(it, a.meal, (t - a.daysAgo).takeIf { a.daysAgo > 0 }) }; fresh += Card.MealCard(d); say(propose(d)) }
         is Act.Drink -> { fresh += Card.WaterCard(a.ml, t - a.daysAgo); say(on(t - a.daysAgo) + tr("${num(a.ml)} ml of water. Shall I log it?", "${num(a.ml)} மி.லி தண்ணீர். பதிவு செய்யட்டுமா?")) }
         is Act.Move -> { val min = a.minutes ?: a.km?.let { (it * when (a.kind) { "run" -> 7; "cycle" -> 4; else -> 12 }).toInt().coerceAtLeast(1) }; if (min == null) say(tr("How many minutes was that?", "எத்தனை நிமிடங்கள்?")) else { val x = Activity(t - a.daysAgo, System.currentTimeMillis(), a.kind, min, a.km, kcal = Targets.burn(a.kind, min, 2, store.weights.value.lastOrNull()?.second?.kg)); fresh += Card.MoveCard(x); say(on(x.day) + tr("${moveName(a.kind)}, $min minutes. Shall I log it?", "${moveName(a.kind)}, $min நிமிடங்கள். பதிவு செய்யட்டுமா?")) } }
         is Act.Weigh -> { fresh += Card.WeightCard(a.kg); say(tr("Your weight today: ${kilos(a.kg, store.prefs.value.pounds)}. Shall I log it?", "இன்றைய எடை: ${kilos(a.kg, store.prefs.value.pounds)}. பதிவு செய்யட்டுமா?")) }
@@ -76,13 +84,13 @@ class Companion(private val store: Store, private val models: Models, private va
     private suspend fun facts(a: Act.Ask): String { val t = today(); val (from, to) = when (a.span) { Span.TODAY -> t to t; Span.YESTERDAY -> t - 1 to t - 1; Span.WEEK -> t - 6 to t; Span.MONTH -> t - 29 to t }
         val p = Insights.period(store.list(from, to, "meal", "water", "activity").map { it.body }, from, to); val avg = p.average ?: return tr("Nothing is written down for that time yet.", "அந்தக் காலத்துக்கு எதுவும் பதிவாகவில்லை."); val g = store.targetOn(to)
         fun goal(n: Nutrient) = g?.let { when (n) { Nutrient.KCAL -> it.kcal; Nutrient.PROTEIN -> it.protein; Nutrient.CARBS -> it.carbs; Nutrient.FAT -> it.fat; Nutrient.FIBRE -> it.fibre; else -> null } }
-        val single = from == to; if (a.nutrient != null) { val n = a.nutrient!!; val x = goal(n); val v = value(avg, n); val nm = nutrientName(n); val left = x?.minus(avg[n]); return if (!single) tr("$nm: $v a day on average, over ${many(p.logged.size, "logged day")}.", "$nm: ஒரு நாளுக்குச் சராசரி $v (${p.logged.size} நாட்கள்).") else tr("$nm so far: $v" + (if (x != null) " of ${num(x)} ${n.unit}" else "") + (if (left != null) if (left >= 0) ", ${num(left)} ${n.unit} to go." else ", ${num(-left)} ${n.unit} over your goal." else "."), "$nm இதுவரை: $v" + (if (x != null) ", இலக்கு ${num(x)} ${n.unit}." else ".")) }
+        val single = from == to; if (a.nutrient != null) { val n = a.nutrient!!; val x = goal(n)?.let { if (single && n == Nutrient.KCAL) it + room(to) else it }; val v = value(avg, n); val nm = nutrientName(n); val left = x?.minus(avg[n]); return if (!single) tr("$nm: $v a day on average, over ${many(p.logged.size, "logged day")}.", "$nm: ஒரு நாளுக்குச் சராசரி $v (${p.logged.size} நாட்கள்).") else tr("$nm so far: $v" + (if (x != null) " of ${num(x)} ${n.unit}" else "") + (if (left != null) if (left >= 0) ", ${num(left)} ${n.unit} to go." else ", ${num(-left)} ${n.unit} over your goal." else "."), "$nm இதுவரை: $v" + (if (x != null) ", இலக்கு ${num(x)} ${n.unit}." else ".")) }
         val head = if (single) tr("${dayName(to)}: ", "${dayName(to)}: ") else tr("A day on average, over ${many(p.logged.size, "logged day")}: ", "ஒரு நாள் சராசரி (${p.logged.size} நாட்கள்): "); val body = listOf(Nutrient.KCAL, Nutrient.PROTEIN, Nutrient.CARBS, Nutrient.FAT, Nutrient.FIBRE).joinToString(", ") { "${nutrientName(it).lowercase()} ${value(avg, it)}" }
         val more = if (single) emptyList() else Insights.find(p, { store.targetOn(it) }).take(2).map { insight(it, foods.value) }; return (listOf("$head$body.") + more).joinToString(" ") }
 
     private fun ideaWish(s: String) = listOf("should i eat", "suggest", "what can i", "cook", "make", "என்ன சாப்பிட", "samaikka", "enna sapida").any { it in s.lowercase() }
     /** Suggestions without a model: things from the list that fit what is left of the day. */
-    private suspend fun ideas(): String { val t = today(); val had = Nutrition.of(store.list(t, t, "meal").flatMap { (it.body as Meal).items }); val g = store.targetOn(t); val left = (g?.kcal ?: 1800) - had[Nutrient.KCAL]; val pr = store.profile.value; val no = disliked(); val f = foods.value
+    private suspend fun ideas(): String { val t = today(); val had = Nutrition.of(store.list(t, t, "meal").flatMap { (it.body as Meal).items }); val g = store.targetOn(t); val left = (g?.kcal ?: 1800) + room(t) - had[Nutrient.KCAL]; val pr = store.profile.value; val no = disliked(); val f = foods.value
         val l = f.builtIn.filter { it.cat in setOf("tiffin", "rice", "curry", "egg", "bread") && it.recipe != null && it.id !in no && it.suits(pr.diet) != false && it.allergens.none { a -> a in pr.avoid } }.mapNotNull { x -> Nutrition.grams(x, x.def.value, x.def.name)?.let { w -> x to Nutrition.of(x.n, w) } }.filter { it.second[Nutrient.KCAL] <= maxOf(250.0, left) }.sortedByDescending { it.second[Nutrient.PROTEIN] / maxOf(1.0, it.second[Nutrient.KCAL]) }.take(12).shuffled().take(3)
         return if (l.isEmpty()) tr("I found nothing fitting in the list.", "பட்டியலில் பொருத்தமானது இல்லை.") else tr("These fit what is left of today: ", "இன்றைய மீதிக்கு இவை பொருந்தும்: ") + l.joinToString("; ") { (x, y) -> "${portion(x.def.value, x.def.name)} ${x.title()} (${num(y[Nutrient.KCAL])} kcal, ${num(y[Nutrient.PROTEIN])} g ${nutrientName(Nutrient.PROTEIN).lowercase()})" } + "." }
     private fun disliked() = store.memories.value.filter { it.kind == MemoryKind.DISLIKE && it.state == MemoryState.CONFIRMED }.mapNotNull { it.foodId }.toSet()
@@ -105,7 +113,7 @@ class Companion(private val store: Store, private val models: Models, private va
             if (eat != null) {
                 // What the rules read for certain stays; the model only fills in what they missed.
                 val sure = known?.items.orEmpty(); val items = sure + eat.items.filter { x -> sure.none { it.food.id == x.food.id } && (x.food.en.lowercase().split(' ').any { w -> w.length > 2 && w in text.lowercase() } || known == null || known.rest.isNotEmpty()) }
-                val d = Draft(items.map(::item), known?.meal ?: eat.meal ?: MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }, r.question); fresh += Card.MealCard(d); say(propose(d), m.id); return true }
+                val d = Draft(items.map(::item), known?.meal ?: eat.meal ?: MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }, r.question).let { fill(it, known?.meal ?: eat.meal, it.day.takeIf { x -> x != today() }) }; fresh += Card.MealCard(d); say(propose(d), m.id); return true }
             if (known != null) return false
             r.acts.firstOrNull()?.let { act(it, origin, text); return true }
             if (r.unknown.isNotEmpty()) { val d = Draft(emptyList(), MealType.at(hour()), today() - parser().daysAgo(text), origin, r.unknown.map { it.name }); fresh += Card.MealCard(d); say(propose(d), m.id); return true }
@@ -120,22 +128,24 @@ class Companion(private val store: Store, private val models: Models, private va
     // ---------- the person decides
     /** One of the waiting things, or all of them. */
     suspend fun accept(one: Card? = null) = withContext(NonCancellable) { val l = if (one != null) listOf(one) else cards.value; cards.value = cards.value - l.toSet(); val now = System.currentTimeMillis(); val ids = ArrayList<String>(); val more = ArrayList<String>()
-        val open = l.toMutableList(); try { for (c in l) { when (c) {
-            is Card.MealCard -> { ids += save(c.draft); val ago = today() - c.draft.day; if (ago in 0..1) more += facts(Act.Ask(Nutrient.KCAL, if (ago == 0) Span.TODAY else Span.YESTERDAY, false)) }
+        val open = l.toMutableList(); accepting = true; try { for (c in l) { when (c) {
+            is Card.MealCard -> { ids += save(c.draft); if (remark.isNotEmpty()) more += remark; val ago = today() - c.draft.day; if (ago in 0..1) more += facts(Act.Ask(Nutrient.KCAL, if (ago == 0) Span.TODAY else Span.YESTERDAY, false)) }
             is Card.WaterCard -> ids += store.put(Water(c.day, now, c.ml))
             is Card.MoveCard -> ids += store.put(c.a)
             is Card.WeightCard -> ids += store.put(Weight(today(), now, c.kg))
-            is Card.LikeCard -> { remember(c.food, c.likes); more += tr("I will remember that. You can change it under You, What I know.", "நினைவில் வைக்கிறேன். நீங்கள் பக்கத்தில் மாற்றலாம்.") } }; open -= c } } catch (e: android.database.sqlite.SQLiteException) { /* Nothing accepted may vanish: what was not saved waits again. */ cards.value = open + cards.value; throw e }
+            is Card.Do -> more += c.act()
+            is Card.LikeCard -> { remember(c.food, c.likes); more += tr("I will remember that. You can change it under You, What I know.", "நினைவில் வைக்கிறேன். நீங்கள் பக்கத்தில் மாற்றலாம்.") } }; open -= c } } catch (e: android.database.sqlite.SQLiteException) { /* Nothing accepted may vanish: what was not saved waits again. */ cards.value = open + cards.value; throw e } finally { accepting = false }
         if (l.isNotEmpty()) say(((if (ids.isNotEmpty()) listOf(tr("Logged.", "பதிவாகிவிட்டது.")) else emptyList()) + more).joinToString(" "), ids = ids) }
-    fun refuse(c: Card) { cards.value = cards.value - c }
+    fun refuse(c: Card) { cards.value = cards.value - c; if (c is Card.Do) c.no?.let { scope.launch { it() } } }
     suspend fun remember(f: Food, likes: Boolean) { val now = System.currentTimeMillis(); store.memories.value.filter { (it.second.kind == MemoryKind.LIKE || it.second.kind == MemoryKind.DISLIKE) && it.second.foodId == f.id }.forEach { store.delete(it.first) }; val k = if (likes) MemoryKind.LIKE else MemoryKind.DISLIKE; store.put(Memory(k, "$k:${f.id}", f.id, state = MemoryState.CONFIRMED, evidence = listOf(Evidence(now, text = tr("You said so", "நீங்கள் சொன்னது"))))) }
 
     suspend fun save(d: Draft): String { val now = System.currentTimeMillis(); val old = d.editing?.let { store.one(it) }; val prev = old?.body as? Meal
         val time = prev?.takeIf { it.day == d.day }?.time ?: if (d.day == today()) now else date(d.day).atTime(when (d.type) { MealType.BREAKFAST -> 8; MealType.MORNING_SNACK -> 11; MealType.LUNCH -> 13; MealType.EVENING_SNACK -> 17; MealType.DINNER -> 20; else -> 12 }, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val id = store.put(Meal(d.day, time, d.type, d.items, d.name, prev?.note.orEmpty(), prev?.favourite == true, d.origin, d.photo, plan = prev?.plan ?: d.plan), d.editing ?: newId())
+        val meal = Meal(d.day, time, d.type, d.items, d.name, prev?.note.orEmpty(), prev?.favourite == true, d.origin, d.photo, plan = prev?.plan?.takeIf { prev.day == d.day && prev.type == d.type } ?: d.plan); val id = store.put(meal, d.editing ?: newId()); if (d.plan != null && d.plan == filling?.tag) filling = null
         // Learn from what was changed, but only ever ask.
         try { if (d.editing == null) for (p in d.proposed) { val n = d.items.firstOrNull { it.id == p.id } ?: continue; if (n.foodId != p.foodId) { val key = "correction:${p.foodId}>${n.foodId}"; val o = store.memories.value.firstOrNull { it.second.key == key }; if (o == null || o.second.state == MemoryState.SUGGESTED) Memories.corrected(o?.second, Memories.Change(now, id, p, n))?.let { store.put(it, o?.first ?: newId()) } } }
-        notice() } catch (_: android.database.sqlite.SQLiteException) { /* the meal itself is safe, and that is what counts */ }; return id }
+        notice() } catch (_: android.database.sqlite.SQLiteException) { /* the meal itself is safe, and that is what counts */ }
+        remark = after.mapNotNull { it(id, meal) }.joinToString(" "); return id }
     /** Looks for new habits, at most once a day. */
     private suspend fun notice() { val t = today(); withContext(Dispatchers.IO) { if (store.get("noticed") == "$t") return@withContext; store.set("noticed", "$t"); val k = store.memories.value.map { it.second }; Memories.notice(store.list(t - 60, t, "meal"), k, t).forEach { store.put(it) } } }
     val Pair<String, Memory>.kind get() = second.kind; val Pair<String, Memory>.state get() = second.state; val Pair<String, Memory>.foodId get() = second.foodId; val Pair<String, Memory>.toFoodId get() = second.toFoodId

@@ -8,6 +8,18 @@ Everything you write, say or photograph is kept or handled on your phone. Voice 
 
 A diet plan you add is read on the phone. The original PDF stays there and is not part of the backup or the sync; what was read from it belongs to your diary like a meal does.
 
+Medicines you enter, and your ticks for them, belong to your diary like a meal does. On a locked phone the message only says that there is a reminder, if your phone is set to hide private messages. You can also keep the names out of the messages altogether.
+
+## Home and work
+
+This is off unless you switch it on, and everything else works without it. You can also simply type when you leave.
+
+If you let the app learn it, it looks up to three times an hour where the phone is. It keeps the places it takes for your home and your work, a few it is not sure about yet, and the times you came and went in the last eight weeks. It keeps no route. This stays on this phone: it is not part of the backup or the sync, and it is never sent to anybody. One button under Home and work deletes it, and so does deleting everything.
+
+To find the place, the app asks Android. Depending on the settings of your phone, Android may use a location service of its maker or of Google for that.
+
+If you turn on the step counter, the app reads the number of steps from a chip in your phone. It uses no location and keeps only how many steps each hour had, and the body shape you may pick. Both belong to your diary like a meal does. Nothing is counted before you turn it on, and you can stop it at any time.
+
 ## If you create an account
 
 An account is optional. It needs a mail address and a password, which are handled by Google Firebase Authentication. Google processes them, together with technical data such as your internet address, to run the service. Your diary is encrypted on your phone before it is sent to Google Cloud Firestore, to a database in Mumbai, India. The key comes from twelve words that only you have. The operator of the app and Google can see how many entries exist, how large they are and when they changed, but not what is in them, nor the name of your phone.
