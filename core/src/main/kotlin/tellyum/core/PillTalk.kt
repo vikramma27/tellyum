@@ -37,7 +37,7 @@ object PillTalk {
     private fun hour(h: Int, min: Int, half: String?, near: MealType?): Int? { if (h !in 0..23 || min !in 0..59) return null; val x = when { half == "am" -> h % 12; half == "pm" -> h % 12 + 12; h > 12 || h == 0 -> h; near == MealType.DINNER || near == MealType.EVENING_SNACK || near == MealType.OTHER -> h % 12 + 12; near == MealType.LUNCH -> if (h == 12 || h == 11) h else h + 12; near == MealType.BREAKFAST -> h; h < 5 -> h + 12; else -> h }; return (x % 24) * 60 + min }
     private fun ofHour(m: Int) = when (m / 60) { in 4..10 -> MealType.BREAKFAST; in 11..15 -> MealType.LUNCH; in 16..18 -> MealType.EVENING_SNACK; else -> MealType.DINNER }
 
-    private fun piece(w: List<W>): Piece { val p = Piece(); var dir: Boolean? = null; var i = 0; var fixed: Int? = null; val near = w.firstNotNullOfOrNull { meal(it.s) }
+    private fun piece(w: List<W>): Piece { val p = Piece(); var dir: Boolean? = null; var i = 0; val fixed = ArrayList<Int>(); val near = w.firstNotNullOfOrNull { meal(it.s) }
         fun next(k: Int) = w.getOrNull(i + k)?.s.orEmpty()
         while (i < w.size) { val s = w[i].s; val n = numbers[s] ?: s; val m = meal(s); val d = days(s); val t = clock.matchEntire(n); val half = t?.groupValues?.get(3)?.ifEmpty { null } ?: next(1).takeIf { it == "am" || it == "pm" || it == "a.m" || it == "p.m" }?.replace(".", "")
             when {
@@ -49,7 +49,7 @@ object PillTalk {
                 s in setOf("for", "next") && next(1).toIntOrNull() != null && next(2).let { it.startsWith("day") || it.startsWith("week") || it.startsWith("month") } -> { p.length = next(1).toInt().coerceIn(1, 400) * unit(next(2)); i += 2 }
                 s == "for" && next(1) in setOf("a", "one") && next(2) in setOf("week", "month") -> { p.length = unit(next(2)); i += 2 }
                 n.toIntOrNull() != null && next(1).let { it.startsWith("நாள") || it.startsWith("வார") || it in setOf("naal", "naalaiku", "naaluku", "vaaram", "varam") } -> { p.length = n.toInt().coerceIn(1, 400) * (if (next(1).startsWith("வார") || next(1).endsWith("aram")) 7 else 1); i++ }
-                t != null && (half != null || t.groupValues[2].isNotEmpty() && ':' in n || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1) in setOf("o'clock", "oclock") || w.getOrNull(i - 1)?.s == "at") -> { fixed = hour(t.groupValues[1].toInt(), t.groupValues[2].toIntOrNull() ?: 0, half, near); if (t.groupValues[3].isEmpty() && half != null || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1).endsWith("clock")) i++ }
+                t != null && (half != null || t.groupValues[2].isNotEmpty() && ':' in n || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1) in setOf("o'clock", "oclock") || w.getOrNull(i - 1)?.s == "at") -> { hour(t.groupValues[1].toInt(), t.groupValues[2].toIntOrNull() ?: 0, half, near)?.let { fixed += it }; if (t.groupValues[3].isEmpty() && half != null || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1).endsWith("clock")) i++ }
                 // "Dolo 650 tablet": nobody takes 650 of them, so it belongs to the name.
                 p.name.isNotEmpty() && isMed(next(1)) && (n.toIntOrNull() ?: 0) > 9 -> p.name += w[i].raw
                 n.first().let { it.isDigit() || it == '½' } && (next(1) in units || isMed(next(1))) -> { if (next(1) in units) { p.dose = "$n ${w[i + 1].raw}"; i++ } else if (n != "1") p.dose = if (n == "½") "½" else "$n × 1" }
@@ -62,26 +62,33 @@ object PillTalk {
                 s in fill || s in order || s in took || s in now || s in numbers && p.name.isEmpty() -> {}
                 else -> p.name += w[i].raw }
             i++ }
-        fixed?.let { f -> p.meals.clear(); p.meals += Triple(ofHour(f), false, f) }
+        if (fixed.isNotEmpty()) { p.meals.clear(); fixed.distinct().forEach { f -> p.meals += Triple(ofHour(f), false, f) } }
         if (p.often > 0 && p.meals.none { it.third != null }) { val x = p.dir ?: p.meals.firstOrNull()?.second; p.meals.clear(); listOfNotNull(MealType.BREAKFAST, MealType.LUNCH.takeIf { p.often == 3 }, MealType.DINNER).forEach { p.meals += Triple(it, x, null) } }
         return p }
     private fun unit(s: String) = if (s.startsWith("week")) 7 else if (s.startsWith("month")) 30 else 1
 
     private val grid = Regex("\\b([0-9½])\\s*-\\s*([0-9½])\\s*-\\s*([0-9½])(?:\\s*-\\s*([0-9½]))?\\b")
+    /** Times of a medicine, each with a place of its own: "8 am and 10 am" are two. */
+    private fun times(l: List<PillTime>): List<PillTime> { val (clock, meal) = l.partition { it.minute != null }; val out = ArrayList(meal.distinctBy { it.key }); for (x in clock.distinctBy { it.minute }) pillAt(x.minute!!, x.meal, out.map { it.key })?.let { out += it }; return out.sortedBy { it.meal.ordinal * 2 + if (it.before) 0 else 1 } }
+
+    /** Rhythms that weekdays cannot tell. Without this "every second day" would quietly become every day. */
+    private val rare = Regex("\\b(?:every|each|once (?:in|every)|once) (?:second|2nd|third|3rd|fourth|4th|two|three|four|[2-9]|[1-9]\\d) ?(?:days?|weeks?|months?)\\b|\\b(?:once|twice|thrice|[2-6] times|two times|three times) (?:a|per|every|in a) (?:week|month)\\b|\\b(?:weekly|fortnightly|monthly)\\b|ஒரு ?நாள் விட்டு(?: ஒரு ?நாள்)?|\\boru naal vittu(?: oru naal)?\\b|(?:வாரம்|வாரத்திற்கு|வாரத்துக்கு|மாதம்) ஒரு ?முறை", RegexOption.IGNORE_CASE)
+    private val weekly = Regex("(?:once|twice|thrice|[2-6] times|two times|three times) (?:a|per|every|in a) week|weekly|வார\\S* ஒரு ?முறை", RegexOption.IGNORE_CASE)
+
     /** The medicines of a sentence. Where no time was said, [Pill.times] is empty and the person has to be asked. */
     fun pills(text: String, today: Int): PillWish.Add? {
         // Doctors write 1-0-1: morning, noon, night.
-        val t = grid.replace(text) { m -> val g = m.groupValues.drop(1); " " + listOf("morning", "noon", "night", "bedtime").filterIndexed { i, _ -> g[i].isNotEmpty() && g[i] != "0" }.joinToString(" ") + " " }
+        val seldom = rare.findAll(text).map { it.value }.toList(); val t = grid.replace(rare.replace(text, " ")) { m -> val g = m.groupValues.drop(1); " " + listOf("morning", "noon", "night", "bedtime").filterIndexed { i, _ -> g[i].isNotEmpty() && g[i] != "0" }.joinToString(" ") + " " }
         val parts = ArrayList<MutableList<W>>().apply { add(ArrayList()) }; for (w in split(t)) if (w.s in setOf(",", ";", "\n", "+", "&", "?", "and", "மற்றும்", "then", "also")) parts += ArrayList<W>() else parts.last() += w
         val out = ArrayList<Made>(); var lead: Piece? = null
         for (p in parts.filter { it.isNotEmpty() }.map(::piece)) { val name = p.name.joinToString(" ").trim(); val said = name.isNotEmpty() || p.word.isNotEmpty() && out.isEmpty()
             if (said) { if (lead != null && p.meals.isEmpty()) { p.meals += lead.meals; if (p.days == 0) p.days = lead.days }; lead = null; out += Made(p, name) }
-            else if (out.isEmpty()) lead = p else { val o = out.last().p; val dir = p.dir ?: o.meals.lastOrNull()?.second; p.meals.forEach { x -> if (o.meals.none { it.first == x.first }) o.meals += x.copy(second = x.second ?: dir) }; o.days = o.days or p.days; if (p.length != null) o.length = p.length; if (p.dose.isNotEmpty()) o.dose = p.dose; if (o.dir == null) o.dir = p.dir; o.odd = o.odd || p.odd } }
+            else if (out.isEmpty()) lead = p else { val o = out.last().p; val dir = p.dir ?: o.meals.lastOrNull()?.second; p.meals.forEach { x -> if (o.meals.none { it.first == x.first && (it.third == x.third || it.third == null || x.third == null) }) o.meals += x.copy(second = x.second ?: dir) }; o.days = o.days or p.days; if (p.length != null) o.length = p.length; if (p.dose.isNotEmpty()) o.dose = p.dose; if (o.dir == null) o.dir = p.dir; o.odd = o.odd || p.odd } }
         if (out.isEmpty()) return null
         // "BP tablet and vitamin D after lunch": the time belongs to both.
         for (i in out.indices.reversed()) if (out[i].p.meals.isEmpty()) (out.getOrNull(i + 1) ?: out.getOrNull(i - 1))?.p?.let { x -> out[i].p.meals += x.meals; if (out[i].p.days == 0 && !out[i].p.daily) out[i].p.days = x.days; if (out[i].p.length == null) out[i].p.length = x.length }
         return PillWish.Add(out.map { o -> val p = o.p; val name = o.name; val word = p.word.lowercase().let { if (it.endsWith("s") && it.length > 4 && it[0] < '\u0b80') it.dropLast(1) else p.word.ifEmpty { "" } }; val n = listOf(name.replaceFirstChar { it.uppercase() }, word).filter { it.isNotEmpty() }.joinToString(" ").replaceFirstChar { it.uppercase() }.take(60)
-            Pill(n, p.dose, p.meals.map { (m, b, f) -> PillTime(m, b ?: p.dir ?: false, f) }.distinctBy { it.key }.sortedBy { it.meal.ordinal * 2 + if (it.before) 0 else 1 }, if (p.days == 0) 127 else p.days, today, p.length?.let { today + it - 1 }) }.take(12), out.any { it.p.odd })
+            Pill(n, p.dose, p.meals.map { (m, b, f) -> PillTime(m, b ?: p.dir ?: false, f) }.let(::times), if (p.days == 0) 127 else p.days, today, p.length?.let { today + it - 1 }) }.take(12), out.any { it.p.odd || seldom.isNotEmpty() && (it.p.days == 0 || seldom.any { x -> !weekly.matches(x) }) })
     }
 
     /** [own]: the medicines this person has. */

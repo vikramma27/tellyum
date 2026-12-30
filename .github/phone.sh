@@ -2,9 +2,10 @@
 # Runs a part of the journeys on the virtual phone and brings the pictures home.
 set -x; PKG=io.github.vikramma27.tellyum; mkdir -p shots
 # The old Android comes up with 16 MB for each process, its own system included, and dies of that. Real phones have 192 MB and more.
-G=$(adb shell getprop dalvik.vm.heapgrowthlimit); echo "memory limit: '$G'"
+memory() { G=$(adb shell getprop dalvik.vm.heapgrowthlimit); echo "memory limit: '$G'"
 case "$G" in ""|?m|??m) adb root; adb wait-for-device; adb shell "setprop dalvik.vm.heapgrowthlimit 192m; setprop dalvik.vm.heapsize 512m; setprop sys.boot_completed 0; stop; sleep 3; start"
-  for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell input keyevent 82;; esac
+  for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell input keyevent 82;; esac; }
+memory
 adb install -r -g $(ls app/build/outputs/apk/debug/*.apk) && adb install -r $(ls app/build/outputs/apk/androidTest/debug/*.apk)
 adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_off_timeout 1800000; adb shell svc power stayon true
 # A slow launcher's "isn't responding" box would stand in every picture.
@@ -15,6 +16,25 @@ if [ -n "$LOST" ]; then # the phone is lost: the app and all its data are gone, 
   run "$CLASS#before"; grep -q "^OK (" result.txt || { adb logcat -d -v brief '*:E' | tail -40; exit 1; }
   adb uninstall $PKG; adb shell ls /sdcard/Android/data/$PKG && exit 1; rm result.txt
   adb install -r -g $(ls app/build/outputs/apk/debug/*.apk); run "$CLASS#after"
+elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running: the alarm, the restart and the button have to wake it
+  fail() { echo "::error::$1"; adb exec-out screencap -p > shots/closed-failed.png; adb shell dumpsys alarm | grep -B1 -A6 "$PKG" | head -60; adb logcat -d -v brief '*:E' | tail -40; exit 1; }
+  step() { rm -f result.txt; run "$CLASS#$1"; grep -q "^OK (" result.txt || fail "$1"; }
+  says() { adb shell dumpsys notification --noredact | grep "android.title" | grep -q "$1"; }
+  wait_for() { for i in $(seq $2); do says "$1" && return 0; sleep 2; done; return 1; }
+  close() { adb shell input keyevent 3; for i in $(seq 30); do adb shell am kill $PKG; sleep 1; [ -z "$(adb shell pidof $PKG)" ] && return 0; done; fail "the app does not close"; }
+  step before; adb shell appops set $PKG SCHEDULE_EXACT_ALARM allow; adb shell am start -W -n $PKG/tellyum.app.Main; sleep 12; close; says "BP tablet" && fail "too early"
+  adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb shell cmd deviceidle force-idle deep; adb shell cmd deviceidle get deep
+  wait_for "BP tablet" 210 || fail "a sleeping phone with a closed app does not remind"; date; adb shell cmd deviceidle unforce; adb shell dumpsys battery reset; adb shell settings put global low_power 0
+  adb reboot; sleep 5; adb wait-for-device; for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; memory; adb shell input keyevent 82; adb shell svc power stayon true
+  wait_for "BP tablet" 120 || fail "after a restart the medicine is forgotten"; close
+  adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > shots/closed-message.png
+  for i in $(seq 8); do adb shell uiautomator dump /sdcard/w.xml > /dev/null; P=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*text="Taken"[^>]*>' | grep -o 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' '); [ -n "$P" ] && break; T=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*text="[^"]*BP tablet[^"]*"[^>]*>' | grep -o 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' '); [ -n "$T" ] && { set -- $T; adb shell input swipe $((($1+$3)/2)) $((($2+$4)/2)) $((($1+$3)/2)) $((($2+$4)/2+400)) 400; }; sleep 2; done
+  [ -n "$P" ] || fail "no button to touch"; [ -z "$(adb shell pidof $PKG)" ] && echo "E/Journey the app is closed when the button is touched"; set -- $P; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2))
+  wait_for "Noted, taken" 30 || fail "the touch was lost"; adb exec-out screencap -p > shots/closed-taken.png; adb shell cmd statusbar collapse; sleep 5; step after
+  # Exact alarms are taken away: Android drops them and closes the app, the calm one has to stay.
+  adb shell am start -W -n $PKG/tellyum.app.Main; sleep 10; adb shell appops set $PKG SCHEDULE_EXACT_ALARM deny; sleep 4; adb shell dumpsys alarm | grep "$PKG" | grep -q ":guard" || fail "no alarm is left"
+  for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; adb shell appops set $PKG POST_NOTIFICATION ignore
+  step refused; adb shell appops set $PKG POST_NOTIFICATION allow; adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS; step allowed
 else run "$CLASS"; fi
 adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -60; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
 grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^OK|FAILURES|shortMsg" result.txt | sort | uniq -c | head -40

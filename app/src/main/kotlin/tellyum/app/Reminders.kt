@@ -23,7 +23,7 @@ object Reminders {
     fun dayOf(days: Int, short: Boolean = false): String = DayOfWeek.of(Integer.numberOfTrailingZeros(days).coerceIn(0, 6) + 1).getDisplayName(if (short) java.time.format.TextStyle.SHORT else java.time.format.TextStyle.FULL, locale)
 
     private const val PLAIN = "reminders"; private const val PILLS = "medicines"; private const val ID = 7; private const val KEYS = "keys"; private const val LOG = "nudges"
-    private val one = Mutex()
+    private val one = Mutex(); private val turn = Mutex(); /** When a message was answered last. */ private val done = HashMap<String, Long>(); /** Two touches closer than this are one. */ private const val TWICE = 900L; private const val WHAT = "what"
 
     // ---------- looking
     suspend fun log(a: App): NudgeLog = withContext(Dispatchers.IO) { a.store.get(LOG)?.let { runCatching { json.decodeFromString(NudgeLog.serializer(), it) }.getOrNull() } ?: NudgeLog() }
@@ -35,10 +35,20 @@ object Reminders {
 
     /** Says what is due, takes away what was answered, and plans the next look. Safe to call at any time. */
     suspend fun look(a: App, now: ZonedDateTime = ZonedDateTime.now()) = one.withLock { val ms = now.toInstant().toEpochMilli(); val nm = a.getSystemService(NotificationManager::class.java)
-        var log = log(a).let { if (it.last == null) it.copy(last = ms) else it }; val w = world(a, now, log)
-        nm.activeNotifications.filter { it.id == ID }.forEach { n -> val k = n.notification.extras.getStringArray(KEYS)?.toList(); if (k != null && Nudges.settled(w, k)) nm.cancel(n.tag, ID) }
-        if (nm.areNotificationsEnabled()) for (n in Nudges.look(w).now) { show(a, n, w); log = log.said(n.keys, ms) }
+        var log = log(a).sane(ms).let { if (it.last == null) it.copy(last = ms) else it }; val w = world(a, now, log)
+        nm.activeNotifications.filter { it.id == ID }.forEach { n -> val k = n.notification.extras.getStringArray(KEYS)?.toList(); if (k != null) if (Nudges.settled(w, k)) nm.cancel(n.tag, ID) else if (k.any { it.startsWith("pill/") }) n.notification.extras.getString(WHAT)?.let { old -> val x = Nudges.renew(w, n.tag, k); if (x == null) nm.cancel(n.tag, ID) else if (what(x) != old) show(a, x, w, true) } }
+        // What cannot be heard was not said: it waits until messages are allowed again.
+        if (nm.areNotificationsEnabled()) for (n in Nudges.look(w).now) if (n.pills.isEmpty() || heard(a)) { show(a, n, w); log = log.said(n.keys, ms) }
         log = log.seen(ms); keep(a, log); wake(a, Nudges.look(world(a, now, log))) }
+
+    /** The medicines of a message, to notice when it is out of date. */
+    private fun what(n: Nudge) = n.pills.joinToString("\n") { "${it.key} ${it.pill.name} ${it.pill.dose}" }
+    /** Messages are allowed, and those about medicines were not switched off one by one. */
+    fun heard(c: Context): Boolean { val nm = c.getSystemService(NotificationManager::class.java); return nm.areNotificationsEnabled() && nm.getNotificationChannel(PILLS)?.importance != NotificationManager.IMPORTANCE_NONE }
+    /** The phone was off: its messages are gone, the medicines are not. */
+    suspend fun back(a: App, now: ZonedDateTime = ZonedDateTime.now()) { one.withLock { keep(a, Nudges.restarted(world(a, now, log(a).sane(now.toInstant().toEpochMilli())))) }; look(a, now) }
+    /** These come at another time than they were announced for. */
+    suspend fun forget(a: App, keys: Set<String>) { if (keys.isEmpty()) return; change(a) { it.forget(keys) }; val nm = a.getSystemService(NotificationManager::class.java); nm.activeNotifications.filter { it.id == ID && it.notification.extras.getStringArray(KEYS)?.any { k -> Nudges.plain(k) in keys } == true }.forEach { nm.cancel(it.tag, ID) } }
 
     // ---------- waking up
     private fun alarm(c: Context, k: String) = PendingIntent.getBroadcast(c, k.hashCode(), Intent(c, Alarm::class.java).setAction(k), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -66,7 +76,7 @@ object Reminders {
         val public = plain(tr("A small reminder", "ஒரு சிறு நினைவூட்டல்"), tr("Unlock to see it", "பார்க்கத் திரையைத் திறக்கவும்")).build()
         return plain(title, text.lineSequence().first()).setStyle(Notification.BigTextStyle().bigText(text)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(public) }
 
-    private fun show(a: App, n: Nudge, w: World) { val foods = a.foods.value; val s = a.store; val pills = n.pills; val eat = n.eat; val tomorrow = n.parts.filterIsInstance<Part.Tomorrow>().firstOrNull()
+    private fun show(a: App, n: Nudge, w: World, /** Only put right, so without a sound. */ quiet: Boolean = false) { val foods = a.foods.value; val s = a.store; val pills = n.pills; val eat = n.eat; val tomorrow = n.parts.filterIsInstance<Part.Tomorrow>().firstOrNull()
         val have = s.grocery.value.filter { it.second.done }.mapNotNull { it.second.foodId }.toSet(); val buy = tomorrow?.let { x -> Nudges.stock(x.meals, foods, s.recipes.value.toMap(), have).map { g -> (if (tamil && g.ta.isNotEmpty()) g.ta else g.name).let { name -> Nudges.pieces(g, foods)?.let { k -> if (k == 1) tr("1 egg", "1 முட்டை") else tr("$k eggs", "$k முட்டை") } ?: name.substringBefore(',').substringBefore(" (").replaceFirstChar { it.lowercase() } } }.distinct() }.orEmpty()
         val (title, text) = NudgeWords.of(n, w, foods, buy, named(w.reminders)); val medicine = pills.isNotEmpty() || n.leave?.carry?.isNotEmpty() == true
         val page = when { pills.isNotEmpty() || n.leave != null -> "pills"; eat != null -> "diet"; tomorrow != null -> "tomorrow"; else -> (n.parts.first() as? Part.Note)?.kind ?: "tell" }; val b = note(a, medicine, title, text).setContentIntent(open(a, page)).setCategory(Notification.CATEGORY_REMINDER)
@@ -76,7 +86,7 @@ object Reminders {
             // A dish the list does not know is logged by the person, not guessed by a button.
             actions += button(a, tr("Ate it", "சாப்பிட்டேன்"), if (sure) act(a, "ate", n.tag, listOf(key)) else open(a, "diet")); if (pills.isEmpty()) actions += button(a, tr("Something else", "வேறு"), open(a, "tell")) }
         n.leave?.let { if (pills.isEmpty()) { actions += button(a, tr("Not going today", "இன்று போகவில்லை"), act(a, "home", n.tag, n.keys)) } }
-        b.setActions(*actions.take(3).toTypedArray()); b.addExtras(Bundle().apply { putStringArray(KEYS, n.keys.toTypedArray()) }); a.getSystemService(NotificationManager::class.java).notify(n.tag, ID, b.build()) }
+        b.setActions(*actions.take(3).toTypedArray()); b.addExtras(Bundle().apply { putStringArray(KEYS, n.keys.toTypedArray()); putString(WHAT, what(n)) }).setOnlyAlertOnce(quiet); a.getSystemService(NotificationManager::class.java).notify(n.tag, ID, b.build()) }
 
     /** In the place of the answered message, without a sound: what was noted, and a way back. */
     private fun confirm(a: App, tag: String, text: String, undo: List<String> = emptyList()) { val nm = a.getSystemService(NotificationManager::class.java); if (!nm.areNotificationsEnabled()) return; val b = note(a, false, text, tr("Touch to open Tellyum", "Tellyum-ஐத் திறக்கத் தொடவும்")).setContentIntent(open(a, "home")).setOnlyAlertOnce(true).setTimeoutAfter(20_000); if (undo.isNotEmpty()) b.setActions(button(a, tr("Undo", "திரும்பப் பெறு"), act(a, "undo", tag, undo))); nm.notify(tag, ID, b.build()) }
@@ -87,20 +97,22 @@ object Reminders {
     /** Null takes the answer back. */
     suspend fun dose(a: App, pill: String, day: Int, at: String, taken: Boolean?) { val id = doseId(pill, day, at); if (taken == null) a.store.delete(id) else a.store.put(Dose(day, System.currentTimeMillis(), pill, at, taken), id) }
 
-    suspend fun answered(a: App, what: String, tag: String, keys: List<String>) { val now = System.currentTimeMillis(); val nm = a.getSystemService(NotificationManager::class.java); val pills = keys.filter { it.startsWith("pill/") }.map { it.split('/') }
+    /** One answer after the other. After "Taken" the button "Undo" stands in the same place, so the second half of a double touch must not take the tick back. */
+    suspend fun answered(a: App, what: String, tag: String, keys: List<String>) { turn.withLock { if (android.os.SystemClock.elapsedRealtime() - (done[tag] ?: -TWICE) < TWICE) return; answer(a, what, tag, keys); done[tag] = android.os.SystemClock.elapsedRealtime() }; look(a) }
+
+    private suspend fun answer(a: App, what: String, tag: String, keys: List<String>) { val now = System.currentTimeMillis(); val nm = a.getSystemService(NotificationManager::class.java); val pills = keys.filter { it.startsWith("pill/") }.map { it.split('/') }
         when (what) {
-            "taken", "skip" -> { for (x in pills) dose(a, x[1], x[2].toInt(), x.drop(3).joinToString("/"), what == "taken"); confirm(a, tag, if (what == "taken") tr("Noted, taken at ${clock(now)}", "குறித்தேன், ${clock(now)}") else tr("Noted, not today", "குறித்தேன், இன்று இல்லை"), keys) }
+            "taken", "skip" -> { /* Removed while its message was still there. */ if (pills.none { x -> a.store.pills.value.any { it.first == x[1] } }) { nm.cancel(tag, ID); return }; for (x in pills) dose(a, x[1], x[2].toInt(), x.drop(3).joinToString("/"), what == "taken"); confirm(a, tag, if (what == "taken") tr("Noted, taken at ${clock(now)}", "குறித்தேன், ${clock(now)}") else tr("Noted, not today", "குறித்தேன், இன்று இல்லை"), keys) }
             "later" -> { val at = now + Nudges.LATER * 60_000L; change(a) { it.again(keys, at) }; confirm(a, tag, tr("I will ask again at ${clock(at)}", "${clock(at)} மணிக்கு மீண்டும் நினைவூட்டுவேன்")) }
             "home" -> { change(a) { it.copy(off = today()) }; confirm(a, tag, tr("All right, a day at home", "சரி, இன்று வீட்டில்")) }
             "ate" -> { val x = keys.single().split('/'); val day = x[1].toInt(); val id = x.drop(2).joinToString("/"); val w = world(a, ZonedDateTime.now(), NudgeLog()); val p = w.menu(day).firstOrNull { it.mark == id }; val done = p == null || !p.open || Nudges.eaten(p, w.meals.filter { it.day == day }); if (done) nm.cancel(tag, ID) else { val m = a.companion.save(Draft(DayMenu.items(p!!, a.foods.value).first, p.slot.meal, day, Origin.PLAN, plan = p.tag)); confirm(a, tag, tr("Logged: ${slotName(p.slot)}", "பதிவானது: ${slotName(p.slot)}"), listOf("meal/$m")) } }
-            "undo" -> { for (x in pills) dose(a, x[1], x[2].toInt(), x.drop(3).joinToString("/"), null); keys.filter { it.startsWith("meal/") }.forEach { a.store.delete(it.removePrefix("meal/")) }; nm.cancel(tag, ID) } }
-        look(a) }
+            "undo" -> { for (x in pills) dose(a, x[1], x[2].toInt(), x.drop(3).joinToString("/"), null); keys.filter { it.startsWith("meal/") }.forEach { a.store.delete(it.removePrefix("meal/")) }; nm.cancel(tag, ID) } } }
 }
 
 /** The app's voice in a message: short, warm, never a reproach. */
 object NudgeWords {
     /** "breakfast tablet", the way people call it. */
-    fun of(t: PillTime) = when (t.meal) { MealType.BREAKFAST -> tr("breakfast", "காலை"); MealType.LUNCH -> tr("lunch", "மதிய"); MealType.DINNER -> tr("dinner", "இரவு"); MealType.MORNING_SNACK -> tr("mid-morning", "முற்பகல்"); MealType.EVENING_SNACK -> tr("evening", "மாலை"); MealType.OTHER -> tr("bedtime", "உறங்கும் முன்") }
+    fun of(t: PillTime) = t.minute?.takeIf { t.meal != MealType.OTHER || it != 1290 }?.let { clockOf(it) } ?: when (t.meal) { MealType.BREAKFAST -> tr("breakfast", "காலை"); MealType.LUNCH -> tr("lunch", "மதிய"); MealType.DINNER -> tr("dinner", "இரவு"); MealType.MORNING_SNACK -> tr("mid-morning", "முற்பகல்"); MealType.EVENING_SNACK -> tr("evening", "மாலை"); MealType.OTHER -> tr("bedtime", "உறங்கும் முன்") }
     fun time(t: PillTime) = t.minute?.let { clockOf(it) } ?: when (t.meal) { MealType.BREAKFAST -> if (t.before) tr("Before breakfast", "காலை உணவுக்கு முன்") else tr("After breakfast", "காலை உணவுக்குப் பின்"); MealType.LUNCH -> if (t.before) tr("Before lunch", "மதிய உணவுக்கு முன்") else tr("After lunch", "மதிய உணவுக்குப் பின்"); MealType.DINNER -> if (t.before) tr("Before dinner", "இரவு உணவுக்கு முன்") else tr("After dinner", "இரவு உணவுக்குப் பின்"); MealType.MORNING_SNACK -> tr("Mid-morning", "முற்பகல்"); MealType.EVENING_SNACK -> tr("In the evening", "மாலையில்"); MealType.OTHER -> tr("At bedtime", "உறங்கும் முன்") }
     private fun and(l: List<String>) = if (l.size < 2) l.joinToString("") else l.dropLast(1).joinToString(", ") + tr(" and ", ", ") + l.last()
     private fun word(l: List<Due>, names: Boolean): String { val s = of(l[0].time); val n = l.size > 1; val x = if (l.map { of(it.time) }.distinct().size > 1) tr("tablets", "மாத்திரைகள்") else tr("$s tablet" + if (n) "s" else "", "$s மாத்திரை" + if (n) "கள்" else ""); return if (names) "$x (${and(l.map { it.pill.name })})" else x }
@@ -138,4 +150,4 @@ class Alarm : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent
 /** A button of a message was touched. */
 class Answered : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val k = i.action ?: return; val tag = i.getStringExtra("tag") ?: return; val keys = i.getStringArrayExtra("keys")?.toList().orEmpty(); work(c) { a -> Reminders.answered(a, k, tag, keys) } } }
 /** After a restart, an update, a new time zone, or when exact alarms were allowed: Android has forgotten the alarms. */
-class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { work(c) { a -> Reminders.look(a); Places.plan(a); a.steps.look() } } }
+class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { val on = i.action == Intent.ACTION_BOOT_COMPLETED; work(c) { a -> if (on) Reminders.back(a) else Reminders.look(a); Places.plan(a); a.steps.look() } } }

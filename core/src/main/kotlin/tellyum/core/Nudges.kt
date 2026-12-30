@@ -12,6 +12,9 @@ import java.time.ZonedDateTime
 ) {
     fun said(keys: Collection<String>, now: Long) = copy(sent = sent + keys.associateWith { now }, later = later - keys.map(Nudges::plain).toSet())
     fun seen(now: Long): NudgeLog { val old = now - 15L * 86_400_000; return copy(last = now, sent = sent.filterValues { it > old }, later = later.filterValues { it > old }) }
+    /** The clock was ahead and was put right: what was said "later than now" would keep the real day silent. */
+    fun sane(now: Long): NudgeLog { val soon = now + 10 * 60_000L; return copy(sent = sent.filterValues { it <= soon }, later = later.filterValues { it <= soon + Nudges.LATER * 60_000L }, last = last?.coerceAtMost(now)) }
+    /** As if these had never been announced. */ fun forget(keys: Set<String>) = copy(sent = sent.filterKeys { Nudges.plain(it.removePrefix("hush/")) !in keys }, later = later - keys)
     /** A medicine entered at noon is not announced for the morning. */ fun hush(l: List<Due>, now: Long) = copy(sent = sent + l.associate { "hush/${it.key}" to now })
     /** Medicines to hear about again at [at]. */ fun again(keys: Collection<String>, at: Long) = copy(later = later + keys.map(Nudges::plain).associateWith { at })
 }
@@ -32,6 +35,9 @@ sealed interface Part {
     /** What the next day brings, in time to buy or to cook it. [out]: the person is still at work or on the way. */ data class Tomorrow(val day: Int, val meals: List<Planned>, val out: Boolean) : Part
     /** breakfast, lunch, dinner, water or weight. */ data class Note(val kind: String) : Part
 }
+/** A time on the clock. Times of one medicine are told apart by meal and side, so a second one in the same part of the day gets a free place; null when all are in use. */
+fun pillAt(minute: Int, meal: MealType, used: Collection<String>): PillTime? = (listOf(meal) + MealType.entries).distinct().flatMap { listOf(PillTime(it, false, minute), PillTime(it, true, minute)) }.firstOrNull { it.key !in used }
+
 /** One message. Things that come close together share it. */
 data class Nudge(val tag: String, val keys: List<String>, val parts: List<Part>) {
     /** The medicines the buttons are about. */ val pills get() = parts.filterIsInstance<Part.Take>().flatMap { it.pills }
@@ -114,7 +120,7 @@ object Nudges {
             out += Want("tomorrow/$day", at(w, day, m), at(w, day, minOf(m + 180, end)), Part.Tomorrow(day + 1, l, left != null || work != null), late = left != null) } }
         // At the table.
         val table = menu.filter { it.open && (it.meal != null || it.own != null) }
-        if (say("diet")) for (p in table) { val m = minute(p); if (!eaten(p, meals) && !quiet(r, m)) out += Want("eat/$day/${p.mark}", at(w, day, m), at(w, day, m + 60), Part.Eat(day, p)) }
+        if (say("diet")) for (p in table) { val m = minute(p); if (!eaten(p, meals) && !quiet(r, m)) { val k = "eat/$day/${p.mark}"; /* Moved to later after it was announced: once more at its new time. */ val moved = w.log.sent[k]?.let { at(w, day, m).toInstant().toEpochMilli() - it > (NEAR + 5) * 60_000L } == true; out += Want(if (moved) "$k@$m" else k, at(w, day, m), at(w, day, m + 60), Part.Eat(day, p)) } }
         for ((type, k) in kinds) { val x = r.firstOrNull { it.kind == k } ?: continue; if (!say(k) || meals.any { it.type == type } || menu.any { it.slot.meal == type && (say("diet") || !it.open) }) continue; out += Want("$k/$day", at(w, day, x.minute), at(w, day, x.minute + 120), Part.Note(k)) }
         r.firstOrNull { it.kind == "water" }?.takeIf { say("water") }?.let { x -> val share = ((x.minute - 420) / 900.0).coerceIn(.1, 1.0); val enough = here && w.waterGoal != null && w.waterMl >= w.waterGoal * share; val just = here && w.lastWater != null && at(w, day, x.minute).toInstant().toEpochMilli() - w.lastWater < 3_600_000; if (!enough && !just) out += Want("water/$day", at(w, day, x.minute), at(w, day, x.minute + 120), Part.Note("water")) }
         r.firstOrNull { it.kind == "weight" }?.takeIf { say("weight") }?.let { x -> if (!(here && w.weighed)) out += Want("weight/$day", at(w, day, x.minute), at(w, day, x.minute + 240), Part.Note("weight")) }
@@ -144,9 +150,20 @@ object Nudges {
     }
     private fun rank(p: Part) = when (p) { is Part.Eat -> 0; is Part.Tomorrow -> 1; is Part.Note -> if (p.kind == "water") 3 else 2; else -> 0 }
 
+    /** Until when a medicine is asked for. After that a message of yesterday goes: next to the one of today it would invite a second tablet. */
+    private fun end(w: World, day: Int, t: PillTime, key: String): ZonedDateTime { val a = at(w, day, minute(t, w.menu(day), w.reminders) + PATIENCE); val b = w.log.later[key]?.let { Instant.ofEpochMilli(it).atZone(w.now.zone).plusMinutes(180) }; return if (b != null && b > a) b else a }
+
+    private fun dayOf(key: String) = key.split('/').let { x -> x.getOrNull(if (x[0] == "pill") 2 else 1)?.toIntOrNull() }
+    /** A message that is on the screen, as it should read now: a medicine that was answered, removed or changed since is no longer in it. Null: nothing is left of it. */
+    fun renew(w: World, tag: String, keys: List<String>): Nudge? { val k = keys.map(::plain).toSet(); val v = World(w.now, w.menu, w.pills, w.doses, w.meals, w.waterMl, w.waterGoal, w.lastWater, w.weighed, w.reminders, w.log.forget(k), w.ways)
+        val l = join(v, k.mapNotNull(::dayOf).distinct().flatMap { wants(v, it, it >= w.today) }.filter { plain(it.key) in k }); val pills = l.flatMap { it.pills }.distinctBy { it.key }.filter { it.key in k }; val rest = l.flatMap { it.parts }.filter { it !is Part.Take }
+        val parts = rest.filterIsInstance<Part.Leave>() + listOfNotNull(pills.takeIf { it.isNotEmpty() }?.let { Part.Take(it, keys.any { x -> '+' in x || x.startsWith("pill/") && '@' in x }) }) + rest.filter { it !is Part.Leave }; return if (parts.isEmpty()) null else Nudge(tag, keys, parts) }
+    /** A restart wipes the messages off the screen. The medicines that still wait for an answer may be said again. */
+    fun restarted(w: World): NudgeLog { val k = (w.today - 1..w.today).flatMap { d -> open(w, d, w.menu(d)).filter { w.now < end(w, d, it.time, it.key) } }.map { it.key }.toSet(); return w.log.copy(sent = w.log.sent.filterKeys { plain(it) !in k }) }
+
     /** Nothing in a message waits for an answer any more, so it can go. */
     fun settled(w: World, keys: List<String>): Boolean = keys.map(::plain).all { k -> val x = k.split('/'); val day = x.getOrNull(if (x[0] == "pill") 2 else 1)?.toIntOrNull() ?: return@all true
-        when (x[0]) { "pill" -> { val p = w.pills.firstOrNull { it.first == x[1] }?.second; p == null || !runs(p, day) || answer(w.doses, x[1], day, x.drop(3).joinToString("/")) != null || day < w.today - 1 }
+        when (x[0]) { "pill" -> { val p = w.pills.firstOrNull { it.first == x[1] }?.second; val at = x.drop(3).joinToString("/"); val time = p?.times?.firstOrNull { it.key == at }; p == null || time == null || !runs(p, day) || answer(w.doses, x[1], day, at) != null || day < w.today && w.now >= end(w, day, time, k) }
             "eat" -> { val id = x.drop(2).joinToString("/"); val p = w.menu(day).firstOrNull { it.mark == id }; day < w.today || p == null || !p.open || eaten(p, w.meals.filter { it.day == day }) }
             "leave" -> { val go = w.ways.leaveHome(day); day < w.today || w.log.off == day || go == null || w.now > at(w, day, go + 60) && keys.none { it.startsWith("pill/") } }
             "breakfast", "lunch", "dinner" -> day < w.today || w.meals.any { m -> m.day == day && kinds[m.type] == x[0] }; "weight" -> day < w.today || w.weighed; "water" -> day < w.today || w.lastWater != null && w.lastWater > (w.log.sent[k] ?: Long.MAX_VALUE); else -> day < w.today } }
