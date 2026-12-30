@@ -60,3 +60,13 @@ cornflakes|kelloggs
 mysore_pak|krishna sweets mysore pak;sri krishna sweets mysore pak
 keerai_vadai|keerai bajji;keera bajji
 moong_fry|moong dal haldiram
+murukku|seepu seedai;cheepu seedai;சீப்பு சீடை
+kara_kozhukattai|upma kozhukattai;uppuma kozhukattai;arisi upma kozhukattai;உப்புமா கொழுக்கட்டை
+kari_dosa|muttai kari dosai;egg kari dosa;madurai kari dosai
+bombay_toast|masala toast
+veg_kurma|navratan korma;navaratna kurma;navratna korma
+cut_cucumber|cucumber salad;vellarikkai salad;kheera salad
+corn_boiled|sweet corn cup;cup corn;masala corn cup;butter corn
+makhana|makhana roasted;roasted makhana;masala makhana;roasted fox nuts;phool makhana roasted
+rusk|cake rusk;suji rusk;elaichi rusk
+rice_rava_upma|raw rice upma;pachai arisi upma

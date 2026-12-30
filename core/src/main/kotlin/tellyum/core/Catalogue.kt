@@ -69,7 +69,7 @@ class Catalogue(private val file: FileChannel, private val start: Long = 0, priv
         val n = p[6].split(',').map { it.toDoubleOrNull() }; val fdc = p.getOrNull(8)?.toIntOrNull() ?: id
         return Food("usda:$fdc", if (p[1].isEmpty()) p[0] else "${p[0]} (${p[1]})", cat = cat, look = look, allergens = p[7].map { ALLERGENS[it.digitToInt(16)] }, n = n.take(8) + List((8 - n.size).coerceAtLeast(0)) { null },
             units = listOfNotNull(if (p[4].isNotEmpty() && g != null) Portion(p[4], g) else null, Portion("serving", serve)), def = Portion("serving", 1.0), src = if (packet) "usda-label" else "usda", conf = "measured",
-            note = if (packet) "Values as printed on the packet, from the USDA list of packets sold in America. The same name may differ in your country." else null)
+            note = if (packet) "Values as printed on the packet, from the USDA list of packets sold in America. The same name may differ in your country. With an allergy, read the label." else "With an allergy, ask what is in it: this list knows only the name.")
     }
     override fun close() { file.close(); owner?.close() }
 
