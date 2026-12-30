@@ -69,7 +69,7 @@ BRAND_END = re.compile(r"[,.]?\s*\b(inc|llc|l l c|ltd|co|corp|corporation|compan
 def title(s): return ' '.join(w if any(c.isdigit() for c in w) or w.lower() in KEEP and w.isupper() else w[:1].upper() + w[1:].lower() if w.isupper() or w.islower() else w for w in s.split())
 def brandname(name, owner):
     b = fold(name or '').strip() or BRAND_END.sub('', fold(owner or '')).strip(' ,.')
-    b = SHOUT.sub('', b).split(',')[0].strip(); return '' if len(b) > 32 or not re.search('[A-Za-z]', b) or words(b) in (['unbranded'], ['none'], ['not', 'a', 'branded', 'item']) else title(b)
+    b = SHOUT.sub('', b).split(',')[0].strip(); return '' if len(b) > 32 or not re.search('[A-Za-z]', b) or words(b) in (['unbranded'], ['none'], ['n', 'a'], ['n/a'], ['no', 'brand'], ['not', 'a', 'branded', 'item']) else title(b)
 DROP = re.compile(r"\b(\d+([./]\d+)?\s*(oz|ounce|ounces|lb|lbs|pound|g|gr|grams|ml|fl oz|count|ct|pack|pk|ea|pc|pcs)\b\.?|upc\b.*|item\s*#.*|net wt.*|\d{5,})", re.I)
 def clean(d, brand, owner):
     s = SHOUT.sub('', fold(d)); s = DROP.sub('', s); bw = [root(w) for w in words(brand)]; ow = [root(w) for w in words(BRAND_END.sub('', owner or ''))]; parts = []; seen = set()
@@ -129,9 +129,9 @@ def put(tier, name, brand, k, serve, unit, ug, v, al, fdc):
     rows[key] = [tier, len(w), 0, name, brand, k, serve, unit, ug, v, al, fdc]
 
 # ---- plain foods: FNDDS (dishes as eaten) and SR Legacy (single foods)
-BABY = re.compile(r'infant formula|baby ?food|human milk|\balaska native\b|\(navajo\)|\(apache\)|\(hopi\)|\(northern plains|\(southwest\)|\(shoshone', re.I)
+BABY = re.compile(r'infant formula|toddler|baby ?food|human milk|\balaska native\b|\(navajo\)|\(apache\)|\(hopi\)|\(northern plains|\(southwest\)|\(shoshone', re.I)
 def plain(s):
-    s = fold(s); s = re.sub(r"\s*\((includes|formerly)[^)]*\)", '', s, flags=re.I); s = re.sub(r",?\s*(NFS|NS as to [^,]*|not further specified|all commercial varieties|commercially prepared|year round average|unprepared|USDA[^,]*|UPC[^,]*)", '', s); s = re.sub(r'\s+', ' ', s).strip(' ,')
+    s = re.sub(r'^(Beverages|Snacks|Candies|Spices|Cereals ready-to-eat|Fast foods?|Restaurant), (?=.)', '', fold(s)); s = re.sub(r"\s*\((includes|formerly)[^)]*\)", '', s, flags=re.I); s = re.sub(r",?\s*(NFS|NS as to [^,]*|not further specified|all commercial varieties|commercially prepared|year round average|unprepared|USDA[^,]*|UPC[^,]*)", '', s); s = re.sub(r'\s+', ' ', s).strip(' ,')
     s = ', '.join(p.lower() if p.isupper() and len(p) > 4 else p for p in s.split(', ')); return s[:1].upper() + s[1:]
 PORTION = [('cup', 'cup'), ('tablespoon', 'tbsp'), ('teaspoon', 'tsp'), ('slice', 'slice'), ('bottle', 'bottle'), ('can', 'can'), ('piece', 'piece'), ('small', 'small'), ('medium', 'medium'), ('large', 'large')]
 def generic(path, types, tier):
