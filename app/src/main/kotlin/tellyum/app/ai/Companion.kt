@@ -32,7 +32,11 @@ class Companion(private val store: Store, private val models: Models, private va
             is PlanWish.May -> { val name = w.food; when (val a = Plans.may(p, name, f)) { is PlanRule -> tr("Your plan advises against it: “${a.text}”.", "திட்டம் வேண்டாம் என்கிறது: “${a.text}”.") to null; true -> tr("Yes, $name is part of your plan.", "ஆம், $name உங்கள் திட்டத்தில் உள்ளது.") to null; else -> tr("Your plan does not mention $name. Whoever wrote it can tell you.", "$name பற்றி திட்டத்தில் இல்லை. எழுதியவரிடம் கேளுங்கள்.") to null } }
             is PlanWish.Ate -> { val m = l.firstOrNull { it.slot == w.slot } ?: l.lastOrNull { it.start <= now + 60 && w.slot == null } ?: return null; val (i, u) = Plans.items(m, f); if (i.isEmpty()) return null; val d = Draft(i, m.slot.meal, t, Origin.PLAN, u, plan = "$id/${m.slot.name}"); propose(d) to d } } }
 
+    /** Parts of the app that answer some sentences themselves: medicines, the week ahead, what was eaten when. The first that gives an answer wins; null: not about it. */
+    val helpers = ArrayList<suspend (String, Origin) -> String?>()
+
     private suspend fun answer(text: String, origin: Origin) {
+        for (h in helpers) h(text, origin)?.let { if (it.isNotEmpty()) say(it); return }
         plan(text)?.let { (s, d) -> if (d != null) { fresh.clear(); fresh += Card.MealCard(d); offer() }; say(s); return }
         val acts = withContext(Dispatchers.Default) { parser().read(text) }
         when (acts[0]) { Act.Yes -> { if (cards.value.isNotEmpty()) accept() else say(tr("There is nothing waiting to be logged. Tell me what you ate.", "பதிவு செய்ய எதுவும் காத்திருக்கவில்லை. என்ன சாப்பிட்டீர்கள் என்று சொல்லுங்கள்.")); return }; Act.No -> { cards.value = emptyList(); say(tr("All right, nothing was logged.", "சரி, எதுவும் பதிவு செய்யவில்லை.")); return }; else -> {} }

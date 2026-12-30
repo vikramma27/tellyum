@@ -30,7 +30,7 @@ class App : Application() {
         scope.launch { combine(store.ownFoods, store.recipes, store.memories) { o, r, m -> (o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) }) to m.map { it.second }.filter { it.kind == MemoryKind.CORRECTION && it.foodId == null && it.toFoodId != null }.associate { it.text to it.toFoodId!! } }.distinctUntilChanged().collect { (own, called) -> foods.value = withContext(Dispatchers.Default) { list.with(own, called) } } }
         scope.launch { store.prefs.drop(1).collect { tamil = it.tamil; Reminders.plan(this@App, it.reminders, store.diets.value) } }
         scope.launch { store.diets.drop(1).collect { Reminders.plan(this@App, store.prefs.value.reminders, it) } }
-        models.start(); online.start(); online.follow(); started.value = true
+        startParts(this); models.start(); online.start(); online.follow(); started.value = true
         scope.launch(Dispatchers.IO) { store.scrub(); val used = store.photoInUse(); photos.tidy(used); desk.tidy(store.diets.value.mapNotNull { it.second.file }.toSet()) }
     }
     /** A recipe can be found and logged like any food. */

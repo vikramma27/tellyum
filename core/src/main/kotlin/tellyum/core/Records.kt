@@ -25,13 +25,26 @@ enum class Sex { MALE, FEMALE, AVERAGE }
 @Serializable @SerialName("water") data class Water(override val day: Int, val time: Long, val ml: Int) : Body
 @Serializable @SerialName("weight") data class Weight(override val day: Int, val time: Long, val kg: Double, val note: String = "") : Body
 @Serializable @SerialName("activity") data class Activity(override val day: Int, val time: Long, val kind: String, val minutes: Int, val km: Double? = null, /** 1 easy, 2 medium, 3 hard */ val effort: Int = 2, val kcal: Int? = null, val estimated: Boolean = true, val name: String = "") : Body
-@Serializable @SerialName("profile") data class Profile(val name: String = "", val birthYear: Int? = null, val heightCm: Double? = null, val startKg: Double? = null, val targetKg: Double? = null, val sex: Sex = Sex.AVERAGE, val moves: Moves = Moves.SOME, val goal: Goal = Goal.GENERAL, val diet: Diet = Diet.ANY, val avoid: List<String> = emptyList()) : Body
+@Serializable @SerialName("profile") data class Profile(val name: String = "", val birthYear: Int? = null, val heightCm: Double? = null, val startKg: Double? = null, val targetKg: Double? = null, val sex: Sex = Sex.AVERAGE, val moves: Moves = Moves.SOME, val goal: Goal = Goal.GENERAL, val diet: Diet = Diet.ANY, val avoid: List<String> = emptyList(), /** The body shape somebody picked, for the first step goal. */ val build: String? = null, val stepGoal: Int? = null) : Body
 /** Applies from [day] on, so that older days keep the goal they had. */
 @Serializable @SerialName("target") data class Target(override val day: Int, val kcal: Int, val protein: Int, val carbs: Int, val fat: Int, val fibre: Int, val waterMl: Int, val own: Boolean = false) : Body
 @Serializable @SerialName("food") data class OwnFood(val food: Food, val barcode: String? = null, val brand: String = "") : Body
 @Serializable @SerialName("recipe") data class Recipe(val name: String, val servings: Double, val items: List<MealItem>, val yieldGrams: Double? = null, val steps: String = "", val look: String = "plate", val favourite: Boolean = false) : Body
-@Serializable @SerialName("plan") data class Plan(override val day: Int, val type: MealType, val items: List<MealItem>, val recipeId: String? = null, val name: String = "", val eaten: Boolean = false) : Body
+@Serializable @SerialName("plan") data class Plan(override val day: Int, val type: MealType, val items: List<MealItem>, val recipeId: String? = null, val name: String = "", val eaten: Boolean = false, /** The planned meal of the diet plan it stands in for: id of the diet plan / moment of the day. */ val instead: String? = null, val note: String = "") : Body
 @Serializable @SerialName("grocery") data class Grocery(val name: String, val ta: String = "", val foodId: String? = null, val grams: Double? = null, val amount: String = "", val cat: String = "own", val done: Boolean = false, val planned: Boolean = false) : Body
+
+enum class Fate { /** Left out on purpose. */ SKIPPED, /** Eaten on another day, [PlanFate.to]. */ MOVED, /** Something else was eaten. */ CHANGED }
+/** What became of a meal of the diet plan that was not eaten as written. [plan]: id of the diet plan / moment of the day. */
+@Serializable @SerialName("fate") data class PlanFate(override val day: Int, val plan: String, val fate: Fate, val to: Int? = null, /** The moment it moved to, when it is another one. */ val toSlot: Slot? = null, val note: String = "", val time: Long = 0) : Body
+
+/** When a medicine is taken: before or after a meal. [minute]: a fixed time instead, when the person wants one. */
+@Serializable data class PillTime(val meal: MealType, val before: Boolean = false, val minute: Int? = null) { val key get() = meal.name + if (before) "/before" else "/after" }
+/** Something taken regularly, in the person's own words. The app reminds; it never advises. */
+@Serializable @SerialName("pill") data class Pill(val name: String, val dose: String = "", val times: List<PillTime>, /** A bit for each weekday, Monday first. */ val days: Int = 127, val from: Int? = null, val to: Int? = null, val on: Boolean = true, val note: String = "") : Body
+/** One answer about one medicine at one time. [at] is [PillTime.key]. */
+@Serializable @SerialName("dose") data class Dose(override val day: Int, val time: Long, val pill: String, val at: String, val taken: Boolean) : Body
+/** The steps of one day, counted by one phone. */
+@Serializable @SerialName("steps") data class Steps(override val day: Int, val count: Int, val goal: Int, val kcal: Int? = null, val km: Double? = null) : Body
 
 enum class MemoryKind { LIKE, DISLIKE, HABIT, PORTION, CORRECTION, CONTEXT }
 enum class MemoryState { /** The app noticed it and asks. */ SUGGESTED, /** The person said or approved it. */ CONFIRMED, DISMISSED }
@@ -50,6 +63,7 @@ const val PROFILE = "profile"; const val PREFS = "prefs"
 fun Body.emptied(): Body = when (this) {
     is Meal -> Meal(0, 0, MealType.OTHER, emptyList()); is Water -> Water(0, 0, 0); is Weight -> Weight(0, 0, 0.0); is Activity -> Activity(0, 0, "", 0); is Profile -> Profile(); is Target -> Target(0, 0, 0, 0, 0, 0, 0)
     is OwnFood -> OwnFood(Food("", "", n = List(8) { null })); is Recipe -> Recipe("", 1.0, emptyList()); is Plan -> Plan(0, MealType.OTHER, emptyList()); is Grocery -> Grocery(""); is Memory -> Memory(MemoryKind.CONTEXT, "", state = MemoryState.DISMISSED); is Message -> Message("", 0, true, ""); is Prefs -> Prefs(); is DietPlan -> DietPlan(0)
+    is PlanFate -> PlanFate(0, "", Fate.SKIPPED); is Pill -> Pill("", times = emptyList()); is Dose -> Dose(0, 0, "", "", false); is Steps -> Steps(0, 0, 0)
 }
 
 private val ID = Regex("[A-Za-z0-9:_.-]{1,80}")
@@ -63,10 +77,13 @@ fun Record.sane(): Boolean {
         fun items(l: List<MealItem>) = l.size <= 200 && l.all(::item)
     return ID.matches(id) && id != "." && id != ".." && !id.startsWith("__") && time(created) && time(updated) && s(device) && when (val b = body) {
         is Meal -> day(b.day) && time(b.time) && items(b.items) && s(b.name, b.note) && (b.photo?.matches(Regex("[A-Za-z0-9-]{1,60}\\.(jpg|webp)")) ?: true); is Water -> day(b.day) && time(b.time) && b.ml in 0..100_000; is Weight -> day(b.day) && time(b.time) && n(b.kg) && b.kg >= 0 && s(b.note)
-        is Activity -> day(b.day) && time(b.time) && b.minutes in 0..10_000 && n(b.km) && s(b.kind, b.name); is Profile -> s(b.name) && n(b.heightCm, b.startKg, b.targetKg) && b.birthYear.let { it == null || it in 1900..2100 } && b.avoid.size <= 200 && s(*b.avoid.toTypedArray())
+        is Activity -> day(b.day) && time(b.time) && b.minutes in 0..10_000 && n(b.km) && s(b.kind, b.name); is Profile -> s(b.name) && n(b.heightCm, b.startKg, b.targetKg) && b.birthYear.let { it == null || it in 1900..2100 } && b.avoid.size <= 200 && s(*b.avoid.toTypedArray()) && s(b.build) && (b.stepGoal == null || b.stepGoal in 0..200_000)
         is Target -> day(b.day) && listOf(b.kcal, b.protein, b.carbs, b.fat, b.fibre, b.waterMl).all { it in 0..100_000 }
         is OwnFood -> b.food.let { f -> f.n.size == 8 && n(*f.n.toTypedArray()) && n(f.def.value) && f.units.size <= 100 && f.units.all { n(it.value) && s(it.name) } && f.alias.size <= 200 && s(f.id, f.en, f.ta, f.note, b.barcode, b.brand) }
-        is Recipe -> b.servings.isFinite() && b.servings > 0 && n(b.servings, b.yieldGrams) && items(b.items) && s(b.name, b.steps); is Plan -> day(b.day) && items(b.items) && s(b.name); is Grocery -> n(b.grams) && s(b.name, b.ta, b.amount, b.cat); is DietPlan -> b.sane() && s(b.title, b.by, b.person, b.note) && n(b.saltG, b.sleepH, b.heightCm, b.weightKg) && (b.file?.matches(Regex("[A-Za-z0-9-]{1,60}\\.pdf")) ?: true); is Memory -> n(b.amount) && b.evidence.size <= 1000 && s(b.key, b.text)
+        is Recipe -> b.servings.isFinite() && b.servings > 0 && n(b.servings, b.yieldGrams) && items(b.items) && s(b.name, b.steps); is Plan -> day(b.day) && items(b.items) && s(b.name, b.instead, b.note); is Grocery -> n(b.grams) && s(b.name, b.ta, b.amount, b.cat); is DietPlan -> b.sane() && s(b.title, b.by, b.person, b.note) && n(b.saltG, b.sleepH, b.heightCm, b.weightKg) && (b.file?.matches(Regex("[A-Za-z0-9-]{1,60}\\.pdf")) ?: true); is Memory -> n(b.amount) && b.evidence.size <= 1000 && s(b.key, b.text)
+        is PlanFate -> day(b.day) && time(b.time) && (b.to == null || day(b.to)) && s(b.plan, b.note)
+        is Pill -> s(b.name, b.dose, b.note) && b.days in 0..127 && b.times.size <= 20 && b.times.all { it.minute == null || it.minute in 0..1439 } && (b.from == null || day(b.from)) && (b.to == null || day(b.to)); is Dose -> day(b.day) && time(b.time) && s(b.pill, b.at)
+        is Steps -> day(b.day) && b.count in 0..1_000_000 && b.goal in 0..200_000 && (b.kcal == null || b.kcal in 0..100_000) && n(b.km)
         is Message -> time(b.time) && s(b.text) && b.recordIds.size <= 200; is Prefs -> b.glassMl in 1..5000 && b.reminders.size <= 50 && b.reminders.all { it.minute in 0..1439 && s(it.kind) }
     }
 }
