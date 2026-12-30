@@ -379,7 +379,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
                 else if (f.id == "garlic") { unit = "clove"; 3.0 } else if (f.id == "drumstick") { unit = "large"; f.gramsOf("large") ?: 120.0 } else if (f.gramsOf("leaf") != null && f.gramsOf("sprig") == null) { unit = "leaf"; f.gramsOf("leaf")!! }
                 else if (f.gramsOf("piece") != null) { unit = "piece"; if (q.size != null) how = How.GUESS; f.gramsOf("piece")!! * s } else if (f.gramsOf("medium") != null) { unit = "medium"; f.gramsOf("medium")!! }
                 else { unit = f.def.name; how = How.GUESS; if (unit == "g") { unit = "cup"; vol(200.0, false) } else f.gramsOf(unit) ?: return null } } }
-        val g = one * n; return if (g > 20_000) null else put(f, n, unit, g, how, sure)
+        val g = one * n; return if (g > if (q.many) 50_000 else 20_000) null else put(f, n, unit, g, how, sure)
     }
 
     /** A kitchen word that stands for one thing or another. [pick] says which is likelier with this unit, this count and this pot. */

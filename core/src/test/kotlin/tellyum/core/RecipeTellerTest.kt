@@ -37,6 +37,9 @@ class RecipeTellerTest {
     @Test fun theNames() { val (g, n) = score("told-names.txt"); println("TOLD names: $g of $n"); assertTrue("at least 100 names", n >= 100); assertTrue("$g of $n", g >= n * .9) }
     @Test fun theThirdRecipes() { val (g, n) = score("told-recipes-3.txt"); println("TOLD third: $g of $n"); assertTrue("at least 30 recipes", n >= 30); assertTrue("$g of $n", g >= n * .9) }
 
+    /** Its number is the honest one; it only has to stay where it is. */
+    @Test fun theFreshSet() { val (g, n) = score("told-fresh.txt"); println("TOLD fresh: $g of $n"); assertTrue("$g of $n", g >= n * .5) }
+
     @Test fun theOwnersOwnWords() { val (t, _) = talk("2 medium glasses of water, 3 biryani leaves, a pinch of salt, 1 tablespoon of turmeric"); assertEquals(listOf("water", "bay_leaf", "salt", "turmeric"), t.items.map { it.foodId }); assertEquals(500.0, t.items[0].grams, 1.0); assertEquals(9.0, t.items[3].grams, .1); assertTrue("a medium glass is a guess", t.pot[0].how.guessed); assertTrue(t.pot[2].how.guessed); assertEquals(What.MORE, t.want.what) }
 
     /** One question at a time, and nothing is saved without a clear yes. */
