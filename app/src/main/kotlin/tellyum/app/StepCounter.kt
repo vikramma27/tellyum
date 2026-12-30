@@ -65,7 +65,7 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     suspend fun start() {
         state.value = withContext(Dispatchers.IO) { runCatching { store.get(KEY)?.let { json.decodeFromString(Counter.serializer(), it) } }.getOrNull() } ?: Counter()
         // All data were deleted: counting ends with them.
-        a.scope.launch { store.watch(KEY).collect { if (it == null && on) turn.withLock { if (withContext(Dispatchers.IO) { store.get(KEY) } == null) { state.value = Counter(); quiet() } } } }
+        a.scope.launch { store.watch(KEY).collect { if (it == null && on) turn.alone { if (withContext(Dispatchers.IO) { store.get(KEY) } == null) { state.value = Counter(); quiet() } } } }
         a.scope.launch { ProcessLifecycleOwner.get().repeatOnLifecycle(Lifecycle.State.STARTED) { free.value = source.allowed(); try { combine(state.map { it.on }.distinctUntilChanged(), watched.map { it > 0 }.distinctUntilChanged(), again) { o, w, _ -> o to w }.collectLatest { (o, w) -> if (o && w) follow() else if (o) look() } } finally { a.scope.launch { look(true) } } } }
         // Android wants a listener to stay for as long as steps are to be counted; some chips rest without one.
         a.scope.launch { combine(state.map { it.on }.distinctUntilChanged(), again, free) { o, _, _ -> o }.collectLatest { if (it && source.there && source.allowed()) source.hold().collect(::hear) } }
@@ -79,12 +79,12 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     private suspend fun goOn(c: Counter = state.value, l: List<Pair<String, Body>> = emptyList()) { state.value = c; if (store.goOn(KEY, text(), l)) kept = SystemClock.elapsedRealtime() else { state.value = Counter(); quiet() } }
 
     /** [save]: the diary gets it now and not within the hour. A phone that gives no number in the background loses nothing: the next look has it all. */
-    suspend fun look(save: Boolean = false) = turn.withLock { if (on) { if (source.there && !source.allowed()) goOn(state.value.blind()) else ask()?.let { take(it); goOn() }; diary(save) } }
+    suspend fun look(save: Boolean = false) = turn.alone { if (on) { if (source.there && !source.allowed()) goOn(state.value.blind()) else ask()?.let { take(it); goOn() }; diary(save) } }
     /** What this phone wrote for today goes on, also when the clock was set back into a day that was over. */
     private suspend fun ready() { val t = day(); val c = state.value; if (t !in c.days) (store.one(id(t))?.body as? Steps)?.let(Hours::of)?.let { state.value = c.copy(days = c.days + (t to it)) } }
     private suspend fun take(x: Counted) { ready(); state.value = state.value.note(x.look()) }
     private suspend fun follow() { if (source.there && source.allowed()) source.counts().collect { hear(it); delay(2000) } }
-    private suspend fun hear(x: Counted) = turn.withLock { if (on && source.allowed()) { take(x); if (SystemClock.elapsedRealtime() - kept > 60_000) { goOn(); diary(false) } } }
+    private suspend fun hear(x: Counted) = turn.alone { if (on && source.allowed()) { take(x); if (SystemClock.elapsedRealtime() - kept > 60_000) { goOn(); diary(false) } } }
 
     /** The diary is written once an hour, when the app is left, and when a day is over, not at every step. */
     private suspend fun diary(now: Boolean) {
@@ -96,8 +96,8 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     }
 
     /** The person has turned it on, and Android allows it. What was walked before is not known; what this phone already counted today goes on. */
-    suspend fun begin() { turn.withLock { ready(); state.value = state.value.blind().copy(on = true, look = ask()?.look()); keep() }; again.value++; rings() }
-    suspend fun end() { look(true); turn.withLock { state.value = Counter(); keep() }; quiet() }
+    suspend fun begin() { turn.alone { ready(); state.value = state.value.blind().copy(on = true, look = ask()?.look()); keep() }; again.value++; rings() }
+    suspend fun end() { look(true); turn.alone { state.value = Counter(); keep() }; quiet() }
     private fun rings() { next(); WorkManager.getInstance(a).enqueueUniquePeriodicWork(KEY, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<StepWork>(3, TimeUnit.HOURS).build()) }
     private fun quiet() { a.getSystemService(AlarmManager::class.java).cancel(ring()); WorkManager.getInstance(a).cancelUniqueWork(KEY) }
     private fun ring() = PendingIntent.getBroadcast(a, 7, Intent(a, StepAlarm::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

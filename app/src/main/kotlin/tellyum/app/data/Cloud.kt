@@ -9,7 +9,7 @@ import androidx.work.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import tellyum.app.alone
 import kotlinx.serialization.Serializable
 import tellyum.app.App
 import tellyum.app.BuildConfig
@@ -76,7 +76,7 @@ class Online(private val app: Context, private val store: Store, private val sco
     /** New phone. False: not the right words. */
     suspend fun unlock(words: String): Boolean = io { val w = fs().ring() ?: throw Broken("no keys"); val r = Seal.unwrap(w, words, session!!.uid) ?: return@io false; enter(r, w); state.value = SyncState.REST; true }.also { if (it) soon() }
     /** New words, and a new key for everything from now on. False: another phone did the same meanwhile, and its words are needed here first. */
-    suspend fun newWords(words: List<String>): Boolean { sync(); return one.withLock { io { val now = fs().ringAt(); if (now != null && sum(now.first) != store.get("ringSum")) { others(); return@io false }; val r = ring!!.rotated(); val w = Seal.wrap(r, words, session!!.uid); if (!fs().putRing(w, now?.second)) { others(); return@io false }; enter(r, w); true } } }
+    suspend fun newWords(words: List<String>): Boolean { sync(); return one.alone { io { val now = fs().ringAt(); if (now != null && sum(now.first) != store.get("ringSum")) { others(); return@io false }; val r = ring!!.rotated(); val w = Seal.wrap(r, words, session!!.uid); if (!fs().putRing(w, now?.second)) { others(); return@io false }; enter(r, w); true } } }
     private fun others() { state.value = SyncState.NEW_WORDS; link.value = Link.LOCKED; store.set("ringOld", "1") }
     /** The session ended, for example after a new password. The keys on this phone stay good. */
     suspend fun again(password: String) { io { val s = accounts.signIn(session!!.email, password); if (s.uid == session!!.uid) keep(s) else { ring = null; store.set("ring", null); keep(s); look() } }; state.value = SyncState.REST; soon() }
@@ -86,12 +86,12 @@ class Online(private val app: Context, private val store: Store, private val sco
     /** Signs another phone out. Its key stays valid for old records, so the words and the password should be changed as well; the page says so. */
     suspend fun remove(d: Device) = io { fs().signOut(d) }
     suspend fun changePassword(old: String, new: String) = io { val v = accounts.signIn(session!!.email, old); keep(accounts.changePassword(v, new)) }
-    suspend fun signOut(forget: Boolean) { halt = true; try { one.withLock { out(forget) } } finally { halt = false } }
+    suspend fun signOut(forget: Boolean) { halt = true; try { one.alone { out(forget) } } finally { halt = false } }
     private suspend fun out(forget: Boolean) { runCatching { withTimeout(8000) { runInterruptible(Dispatchers.IO) { fs().forget(store.device) } } }; io { session = null; ring = null; listOf("session", "ring", "ringOnline", "ringSum", "ringOld", "synced").forEach { store.set(it, null) }; if (!forget) Unit else store.set("uid", null) }; if (forget) store.clear(); email.value = ""; last.value = 0; state.value = SyncState.REST; link.value = Link.OUT }
     /** The online records, the keys and the account itself. The diary on this phone stays unless the person clears it. */
-    suspend fun deleteAccount(password: String) { halt = true; try { one.withLock { io { val v = accounts.signIn(session!!.email, password); keep(v); if (v.verified) fs().wipe(); accounts.delete(v); store.set("uid", null); store.startOver() }; out(false) } } finally { halt = false } }
+    suspend fun deleteAccount(password: String) { halt = true; try { one.alone { io { val v = accounts.signIn(session!!.email, password); keep(v); if (v.verified) fs().wipe(); accounts.delete(v); store.set("uid", null); store.startOver() }; out(false) } } finally { halt = false } }
 
-    suspend fun sync(): Boolean = one.withLock { if (link.value != Link.ON) return@withLock true; state.value = SyncState.BUSY; progress.value = 0 to 0
+    suspend fun sync(): Boolean = one.alone { if (link.value != Link.ON) return@alone true; state.value = SyncState.BUSY; progress.value = 0 to 0
         val s = try { io { val f = fs(); // Signed out from another phone, or the whole account was deleted there.
             if (f.devices().none { it.id == store.device && !it.out }) return@io SyncState.REMOVED
             fun run(newest: Boolean) = Sync(store, f, session!!.uid, ring!!, newest = newest).run { progress.value = it.got to it.sent

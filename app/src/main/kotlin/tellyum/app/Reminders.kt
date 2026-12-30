@@ -8,7 +8,6 @@ import android.os.Bundle
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import tellyum.app.ai.Draft
 import tellyum.app.ui.clockOf
 import tellyum.app.ui.slotName
@@ -28,13 +27,13 @@ object Reminders {
     // ---------- looking
     suspend fun log(a: App): NudgeLog = withContext(Dispatchers.IO) { a.store.get(LOG)?.let { runCatching { json.decodeFromString(NudgeLog.serializer(), it) }.getOrNull() } ?: NudgeLog() }
     private suspend fun keep(a: App, l: NudgeLog) = withContext(Dispatchers.IO) { a.store.set(LOG, json.encodeToString(NudgeLog.serializer(), l)) }
-    suspend fun change(a: App, f: (NudgeLog) -> NudgeLog) = one.withLock { keep(a, f(log(a))) }
+    suspend fun change(a: App, f: (NudgeLog) -> NudgeLog) = one.alone { keep(a, f(log(a))) }
 
     suspend fun world(a: App, now: ZonedDateTime, log: NudgeLog): World { val s = a.store; val t = now.toLocalDate().toEpochDay().toInt(); val plans = s.list(t - 1, t + 8, "plan").map { it.id to it.body as Plan }; val menus = HashMap<Int, List<Planned>>(); val water = s.list(t, t, "water").map { it.body as Water }
         return World(now, { d -> menus.getOrPut(d) { DayMenu.of(d, s.diets.value, plans, s.fates.value.map { it.second }) } }, s.pills.value, s.list(t - 15, t, "dose").map { it.body as Dose }, s.list(t - 1, t, "meal").map { it.body as Meal }, water.sumOf { it.ml }, s.targetOn(t)?.waterMl, water.maxOfOrNull { it.time }, s.list(t, t, "weight").isNotEmpty(), s.prefs.value.reminders, log, Rhythm.ways(Places.track(a), now)) }
 
     /** Says what is due, takes away what was answered, and plans the next look. Safe to call at any time. */
-    suspend fun look(a: App, now: ZonedDateTime = ZonedDateTime.now()) = one.withLock { val ms = now.toInstant().toEpochMilli(); val nm = a.getSystemService(NotificationManager::class.java)
+    suspend fun look(a: App, now: ZonedDateTime = ZonedDateTime.now()) = one.alone { val ms = now.toInstant().toEpochMilli(); val nm = a.getSystemService(NotificationManager::class.java)
         var log = log(a).sane(ms).let { if (it.last == null) it.copy(last = ms) else it }; val w = world(a, now, log)
         nm.activeNotifications.filter { it.id == ID }.forEach { n -> val k = n.notification.extras.getStringArray(KEYS)?.toList(); if (k != null) if (Nudges.settled(w, k)) nm.cancel(n.tag, ID) else if (k.any { it.startsWith("pill/") }) n.notification.extras.getString(WHAT)?.let { old -> val x = Nudges.renew(w, n.tag, k); if (x == null) nm.cancel(n.tag, ID) else if (what(x) != old) show(a, x, w, true) } }
         // What cannot be heard was not said: it waits until messages are allowed again.
@@ -46,7 +45,7 @@ object Reminders {
     /** Messages are allowed, and those about medicines were not switched off one by one. */
     fun heard(c: Context): Boolean { val nm = c.getSystemService(NotificationManager::class.java); return nm.areNotificationsEnabled() && nm.getNotificationChannel(PILLS)?.importance != NotificationManager.IMPORTANCE_NONE }
     /** The phone was off: its messages are gone, the medicines are not. */
-    suspend fun back(a: App, now: ZonedDateTime = ZonedDateTime.now()) { one.withLock { keep(a, Nudges.restarted(world(a, now, log(a).sane(now.toInstant().toEpochMilli())))) }; look(a, now) }
+    suspend fun back(a: App, now: ZonedDateTime = ZonedDateTime.now()) { one.alone { keep(a, Nudges.restarted(world(a, now, log(a).sane(now.toInstant().toEpochMilli())))) }; look(a, now) }
     /** These come at another time than they were announced for. */
     suspend fun forget(a: App, keys: Set<String>) { if (keys.isEmpty()) return; change(a) { it.forget(keys) }; val nm = a.getSystemService(NotificationManager::class.java); nm.activeNotifications.filter { it.id == ID && it.notification.extras.getStringArray(KEYS)?.any { k -> Nudges.plain(k) in keys } == true }.forEach { nm.cancel(it.tag, ID) } }
 
@@ -61,7 +60,7 @@ object Reminders {
 
     @OptIn(FlowPreview::class) fun start(a: App) { val s = a.store; a.scope.launch { a.started.first { it }; merge(s.prefs, s.diets, s.pills, s.fates, s.changed).debounce(600).collect { look(a) } } }
     /** Everything is deleted: nothing may speak up any more. */
-    suspend fun wipe(a: App) = one.withLock { withContext(Dispatchers.IO) { a.store.set(LOG, null) }; a.getSystemService(NotificationManager::class.java).cancelAll(); val am = a.getSystemService(AlarmManager::class.java); listOf("due", "look", "guard").forEach { am.cancel(alarm(a, it)) } }
+    suspend fun wipe(a: App) = one.alone { withContext(Dispatchers.IO) { a.store.set(LOG, null) }; a.getSystemService(NotificationManager::class.java).cancelAll(); val am = a.getSystemService(AlarmManager::class.java); listOf("due", "look", "guard").forEach { am.cancel(alarm(a, it)) } }
 
     // ---------- showing
     fun named(l: List<Reminder>) = l.firstOrNull { it.kind == "names" }?.on != false
@@ -98,7 +97,7 @@ object Reminders {
     suspend fun dose(a: App, pill: String, day: Int, at: String, taken: Boolean?) { val id = doseId(pill, day, at); if (taken == null) a.store.delete(id) else a.store.put(Dose(day, System.currentTimeMillis(), pill, at, taken), id) }
 
     /** One answer after the other. After "Taken" the button "Undo" stands in the same place, so the second half of a double touch must not take the tick back. */
-    suspend fun answered(a: App, what: String, tag: String, keys: List<String>) { turn.withLock { if (android.os.SystemClock.elapsedRealtime() - (done[tag] ?: -TWICE) < TWICE) return; answer(a, what, tag, keys); done[tag] = android.os.SystemClock.elapsedRealtime() }; look(a) }
+    suspend fun answered(a: App, what: String, tag: String, keys: List<String>) { if (turn.alone { (android.os.SystemClock.elapsedRealtime() - (done[tag] ?: -TWICE) >= TWICE).also { new -> if (new) { answer(a, what, tag, keys); done[tag] = android.os.SystemClock.elapsedRealtime() } } }) look(a) }
 
     private suspend fun answer(a: App, what: String, tag: String, keys: List<String>) { val now = System.currentTimeMillis(); val nm = a.getSystemService(NotificationManager::class.java); val pills = keys.filter { it.startsWith("pill/") }.map { it.split('/') }
         when (what) {
