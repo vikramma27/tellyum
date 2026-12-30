@@ -59,7 +59,7 @@ class StepCounter(private val a: App, var source: StepSource = PhoneSteps(a)) {
     /** What this phone counted, up to the last look. */ val state = MutableStateFlow(Counter())
     /** How many screens show the number: it follows every step while there is one. */ val watched = MutableStateFlow(0); private val again = MutableStateFlow(0); /** Just turned on: the page asks for the body shape. */ var askShape = false
     val on get() = state.value.on
-    /** Counts one person's steps on this phone; each phone has a record of its own. */ fun id(day: Int) = "steps:$day:${store.device}"
+    /** Counts one person's steps on this phone; each phone has a record of its own. */ fun id(day: Int) = Walking.id(day, store.device)
     private fun day() = Instant.ofEpochMilli(source.now()).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay().toInt()
 
     suspend fun start() {

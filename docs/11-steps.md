@@ -24,7 +24,7 @@ The messenger also uses Google's Recording API for the time in which the app is 
 | No chip | said, walks can be logged by hand | StepsTest f |
 | All data deleted | counting ends, nothing comes back | StepsTest e |
 
-The diary gets a record for each day and phone (`steps:day:phone`) once an hour, when the app is left, and when a day is over. Between that, the last look is a small note in the settings table of this phone.
+The diary gets a record for each day and phone (its name is a hash of the day and the phone's random mark, for names are the one thing the server of an account can read; the rest is encrypted) once an hour, when the app is left, and when a day is over. Between that, the last look is a small note in the settings table of this phone.
 
 ## Numbers, always "about"
 - **Way:** steps x 0.414 x height at an easy pace of 100 steps a minute (Tudor-Locke and others, Br J Sports Med 2018;52:776). 0.414 is a rule of thumb of pedometers; no study was found for it. Longer steps at a faster pace: Sekiya and Nagasaki, Gait & Posture 1998;7:225.

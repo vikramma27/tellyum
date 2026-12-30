@@ -93,6 +93,11 @@ object Walking {
      */
     fun kcal(steps: Int, seconds: Int, w: Walker): Double { val m = metres(steps, seconds, w); val v = if (seconds <= 0) 0.0 else m / (seconds / 60.0); return m * (if (v > 134) 0.2 else 0.1) * w.kg / 1000 * 5 }
 
+    /**
+     * The name of that record, the same each time for a day and a phone. With an account, names are all the server can read: a hash with the phone's random mark in it, which itself
+     * is only ever sent encrypted, tells it neither the day nor that this is about steps.
+     */
+    fun id(day: Int, device: String) = java.security.MessageDigest.getInstance("SHA-256").digest("steps:$day:$device".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     /** The record for the diary. */
     fun record(day: Int, h: Hours, goal: Int, w: Walker) = Steps(day, h.count, goal, (0..23).sumOf { kcal(h.steps[it], h.seconds[it], w) }.roundToInt(), (0..23).sumOf { metres(h.steps[it], h.seconds[it], w) }.let { (it / 10).roundToInt() / 100.0 }, (h.seconds.sum() / 60.0).roundToInt(), h.steps)
     /** Several phones of one person were mostly carried together. Adding them up would count a step twice, so the one that counted most speaks for the day. */
