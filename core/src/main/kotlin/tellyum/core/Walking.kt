@@ -30,9 +30,10 @@ import kotlin.math.sqrt
         if (new.boot == old.boot && new.up >= old.up && new.count < old.count) { val o = odd?.takeIf { it.boot == new.boot && it.up <= new.up }
             if (o == null || new.count < o.count) return copy(odd = new); if (new.count == o.count || new.up - o.up < 60_000) return copy(odd = o) }
         // The chip reports in bundles: a look may have got a number that was some minutes old, and the steps of those minutes come all at once with the next one. They are no jump then,
-        // but belong to the time since the number last changed.
-        val from = calm?.takeIf { it.boot == new.boot && old.boot == new.boot && it.count == old.count && it.up < old.up && new.count > old.count && new.count - old.count > Walking.most((new.up - old.up) / 1000.0) }
-            ?.let { val back = minOf(old.up - it.up, Walking.LATE); old.copy(up = old.up - back, at = old.at - back) } ?: old
+        // but belong to the time since that number: since its own time when the chip says it, else since it last changed.
+        val since = if (old.last in 1..old.up) old.last else calm?.takeIf { it.boot == old.boot && it.count == old.count }?.up ?: old.up
+        val late = old.boot == new.boot && new.count > old.count && since < old.up && new.count - old.count > Walking.most((new.up - old.up) / 1000.0)
+        val from = if (late) minOf(old.up - since, Walking.LATE).let { old.copy(up = old.up - it, at = old.at - it) } else old
         val d = HashMap(days); val f = HashSet(fresh)
         Walking.between(from, new).forEach { s -> Walking.spread(s) { day, h, n, time -> d[day] = (d[day] ?: Hours()).plus(h, n, time); f += day } }
         return copy(look = new, days = d, fresh = f, odd = null, calm = if (new.boot == old.boot && new.count == old.count) calm ?: old else new)
