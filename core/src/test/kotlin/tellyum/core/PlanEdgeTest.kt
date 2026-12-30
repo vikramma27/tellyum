@@ -6,7 +6,8 @@ import java.time.LocalDate
 
 /** Everything that can go differently with a plan, one line for each case. All of them run, and the list with its results is printed. */
 class PlanEdgeTest {
-    private fun d(s: String) = LocalDate.parse(s).toEpochDay().toInt(); private fun iso(x: Int) = LocalDate.ofEpochDay(x.toLong()).toString()
+    private fun d(s: String) = LocalDate.parse(s).toEpochDay().toInt();
+        private fun iso(x: Int) = LocalDate.ofEpochDay(x.toLong()).toString()
     private val mon = d("2026-01-12"); private val wed = mon + 2
     private fun meal(s: Slot, t: String) = Plans.meal(s, null, null, t, FOODS)
     private fun diet(from: Int, to: Int?, lunch: String = "curd rice 1 cup", dinner: String = "2 chapati + dal 100 g") = DietPlan(from, to, "P", week = listOf(PlanDay(meals = listOf(meal(Slot.BREAKFAST, "2 idli + sambar 1 cup"), meal(Slot.LUNCH, lunch), meal(Slot.DINNER, dinner)))))
@@ -20,7 +21,10 @@ class PlanEdgeTest {
         fun day(x: Int) = Recall.day(x, menu(x), meals, FOODS)
         fun at(x: Int, s: Slot = Slot.LUNCH, moved: Boolean = false) = menu(x).first { it.slot == s && (it.from != null) == moved }
         fun side(x: Int, s: Slot = Slot.LUNCH, moved: Boolean = false) = day(x).sides.first { it.p.slot == s && (it.p.from != null) == moved }
-        fun move(p: Planned, a: Int, b: Int, s: Slot = p.slot) = write(Bend.move(p, a, b, s, plans, t++)); fun skip(p: Planned, x: Int) = write(Bend.skip(p, x, t++)); fun clear(p: Planned, x: Int) = write(Bend.clear(p, x, plans, t++)); fun want(p: Planned, x: Int, vararg i: MealItem) = write(listOf(Bend.want(p, x, i.toList())))
+        fun move(p: Planned, a: Int, b: Int, s: Slot = p.slot) = write(Bend.move(p, a, b, s, plans, t++));
+        fun skip(p: Planned, x: Int) = write(Bend.skip(p, x, t++));
+        fun clear(p: Planned, x: Int) = write(Bend.clear(p, x, plans, t++));
+        fun want(p: Planned, x: Int, vararg i: MealItem) = write(listOf(Bend.want(p, x, i.toList())))
         fun eat(id: String, x: Int, vararg i: MealItem, type: MealType = MealType.LUNCH, plan: String? = null, origin: Origin = Origin.TEXT) = write(listOf(id to Meal(x, t++, type, i.toList(), origin = origin, plan = plan)))
         fun replace(id: String, p: DietPlan) { diets.replaceAll { _, o -> if (o.day <= p.day && (o.to == null || o.to!! >= p.day)) o.copy(to = p.day - 1) else o }; diets[id] = p } }
     private val out = ArrayList<Pair<String, String?>>()
