@@ -40,4 +40,7 @@ class CatalogueTest {
     @Test fun startTime() { val all = Foods::class.java.getResourceAsStream("/foods.json")!!.bufferedReader().readText(); val file = json.decodeFromString<FoodFile>(all); val old = json.encodeToString(FoodFile.serializer(), file.copy(foods = file.foods.take(1503)))
         fun ms(s: String): Double { repeat(15) { Foods.read(s) }; return List(15) { val t = System.nanoTime(); Foods.read(s); (System.nanoTime() - t) / 1e6 }.sorted()[7] }
         println("CATALOGUE start: ${file.foods.size} foods ${"%.1f".format(java.util.Locale.ROOT, ms(all))} ms, 1503 foods ${"%.1f".format(java.util.Locale.ROOT, ms(old))} ms") }
+
+    @Test fun chickenDishesThatLookAlikeStayApart() { val own = mapOf("tandoori chicken" to "tandoori_chicken", "grilled chicken" to "chicken_grilled", "bbq chicken" to "barbecue_chicken", "dragon chicken" to "dragon_chicken", "chilli chicken" to "chilli_chicken", "pepper chicken" to "pepper_chicken", "schezwan chicken" to "schezwan_chicken", "garlic chicken" to "garlic_chicken", "chicken 65" to "chicken_65", "chicken manchurian" to "chicken_manchurian", "டிராகன் சிக்கன்" to "dragon_chicken")
+        own.forEach { (name, id) -> assertEquals(name, listOf(id), Parser(FOODS).read(if (name[0] < '\u0b80') "I ate $name" else name).filterIsInstance<Act.Eat>().flatMap { it.items }.map { it.food.id }) } }
 }
