@@ -50,6 +50,8 @@ object PillTalk {
                 s == "for" && next(1) in setOf("a", "one") && next(2) in setOf("week", "month") -> { p.length = unit(next(2)); i += 2 }
                 n.toIntOrNull() != null && next(1).let { it.startsWith("நாள") || it.startsWith("வார") || it in setOf("naal", "naalaiku", "naaluku", "vaaram", "varam") } -> { p.length = n.toInt().coerceIn(1, 400) * (if (next(1).startsWith("வார") || next(1).endsWith("aram")) 7 else 1); i++ }
                 t != null && (half != null || t.groupValues[2].isNotEmpty() && ':' in n || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1) in setOf("o'clock", "oclock") || w.getOrNull(i - 1)?.s == "at") -> { fixed = hour(t.groupValues[1].toInt(), t.groupValues[2].toIntOrNull() ?: 0, half, near); if (t.groupValues[3].isEmpty() && half != null || next(1).startsWith("மணி") || next(1).startsWith("mani") || next(1).endsWith("clock")) i++ }
+                // "Dolo 650 tablet": nobody takes 650 of them, so it belongs to the name.
+                p.name.isNotEmpty() && isMed(next(1)) && (n.toIntOrNull() ?: 0) > 9 -> p.name += w[i].raw
                 n.first().let { it.isDigit() || it == '½' } && (next(1) in units || isMed(next(1))) -> { if (next(1) in units) { p.dose = "$n ${w[i + 1].raw}"; i++ } else if (n != "1") p.dose = if (n == "½") "½" else "$n × 1" }
                 Regex("\\d+(\\.\\d+)?(mg|mcg|ml|iu|g)").matches(s) -> p.dose = s.replace(Regex("(?<=\\d)(?=[a-z])"), " ")
                 s in first -> { dir = first[s]; p.dir = dir }

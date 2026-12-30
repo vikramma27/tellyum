@@ -70,7 +70,7 @@ object Rhythm {
     fun learnt(t: Track, weekday: Int, home: Boolean, today: Int): Int? {
         fun wd(d: Int) = LocalDate.ofEpochDay(d.toLong()).dayOfWeek.value
         val all = t.moves.map { it.day }.distinct().filter { it < today && it > today - 7 * WEEKS }.sorted().mapNotNull { d -> left(t, d, home)?.let { d to it } }
-        val own = all.filter { wd(it.first) == weekday }.takeLast(5); if (own.size >= 3) return middle(own.map { it.second })
+        val own = all.filter { wd(it.first) == weekday }.takeLast(3); if (own.size >= 3) middle(own.map { it.second })?.let { return it }
         if (weekday > 5) return null
         // A new habit counts after a week and a half; what was before is then forgotten.
         val work = all.filter { wd(it.first) <= 5 }.takeLast(8); return if (work.size >= 5) middle(work.map { it.second }) else null
