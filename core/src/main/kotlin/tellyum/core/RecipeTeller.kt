@@ -154,7 +154,7 @@ class RecipeTeller(private val foods: Foods, private val glassMl: Int = 250) {
             if (k in DONE) { t = t.copy(done = true); return }
             if (w.all { it in NO || it in FIXING || it in POLITE } && w.any { it in NO || it in FIXING } && !(ask.what == What.SERVES && "me" in w)) { fix = true; return }
             if (w.all { it in YES || it in POLITE }) return
-            if (w.any { it in FIXING } || w[0] in NO && w.any { Words.number(it) != null }) fix = true
+            if (w.any { it in FIXING } || w[0] in NO && w.any { Words.number(it) != null || it in RATHER }) fix = true
             weighed(w)?.let { t = t.copy(cooked = it); did += Did.Cooked(it); return }
             served(w)?.let { (n, rest) -> t = t.copy(serves = n); did += Did.Serves(n); w = rest; weighed(w)?.let { g -> t = t.copy(cooked = g); did += Did.Cooked(g); return }; if (w.all { it in FILL || it in POLITE || it in YES }) return }
             if (named(p, w)) return
