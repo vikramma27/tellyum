@@ -1,7 +1,8 @@
 """ask.py <port> <name> [photos...]: shows each plate to a seeing model behind llama-server, and counts what it found."""
 import base64,json,re,sys,time,urllib.request,os
 port,name=sys.argv[1:3]; only=sys.argv[3:]
-P=("List every separate food in this photo of a meal, most of them Indian or South Indian. Name each one the way a person from India would, as exactly as you can (for example: pudina rice, sambar, boiled egg, appalam, sliced onion). "
+# No example foods in here: small models repeat them instead of looking.
+P=("List every separate food in this photo of a meal, most of them Indian or South Indian. Look first, then name each one by its exact everyday dish name, with its kind if you can see it. Name only what is really in the photo. "
 "One entry for each kind of food; do not list the same food twice. count: how many pieces of it are there, with halves and cut pieces put together into whole ones (two halves of an egg are 1); for food that is not in pieces, such as rice or curry, 1. grams: your estimate of the weight of all of it. Leave out plates, spoons, hands and leaves used as plates.")
 SCHEMA={"type":"object","properties":{"foods":{"type":"array","maxItems":14,"items":{"type":"object","properties":{"name":{"type":"string","maxLength":40},"count":{"type":"number"},"grams":{"type":"integer"}},"required":["name","count","grams"]}}},"required":["foods"]}
 def ask(f):
