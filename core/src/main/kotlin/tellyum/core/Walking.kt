@@ -30,15 +30,18 @@ import kotlin.math.sqrt
         if (new.boot == old.boot && new.up >= old.up && new.count < old.count) { val o = odd?.takeIf { it.boot == new.boot && it.up <= new.up }
             if (o == null || new.count < o.count) return copy(odd = new); if (new.count == o.count || new.up - o.up < 60_000) return copy(odd = o) }
         // The chip reports in bundles: a look may have got a number that was some minutes old, and the steps of those minutes come all at once with the next one. They are no jump then,
-        // but belong to the time since the number last changed.
-        val from = calm?.takeIf { it.boot == new.boot && old.boot == new.boot && it.count == old.count && it.up < old.up && new.count > old.count && new.count - old.count > Walking.most((new.up - old.up) / 1000.0) }
-            ?.let { val back = minOf(old.up - it.up, Walking.LATE); old.copy(up = old.up - back, at = old.at - back) } ?: old
+        // but belong to the time since that number: since its own time when the chip says it, else since it last changed.
+        val since = if (old.last in 1..old.up) old.last else calm?.takeIf { it.boot == old.boot && it.count == old.count }?.up ?: old.up
+        val late = old.boot == new.boot && new.count > old.count && since < old.up && new.count - old.count > Walking.most((new.up - old.up) / 1000.0)
+        val from = if (late) minOf(old.up - since, Walking.LATE).let { old.copy(up = old.up - it, at = old.at - it) } else old
         val d = HashMap(days); val f = HashSet(fresh)
         Walking.between(from, new).forEach { s -> Walking.spread(s) { day, h, n, time -> d[day] = (d[day] ?: Hours()).plus(h, n, time); f += day } }
         return copy(look = new, days = d, fresh = f, odd = null, calm = if (new.boot == old.boot && new.count == old.count) calm ?: old else new)
     }
+    /** Android no longer allows it: what is walked until it does again is not known, and is not counted afterwards either. */
+    fun blind() = if (look == null && odd == null && calm == null) this else copy(look = null, odd = null, calm = null)
     /** The diary has everything now. A day stays while steps may still be added to it. */
-    fun written(today: Int, at: Long = 0) = copy(days = days.filterKeys { it >= today - 1 }, fresh = emptySet(), wrote = at)
+    fun written(today: Int, at: Long = 0) = copy(days = days.filterKeys { it in today - 1..today + 1 }, fresh = emptySet(), wrote = at)
 }
 
 /** How somebody is built, as they picked it from five drawings. Only for a first goal, and for a guess at the weight as long as none is written down. */
@@ -105,7 +108,9 @@ object Walking {
      */
     fun id(day: Int, device: String) = java.security.MessageDigest.getInstance("SHA-256").digest("steps:$day:$device".toByteArray()).take(16).joinToString("") { "%02x".format(it) }
     /** The record for the diary. */
-    fun record(day: Int, h: Hours, goal: Int, w: Walker) = Steps(day, h.count, goal, (0..23).sumOf { kcal(h.steps[it], h.seconds[it], w) }.roundToInt(), (0..23).sumOf { metres(h.steps[it], h.seconds[it], w) }.let { (it / 10).roundToInt() / 100.0 }, (h.seconds.sum() / 60.0).roundToInt(), h.steps)
+    fun record(day: Int, h: Hours, goal: Int, w: Walker, moves: Moves? = null) = Steps(day, h.count, goal, (0..23).sumOf { kcal(h.steps[it], h.seconds[it], w) }.roundToInt().coerceAtMost(100_000), (0..23).sumOf { metres(h.steps[it], h.seconds[it], w) }.let { (it / 10).roundToInt() / 100.0 }, (h.seconds.sum() / 60.0).roundToInt().coerceAtMost(1440), h.steps, moves?.let { held(it, w) })
+    /** What the energy goal already holds of walking, in kcal. A day keeps its own, so that a new weight or level changes no old day. */
+    private fun held(m: Moves, w: Walker) = (included(m) * step(w) * 0.1 * w.kg / 1000 * 5).roundToInt()
     /** Several phones of one person were mostly carried together. Adding them up would count a step twice, so the one that counted most speaks for the day. */
     fun one(l: List<Steps>): Steps? = l.maxByOrNull { it.count }
     fun days(l: List<Steps>): Map<Int, Steps> = l.groupBy { it.day }.mapValues { one(it.value)!! }
@@ -122,8 +127,8 @@ object Walking {
     fun day(steps: List<Steps>, moves: List<Activity>, p: Profile, kg: Double?): OnFoot? {
         val s = one(steps); val hand = moves.filter { it.kind == "walk" || it.kind == "run" }; if (s == null && hand.isEmpty()) return null; val w = walker(p, kg)
         val mine = hand.sumOf { it.kcal ?: Targets.burn(it.kind, it.minutes, it.effort, w.kg) ?: 0 }; val phone = s?.kcal ?: 0; val byHand = mine > phone; val all = maxOf(mine, phone)
-        val sits = included(p.moves) * step(w) * 0.1 * w.kg / 1000 * 5
-        return OnFoot(s?.count ?: 0, if (byHand) maxOf(s?.km ?: 0.0, hand.sumOf { it.km ?: 0.0 }) else s?.km ?: 0.0, all, maxOf(s?.minutes ?: 0, if (byHand) hand.sumOf { it.minutes } else 0), byHand, if (p.stepRoom && !w.guess) (all - sits).roundToInt().coerceAtLeast(0) else 0, s?.goal, s?.hours, s != null)
+        val sits = s?.held ?: held(p.moves, w)
+        return OnFoot(s?.count ?: 0, if (byHand) maxOf(s?.km ?: 0.0, hand.sumOf { it.km ?: 0.0 }) else s?.km ?: 0.0, all, maxOf(s?.minutes ?: 0, if (byHand) hand.sumOf { it.minutes } else 0), byHand, if (p.stepRoom && !w.guess) (all - sits).coerceAtLeast(0) else 0, s?.goal, s?.hours, s != null)
     }
 
     // ---------- the goal
