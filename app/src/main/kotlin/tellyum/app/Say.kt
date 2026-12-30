@@ -16,7 +16,8 @@ fun many(n: Int, word: String) = "${num(n)} $word" + if (n == 1) "" else "s"
 fun tr(en: String, ta: String) = if (tamil) ta else en
 val locale: Locale get() = if (tamil) Locale.forLanguageTag("ta-IN") else Locale.ENGLISH
 
-fun today() = LocalDate.now().toEpochDay().toInt()
+/** Only tests set this: they look at another day of the week than the phone's own. */ @Volatile var dayShift = 0
+fun today() = LocalDate.now().toEpochDay().toInt() + dayShift
 fun date(day: Int): LocalDate = LocalDate.ofEpochDay(day.toLong())
 fun hour() = java.time.LocalTime.now().hour
 

@@ -101,6 +101,10 @@ object Recall {
     fun sums(items: List<MealItem>): List<Sum> { val g = ArrayList<ArrayList<MealItem>>(); for (i in items) if (i.foodId !in AIR) (g.firstOrNull { same(it[0], i) } ?: ArrayList<MealItem>().also { g.add(it) }).add(i)
         return g.map { l -> val u = l[0].unit; if (l.all { it.unit == u }) Sum(l[0], l.sumOf { it.amount }, u, l.size) else Sum(l[0], l.sumOf { it.grams }, "g", l.size) }.sortedByDescending { it.times } }
 
+    /** Is it time to offer a look at the week? On its first day to everybody, later only to those with a plan and no choice of their own yet. [away]: the first day of the week in which the offer was sent away. */
+    fun offer(day: Int, away: String?, days: List<DayRecall>): Boolean { val first = monday(day); if (away == "$first") return false; return day == first || days.any { it.sides.isNotEmpty() } && days.none { d -> d.sides.any { it.p.own != null || it.p.from != null } } }
+    fun monday(day: Int) = day - (java.time.LocalDate.ofEpochDay(day.toLong()).dayOfWeek.value - 1)
+
     /** How well a stretch of days followed the plan. */
     class Kept(val planned: Int, val asPlanned: Int, val partly: Int, val changed: Int, val skipped: Int, val moved: Int, val open: Int)
     fun kept(days: List<DayRecall>): Kept { val s = days.flatMap { it.sides }.filter { it.p.key != null }; fun n(w: Went) = s.count { it.went == w }
