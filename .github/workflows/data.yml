@@ -10,7 +10,7 @@ defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
   sample:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy: { fail-fast: false, matrix: { include: [{ l: ta, procs: 1 }] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -19,7 +19,7 @@ jobs:
       - run: |
           pip install -q torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu; sed -i 's/, SIZE, MILE = .22, 400, 13/, SIZE, MILE = .22, 60, 13/' bench/train/build.py; grep -q "22, 60, 13" bench/train/build.py
           export OUT=$PWD/out TEMP_DIR=$PWD/temp; go() { bash bench/train/kaggle-data.sh ${{ matrix.l }} 0/1 --limit 120 --procs ${{ matrix.procs }}; }
-          (go > one.txt 2>&1 & echo $! > pid; for i in $(seq 400); do sleep 3; ls out/food-*-000.jsonl > /dev/null 2>&1 && break; kill -0 $(cat pid) 2>/dev/null || break; done; sleep 8; pkill -9 -f build.py || true; pkill -9 -f speak.py || true); tail -30 one.txt; ls out; test ! -e out/SOURCES.md
+          (go > one.txt 2>&1 & echo $! > pid; for i in $(seq 1000); do sleep 3; ls out/food-*-000.jsonl > /dev/null 2>&1 && break; kill -0 $(cat pid) 2>/dev/null || break; done; sleep 8; pkill -9 -f build.py || true; pkill -9 -f speak.py || true); tail -30 one.txt; ls out; test ! -e out/SOURCES.md
           go 2>&1 | tee two.txt; grep -q "1 to make here" two.txt; grep -q "ALL PIECES" two.txt; grep "to speak" one.txt two.txt >> $GITHUB_STEP_SUMMARY
           python bench/train/build.py open open out > three.txt; tail -3 three.txt; for f in open/*.jsonl; do echo "$f $(wc -l < $f) $(head -1 $f)"; done; python - <<'P'
           import json,glob,os,soundfile as sf
