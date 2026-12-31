@@ -12,7 +12,7 @@ private fun memory(what: String) = File("/proc/self/status").readLines().first {
 private fun sound(name: String): FloatArray { val b = ByteBuffer.wrap(File("wav/$name.wav").readBytes()).order(ByteOrder.LITTLE_ENDIAN); return FloatArray((b.capacity() - 44) / 2) { b.getShort(44 + 2 * it) / 32768f } }
 
 /** What core/Talk.kt knows, counted in the same way, but for English too and as a table for the search inside TinyASR. */
-class Known(sentences: String, foods: Foods, english: Boolean) {
+class Known(sentences: String, foods: Foods, private val english: Boolean) {
     val words = HashMap<String, Double>(); val pairs = HashMap<String, HashMap<String, Double>>(); val follows = HashMap<String, Double>()
     private val fits: (String) -> Boolean = { s -> s.isNotEmpty() && s.all { it == ' ' || if (english) it in 'a'..'z' else it in '\u0b80'..'\u0bff' } }
     private fun learn(s: String, n: Double) { var last = "\u0002"; for (w in s.split(' ')) { if (w.isEmpty()) continue; words.merge(w, n, Double::plus); pairs.getOrPut(last) { HashMap() }.merge(w, n, Double::plus); follows.merge(last, n, Double::plus); last = w } }

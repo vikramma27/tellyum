@@ -20,7 +20,7 @@ jobs:
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q numpy scipy soundfile huggingface_hub onnxruntime==1.28.0
           if [ ${{ matrix.kind }} = zonos ]; then pip install -q "transformers>=4.57"; hf download Zyphra/ZONOS3-Mini-hf --revision e39d30df560125d9c434acd5cb0e83e4c2d64e0d --local-dir zonos > /dev/null
-          else pip install -q torchcodec --index-url https://download.pytorch.org/whl/cpu; pip install -q "coqui-tts==0.29.0"; mkdir iitm; for l in ta en; do curl -fsSL --retry 5 -o $l.zip https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/$l.zip; unzip -q $l.zip -d iitm; rm $l.zip; done; find iitm -type f | head -40; fi
+          else pip install -q torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu; pip install -q "coqui-tts==0.29.0"; mkdir iitm; for l in ta en; do curl -fsSL --retry 5 -o $l.zip https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/$l.zip; unzip -q $l.zip -d iitm; rm $l.zip; done; find iitm -type f | head -40; fi
           pip list 2>/dev/null | grep -iE "espeak|phonemizer|unidecode|TTS|torch|transformers"
       - run: |
           python bench/train/try.py jobs ${{ matrix.kind }} > jobs.jsonl; wc -l jobs.jsonl

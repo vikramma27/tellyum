@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       - run: |
-          pip install -q torch torchcodec --index-url https://download.pytorch.org/whl/cpu; pip install -q numpy scipy soundfile huggingface_hub onnxruntime==1.28.0 "transformers>=4.57" librosa "coqui-tts==0.29.0"
+          pip install -q torch torchaudio torchcodec --index-url https://download.pytorch.org/whl/cpu; pip install -q numpy scipy soundfile huggingface_hub onnxruntime==1.28.0 "transformers>=4.57" librosa "coqui-tts==0.29.0"
           hf download Zyphra/ZONOS3-Mini-hf --revision e39d30df560125d9c434acd5cb0e83e4c2d64e0d --local-dir zonos > /dev/null; mkdir iitm; for l in ta en; do curl -fsSL --retry 5 -o $l.zip https://github.com/AI4Bharat/Indic-TTS/releases/download/v1-checkpoints-release/$l.zip; unzip -q $l.zip -d iitm; rm $l.zip; done
           for k in iitm zonos; do python bench/hearing/sealed2.py jobs $k > $k.jsonl; python bench/train/speak.py $k $k.jsonl raw; done; cat iitm.jsonl zonos.jsonl > jobs.jsonl
           mkdir noise; for p in DKITCHEN DLIVING PCAFETER; do curl -fsSL --retry 5 -o n.zip "https://zenodo.org/records/1227121/files/${p}_16k.zip?download=1"; unzip -q n.zip "*/ch01.wav" -d noise; done

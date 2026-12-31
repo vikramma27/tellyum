@@ -55,5 +55,5 @@ for l in ('ta', 'en', 'mix'):
             for i, (w, s) in enumerate(rows): o.write(json.dumps({'id': f'{l}-{part}-{i:05}', 'write': w, 'say': s, 'l': l}, ensure_ascii=False) + '\n')
         assert not any(near(w) or near(s) for w, s in rows); report.append(f'{l} {part}: {len(rows)} sentences ({len(a)} written whole, the rest from {len(b)} frames and {sum(map(len, foods.values()))} phrases of {len(foods)} foods), {sum(len(norm(w)) for w, _ in rows)} words, 0 near a test sentence')
         if part == 'train': talk += [w for w, _ in rows[:0]] + [w.replace('{}', ' ') for w, _ in b]
-    talk += [w for v in foods.values() for w, _ in v]; open(f'{out}/talk-{l}.txt', 'w', encoding='utf-8').write('\n'.join(talk) + '\n'); report.append(f'{l} thrown away: {dict(gone)}')
+    talk += [w for v in foods.values() for w, _ in v]; open(f'{out}/talk-{l}.txt', 'w', encoding='utf-8').write('\n'.join(' '.join(re.sub(r'[.,?!]+', ' ', t).split()) for t in talk) + '\n'); report.append(f'{l} thrown away: {dict(gone)}')
 open(f'{out}/overlap.txt', 'w', encoding='utf-8').write('\n'.join(report) + '\n'); print('\n'.join(report))
