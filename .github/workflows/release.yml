@@ -1,15 +1,41 @@
-# Started by hand only. Builds the app for phones, signs it, checks it, and keeps it as a download of this run. It publishes nothing.
-# Beside it, the same shrunken app is built for a virtual phone and walked through, with real downloads, because the other tests only see the test build.
+# A new version publishes itself. When everything of "Check" is green on main and app/build.gradle.kts names a version that is not published yet,
+# the app is built, signed, checked, walked through and laid over the version people have. Only then the release appears, and with it the update in the app.
+# A push that does not raise the version builds nothing here. Started by hand it builds and checks, and publishes only if asked to.
 name: Release build
-on: { workflow_dispatch: { inputs: { walk_only: { type: boolean, default: false, description: Only walk through the finished app } } } }
+on:
+  workflow_run: { workflows: [Check], types: [completed], branches: [main] }
+  workflow_dispatch: { inputs: { walk_only: { type: boolean, default: false, description: Only walk through the finished app }, publish: { type: boolean, default: false, description: "Publish it, if this version is not published yet" } } }
 permissions: { contents: read }
+concurrency: { group: "release-${{ github.event_name }}-${{ github.ref }}", cancel-in-progress: false }
 jobs:
+  plan:
+    # Only what was pushed to this repository's own main; a copy of it elsewhere may also have a branch of that name.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs: { sha: "${{ steps.p.outputs.sha }}", code: "${{ steps.p.outputs.code }}", name: "${{ steps.p.outputs.name }}", build: "${{ steps.p.outputs.build }}", walk: "${{ steps.p.outputs.walk }}", publish: "${{ steps.p.outputs.publish }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - id: p
+        env: { GH_TOKEN: "${{ github.token }}", EVENT: "${{ github.event_name }}", WALK: "${{ inputs.walk_only }}", ASKED: "${{ inputs.publish }}" }
+        run: |
+          read -r CODE NAME < <(sed -nE 's/^val version = ([0-9]+) to "([0-9.]+)".*/\1 \2/p' app/build.gradle.kts); [ -n "$NAME" ] || { echo "::error::no version in app/build.gradle.kts"; exit 1; }
+          NEW=true; if gh release view "v$NAME" > /dev/null 2>&1; then NEW=false; echo "::notice::$NAME is published already"; fi
+          BUILD=true; W=true; PUBLISH=false
+          if [ "$EVENT" = workflow_run ]; then BUILD=$NEW; W=$NEW; PUBLISH=$NEW; elif [ "$WALK" = true ]; then BUILD=false; elif [ "$ASKED" = true ]; then PUBLISH=$NEW; [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Only main is published"; exit 1; }; fi
+          if [ $BUILD = true ]; then for f in notes.md news.json; do [ -s "releases/$NAME/$f" ] || { echo "::error::releases/$NAME/$f is missing"; exit 1; }; done
+            jq -e '(.en|length>0) and (.ta|length==(input|.n))' "releases/$NAME/news.json" <(jq '{n:(.en|length)}' "releases/$NAME/news.json") > /dev/null || { echo "::error::the news need the same number of lines in English and Tamil"; exit 1; }; fi
+          if [ $PUBLISH = true ] && curl -fsSL -o last.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json"; then [ "$CODE" -gt "$(jq .code last.json)" ] || { echo "::error::versionCode $CODE is not above the published one"; exit 1; }; fi
+          { echo "sha=$(git rev-parse HEAD)"; echo "code=$CODE"; echo "name=$NAME"; echo "build=$BUILD"; echo "walk=$W"; echo "publish=$PUBLISH"; } | tee -a "$GITHUB_OUTPUT"
   release:
-    if: ${{ !inputs.walk_only }}
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -30,14 +56,21 @@ jobs:
           mkdir x; unzip -q out/tellyum.apk -d x; ! grep -rlaE "firebase-adminsdk|BEGIN (RSA |EC )?PRIVATE KEY|/home/[a-z]+/\.ssh" x
           # Nothing in the app may report to anybody. ONNX Runtime does from 1.29 on.
           ! grep -rlaE "events\.data\.microsoft|OneCollector|app-measurement|google-analytics|crashlytics|TelemetryInitializer" x
-          cd out; sha256sum tellyum.* | tee checksums.txt; ls -l
+          # With another key nobody could update any more.
+          $T/apksigner verify --print-certs out/tellyum.apk | grep -q 830a8339068cc7d5b700a337e89b3d0b476ad78129fa671ed5c507d510b9d8e2 || { echo "::error::signed with another key"; exit 1; }
+          $T/aapt2 dump badging out/tellyum.apk | grep -q "versionCode='${{ needs.plan.outputs.code }}' versionName='${{ needs.plan.outputs.name }}'"
+          python3 .github/update-json.py out/tellyum.apk ${{ needs.plan.outputs.code }} ${{ needs.plan.outputs.name }} "https://github.com/$GITHUB_REPOSITORY/releases/download/v${{ needs.plan.outputs.name }}/tellyum.apk" "releases/${{ needs.plan.outputs.name }}/news.json" out/update.json
+          cd out; sha256sum tellyum.* update.json | tee checksums.txt; ls -l
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: tellyum-release, path: out, retention-days: 30 }
   walk:
+    needs: plan
+    if: needs.plan.outputs.walk == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -65,3 +98,41 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: shots-walk, path: shots, retention-days: 7 }
+  over:
+    # The version people have, with something in its diary; then this one over it.
+    needs: [plan, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tellyum-release, path: new }
+      - run: |
+          mkdir -p shots; curl -fsSL --retry 5 -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/tellyum.apk"; mv new/tellyum.apk new.apk; sha256sum old.apk new.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, heap-size: 256M, disk-size: 8G, disable-animations: false, emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim, script: "adb shell settings put global hide_error_dialogs 1; adb shell svc power stayon true; adb shell am force-stop com.google.android.apps.nexuslauncher; adb logcat -c; sleep 15; python3 .github/update.py" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: shots-over, path: shots, retention-days: 7 }
+  publish:
+    needs: [plan, release, walk, over]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tellyum-release, path: out }
+      - name: Publish, then look at it the way a phone does
+        env: { GH_TOKEN: "${{ github.token }}", NAME: "${{ needs.plan.outputs.name }}", SHA: "${{ needs.plan.outputs.sha }}" }
+        run: |
+          (cd out && grep -v mapping checksums.txt | sha256sum -c)
+          # The files go up first and the release appears last, so no phone ever sees half of it.
+          gh release create "v$NAME" out/tellyum.apk out/tellyum.aab out/update.json out/checksums.txt --draft --target "$SHA" --title "Tellyum $NAME" --notes-file "releases/$NAME/notes.md"
+          gh release edit "v$NAME" --draft=false --latest
+          for i in $(seq 20); do curl -fsSL -o seen.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json" && cmp -s seen.json out/update.json && break; sleep 15; done; cmp seen.json out/update.json
+          curl -fsSL -o seen.apk "$(jq -r .url seen.json)"; echo "$(jq -r .sha256 seen.json)  seen.apk" | sha256sum -c

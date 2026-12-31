@@ -7,10 +7,14 @@ on:
       font: { description: "Size of letters, such as 2.0", default: "" }
       small: { description: "A small old phone", type: boolean, default: false }
       voice: { description: "Also the voices, the listener and the photo reader, on both kinds of processor", type: boolean, default: false }
+      updating: { description: "The app replaces itself, on three phones", type: boolean, default: false }
       update: { description: "The number of a release build: installs the published version and then this one over it", default: "" }
 permissions: { contents: read, actions: read }
-concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}", cancel-in-progress: true }
+concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}-${{ inputs.updating }}", cancel-in-progress: true }
 jobs:
+  updating:
+    if: inputs.updating
+    uses: ./.github/workflows/selfupdate.yml
   update:
     if: inputs.update != ''
     runs-on: ubuntu-24.04
