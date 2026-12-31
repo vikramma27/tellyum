@@ -41,7 +41,7 @@ def load():
     touch('Update now', scroll=True); m = find('Use mobile data')
     if m is not None: tap(m)
 def diary(*foods):
-    start(); wait('kcal so far', part=True, s=60); t = ' '.join(w for n in tree() for w in words(n)); assert 'Meena' in t, t; touch('Diary')
+    start(); wait('Meena', part=True, s=60); touch('Diary')
     for f in foods: wait(f, part=True, scroll=True)
     touch('Today')
 def eat(s): touch('Tell what you ate'); wait('What did you eat?'); write(s); touch('Send'); wait('Log it'); touch('Log it'); time.sleep(3); back() if on('What did you eat?') else None
