@@ -17,7 +17,7 @@ class ClosedTest {
     private fun now() = LocalTime.now().let { it.hour * 60 + it.minute }
     private fun doses() = runBlocking { app.store.list(today() - 1, today(), "dose") }.map { it.body as Dose }
 
-    @Test fun before() { ready(); runBlocking { app.store.clear(); Reminders.wipe(app); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") }; app.store.put(Prefs(tamil = false), PREFS); savePills(app, listOf("x1" to Pill("BP tablet", "5 mg", listOf(PillTime(MealType.OTHER, minute = minOf(now() + 5, 1439))), from = today()))) } }
+    @Test fun before() { ready(); runBlocking { app.store.clear(); Reminders.wipe(app); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") }; app.store.put(Prefs(tamil = false, reminders = Nudges.usualOnes.map { it.copy(on = false) }), PREFS); savePills(app, listOf("x1" to Pill("BP tablet", "5 mg", listOf(PillTime(MealType.OTHER, minute = minOf(now() + 5, 1439))), from = today()))) } }
     @Test fun after() { ready(); val d = doses(); assertEquals("ticked while the app was closed", listOf("x1" to true), d.map { it.pill to it.taken }); assertTrue("before the app was opened again", System.currentTimeMillis() - d[0].time > 3000) }
 
     /** Messages and location were taken away in Android's settings. */
