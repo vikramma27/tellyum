@@ -119,6 +119,8 @@ jobs:
           - { name: steps-small-old, class: "tellyum.app.StepsTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: nudge, class: "tellyum.app.NudgeTest", api: 34 }
           - { name: nudge-small-old, class: "tellyum.app.NudgeTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
+          - { name: packet, class: "tellyum.app.PacketTest", api: 34 }
+          - { name: packet-small-old, class: "tellyum.app.PacketTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: update, class: "tellyum.app.UpdateTest", api: 34 }
           - { name: update-small-old, class: "tellyum.app.UpdateTest", api: 29, size: "640x1136", density: "320", font: "1.3", night: "1" }
           - { name: closed, class: "tellyum.app.ClosedTest", api: 34 }
