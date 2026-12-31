@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# On Kaggle. kaggle.sh first: installs, checks the loss, times the voices, then a few steps in fp16 and float32. No login, no keys.
+set -euo pipefail
+R=$(cd "$(dirname "$0")/../.." && pwd); T=/kaggle/temp/tellyum; O=/kaggle/working/tellyum-first; mkdir -p $T $O; say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
+[ "${1:-}" = first ] || { echo "kaggle.sh first"; exit 1; }
+say Installing; bash $R/bench/train/setup.sh kaggle; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; df -h /kaggle/working $T | cat
+say "The guide and the weights (0.3 GB)"; cd $T
+python - <<'P'
+from huggingface_hub import snapshot_download as d; d('TelegramMessenger/TinyASR', revision='0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239', local_dir='guide', allow_patterns=['LICENSE', 'train/support/**'])
+P
+say "The loss: fast against plain, fp16 against float32"; python $R/bench/train/check_loss.py $T/guide/train/support 2>&1 | tee $O/loss.txt
+say "Real people for the test (FLEURS, Tamil, 2 GB)"; [ -e people/rows.jsonl.done ] || { python $R/bench/train/people.py fleurs-ta 0/1 people; touch people/rows.jsonl.done; }
+say "Voices on this card: 48 sentences, only to time them"
+( python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/266; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt || echo "The voices do not run here; training is tried without them."
+python - <<'P'
+import json, os
+r = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; w = lambda n, x: open(n, 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in x)); end = lambda t: t.rstrip('.,; ') + '."'
+p = lambda side: [{'id': j['id'], 'audio': f"people/flac/{j['id']}.flac", 'text': end(j['text'])} for j in r if j['part'] == side]; w('people-ta-train.jsonl', p('train')); w('people-ta-valid.jsonl', p('valid')[:100])
+f = [{'id': j['id'], 'audio': f"wav/{j['id']}.wav", 'text': end(j['write'])} for j in map(json.loads, open('jobs.jsonl', encoding='utf-8')) if j['l'] != 'en' and os.path.exists(f"wav/{j['id']}.wav")] if os.path.exists('jobs.jsonl') else []
+if len(f) > 8: w('food-ta-train.jsonl', f)
+print(len(p('train')), 'clips of people,', len(f), 'of food talk')
+P
+say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure
+say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; cat $O/loss.txt $O/voices.txt $O/measured.txt

@@ -7,10 +7,10 @@ from scipy.signal import resample_poly
 kind, jobs, out = sys.argv[1:4]; part, parts = map(int, (sys.argv[4] if len(sys.argv) > 4 else '0/1').split('/')); until = time.time() + 60 * float(sys.argv[5] if len(sys.argv) > 5 else 1e6)
 os.makedirs(out, exist_ok=True); jobs = [json.loads(l) for l in open(jobs, encoding='utf-8')][part::parts]
 import torch
-torch.set_num_threads(os.cpu_count())
+torch.set_num_threads(os.cpu_count()); where = 'cuda' if torch.cuda.is_available() else 'cpu'
 if kind == 'zonos':
     from transformers import AutoModel
-    m = AutoModel.from_pretrained('zonos', trust_remote_code=True, dtype=torch.float32).eval(); known = {}
+    m = AutoModel.from_pretrained('zonos', trust_remote_code=True, dtype=torch.float32).eval().to(where); known = {}
     def voice(v):
         if v not in known:
             if '+' in v:
@@ -20,7 +20,7 @@ if kind == 'zonos':
         return known[v]
     def say(j):
         with torch.inference_mode(): o = m.generate(j['say'], language='ta' if j['l'] != 'en' else 'en_us', seed=j['seed'], max_new_frames=60 + len(j['say'].encode()) // 2, text_normalization=False, **voice(j['voice']))
-        return o.waveform.float().numpy(), o.sampling_rate
+        return o.waveform.float().cpu().numpy(), o.sampling_rate
 else:
     from TTS.utils.synthesizer import Synthesizer
     known = {}

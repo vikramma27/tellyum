@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.12" }
+        with: { python-version: "3.13" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: sounds, run-id: 52983582779, github-token: "${{ github.token }}" } # the sounds of the first hearing test
       - run: bash bench/train/setup.sh cpu
@@ -29,14 +29,14 @@ jobs:
       - name: Start, stop it in the middle, go on
         run: |
           l=${{ matrix.l }}; python bench/train/finetune.py $l --data . --work work --smoke & P=$!
-          for i in $(seq 600); do sleep 2; [ -e work/float/checkpoint-1002.pt ] && break; kill -0 $P 2>/dev/null || break; done; sleep 3; pkill -9 -f finetune.py || true; pkill -9 -f train.py || true; sleep 2; ls -l work/float/*.pt
-          test ! -e work/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt
+          for i in $(seq 600); do sleep 2; [ -e work/keep/float/checkpoint-1002.pt ] && break; kill -0 $P 2>/dev/null || break; done; sleep 3; pkill -9 -f finetune.py || true; pkill -9 -f train.py || true; sleep 2; ls -l work/keep/float/*.pt
+          test ! -e work/keep/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt
       - name: TinyASR reads the files
         run: |
           l=${{ matrix.l }}; case $l in ta) m=ta-te-kn-ml;; en) m=en-ru-uk;; esac; T=https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/models; curl -fsSL --retry 5 $T/$m.tzf.gz | gunzip > shipped.tzf; curl -fsSL --retry 5 $T/silero_vad.onnx.gz | gunzip > vad.onnx
           git clone -q https://github.com/dkaraush/tinyasr bench/hearing/tiny/tinyasr; (cd bench/hearing/tiny/tinyasr; git checkout -q $TINY_CODE; git apply ../food.patch); (cd bench/hearing/tiny; cargo build --release -q)
           python -c "import json; open('list','w').write('\n'.join(x['file'] for x in json.load(open('items-$l.json')) if x['set']=='practice' and x['how']=='clean' and x['l']=='$l'))"
-          for f in shipped work/out/$l-untouched work/out/$l-food; do bench/hearing/tiny/target/release/tiny hear $f.tzf vad.onnx $l 4 list $(basename $f).tsv 0 4; done; ls -l shipped.tzf work/out
+          for f in shipped work/keep/out/$l-untouched work/keep/out/$l-food; do bench/hearing/tiny/target/release/tiny hear $f.tzf vad.onnx $l 4 list $(basename $f).tsv 0 4; done; ls -l shipped.tzf work/keep/out
           python - <<'P' | tee -a $GITHUB_STEP_SUMMARY
           import json,sys; sys.path.insert(0,'bench/train'); from ears import norm, dist
           l='${{ matrix.l }}'; o={x['file']:x for x in json.load(open(f'items-{l}.json'))}; print('Smoke run, no result: only to see that the files are read.\n')
@@ -45,4 +45,4 @@ jobs:
           P
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: "smoke-${{ matrix.l }}", path: "smoke.txt\n*.tsv\nwork/float/log\nwork/qat/log\nwork/float/launch.json", retention-days: 14 }
+        with: { name: "smoke-${{ matrix.l }}", path: "smoke.txt\n*.tsv\nwork/keep/float/log\nwork/keep/*.txt\nwork/keep/float/launch.json", retention-days: 14 }
