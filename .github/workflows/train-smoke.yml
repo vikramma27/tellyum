@@ -25,13 +25,13 @@ jobs:
           python - <<'P'
           import json
           l='${{ matrix.l }}'; o=[x for x in json.load(open(f'items-{l}.json')) if x['set']=='practice' and x['how']=='clean' and x['l']==l]
-          for name,r in ((f'food-{l}-train',o[:40]),(f'people-{l}-train',o[40:80]),(f'food-{l}-valid',o[80:130])): open(name+'.jsonl','w').write(''.join(json.dumps({'id':x['file'],'audio':'wav/'+x['file']+'.wav','text':x['ref']+'."'},ensure_ascii=False)+'\n' for x in r))
+          for name,r in ((f'people-{l}-valid',o[80:130]),(f'food-{l}-train',o[:40]),(f'people-{l}-train',o[40:80]),(f'food-{l}-valid',o[80:130])): open(name+'.jsonl','w').write(''.join(json.dumps({'id':x['file'],'audio':'wav/'+x['file']+'.wav','text':x['ref']+'."'},ensure_ascii=False)+'\n' for x in r))
           P
       - name: Start, stop it in the middle, go on
         run: |
           l=${{ matrix.l }}; python bench/train/finetune.py $l --data . --work work --smoke & P=$!
           for i in $(seq 600); do sleep 2; [ -e work/keep/float/checkpoint-1002.pt ] && break; kill -0 $P 2>/dev/null || break; done; sleep 3; pkill -9 -f finetune.py || true; pkill -9 -f train.py || true; sleep 2; ls -l work/keep/float/*.pt
-          test ! -e work/keep/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt; grep -q "2 times for one step" smoke.txt
+          test ! -e work/keep/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt; grep -q "2 times for one step" smoke.txt; grep -q "back to step 1002" smoke.txt; grep -q "going on from step 1002" smoke.txt; grep "Averaged\|Taken from\|score" smoke.txt; cat work/keep/float-checks.json; test -e work/keep/qat-checks.json
       - name: TinyASR reads the files
         run: |
           l=${{ matrix.l }}; case $l in ta) m=ta-te-kn-ml;; en) m=en-ru-uk;; esac; T=https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/models; curl -fsSL --retry 5 $T/$m.tzf.gz | gunzip > shipped.tzf; curl -fsSL --retry 5 $T/silero_vad.onnx.gz | gunzip > vad.onnx

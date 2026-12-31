@@ -10,14 +10,14 @@ The same command always goes on from the last good checkpoint.
 Needs setup.sh first."""
 import argparse, collections, glob, gzip, hashlib, json, os, re, shutil, signal, statistics, subprocess as sp, sys, threading, time
 TINY, ICEFALL = '0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239', 'b7d623af542d6100cbe0e982bf69ca36dbc5fe83'
-PACKS = {'ta': dict(pack='ta-te-kn-ml', langs='ta,te,kn,ml', recipe='zapformer_c6', sha='659c8db80998e4ba836fe290c72e25909d071d16c87775059fc07ad1c1b4c277', long=100),
-         'en': dict(pack='en-ru-uk', langs='en,ru,uk', recipe='zipformer_tdt', sha='e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461', long=100)}
+PACKS = {'ta': dict(pack='ta-te-kn-ml', langs='ta,te,kn,ml', recipe='zapformer_c6', sha='659c8db80998e4ba836fe290c72e25909d071d16c87775059fc07ad1c1b4c277', long=150),
+         'en': dict(pack='en-ru-uk', langs='en,ru,uk', recipe='zipformer_tdt', sha='e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461', long=150)}
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('lang', choices=PACKS); p.add_argument('--data', required=True); p.add_argument('--work', required=True); p.add_argument('--keep'); p.add_argument('--gpus', default='all'); p.add_argument('--precision', default='auto', choices=['auto', 'bf16', 'fp16', 'float32']); p.add_argument('--minutes', type=float, default=1e6); p.add_argument('--measure', action='store_true')
-p.add_argument('--steps', type=int, default=2400); p.add_argument('--cooldown', type=int, default=800); p.add_argument('--qat-steps', type=int, default=800); p.add_argument('--save-every', type=int, default=200)
+p.add_argument('--steps', type=int, default=4800, help='at most; it ends earlier when the held-out sentences get worse'); p.add_argument('--cooldown', type=int, default=800); p.add_argument('--qat-steps', type=int, default=800); p.add_argument('--save-every', type=int, default=200)
 p.add_argument('--max-duration', type=int, help='seconds of sound on a card at once; halved by itself when the card is full'); p.add_argument('--step-seconds', type=int, default=600, help='seconds of sound for one step of learning, gathered from as many batches as it takes'); p.add_argument('--lr-scale', type=float, default=.3); p.add_argument('--people', type=float, default=.5, help="share of real people's speech")
-p.add_argument('--smoke', action='store_true'); a = p.parse_args(); P = PACKS[a.lang]; START = 1000; began = time.time()
+p.add_argument('--patience', type=int, default=3, help='so many checks in a row without a better one end the first part'); p.add_argument('--smoke', action='store_true'); a = p.parse_args(); P = PACKS[a.lang]; START = 1000; began = time.time()
 W = os.path.abspath(a.work); os.makedirs(W, exist_ok=True); D = os.path.abspath(a.data); K = os.path.abspath(a.keep or f'{W}/keep')
-if a.smoke: a.steps, a.cooldown, a.qat_steps, a.save_every, a.max_duration, a.step_seconds = 6, 4, 4, 2, 12, 24
+if a.smoke: a.steps, a.cooldown, a.qat_steps, a.save_every, a.max_duration, a.step_seconds = 8, 4, 4, 2, 12, 24
 import torch
 card = torch.cuda.is_available(); gpus = ','.join(map(str, range(torch.cuda.device_count()))) if a.gpus == 'all' else a.gpus
 if not card and not a.smoke: sys.exit('No NVIDIA card here. Training on the processor would take weeks; --smoke only checks the parts.')
@@ -49,6 +49,24 @@ def in_lots(x):
                 del _l
 \2            if _told is not None: loss_info = loss_info + _told
 \3''')
+    # The held-out sets are read at every checkpoint, each by itself.
+    put(r'        if batch_idx % params\.valid_interval == 0 and not', r'        if (batch_idx == 0 or params.batch_idx_train % int(os.environ["CHECK_EVERY"]) == 0) and not')
+    put(r'( +)logging\.info\(f"Epoch \{params\.cur_epoch\}, validation: \{valid_info\}"\)\n', r'''\1logging.info(f"Epoch {params.cur_epoch}, validation: {valid_info}")
+\1for _n, _d in valid_dl.sets.items():
+\1    model.eval(); _v = compute_validation_loss(params=params, model=model, sp=sp, valid_dl=_d, world_size=world_size)
+\1    logging.info(f"held-out step={params.batch_idx_train} set={_n} {_v}")
+\1model.train()
+''')
+    put(r'    valid_dl = librispeech\.valid_dataloaders\(valid_cuts\)\n', r'''    from lhotse import CutSet as _VS
+    _sets = {k: librispeech.valid_dataloaders(_VS.from_file(f).to_eager()) for k, f in (x.split("=", 1) for x in os.environ["HELD_OUT"].split("|"))}
+    # The first set stands where the trainer expects one; the others are read after it.
+    valid_dl = _sets[next(iter(_sets))]; valid_dl.sets = _sets
+''')
+    put(r'            scaler\.step\(optimizer\)\n            scaler\.update\(\)\n            optimizer\.zero_grad\(\)\n', r'''            _old = scaler.get_scale(); scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad()
+            if scaler.get_scale() < _old and rank == 0: logging.info(f"fp16 overflow at step {params.batch_idx_train}: scale {_old} -> {scaler.get_scale()}, this step is left out")
+''')
     return x
 
 # 1. The guide, the weights and icefall, each at a fixed revision.
@@ -64,8 +82,7 @@ if not os.path.exists(f'{W}/fetched'):
     with open(f'{C}/model.safetensors', 'rb') as f:
         while b := f.read(1 << 24): h.update(b)
     assert h.hexdigest() == P['sha'], 'The weights are not the ones expected'
-    # Look at the validation set more often than every 3,000 steps: this training is short.
-    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 400'); x = in_lots(x); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
+    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); x = in_lots(x); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
     t = f'{G}/train/support/export_tzf.py'; x = open(t).read(); open(t, 'w').write(x.replace('\nimport struct\n', '\nimport os\nimport struct\n', 1))  # forgotten there too
     # The exporter of the guide asks model_io.py for a function that is not in it: weights by name, without the wrapping of the rounded training.
     open(f'{G}/train/model_io.py', 'a').write('''
@@ -103,7 +120,7 @@ if not os.path.exists(f'{M}/mix.json'):
 # 3. Settings of this card: bf16 only where the card can do it by itself (a T4 cannot).
 def settings(kind, ref=600):
     recipe = json.load(open(f'{G}/train/recipes/{P["recipe"]}.json')); f = f'{G}/train/recipes/here-{kind}.json'
-    recipe['args'].update({'use-bf16': int(kind == 'bf16'), 'use-fp16': int(kind == 'fp16'), 'keep-last-k': 4, 'average-period': min(100, a.save_every), 'num-workers': 2, 'ref-duration': ref})
+    recipe['args'].update({'use-bf16': int(kind == 'bf16'), 'use-fp16': int(kind == 'fp16'), 'keep-last-k': a.patience + 3, 'average-period': min(100, a.save_every), 'num-workers': 2, 'ref-duration': ref})
     # The fast loss exists only for NVIDIA cards; the smoke run takes the slow one in plain PyTorch that is meant to be equal.
     if not card: recipe['args'].pop('tdt-prune-range', None); recipe['args']['num-buckets'] = 2
     json.dump(recipe, open(f, 'w'), indent=1); return f
@@ -114,9 +131,9 @@ def good(d):
     for f in sorted(glob.glob(f'{d}/checkpoint-*.pt'), key=lambda f: -number(f)):
         try: torch.load(f, map_location='cpu', weights_only=False, mmap=True)['model']; return number(f)
         except Exception as e: print('broken:', f, repr(e)[:100]); os.remove(f)
-def start(c, e, here, log):
+def start(c, e, here, log, heard=None):
     """Runs the trainer: everything into the log, what matters onto the screen. -> exit code, last lines, was it stopped because time is over"""
-    print('+', ' '.join(c), flush=True); tail = collections.deque(maxlen=60); saves = [time.time()]; over = []
+    print('+', ' '.join(c), flush=True); tail = collections.deque(maxlen=60); saves = [time.time()]; over = []; told = []
     p = sp.Popen(c, env=e, cwd=here, stdout=sp.PIPE, stderr=sp.STDOUT, text=True, errors='replace', start_new_session=True)
     def stop(wait): time.sleep(wait); over.append(1); os.killpg(p.pid, signal.SIGKILL)
     end = threading.Timer(max(1, began + 60 * a.minutes - time.time()), stop, [0]); end.daemon = True; end.start()
@@ -124,31 +141,65 @@ def start(c, e, here, log):
         for x in p.stdout:
             o.write(x); o.flush(); tail.append(x)
             if m := re.search(r'batch (\d+), loss\[loss=([\d.]+).*?tot_loss\[loss=([\d.]+).*?lr: (\S+?),(?: grad_scale: (\S+))?', x): print(f'{(time.time() - began) / 60:6.1f} min, {m[1]} steps in this part, loss {m[2]}, lately {m[3]}, rate {m[4]}, fp16 scale {m[5] or "-"}', flush=True)
-            elif re.search(r'validation: |Maximum memory|Grad scale is small|Using dtype|rror|lang_mix|Tried to allocate', x): print('   ', x.strip()[-300:], flush=True)
+            elif m := re.search(r'held-out step=(\d+) set=(\S+) loss=([\w.+-]+)', x):
+                print(f'    step {m[1]}, held-out {m[2]}: {m[3]}', flush=True)
+                if heard and heard(int(m[1]), m[2], float(m[3])): told.append(1); os.killpg(p.pid, signal.SIGKILL)
+            elif re.search(r'fp16 overflow|Maximum memory|Grad scale is small|Using dtype|rror|lang_mix|Tried to allocate', x): print('   ', x.strip()[-300:], flush=True)
             if 'Saving checkpoint to' in x:
                 saves.append(time.time()); print('    checkpoint', x.strip().split('/')[-1], flush=True)
                 if time.time() + 1.15 * (saves[-1] - saves[-2]) > began + 60 * a.minutes: print('No time for another one: stopping.', flush=True); threading.Thread(target=stop, args=[90], daemon=True).start()
-    p.wait(); end.cancel(); return p.returncode, ''.join(tail), bool(over)
+    p.wait(); end.cancel(); return 0 if told else p.returncode, ''.join(tail), bool(over)
 cards = lambda gpu: len(gpu.split(',')) if card else 1
 lots = lambda size, gpu: max(1, round(a.step_seconds / (size * cards(gpu))))
 # Inside the model, dropping and skipping fade with a count of steps that small batches would turn back to the beginning. This model has long finished learning: at step START the count stands at 20,000, where all of it has faded.
 ref = lambda size, gpu: START * size * cards(gpu) / 20000
 def command(d, init, first, last, cool, extra, scale, size, gpu, kind): return [sys.executable, f'{G}/train/run.py', '--icefall-root', I, '--config', settings(kind, ref(size, gpu)), '--exp-dir', d, '--init', init, '--tok-dir', f'{C}/tokenizer', '--mix', f'{M}/mix.json', '--dev', f'{M}/valid.jsonl.gz', '--langs', P['langs'], '--start-step', first, '--end-step', last, '--cooldown', cool, '--lr-scale', scale, '--save-every', a.save_every, '--max-duration', size, '--gpus', gpu, *extra]
-def teach(d, init, first, last, cool, extra=(), scale=a.lr_scale):
+def held_out(): return {os.path.basename(f)[:-15]: f for f in sorted(glob.glob(f'{M}/*-valid.jsonl.gz'))}
+def score(x, zero):
+    """Lower is better: food counts 70 %, other talk 30 %, each against what the shipped model made of it."""
+    mean = lambda y, k: statistics.mean([v for n, v in y.items() if n.startswith(k)]) if any(n.startswith(k) for n in y) else 1
+    return .7 * mean(x, 'food') / mean(zero, 'food') + .3 * mean(x, 'people') / mean(zero, 'people')
+def teach(d, init, first, last, cool, extra=(), scale=a.lr_scale, early=False):
+    """Learns until step last; the rate falls during the last cool steps. early: when the held-out sets get worse, back to the best checkpoint and let the rate fall from there. -> scores by step"""
     size_file = f'{K}/max-duration'; size = int(open(size_file).read()) if os.path.exists(size_file) else a.max_duration or P['long']; tries = 0
-    while (at := good(d)) != last:
+    book = f'{K}/{os.path.basename(d)}-checks.json'; B = json.load(open(book)) if os.path.exists(book) and good(d) else {'zero': {}, 'checks': {}, 'fall': None}; sets = held_out(); base['CHECK_EVERY'] = str(a.save_every); base['HELD_OUT'] = '|'.join(f'{k}={v}' for k, v in sets.items())
+    def scores(upto=1e9): return {int(k): score(v, B['zero']) for k, v in B['checks'].items() if len(v) == len(sets) and int(k) <= upto}
+    def heard(step, name, loss):
+        """-> True: stop here, it only gets worse"""
+        if loss != loss: loss = 1e9
+        if step == first + 1: B['zero'][name] = loss
+        elif step % a.save_every == 0: B['checks'].setdefault(str(step), {})[name] = loss
+        else: return False
+        json.dump(B, open(book, 'w'), indent=1); x = scores()
+        if step not in x: return False
+        best = min(x, key=x.get); print(f'    step {step}: score {x[step]:.4f} (1 = as shipped), best {x[best]:.4f} at step {best}', flush=True)
+        if not early or B['fall'] is not None or step > last - cool: return False
+        if (step - best) // a.save_every < a.patience and not (a.smoke and step == first + 4): return False
+        if a.smoke: best = first + 2
+        B['fall'] = best; B['left'] = {k: v for k, v in B['checks'].items() if int(k) > best}; B['checks'] = {k: v for k, v in B['checks'].items() if int(k) <= best}; json.dump(B, open(book, 'w'), indent=1)
+        print(f'It gets no better: back to step {best}, and from there the rate falls.', flush=True); return True
+    while True:
+        if B['fall'] is not None:
+            last = B['fall'] + cool
+            for f in glob.glob(f'{d}/checkpoint-*.pt'):
+                # What was learnt after the best step, before the rate began to fall. A mark tells the old ones from the new.
+                if not B.get('cut') and number(f) > B['fall']: os.remove(f)
+            B['cut'] = True; json.dump(B, open(book, 'w'), indent=1)
+        at = good(d)
+        if at == last: return scores()
         base['LOTS'] = str(lots(size, gpus)); print(f'{size} s on each of {cards(gpus)} card(s), {lots(size, gpus)} times for one step', flush=True)
-        print(f'{(time.time() - began) / 60:.1f} min: {os.path.basename(d)}, step {(at or first) - first} of {last - first}', flush=True)
+        print(f'{(time.time() - began) / 60:.1f} min: {os.path.basename(d)}, step {(at or first) - first} of at most {last - first}', flush=True)
         if at is None or not os.path.exists(f'{d}/launch.json'): shutil.rmtree(d, ignore_errors=True); c = command(d, init, first, last, cool, extra, scale, size, gpus if card else '0', kind); e = base; here = None
         else:
             # run.py always starts afresh, but the trainer itself keeps its optimizer in every checkpoint. The sets begin in another order.
-            j = json.load(open(f'{d}/launch.json')); c = j['command']; put = {'--start-batch': at, '--max-duration': size, '--ref-duration': ref(size, gpus), '--seed': 42 + at, '--world-size': len(gpus.split(',')) if card else 1, '--use-fp16': int(kind == 'fp16'), '--use-bf16': int(kind == 'bf16')}
+            j = json.load(open(f'{d}/launch.json')); c = j['command']; put = {'--start-batch': at, '--max-duration': size, '--ref-duration': ref(size, gpus), '--seed': 42 + at, '--world-size': len(gpus.split(',')) if card else 1, '--use-fp16': int(kind == 'fp16'), '--use-bf16': int(kind == 'bf16'), '--v5-max-steps': last, '--v5-cooldown': f'{last - cool},{cool},1e-5'}
             for k, v in put.items():
                 if k in c: c[c.index(k) + 1] = str(v)
                 else: c += [k, str(v)]
             S = f'{G}/train/support'; e = {**base, **j['environment'], 'CUDA_VISIBLE_DEVICES': gpus, 'TRAINING_ROOT': S, 'PYTHONPATH': os.pathsep.join([I, S, S + '/tdt']), 'LHOTSE_DUR_TOL': '30.0', 'NCCL_NVLS_ENABLE': '0', 'OMP_NUM_THREADS': '1'}; here = f'{G}/train'; print(f'going on from step {at}', flush=True)
-        code, said, over = start(list(map(str, c)), e, here, f'{K}/{os.path.basename(d)}.txt')
+        falling = B['fall']; code, said, over = start(list(map(str, c)), e, here, f'{K}/{os.path.basename(d)}.txt', heard)
         for f in glob.glob(f'{d}/epoch-*.pt') + glob.glob(f'{d}/best-*.pt') + glob.glob(f'{d}/bad-model*.pt') + glob.glob(f'{d}/batch-*.pt'): os.remove(f)
+        if B['fall'] != falling: continue
         if over: print(f'Time is over at step {good(d)}. Save this output, attach it to the next session and run the same command.'); sys.exit(0)
         if code or good(d) == at:
             print(said[-5000:]); tries += 1
@@ -161,7 +212,7 @@ if a.measure:
         d = f'{W}/measure'; shutil.rmtree(d, ignore_errors=True); log = f'{K}/measure-{k}-{size}.txt'; most = [0]; done = threading.Event()
         def watch():
             while not done.wait(1): most[0] = max([most[0], *map(int, sp.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split())])
-        w = threading.Thread(target=watch); w.start(); open(log, 'w').close(); base['V9_TIME_STEPS'] = '1'; base['LOTS'] = '1'
+        w = threading.Thread(target=watch); w.start(); open(log, 'w').close(); base['V9_TIME_STEPS'] = '1'; base.update(LOTS='1', CHECK_EVERY='60', HELD_OUT='|'.join(f'{k}={v}' for k, v in held_out().items()))
         code, said, over = start(list(map(str, command(d, f'{C}/model.safetensors', START, START + 60, 30, (), a.lr_scale, size, gpu, k))), base, None, log); done.set(); w.join(); x = open(log, encoding='utf-8').read()
         ms = [float(m) for m in re.findall(r'TOT=\s*([\d.]+)ms', x)][20:]; wait = [float(m) for m in re.findall(r'data=\s*([\d.]+)', x)][20:]; first = re.search(r'batch 0, loss\[(.*?)\]', x); after = re.findall(r'grad_scale: (\S+)', x); s = statistics.median(ms) / 1000 if ms else 0; n = len(gpu.split(','))
         told.append(f'{k}, batches of {size} s on {n} card(s): ' + (f'{s:.2f} s a step ({statistics.median(wait) / 1000:.2f} s of it waiting for sound), at most {size * n / s:.0f} s of speech a second, {most[0]} MB of a card used, first loss [{first and first[1]}], fp16 scale {after[-1] if after else "-"}' if ms and not code else 'the card was full' if 'out of memory' in x else 'FAILED: ' + said[-1500:])); print('=>', told[-1], flush=True)
@@ -172,10 +223,12 @@ if not glob.glob(f'{K}/*/launch.json'):
     old = sorted(glob.glob(f'/kaggle/input/**/{os.path.basename(K)}/float/launch.json', recursive=True), key=os.path.getmtime)
     if old: print('Earlier work found:', old[-1], flush=True); shutil.copytree(os.path.dirname(os.path.dirname(old[-1])), K, dirs_exist_ok=True)
 F, Q = f'{K}/float', f'{K}/qat'; end = START + a.steps; soup = f'{K}/average.pt'
-if not os.path.exists(soup): teach(F, f'{C}/model.safetensors', START, end, a.cooldown)
+checks = {} if os.path.exists(soup) else teach(F, f'{C}/model.safetensors', START, end, a.cooldown, early=True)
 
-# 4. The last few checkpoints averaged, then a while with rounded weights, as they will be on the phone.
-tail = [s for s in sorted(map(number, glob.glob(f'{F}/checkpoint-*.pt'))) if s > end - a.cooldown][-4:]
+# 4. The best three checkpoints of the last part averaged, then a while with rounded weights, as they will be on the phone.
+have = sorted(map(number, glob.glob(f'{F}/checkpoint-*.pt'))); final = [s for s in have if s > max(have) - a.cooldown] if have else []
+tail = sorted(sorted(final, key=lambda s: checks.get(s, 9))[:3])
+if tail: print('Averaged: steps', tail, 'scores', [round(checks.get(s, 9), 4) for s in tail], flush=True)
 if not os.path.exists(soup):
     # The guide's tool takes files of nothing but weights.
     thin = [f'{W}/thin-{s}.pt' for s in tail]
@@ -183,7 +236,7 @@ if not os.path.exists(soup):
     run([sys.executable, f'{G}/train/checkpoint.py', *thin, '--output', f'{W}/average.pt', '--step', end]); shutil.move(f'{W}/average.pt', soup); [os.remove(f) for f in thin]
     # Room for the next part: Kaggle keeps 20 GB.
     [os.remove(f) for f in glob.glob(f'{F}/checkpoint-*.pt')]
-teach(Q, soup, end, end + a.qat_steps, a.qat_steps, ['--qat'], .105)
+rounded = teach(Q, soup, end, end + a.qat_steps, a.qat_steps, ['--qat'], .105)
 
 # 5. The file for the phone: plain (only to compare) and with the rounded training.
 os.makedirs(f'{K}/out', exist_ok=True)
@@ -194,7 +247,7 @@ def export(src, name):
         # The little head that knows when somebody has finished is not trained again.
         torch.save(load_file(f'{C}/eou_head.dequantized.safetensors'), f'{W}/head.pt'); run([sys.executable, f'{G}/train/support/export_tzf2.py', src, f'{C}/tokenizer', out, 'all=4g64,join=8,dec=8,embed=8', 16], env={**e, 'HEAD': f'{W}/head.pt'})
     print(out, os.path.getsize(out), hashlib.sha256(open(out, 'rb').read()).hexdigest())
-last = f'{Q}/checkpoint-{end + a.qat_steps}.pt'
+there = [s for s in map(number, glob.glob(f'{Q}/checkpoint-*.pt'))]; pick = min(there, key=lambda s: (rounded.get(s, 9), -s)); last = f'{Q}/checkpoint-{pick}.pt'; print('Taken from the rounded training: step', pick, 'score', rounded.get(pick), '(1 = rounded, before this part)', flush=True)
 # The older exporter also reads the measures of the model out of a checkpoint; the shipped weights have none, so they borrow them.
 from safetensors.torch import load_file
 c = torch.load(last, map_location='cpu', weights_only=False); torch.save({**{k: v for k, v in c.items() if k not in ('model', 'model_avg', 'optimizer', 'scheduler', 'grad_scaler', 'sampler')}, 'model': load_file(f'{C}/model.safetensors')}, f'{W}/untouched.pt')
