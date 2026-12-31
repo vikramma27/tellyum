@@ -29,8 +29,10 @@ import json, os
 r = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; w = lambda n, x: open(n, 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in x)); end = lambda t: t.rstrip('.,; ') + '."'
 p = lambda side: [{'id': j['id'], 'audio': f"people/flac/{j['id']}.flac", 'text': end(j['text'])} for j in r if j['part'] == side]; w('people-ta-train.jsonl', p('train')); w('people-ta-valid.jsonl', p('valid')[:100])
 f = [{'id': j['id'], 'audio': f"wav/{j['id']}.wav", 'text': end(j['write'])} for j in map(json.loads, open('jobs.jsonl', encoding='utf-8')) if j['l'] != 'en' and os.path.exists(f"wav/{j['id']}.wav")] if os.path.exists('jobs.jsonl') else []
-if len(f) > 8: w('food-ta-train.jsonl', f)
-print(len(p('train')), 'clips of people,', len(f), 'of food talk')
+# The trainer wants two sets at least. Without voices, some of the people stand in: this is only to measure.
+if len(f) <= 8: f = [{**j, 'id': 'x' + j['id']} for j in p('train')[:200]]
+w('food-ta-train.jsonl', f)
+print(len(p('train')), 'clips of people,', len(f), 'in the second set')
 P
-say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure || bad="$bad measuring"
+say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure && ! grep -q FAILED $O/measured.txt || bad="$bad measuring"
 say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; for f in loss voices measured; do [ ! -e $O/$f.txt ] || cat $O/$f.txt; done; echo "FAILED PARTS:${bad:- none}"; [ -z "$bad" ]
