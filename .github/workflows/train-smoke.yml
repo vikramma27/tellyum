@@ -31,7 +31,7 @@ jobs:
         run: |
           l=${{ matrix.l }}; python bench/train/finetune.py $l --data . --work work --smoke & P=$!
           for i in $(seq 600); do sleep 2; [ -e work/keep/float/checkpoint-1002.pt ] && break; kill -0 $P 2>/dev/null || break; done; sleep 3; pkill -9 -f finetune.py || true; pkill -9 -f train.py || true; sleep 2; ls -l work/keep/float/*.pt
-          test ! -e work/keep/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt
+          test ! -e work/keep/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt; grep -q "2 times for one step" smoke.txt
       - name: TinyASR reads the files
         run: |
           l=${{ matrix.l }}; case $l in ta) m=ta-te-kn-ml;; en) m=en-ru-uk;; esac; T=https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/models; curl -fsSL --retry 5 $T/$m.tzf.gz | gunzip > shipped.tzf; curl -fsSL --retry 5 $T/silero_vad.onnx.gz | gunzip > vad.onnx

@@ -10,18 +10,46 @@ The same command always goes on from the last good checkpoint.
 Needs setup.sh first."""
 import argparse, collections, glob, gzip, hashlib, json, os, re, shutil, signal, statistics, subprocess as sp, sys, threading, time
 TINY, ICEFALL = '0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239', 'b7d623af542d6100cbe0e982bf69ca36dbc5fe83'
-PACKS = {'ta': dict(pack='ta-te-kn-ml', langs='ta,te,kn,ml', recipe='zapformer_c6', sha='659c8db80998e4ba836fe290c72e25909d071d16c87775059fc07ad1c1b4c277', long=600),
-         'en': dict(pack='en-ru-uk', langs='en,ru,uk', recipe='zipformer_tdt', sha='e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461', long=300)}
+PACKS = {'ta': dict(pack='ta-te-kn-ml', langs='ta,te,kn,ml', recipe='zapformer_c6', sha='659c8db80998e4ba836fe290c72e25909d071d16c87775059fc07ad1c1b4c277', long=100),
+         'en': dict(pack='en-ru-uk', langs='en,ru,uk', recipe='zipformer_tdt', sha='e5c47d158af0c31fe0dde7471876b967f6b0cadb99964caa9e2e3108dc72f461', long=100)}
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('lang', choices=PACKS); p.add_argument('--data', required=True); p.add_argument('--work', required=True); p.add_argument('--keep'); p.add_argument('--gpus', default='all'); p.add_argument('--precision', default='auto', choices=['auto', 'bf16', 'fp16', 'float32']); p.add_argument('--minutes', type=float, default=1e6); p.add_argument('--measure', action='store_true')
-p.add_argument('--steps', type=int, default=5000); p.add_argument('--cooldown', type=int, default=1500); p.add_argument('--qat-steps', type=int, default=1500); p.add_argument('--save-every', type=int, default=250)
-p.add_argument('--max-duration', type=int, help='seconds of sound in a batch; halved by itself when the card is full'); p.add_argument('--lr-scale', type=float, default=.3); p.add_argument('--people', type=float, default=.5, help="share of real people's speech")
+p.add_argument('--steps', type=int, default=2400); p.add_argument('--cooldown', type=int, default=800); p.add_argument('--qat-steps', type=int, default=800); p.add_argument('--save-every', type=int, default=200)
+p.add_argument('--max-duration', type=int, help='seconds of sound on a card at once; halved by itself when the card is full'); p.add_argument('--step-seconds', type=int, default=600, help='seconds of sound for one step of learning, gathered from as many batches as it takes'); p.add_argument('--lr-scale', type=float, default=.3); p.add_argument('--people', type=float, default=.5, help="share of real people's speech")
 p.add_argument('--smoke', action='store_true'); a = p.parse_args(); P = PACKS[a.lang]; START = 1000; began = time.time()
 W = os.path.abspath(a.work); os.makedirs(W, exist_ok=True); D = os.path.abspath(a.data); K = os.path.abspath(a.keep or f'{W}/keep')
-if a.smoke: a.steps, a.cooldown, a.qat_steps, a.save_every, a.max_duration = 6, 4, 4, 2, 12
+if a.smoke: a.steps, a.cooldown, a.qat_steps, a.save_every, a.max_duration, a.step_seconds = 6, 4, 4, 2, 12, 24
 import torch
 card = torch.cuda.is_available(); gpus = ','.join(map(str, range(torch.cuda.device_count()))) if a.gpus == 'all' else a.gpus
 if not card and not a.smoke: sys.exit('No NVIDIA card here. Training on the processor would take weeks; --smoke only checks the parts.')
 def run(c, **k): print('+', ' '.join(map(str, c)), flush=True); sp.run(list(map(str, c)), check=True, **k)
+
+def in_lots(x):
+    """The trainer of the guide learns from one batch a step and knows no other way; a T4 holds only a sixth of the batch it was made for. So one step gathers the gradients of LOTS batches."""
+    def put(a, b):
+        nonlocal x
+        assert len(re.findall(a, x)) == 1, a; x = re.sub(a, lambda m: m.expand(b), x)
+    put(r'    for batch_idx, batch in enumerate\((.*)\):\n(?=        _t_data|        if params\.)', r'''    import contextlib
+    _lots = max(1, int(os.environ.get("LOTS", "1")))
+    def _in_lots(loader):
+        lot = []
+        for b in loader:
+            lot.append(b)
+            if len(lot) == _lots:
+                yield lot
+                lot = []
+    for batch_idx, (batch, *_more) in enumerate(_in_lots(\1)):
+''')
+    put(r'(        try:\n)(            with torch_autocast\(enabled=params\.use_autocast, dtype=params\.dtype\):\n                loss, loss_info = compute_loss\(\n(?:.*\n){1,8}?                \)\n)(            # summary stats\n)', r'''\1            _told = None
+            for _b in _more:
+                with model.no_sync() if isinstance(model, DDP) else contextlib.nullcontext():
+                    with torch_autocast(enabled=params.use_autocast, dtype=params.dtype):
+                        _l, _i = compute_loss(params=params, model=model, sp=sp, batch=_b, is_training=True, spec_augment=spec_augment)
+                    scaler.scale(_l).backward()
+                _told = _i if _told is None else _told + _i
+                del _l
+\2            if _told is not None: loss_info = loss_info + _told
+\3''')
+    return x
 
 # 1. The guide, the weights and icefall, each at a fixed revision.
 G, I = f'{W}/tinyasr', f'{W}/icefall'; C = f'{G}/checkpoints/float32/{P["pack"]}'
@@ -37,7 +65,7 @@ if not os.path.exists(f'{W}/fetched'):
         while b := f.read(1 << 24): h.update(b)
     assert h.hexdigest() == P['sha'], 'The weights are not the ones expected'
     # Look at the validation set more often than every 3,000 steps: this training is short.
-    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 500'); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
+    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 400'); x = in_lots(x); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
     t = f'{G}/train/support/export_tzf.py'; x = open(t).read(); open(t, 'w').write(x.replace('\nimport struct\n', '\nimport os\nimport struct\n', 1))  # forgotten there too
     # The exporter of the guide asks model_io.py for a function that is not in it: weights by name, without the wrapping of the rounded training.
     open(f'{G}/train/model_io.py', 'a').write('''
@@ -73,9 +101,9 @@ if not os.path.exists(f'{M}/mix.json'):
     assert mix and valid, 'No training sets found'; json.dump(mix, open(f'{M}/mix.json', 'w'), indent=1)
 
 # 3. Settings of this card: bf16 only where the card can do it by itself (a T4 cannot).
-def settings(kind):
+def settings(kind, ref=600):
     recipe = json.load(open(f'{G}/train/recipes/{P["recipe"]}.json')); f = f'{G}/train/recipes/here-{kind}.json'
-    recipe['args'].update({'use-bf16': int(kind == 'bf16'), 'use-fp16': int(kind == 'fp16'), 'keep-last-k': 4, 'average-period': min(100, a.save_every), 'num-workers': 2})
+    recipe['args'].update({'use-bf16': int(kind == 'bf16'), 'use-fp16': int(kind == 'fp16'), 'keep-last-k': 4, 'average-period': min(100, a.save_every), 'num-workers': 2, 'ref-duration': ref})
     # The fast loss exists only for NVIDIA cards; the smoke run takes the slow one in plain PyTorch that is meant to be equal.
     if not card: recipe['args'].pop('tdt-prune-range', None); recipe['args']['num-buckets'] = 2
     json.dump(recipe, open(f, 'w'), indent=1); return f
@@ -101,15 +129,20 @@ def start(c, e, here, log):
                 saves.append(time.time()); print('    checkpoint', x.strip().split('/')[-1], flush=True)
                 if time.time() + 1.15 * (saves[-1] - saves[-2]) > began + 60 * a.minutes: print('No time for another one: stopping.', flush=True); threading.Thread(target=stop, args=[90], daemon=True).start()
     p.wait(); end.cancel(); return p.returncode, ''.join(tail), bool(over)
-def command(d, init, first, last, cool, extra, scale, size, gpu, kind): return [sys.executable, f'{G}/train/run.py', '--icefall-root', I, '--config', settings(kind), '--exp-dir', d, '--init', init, '--tok-dir', f'{C}/tokenizer', '--mix', f'{M}/mix.json', '--dev', f'{M}/valid.jsonl.gz', '--langs', P['langs'], '--start-step', first, '--end-step', last, '--cooldown', cool, '--lr-scale', scale, '--save-every', a.save_every, '--max-duration', size, '--gpus', gpu, *extra]
+cards = lambda gpu: len(gpu.split(',')) if card else 1
+lots = lambda size, gpu: max(1, round(a.step_seconds / (size * cards(gpu))))
+# Inside the model, dropping and skipping fade with a count of steps that small batches would turn back to the beginning. This model has long finished learning: at step START the count stands at 20,000, where all of it has faded.
+ref = lambda size, gpu: START * size * cards(gpu) / 20000
+def command(d, init, first, last, cool, extra, scale, size, gpu, kind): return [sys.executable, f'{G}/train/run.py', '--icefall-root', I, '--config', settings(kind, ref(size, gpu)), '--exp-dir', d, '--init', init, '--tok-dir', f'{C}/tokenizer', '--mix', f'{M}/mix.json', '--dev', f'{M}/valid.jsonl.gz', '--langs', P['langs'], '--start-step', first, '--end-step', last, '--cooldown', cool, '--lr-scale', scale, '--save-every', a.save_every, '--max-duration', size, '--gpus', gpu, *extra]
 def teach(d, init, first, last, cool, extra=(), scale=a.lr_scale):
     size_file = f'{K}/max-duration'; size = int(open(size_file).read()) if os.path.exists(size_file) else a.max_duration or P['long']; tries = 0
     while (at := good(d)) != last:
+        base['LOTS'] = str(lots(size, gpus)); print(f'{size} s on each of {cards(gpus)} card(s), {lots(size, gpus)} times for one step', flush=True)
         print(f'{(time.time() - began) / 60:.1f} min: {os.path.basename(d)}, step {(at or first) - first} of {last - first}', flush=True)
         if at is None or not os.path.exists(f'{d}/launch.json'): shutil.rmtree(d, ignore_errors=True); c = command(d, init, first, last, cool, extra, scale, size, gpus if card else '0', kind); e = base; here = None
         else:
             # run.py always starts afresh, but the trainer itself keeps its optimizer in every checkpoint. The sets begin in another order.
-            j = json.load(open(f'{d}/launch.json')); c = j['command']; put = {'--start-batch': at, '--max-duration': size, '--seed': 42 + at, '--world-size': len(gpus.split(',')) if card else 1, '--use-fp16': int(kind == 'fp16'), '--use-bf16': int(kind == 'bf16')}
+            j = json.load(open(f'{d}/launch.json')); c = j['command']; put = {'--start-batch': at, '--max-duration': size, '--ref-duration': ref(size, gpus), '--seed': 42 + at, '--world-size': len(gpus.split(',')) if card else 1, '--use-fp16': int(kind == 'fp16'), '--use-bf16': int(kind == 'bf16')}
             for k, v in put.items():
                 if k in c: c[c.index(k) + 1] = str(v)
                 else: c += [k, str(v)]
@@ -119,7 +152,7 @@ def teach(d, init, first, last, cool, extra=(), scale=a.lr_scale):
         if over: print(f'Time is over at step {good(d)}. Save this output, attach it to the next session and run the same command.'); sys.exit(0)
         if code or good(d) == at:
             print(said[-5000:]); tries += 1
-            if 'out of memory' in said and size > 100: size //= 2; open(size_file, 'w').write(str(size)); print('The card was full: batches of', size, 's from now on'); continue
+            if 'out of memory' in said and size > 40: size //= 2; open(size_file, 'w').write(str(size)); print('The card was full: batches of', size, 's from now on'); continue
             if tries >= 3 or not card: sys.exit('Training stopped with an error; see above. The same command goes on from the last checkpoint.')
 os.makedirs(K, exist_ok=True)
 if a.measure:
@@ -128,7 +161,7 @@ if a.measure:
         d = f'{W}/measure'; shutil.rmtree(d, ignore_errors=True); log = f'{K}/measure-{k}-{size}.txt'; most = [0]; done = threading.Event()
         def watch():
             while not done.wait(1): most[0] = max([most[0], *map(int, sp.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split())])
-        w = threading.Thread(target=watch); w.start(); open(log, 'w').close(); base['V9_TIME_STEPS'] = '1'
+        w = threading.Thread(target=watch); w.start(); open(log, 'w').close(); base['V9_TIME_STEPS'] = '1'; base['LOTS'] = '1'
         code, said, over = start(list(map(str, command(d, f'{C}/model.safetensors', START, START + 60, 30, (), a.lr_scale, size, gpu, k))), base, None, log); done.set(); w.join(); x = open(log, encoding='utf-8').read()
         ms = [float(m) for m in re.findall(r'TOT=\s*([\d.]+)ms', x)][20:]; wait = [float(m) for m in re.findall(r'data=\s*([\d.]+)', x)][20:]; first = re.search(r'batch 0, loss\[(.*?)\]', x); after = re.findall(r'grad_scale: (\S+)', x); s = statistics.median(ms) / 1000 if ms else 0; n = len(gpu.split(','))
         told.append(f'{k}, batches of {size} s on {n} card(s): ' + (f'{s:.2f} s a step ({statistics.median(wait) / 1000:.2f} s of it waiting for sound), at most {size * n / s:.0f} s of speech a second, {most[0]} MB of a card used, first loss [{first and first[1]}], fp16 scale {after[-1] if after else "-"}' if ms and not code else 'the card was full' if 'out of memory' in x else 'FAILED: ' + said[-1500:])); print('=>', told[-1], flush=True)
