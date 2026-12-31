@@ -33,7 +33,8 @@ class UpdateTest {
     @Test fun d_noAnswerIsSaid() { fresh(); touch("You"); touch("About"); touch("Updates"); touch("Look now"); wait("I could not look just now", true); assertEquals(Step.REST, u.state.value.step) }
     @Test fun e_choicesAreKept() { fresh(); touch("You"); touch("Settings"); touch("Updates"); touch("Install by itself"); r.waitUntil(5000) { u.will.value.self }; assertTrue(app.getSharedPreferences("updates", 0).getBoolean("self", false)); touch("Look for new versions"); r.waitUntil(5000) { !u.will.value.look }; assertFalse("without looking nothing can install itself", u.will.value.self) }
     @Test fun f_theCopyOfTheDiary() = runBlocking<Unit> { val db = "copied.db"; app.databaseList().filter { db in it }.forEach { app.getDatabasePath(it).delete() }
-        fun open() = tellyum.app.data.Store(app, app.scope, db); val s = open(); assertTrue(s.open()); assertNull(s.copied()); s.put(Water(1, 1, 250), "w1"); withContext(Dispatchers.IO) { s.keepCopy() }; assertNotNull(s.copied()); s.put(Water(1, 2, 500), "w2")
+        fun open() = tellyum.app.data.Store(app, app.scope, db)
+        val s = open(); assertTrue(s.open()); assertNull(s.copied()); s.put(Water(1, 1, 250), "w1"); withContext(Dispatchers.IO) { s.keepCopy() }; assertNotNull(s.copied()); s.put(Water(1, 2, 500), "w2")
         withContext(Dispatchers.IO) { assertTrue(s.bringCopyBack()) }; val b = open(); assertTrue(b.open()); assertNotNull(b.one("w1")); assertNull("written after the copy", b.one("w2")); assertTrue("the other file stays", app.databaseList().any { it.startsWith("old-") && it.endsWith(db) })
         withContext(Dispatchers.IO) { b.keepCopy(); b.dropCopy(); assertNotNull("a new copy stays a week", b.copied()); b.dropCopy(-1); assertNull(b.copied()); b.keepCopy() }; b.clear(); assertNull("deleting everything means everything", b.copied()); b.setAside(); app.databaseList().filter { db in it }.forEach { app.getDatabasePath(it).delete() } }
 }
