@@ -39,4 +39,6 @@
 
 **2026-12-31, updates inside the app** The app brings its own new versions from the releases, and a new version on `main` publishes itself after a green Check. A script lets the finished app replace itself on Android 10, 14 and 16, with a damaged file, a stranger's file and a broken line on the way. It found that Android 10 does not tell the signer of a file when asked in the new way only: every true update would have been refused there. An update also took away unanswered medicine messages; now they come back.
 
+**2026-12-31, release 1.2.0** The first release that went out by itself: a green Check on `main`, the finished file walked through, laid over 1.1.0 on a phone, then published. The updating test had failed now and then before. Android stops an app twice while replacing it, the second time seconds later when it clears the old version away, and the script had opened it in between. It also showed that a failed daily look wiped an answer somebody was just reading; that is repaired.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.

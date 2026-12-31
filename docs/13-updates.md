@@ -4,6 +4,10 @@ Tellyum does not come from the Play Store, so it brings its own new versions. Th
 
 ## What a person sees
 
+<img src="pictures/update.webp" width="640" alt="A card on Today, the page about the new version, and the news after it">
+
+From the test, where the versions have invented numbers.
+
 | Moment | What happens |
 |---|---|
 | Once a day, and when the app is opened after half a day | It looks for a newer release |
