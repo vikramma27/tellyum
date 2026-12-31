@@ -1,0 +1,125 @@
+name: New listener
+# TinyASR in the app, switched on: sound in, meal out, on old and new phones; broken downloads; and the way from version 1.3.0. docs/06-ai.md
+on:
+  push: { branches: [tinyasr-app], paths: [".github/workflows/ears.yml", ".github/ears.py", "voice/**", "runtime/**", "app/**", "core/src/main/**"] }
+  workflow_dispatch:
+permissions: { contents: read, actions: read }
+concurrency: { group: "ears-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  sounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: files
+        with: { path: speech, key: "speech-${{ hashFiles('voice/models.json') }}" }
+      - if: steps.files.outputs.cache-hit != 'true'
+        run: jq -r 'to_entries[]|.value as $l|$l.files[]|[$l.folder,.path,.url,.sha256]|@tsv' voice/models.json | while IFS=$'\t' read -r d p u s; do mkdir -p "speech/$d/$(dirname "$p")"; curl -fsSL --retry 5 -o "speech/$d/$p" "$u"; echo "$s  speech/$d/$p" | sha256sum -c; done
+      - run: gradle :voice:test --configure-on-demand
+        env: { VOICE_MODELS: "${{ github.workspace }}/speech" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: ears-sounds, path: voice/build/samples/ears, retention-days: 30 }
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: gradle :core:test --tests '*ParserTest*'
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+      - run: sudo apt-get install -y -q ccache > /dev/null
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/.ccache, key: "cc-arm64-v8a-${{ github.run_id }}", restore-keys: "cc-arm64-v8a-" }
+      - run: gradle :runtime:assembleRelease -Pabis=arm64-v8a
+        env: { CCACHE_DIR: /home/runner/.ccache }
+      - name: Big pages, nothing shown that is not ours, and the size
+        run: |
+          unzip -q -o runtime/build/outputs/aar/*.aar -d aar; f=aar/jni/arm64-v8a/libtellyum.so; ls -l $f; readelf -lW $f | awk '/LOAD/{print $NF; if ($NF != "0x4000") bad=1} END{exit bad}'
+          readelf -dW $f | grep NEEDED; nm -D --defined-only $f | awk '{print $3}' | sort > shown; wc -l shown; grep Tiny shown; ! grep -v "^Java_tellyum\|^JNI_" shown
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: native-arm64-v8a, path: runtime/build/outputs/aar/*.aar, retention-days: 7 }
+  app:
+    needs: sounds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: ears-sounds, path: app/src/androidTest/assets/ears }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+      - run: sudo apt-get install -y -q ccache > /dev/null
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: ~/.ccache, key: "cc-x86_64-${{ github.run_id }}", restore-keys: "cc-x86_64-" }
+      - name: The new one, with TinyASR on
+        run: gradle :app:assembleDebug :app:assembleDebugAndroidTest -Pabis=x86_64 -PcloudProject=demo-tellyum -PtinyEars=true
+        env: { CCACHE_DIR: /home/runner/.ccache }
+      - name: Version 1.3.0 as a test build, with the same key
+        run: |
+          git worktree add -q old v1.3.0; gradle -p old :app:assembleDebug -Pabis=x86_64 -PcloudProject=demo-tellyum; mkdir -p update; cp old/app/build/outputs/apk/debug/*.apk update/old.apk; cp app/build/outputs/apk/debug/*.apk update/new.apk; cp app/build/outputs/apk/androidTest/debug/*.apk update/test.apk; ls -l update
+        env: { CCACHE_DIR: /home/runner/.ccache }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: update-apks, path: update, retention-days: 5 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: app-x86_64, path: "app/build/outputs/apk/**/*.apk", retention-days: 5 }
+  phone:
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: new, api: 34, ram: 4096M }
+          - { name: newest, api: 36, ram: 4096M }
+          - { name: small-old, api: 29, ram: 2048M, size: "640x1136", density: "320" }
+          - { name: update-new, api: 34, ram: 4096M, update: "1" }
+          - { name: update-old, api: 29, ram: 3072M, update: "1" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: app-x86_64, path: app/build/outputs/apk }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: update-apks }
+      - run: |
+          mkdir -p shots; echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env: { CLASS: "tellyum.app.EarsTest", FONT: "", NIGHT: "", SIZE: "${{ matrix.size }}", DENSITY: "${{ matrix.density }}", LOST: "" }
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: ${{ matrix.ram }}
+          heap-size: 256M
+          disk-size: 8G
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: ${{ matrix.update && 'bash -c ". .github/memory.sh; memory; adb shell settings put global hide_error_dialogs 1; adb shell svc power stayon true; adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 15; python3 .github/ears.py"' || 'bash .github/phone.sh' }}
+      - if: always()
+        run: cat shots/ears.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "ears-${{ matrix.name }}", path: shots, retention-days: 14 }

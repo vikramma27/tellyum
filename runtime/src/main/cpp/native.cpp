@@ -39,6 +39,18 @@ struct Brain {
     double first = 0, prompt_ms = 0, write_ms = 0; int prompt_n = 0, write_n = 0;
     ~Brain() { if (eyes) mtmd_free(eyes); if (ctx) llama_free(ctx); if (model) llama_model_free(model); }
 };
+// TinyASR, written in Rust: ../rust/tellyum.rs.
+extern "C" {
+    void * tiny_open(const uint8_t * path, size_t path_n, const uint8_t * lang, size_t lang_n, size_t threads);
+    bool tiny_learn(void * e, const uint8_t * table, size_t table_n, const float * weights, const uint8_t * words, size_t words_n, float push);
+    bool tiny_understand(void * e, const float * pcm, size_t n);
+    bool tiny_read(void * e, size_t beam, size_t most, void * to, void (*take)(void *, const uint8_t *, size_t, float));
+    void tiny_close(void * e);
+}
+struct Tiny { void * ear = nullptr; std::atomic<bool> stop{false}; ~Tiny() { tiny_close(ear); } };
+const uint8_t * u8(const std::string & s) { return (const uint8_t *) s.data(); }
+void take(void * to, const uint8_t * s, size_t n, float score) { auto & o = *(std::string *) to; o += std::to_string(score); o += '\t'; for (size_t i = 0; i < n; i++) o += s[i] == '\n' || s[i] == '\t' ? ' ' : (char) s[i]; o += '\n'; }
+
 struct Ears { whisper_context * ctx = nullptr; std::atomic<bool> stop{false}; ~Ears() { if (ctx) whisper_free(ctx); } };
 bool halted(void * p) { return static_cast<std::atomic<bool> *>(p)->load(); }
 std::once_flag once;
@@ -123,4 +135,18 @@ JNIEXPORT jbyteArray JNICALL Java_tellyum_runtime_Native_hear(JNIEnv * e, jobjec
 }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stopEars(JNIEnv *, jobject, jlong h) { if (h) ((Ears *) h)->stop = true; }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_closeEars(JNIEnv *, jobject, jlong h) { delete (Ears *) h; }
+
+JNIEXPORT jlong JNICALL Java_tellyum_runtime_Native_openTiny(JNIEnv * e, jobject, jbyteArray path, jbyteArray lang, jint threads) {
+    std::string p = text(e, path), l = text(e, lang); void * ear = tiny_open(u8(p), p.size(), u8(l), l.size(), (size_t) threads); if (!ear) return 0; auto * r = new Tiny(); r->ear = ear; return (jlong) r;
+}
+JNIEXPORT jboolean JNICALL Java_tellyum_runtime_Native_teachTiny(JNIEnv * e, jobject, jlong h, jbyteArray table, jfloatArray weights, jbyteArray words, jfloat push) {
+    if (e->GetArrayLength(weights) != 4) return false; float w[4]; e->GetFloatArrayRegion(weights, 0, 4, w); std::string t = text(e, table), l = text(e, words); return tiny_learn(((Tiny *) h)->ear, u8(t), t.size(), w, u8(l), l.size(), push);
+}
+// A reading a line, the best first: score, tab, words. Null: stopped, or it failed.
+JNIEXPORT jbyteArray JNICALL Java_tellyum_runtime_Native_hearTiny(JNIEnv * e, jobject, jlong h, jfloatArray pcm, jint beam) {
+    auto * r = (Tiny *) h; jsize n = e->GetArrayLength(pcm); std::vector<float> a((size_t) n); e->GetFloatArrayRegion(pcm, 0, n, a.data());
+    if (r->stop || !tiny_understand(r->ear, a.data(), a.size()) || r->stop) return nullptr; std::string o; if (!tiny_read(r->ear, (size_t) beam, 12, &o, take)) return nullptr; return bytes(e, o);
+}
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stopTiny(JNIEnv *, jobject, jlong h, jboolean on) { if (h) ((Tiny *) h)->stop = on; }
+JNIEXPORT void JNICALL Java_tellyum_runtime_Native_closeTiny(JNIEnv *, jobject, jlong h) { delete (Tiny *) h; }
 }

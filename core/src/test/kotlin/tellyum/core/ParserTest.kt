@@ -111,5 +111,15 @@ class ParserTest {
         val t = Talk("ரெண்டு இட்லி சாம்பார் சாப்பிட்டேன்\nஇட்லி சாம்பார்", FOODS)
         assertTrue(t.gain("இட்லி", "சாம்பார்") > t.gain("இட்லி", "சம்பா")); assertTrue(t.hope("சாம்") > t.hope("சம்ப்")); assertTrue(t.gain("", "சாதமும்") > t.gain("", "சாதமுக"))
         assertEquals("இட்லி சாம்பார்", t.pick(listOf("இட்லி சம்பா" to 0.5, "இட்லி சாம்பார்" to 0.0)))
+        assertTrue(t.clear("ரெண்டு இட்லி சாம்பார் சாப்பிட்டேன்")); assertFalse(t.clear("ரெண்டு இட்லி கொக்கநட் சாப்பிட்டேன்")); assertFalse(t.clear(""))
+    }
+    /** What the search inside TinyASR is given: every line has the shape it reads, and the sums come out as in Kotlin. */
+    @Test fun theTableForTheSearch() {
+        for ((file, en, a, b) in listOf(listOf("/talk-en.txt", "en", "two", "idlis"), listOf("/talk-mixed.txt", "ta", "ரெண்டு", "இட்லி"))) {
+            val t = Talk(Talk::class.java.getResource(file)!!.readText(), FOODS, english = en == "en", whole = true); val l = t.table().trim().lines().map { it.split('\t') }
+            assertTrue(l.all { (it[0] == "w" && it.size == 3 && it[2].toDouble() > 0) || (it[0] in "fp" && it.size == 4) }); assertEquals(1.0, l.filter { it[0] == "w" }.sumOf { it[2].toDouble() }, 1e-6)
+            val u = l.first { it[0] == "w" && it[1] == b }[2].toDouble(); val (n, d) = l.first { it[0] == "f" && it[1] == a }.drop(2).map { it.toDouble() }; val p = l.firstOrNull { it[0] == "p" && it[1] == a && it[2] == b }?.get(3)?.toDouble() ?: 0.0
+            assertEquals(t.gain(a, b), .5 * kotlin.math.ln((p + d * u) / (n + d)) + 3.0, 1e-9)
+        }
     }
 }

@@ -38,9 +38,10 @@ import tellyum.runtime.*
 /** Hears, and hands the words over so that they can be corrected before anything happens. */
 class Hearing(private val app: App) { enum class At { REST, LISTENING, WRITING }
     val mic = Mic(app); var at by mutableStateOf(At.REST); var trouble by mutableStateOf<String?>(null); private var job: Job? = null
-    fun pack(ta: Boolean) = app.models.of(if (ta) Pack.Kind.EARS_TA else Pack.Kind.EARS_EN)
+    /** What will listen: whatever is here, else what has to be fetched. Who only has the listener for mixed speech is heard by that one. */
+    fun pack(ta: Boolean): Pack? { val m = app.models; val k = if (ta) Pack.Kind.EARS_TA else Pack.Kind.EARS_EN; return m.listeners(k).firstOrNull() ?: (if (ta) m.listeners(Pack.Kind.EARS_MIX).firstOrNull() else null) ?: m.of(k) }
     fun start(ta: Boolean, done: (String) -> Unit) { app.speaker.stop(); trouble = null; val p = pack(ta) ?: return; job = app.scope.launch { try { at = At.LISTENING; val x = mic.record(); if (x == null) { trouble = tr("The microphone is in use by another app.", "மைக் வேறு செயலியில் பயன்பாட்டில் உள்ளது."); return@launch }; if (x.isEmpty()) { trouble = tr("I did not hear anything. Hold the phone a little closer.", "எதுவும் கேட்கவில்லை. சற்று அருகில் பேசுங்கள்."); return@launch }
-        at = At.WRITING; val hint = if (ta) "" else "idli, dosa, sambar, rasam, poriyal, chapati, curd rice, filter coffee"; val s = app.ears.hear(app.models.file(p, if (ta) "model.int8.onnx" else "model.bin"), app.models.file(p, "vad.bin"), x, if (ta) "ta" else "en", hint); if (s.isBlank()) trouble = tr("I could not make out any words. Please try again.", "சொற்கள் புரியவில்லை. மீண்டும் முயலவும்.") else done(s) }
+        at = At.WRITING; val hint = if (ta) "" else "idli, dosa, sambar, rasam, poriyal, chapati, curd rice, filter coffee"; val s = app.ears.hear(app.models.file(p, p.ear!!.main), app.models.file(p, "vad.bin"), x, if (ta) "ta" else "en", hint); if (s.isBlank()) trouble = tr("I could not make out any words. Please try again.", "சொற்கள் புரியவில்லை. மீண்டும் முயலவும்.") else done(s) }
         catch (e: AssistantError) { trouble = app.companion.trouble(e.why) } finally { at = At.REST } } }
     fun finish() = mic.finish();
         fun cancel() { job?.cancel(); mic.finish(); at = At.REST } }

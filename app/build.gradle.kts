@@ -10,6 +10,7 @@ android {
         versionCode = providers.gradleProperty("code").orNull?.toInt() ?: version.first; versionName = providers.gradleProperty("name").orNull ?: version.second; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Not secrets: they only name the account service. Empty means the build has none, and the app says so.
         buildConfigField("String", "CLOUD_PROJECT", "\"${providers.gradleProperty("cloudProject").orNull ?: ""}\"")
+        /** The new listener, for test builds only: app/src/main/kotlin/tellyum/app/ai/Listeners.kt. */ buildConfigField("boolean", "TINY_EARS", "${providers.gradleProperty("tinyEars").orNull == "true"}")
         buildConfigField("String", "CLOUD_KEY", "\"${providers.gradleProperty("cloudKey").orNull ?: ""}\"")
         buildConfigField("String", "UPDATE_FROM", "\"${updateFrom ?: "https://github.com/vikramma27/tellyum/releases/"}\""); manifestPlaceholders["network"] = if (updateFrom != null) "@xml/network_test" else "@xml/network"
         ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(',') }
@@ -33,6 +34,6 @@ dependencies {
 }
 
 // The licence page in the app is the same text as NOTICES.md, and the voices are the ones the voice module was tested with.
-val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("licences/all-texts.txt")) { into("papers") }; from(rootProject.file("releases/${version.second}/news.json")); from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
+val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("licences/all-texts.txt")) { into("papers") }; from(rootProject.file("releases/${version.second}/news.json")); from(rootProject.file("voice/ears.json")); from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
 android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("notices").get().asFile)
 tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets") || name.startsWith("lint") || name.startsWith("generate") && name.contains("Lint")) dependsOn(notices) }

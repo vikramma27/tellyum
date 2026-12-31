@@ -9,4 +9,8 @@ internal object Native {
     external fun openEars(model: ByteArray): Long
     external fun hear(h: Long, pcm: FloatArray, lang: ByteArray, vad: ByteArray?, hint: ByteArray?, threads: Int): ByteArray?
     external fun stopEars(h: Long); external fun closeEars(h: Long)
+    external fun openTiny(model: ByteArray, lang: ByteArray, threads: Int): Long
+    external fun teachTiny(h: Long, table: ByteArray, weights: FloatArray, words: ByteArray, push: Float): Boolean
+    external fun hearTiny(h: Long, pcm: FloatArray, beam: Int): ByteArray?
+    external fun stopTiny(h: Long, on: Boolean); external fun closeTiny(h: Long)
 }
