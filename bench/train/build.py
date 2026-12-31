@@ -81,7 +81,13 @@ def make(a):
         from huggingface_hub import snapshot_download as get
         get('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')
         def fetch(url, to, want=None):
-            if not os.path.exists(to): run(['curl', '-fsSL', '--retry', 5, '-o', to + '.part', url]); os.replace(to + '.part', to)
+            if not os.path.exists(to):
+                # Zenodo lets only so many people in at a time: wait a minute and ask again, for a quarter of an hour.
+                for i in range(16):
+                    if not sp.run(['curl', '-fsSL', '-o', to + '.part', url]).returncode: break
+                    say('refused, waiting a minute:', url.split('/')[2]); time.sleep(60)
+                else: sys.exit('Could not be fetched: ' + url + '. The same cell goes on later.')
+                os.replace(to + '.part', to)
             assert want is None or sha(to) == want, to
         if a.lang == 'ta': os.makedirs('ears', exist_ok=True); R = f'{H}/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd'; fetch(f'{R}/model.int8.onnx', 'ears/model.onnx', 'b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48'); fetch(f'{R}/vocab.txt', 'ears/vocab.txt')
         else: get('openai/whisper-small', revision='973afd24965f72e36ca33b3055d56a652f456b4d', local_dir='whisper', ignore_patterns=['*.msgpack', '*.h5', '*.bin'])
@@ -140,6 +146,6 @@ def unpack(out, folders):
             open(f'audio/{n}.ok', 'w').close()
     index(folders, out, 'audio/')
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q = p.add_subparsers(dest='what', required=True); m = q.add_parser('make'); m.add_argument('lang', choices=['ta', 'en']); m.add_argument('--out', required=True); m.add_argument('--temp', required=True); m.add_argument('--minutes', type=float, default=690); m.add_argument('--share', default='0/1'); m.add_argument('--limit', type=int, default=0); m.add_argument('--procs', type=int, default=2)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q = p.add_subparsers(dest='what', required=True); m = q.add_parser('make'); m.add_argument('lang', choices=['ta', 'en']); m.add_argument('--out', required=True); m.add_argument('--temp', required=True); m.add_argument('--minutes', type=float, default=690); m.add_argument('--share', default='0/1'); m.add_argument('--limit', type=int, default=0); m.add_argument('--procs', type=int, default=1)
     m = q.add_parser('open'); m.add_argument('out'); m.add_argument('folders', nargs='+'); a = p.parse_args()
     make(a) if a.what == 'make' else unpack(os.path.abspath(a.out), list(map(os.path.abspath, a.folders)))
