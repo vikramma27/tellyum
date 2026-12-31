@@ -1,0 +1,96 @@
+name: Hearing test
+# TinyASR against the listeners of the app, on the same sounds. Nothing here goes into the app. docs/06-ai.md
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["bench/hearing/**", ".github/workflows/hearing.yml"]
+permissions: { contents: read }
+concurrency: { group: "hearing-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  sounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: made
+        with: { path: "wav\nitems-*.json", key: "sounds-${{ hashFiles('bench/hearing/sounds.py', 'bench/hearing/*.json') }}" }
+      - if: steps.made.outputs.cache-hit != 'true'
+        run: |
+          pip install -q --break-system-packages onnxruntime==1.28.0 numpy scipy soundfile huggingface_hub
+          python3 -c "
+          from huggingface_hub import snapshot_download as d
+          d('sulabhkatiyar/indic-tiny-tts-tamil', revision='17681b67fe591d4594a9d2da2efe116ce49575fd', local_dir='voice-ta')
+          d('sulabhkatiyar/indic-tiny-tts-english', revision='c2b1dd7607a2198483a7373a4d861e6663cc1c7c', local_dir='voice-en')"
+          for l in ta:ta_in en:en_us; do B=https://huggingface.co/datasets/google/fleurs/resolve/main/data/${l#*:}; mkdir -p people-${l%:*}; curl -fsSL --retry 5 -o people-${l%:*}/test.tsv $B/test.tsv; curl -fsSL --retry 5 $B/audio/test.tar.gz | tar xz -C people-${l%:*}; done
+          python3 bench/hearing/sounds.py voice-ta ta people-ta; python3 bench/hearing/sounds.py voice-en en people-en
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: sounds, path: "wav\nitems-*.json", retention-days: 7 }
+  hear:
+    needs: sounds
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env: { TINY: 0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239, TINY_CODE: c2e03f26442ab2e4b9e14c3919a85eede2f86d84 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: sounds }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - name: Models, each checked
+        run: |
+          mkdir -p models/ta heard; cd models; H=https://huggingface.co
+          get() { curl -fsSL --retry 5 -o "$1" "$2"; echo "$3  $1" | sha256sum -c; }
+          get base.bin $H/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
+          get vad.bin $H/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin 2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987
+          R=$H/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd; get ta/model.int8.onnx $R/model.int8.onnx b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48; curl -fsSL --retry 5 -o ta/vocab.txt $R/vocab.txt
+          T=$H/TelegramMessenger/TinyASR/resolve/$TINY/models
+          get en-ru-uk.tzf.gz $T/en-ru-uk.tzf.gz 5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53
+          get en-es-it-pt.tzf.gz $T/en-es-it-pt.tzf.gz 7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20
+          get en-fa.tzf.gz $T/en-fa.tzf.gz 026ec5da9f9eede7619f2c18e1fe2766a389dd6368f998572d2edc7cb9e36411
+          get ta-te-kn-ml.tzf.gz $T/ta-te-kn-ml.tzf.gz 650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853
+          get tinylid.bin.gz $T/tinylid.bin.gz 40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876
+          get silero_vad.onnx.gz $T/silero_vad.onnx.gz 4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13
+          gunzip -k *.gz; ls -l . ta | tee -a ../sizes.txt
+      - name: Licence of TinyASR at this revision
+        run: |
+          git clone -q https://github.com/dkaraush/tinyasr bench/hearing/tiny/tinyasr && cd bench/hearing/tiny/tinyasr && git checkout -q $TINY_CODE
+          curl -fsSL -o ../HF-LICENSE https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/LICENSE
+          for f in LICENSE ../HF-LICENSE; do grep -q "Apache License" $f; if grep -qi "GNU GENERAL PUBLIC" $f; then exit 1; fi; done; grep license Cargo.toml; if grep -rniE "GPL|GNU General" src include README.md Cargo.toml; then exit 1; fi
+          # For the test only: the table of expected words may be larger, and is built once instead of for every sentence.
+          sed -i 's/^const MAX_PHRASES: usize = 32;/const MAX_PHRASES: usize = 2000;/' src/context.rs; sed -i 's/^    ctx_graph: Option</    pub ctx_graph: Option</' src/file.rs; git diff --stat | tee /dev/stderr | grep -q "2 files changed"
+      - name: Build all three
+        run: |
+          (cd bench/hearing/tiny && cargo build --release -q && ls -l target/release/tiny | tee -a ../../../sizes.txt)
+          curl -fsSL -o w.tgz https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz && echo "7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445  w.tgz" | sha256sum -c && mkdir w && tar xzf w.tgz -C w --strip-components 1
+          cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF > /dev/null; cmake --build w/build -j4 > build.log || { tail -30 build.log; exit 1; }
+          g++ -O2 -std=c++17 -Iw/include -Iw/ggml/include bench/hearing/ear.cpp $(find w/build -name libwhisper.a) $(find w/build -name libggml.a) $(find w/build -name libggml-cpu.a) $(find w/build -name libggml-base.a) -lpthread -ldl -o ear
+          gradle -q -p bench/hearing/app installDist
+      - name: Listen
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | tee -a sizes.txt
+          for l in ta en; do python3 -c "import json,sys; print('\n'.join(o['file'] for o in json.load(open('items-$l.json'))))" > $l.txt; done; grep _mix_ ta.txt > mix.txt; (cat en.txt mix.txt) > en-mix.txt; cat ta.txt en.txt > both.txt
+          A=bench/hearing/app/build/install/hearing/bin/hearing; T=bench/hearing/tiny/target/release/tiny; mkdir words; $A words words
+          run() { n=$1; shift; echo "$n $("$@" | tail -1)" | tee -a costs.txt; }
+          run conformer-food $A hear models/ta 4 ta.txt heard/conformer-food.tsv 1; run conformer-alone $A hear models/ta 4 ta.txt heard/conformer-alone.tsv 0
+          run whisper-base ./ear models/base.bin models/vad.bin en 4 en-mix.txt heard/whisper-base.tsv
+          for m in ta-te-kn-ml:ta:ta.txt en-ru-uk:en:en-mix.txt en-es-it-pt:en:en-mix.txt en-fa:en:en-mix.txt; do IFS=: read m l f <<< $m; for p in 0 1; do
+            run tiny-$m-p$p $T hear models/$m.tzf models/silero_vad.onnx $l 4 $f heard/tiny-$m-p$p.tsv $p 4
+            for w in few:1.3 all:1.3 all:2.5; do run tiny-$m-p$p-${w/:/-} $T hear models/$m.tzf models/silero_vad.onnx $l 4 $f heard/tiny-$m-p$p-${w/:/-}.tsv $p 4 words/$l-${w%:*}.txt ${w#*:}; done; done; done
+          run tinylid $T tell models/tinylid.bin models/silero_vad.onnx 4 both.txt heard/tinylid.tsv
+          # Two threads and one sentence set, for phones with two fast cores.
+          grep sealed ta.txt > two-ta.txt; grep sealed en.txt > two-en.txt; mkdir two
+          run two-threads-conformer $A hear models/ta 2 two-ta.txt two/a 1; run two-threads-whisper ./ear models/base.bin models/vad.bin en 2 two-en.txt two/b; run two-threads-tiny-ta $T hear models/ta-te-kn-ml.tzf models/silero_vad.onnx ta 2 two-ta.txt two/c 1 4; run two-threads-tiny-en $T hear models/en-ru-uk.tzf models/silero_vad.onnx en 2 two-en.txt two/d 1 4
+      - name: Count
+        run: |
+          python3 -c "import json; json.dump([o for l in ('ta','en') for o in json.load(open(f'items-{l}.json'))], open('items.json','w'))"
+          mkdir texts; cp heard/*.tsv texts; rm texts/tinylid.tsv
+          # What the rules make of the sentences when every word is heard right.
+          python3 -c "import json; open('texts/as-written.tsv','w').write(''.join(f\"{o['file']}\t0\t{o['ref']}\n\" for o in json.load(open('items.json')) if 'f' in o))"; cp texts/as-written.tsv heard/
+          bench/hearing/app/build/install/hearing/bin/hearing meals items.json texts meals.tsv; python3 bench/hearing/score.py items-ta.json items-en.json heard meals.tsv; cat costs.txt sizes.txt | tee -a hearing.md; (echo '```'; cat costs.txt; echo '```') >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: heard, path: "heard\nhearing.md\ncosts.txt\nsizes.txt\nmeals.tsv\nitems.json", retention-days: 30 }

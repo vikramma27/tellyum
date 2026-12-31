@@ -1,0 +1,16 @@
+# TinyASR for the hearing test only; nothing of it is in the app. The workflow puts its source, at a fixed revision, into ./tinyasr.
+[package]
+name = "tiny"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tinyasr = { path = "tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
