@@ -35,7 +35,7 @@ class Sight(private val c: Context, private val models: Models, private val stor
     val on get() = models.has(Pack.Kind.EYES)
 
     /** A place on a photo and what is there. */
-    class Place(val spot: Finder.Spot, val seen: Seen)
+    class Place(val spot: Finder.Spot, val seen: Seen, /** How strong the colours in its middle are, 0 to 1. */ val colour: Double)
     /** [whole]: what the photo is, taken as one dish. */
     class Table(val places: List<Place>, val whole: Seen)
 
@@ -48,7 +48,7 @@ class Sight(private val c: Context, private val models: Models, private val stor
         val spots = fuse.watch { val e = finder ?: Finder(models.file(pack, "finder.onnx"), Phone.threads).also { finder = it }; e.find(square, w, h, stop) } ?: throw CancellationException()
         val out = ArrayList<Place>(); for (s in spots) { val mx = (s.right - s.left) * RIM; val my = (s.bottom - s.top) * RIM; val x = ((s.left - mx) * b.width).toInt().coerceIn(0, b.width - 1); val y = ((s.top - my) * b.height).toInt().coerceIn(0, b.height - 1)
             val cw = ((s.right + mx) * b.width).toInt().coerceIn(x + 1, b.width) - x; val ch = ((s.bottom + my) * b.height).toInt().coerceIn(y + 1, b.height) - y; if (cw < 12 || ch < 12) continue
-            out += Place(s, name(Bitmap.createBitmap(b, x, y, cw, ch), usual, known, stop)); found(out.map { it.seen }) }
+            val part = Bitmap.createBitmap(b, x, y, cw, ch); out += Place(s, name(part, usual, known, stop), colour(part)); found(out.map { it.seen }) }
         Table(out, name(b, usual, known, stop)) }
 
     /** Loads what is needed, and lets go of it after a while. */
@@ -69,6 +69,9 @@ class Sight(private val c: Context, private val models: Models, private val stor
         val m = menu ?: c.assets.open("menu.bin").use { Menu(it) }.also { menu = it }; val f = foods.value
         return Seen(v, m.read(v) { (usual[it] ?: 0.0) + (near[it] ?: 0.0) }.mapNotNull { (id, x) -> f[id]?.let { it to x } })
     }
+
+    /** The middle value of the saturation of the middle of a picture: white rice is far below .7, orange rice above .8. */
+    private fun colour(b: Bitmap): Double { val t = small(b, 40, 40); val p = IntArray(24 * 24); t.getPixels(p, 0, 24, 8, 8, 24, 24); return p.map { c -> val r = c shr 16 and 255; val g = c shr 8 and 255; val l = c and 255; val m = maxOf(r, g, l); if (m == 0) 0.0 else (m - minOf(r, g, l)) / m.toDouble() }.sorted()[p.size / 2] }
 
     /** Halving first keeps thin things like idiyappam from turning into noise. */
     private fun small(b: Bitmap, w: Int, h: Int): Bitmap { var x = b; while (x.width >= 2 * w && x.height >= 2 * h) x = Bitmap.createScaledBitmap(x, x.width / 2, x.height / 2, true); return Bitmap.createScaledBitmap(x, w, h, true) }

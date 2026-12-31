@@ -41,42 +41,69 @@ item ::= "{\"name\": \"" [a-zA-Z0-9 ()'&,/-]{2,40} "\", \"count\": " [0-9]{1,3} 
         return if (parts.isEmpty() && odd.isEmpty()) null else Result(parts, odd)
     }
 
-    /** One place on the photo where there is food. [dishes]: what it may be, likeliest first, with shares of 1. [left] to [bottom]: where, in shares of the photo. */
-    class Spot(val left: Double, val top: Double, val right: Double, val bottom: Double, val sure: Double, val dishes: List<Pair<Food, Double>>) {
+    /** One place on the photo where there is food. [dishes]: what it may be, likeliest first, with shares of 1. [left] to [bottom]: where, in shares of the photo. [colour]: how strong the colours in its middle are, 0 (white, grey) to 1. */
+    class Spot(val left: Double, val top: Double, val right: Double, val bottom: Double, val sure: Double, val dishes: List<Pair<Food, Double>>, val colour: Double = 0.0) {
         val area get() = (right - left).coerceAtLeast(0.0) * (bottom - top).coerceAtLeast(0.0)
         /** How much of this lies within [o]. */
         fun within(o: Spot): Double { val w = minOf(right, o.right) - maxOf(left, o.left); val h = minOf(bottom, o.bottom) - maxOf(top, o.top); return if (w <= 0 || h <= 0 || area <= 0) 0.0 else w * h / area }
     }
 
     /** Which spot of the photo each food of [Placed.result] came from, to learn from the answer. */
-    class Placed(val result: Result, val spots: List<Int>)
+    class Placed(val result: Result, val spots: List<Int>, /** What is only a guess: offered to touch, never listed. */ val maybe: List<Part> = emptyList())
 
-    /** The foods of a photo from its spots. Pieces of the same food are counted; the same gravy seen twice is one gravy; a frame around several foods that were found one by one is left out. */
-    fun place(spots: List<Spot>): Placed? {
-        val seen = company(spots).withIndex().filter { it.value.dishes.isNotEmpty() && it.value.area > 0 }
-        // A big frame around others says what the plate is as a whole. It only counts when it says something the parts do not.
-        val single = seen.filter { (i, a) -> val inside = seen.filter { (j, b) -> j != i && b.area < a.area * .6 && b.within(a) > .85 }; inside.size < 2 || a.dishes[0].second >= CLEAR && inside.none { it.value.dishes[0].first.id == a.dishes[0].first.id } && inside.sumOf { it.value.area } < a.area * .3 && !WHOLE.containsMatchIn(a.dishes[0].first.id) }
-        val groups = LinkedHashMap<String, MutableList<IndexedValue<Spot>>>()
-        for (x in single.sortedByDescending { it.value.sure * it.value.dishes[0].second }) { val f = best(x.value, groups.keys); if (f.id !in groups && x.value.sure < DIM && x.value.dishes[0].second < VAGUE) continue; groups.getOrPut(f.id) { ArrayList() } += x }
-        val parts = ArrayList<Part>(); val at = ArrayList<Int>()
+    /** A spot with its name settled. [share]: how sure the name, or at least its kind, is. [kind]: only the kind is clear. */
+    private class Named(val at: Int, val spot: Spot, val dishes: List<Pair<Food, Double>>, val share: Double, val kind: String?, val bed: Boolean) { val top get() = dishes[0].first }
+
+    /** The foods of a photo from its spots. Pieces of the same food are counted; the same gravy seen twice is one gravy; a frame around several foods that were found one by one is left out. A weak guess is never put on the list as if it were a fact: it is offered beside it. */
+    fun place(spots: List<Spot>, foods: Foods? = null): Placed? {
+        val lively = spots.map { it.colour >= LIVELY && ricey(it.dishes) > .3 }
+        val seen = company(spots.mapIndexed { i, s -> if (lively[i]) s.weigh { if (it.id in PALE) .1 else 1.0 } else s }).withIndex().filter { it.value.dishes.isNotEmpty() && it.value.area > 0 }.map { (i, s) -> name(i, s, lively[i], foods) }
+        // A big frame around others says what the plate is as a whole. It only counts when it says something the parts do not, when it is one thing that is counted, or when it is the rice the others lie on.
+        var single = seen.filter { a -> val inside = seen.filter { b -> b !== a && b.spot.area < a.spot.area * .6 && b.spot.within(a.spot) > .85 }; val plate = WHOLE.containsMatchIn(a.top.id)
+            inside.size < 2 || !plate && (a.bed && a.share >= KIND || a.dishes[0].second >= CLEAR && inside.none { it.top.id == a.top.id } && inside.sumOf { it.spot.area } < a.spot.area * .3) || a.top.def.name == "piece" && a.share >= CLEAR }
+        val rice = ArrayList<Named>(); for (x in single.filter { it.bed }.sortedByDescending { it.share * it.spot.sure }) if (rice.any { over(x.spot, it.spot) }) single = single - x else rice += x
+        val groups = LinkedHashMap<String, MutableList<Named>>()
+        for (x in single.sortedByDescending { it.spot.sure * it.share }) { val f = best(x, groups.keys); if (f.id !in groups && x.dishes[0].second < VAGUE && x.spot.sure < DIM) continue; groups.getOrPut(f.id) { ArrayList() } += x }
+        val sure = ArrayList<Triple<Part, Int, Double>>(); val maybe = ArrayList<Triple<Part, Int, Double>>()
         for ((id, all) in groups) {
-            // Two frames on nearly the same place are one piece, however the finder drew them.
-            val own = ArrayList<IndexedValue<Spot>>(); for (x in all) if (own.none { x.value.within(it.value) > .7 || it.value.within(x.value) > .7 }) own += x
-            val first = own[0].value; val f = first.dishes.first { it.first.id == id }.first; val share = first.dishes.first { it.first.id == id }.second
-            val found = amount(f, if (f.def.name in PIECES) maxOf(own.size.toDouble(), if (own.size == 1) f.def.value else 0.0) else 1.0, 0.0) ?: continue
+            // A frame around several pieces of the same food is no further piece, and two frames on nearly the same place are one, however the finder drew them.
+            val loose = all.filter { x -> all.count { it !== x && it.spot.within(x.spot) > .7 && it.spot.area < x.spot.area * .6 } < 2 }.ifEmpty { all }
+            val own = ArrayList<Named>(); for (x in loose) if (own.none { over(x.spot, it.spot) }) own += x
+            val first = own.maxBy { it.share }; val f = first.dishes.firstOrNull { it.first.id == id }?.first ?: continue
+            val found = amount(f, if (f.def.name in PIECES) maxOf(own.size.toDouble(), if (own.size == 1 || /* Of small things like fryums many share a frame. */ (f.gramsOf(f.def.name) ?: 99.0) < 10) f.def.value else 0.0) else 1.0, 0.0) ?: continue
             val near = alike(f); val rest = first.dishes.filter { it.first.id != id }; val others = (rest.take(2) + rest.filter { it.first.id in near } + rest).map { it.first }.distinctBy { it.id }.take(7)
-            parts += Part(f.en, found.copy(sure = if (share >= CLEAR) .8 else .5), others); at += own[0].index
+            (if (first.share >= LISTED) sure else maybe) += Triple(Part(f.en, found.copy(sure = if (first.share >= CLEAR && first.kind == null) .8 else .5), others), first.at, first.share)
         }
-        return if (parts.isEmpty()) null else Placed(Result(parts.take(14), emptyList()), at.take(14))
+        // Better one honest question than an empty page.
+        if (sure.isEmpty()) maybe.maxByOrNull { it.third }?.let { sure += it; maybe -= it }
+        return if (sure.isEmpty()) null else Placed(Result(sure.take(14).map { it.first }, emptyList()), sure.take(14).map { it.second }, maybe.sortedByDescending { it.third }.take(5).map { it.first })
     }
-    /** Pieces that lie together are mostly the same thing: a doubtful spot joins a food that is on the plate already if that is nearly as likely. */
-    private fun best(s: Spot, had: Set<String>): Food { val top = s.dishes[0]; if (top.second >= CLEAR) return top.first; return s.dishes.take(4).firstOrNull { it.first.id in had && it.second >= top.second * .6 }?.first ?: top.first }
+    private fun over(a: Spot, b: Spot) = a.within(b) > .7 || b.within(a) > .7
+
+    /** When the name is doubtful but the kind is not (three biryanis share the chance), the likeliest of that kind stands for it. */
+    private fun name(at: Int, s: Spot, lively: Boolean, foods: Foods?): Named { val top = s.dishes[0]; val sums = HashMap<String, Double>(); for ((f, p) in s.dishes) kind(f)?.let { sums[it] = (sums[it] ?: 0.0) + p }; val (k, sum) = sums.maxByOrNull { it.value }?.toPair() ?: ("" to 0.0)
+        if (top.second >= CLEAR || !(sum >= KIND || lively && k == "rice" && sum >= .2)) return Named(at, s, s.dishes, top.second, null, lively && k == "rice" && top.first.id !in PALE)
+        var l = s.dishes; var m = l.firstOrNull { kind(it.first) == k && !(lively && far(it.first)) } ?: l.first { kind(it.first) == k }
+        // Biryanis that disagree about the meat are biryani rice.
+        if (k == "rice") { val b = l.filter { "biryani" in it.first.id || it.first.id == "kuska" }; val all = b.sumOf { it.second }; if (b.size > 1 && all > m.second) m = if (b[0].second >= .6 * all) b[0] else (l.firstOrNull { it.first.id == "kuska" }?.first ?: foods?.get("kuska"))?.let { it to all } ?: b[0]; l = l.filter { it.first.id != m.first.id } + m }
+        return Named(at, s, listOf(m) + l.filter { it !== m }, if (lively) maxOf(sum, KIND) else sum, k, lively && k == "rice") }
+
+    private fun kind(f: Food) = when { f.cat == "rice" || f.id in RICE -> "rice"; f.cat in setOf("curry", "bread", "fish", "egg") -> f.cat; else -> null }
+    private fun ricey(d: List<Pair<Food, Double>>) = d.sumOf { (f, p) -> if (kind(f) == "rice") p else 0.0 }
+    private val RICE = setOf("rice_cooked", "paella", "risotto")
+    /** Never strongly coloured. Orange rice is no plain rice. */ private val PALE = "rice_cooked curd_rice ven_pongal pori puttu idiyappam paruppu mashed_potato".split(' ').toSet()
+    private const val LIVELY = .8; /** From here on a food is listed; below it is offered. */ private const val LISTED = .35; private const val KIND = .4
+
+    /** Pieces that lie together are mostly the same thing: a doubtful spot joins a food that is on the plate already. */
+    private fun best(x: Named, had: Set<String>): Food { val top = x.dishes[0]; if (x.share >= CLEAR) return top.first; val near = x.dishes.take(4).firstOrNull { it.first.id in had && it.second >= top.second * .6 }?.first ?: top.first
+        return if (near.id in had || x.bed) near else x.dishes.firstOrNull { it.first.id in had && it.second >= .05 }?.first ?: near }
     private const val CLEAR = .45
     /** A frame the finder doubts, with a name the recogniser doubts, is more often a shadow or a pattern than food. */ private const val DIM = .5; private const val VAGUE = .15
 
     /** A plate has company: the white bowl beside biryani is raita, not clam chowder. Beside a clear dish of an Indian meal, foods of other tables count a quarter. They stay in the list to choose from. */
-    private fun company(spots: List<Spot>): List<Spot> { if (spots.none { s -> s.sure >= .4 && s.dishes.firstOrNull()?.let { (f, p) -> p >= CLEAR && f.cat in HOME && f.id !in ANYWHERE } == true }) return spots
-        return spots.map { s -> Spot(s.left, s.top, s.right, s.bottom, s.sure, s.dishes.map { (f, p) -> f to if (f.cat == "western" || f.id in ELSEWHERE) p * .25 else p }.sortedByDescending { it.second }) } }
+    private fun company(spots: List<Spot>): List<Spot> = if (spots.none { s -> s.sure >= .4 && (ricey(s.dishes) >= KIND && s.dishes[0].first.id !in ANYWHERE || s.dishes.firstOrNull()?.let { (f, p) -> p >= CLEAR && f.cat in HOME && f.id !in ANYWHERE } == true) }) spots else spots.map { s -> s.weigh { if (far(it)) .25 else 1.0 } }
+    private fun far(f: Food) = f.cat == "western" || f.id in ELSEWHERE
+    private fun Spot.weigh(by: (Food) -> Double) = Spot(left, top, right, bottom, sure, dishes.map { (f, p) -> f to p * by(f) }.sortedByDescending { it.second }, colour)
     private val HOME = setOf("tiffin", "curry", "rice", "bread")
     /** Eaten at other tables just as well. */ private val ANYWHERE = "chicken_fried_rice veg_fried_rice egg_fried_rice bread_white bread_wheat burger_bun naan".split(' ').toSet()
     private val ELSEWHERE = "clam_chowder ceviche miso_soup jam milk pasta_cooked tomato_pasta sausage taco_chicken cappuccino coffee_black".split(' ').toSet()

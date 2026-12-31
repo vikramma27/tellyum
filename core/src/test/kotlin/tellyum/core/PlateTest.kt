@@ -72,10 +72,19 @@ class PlateTest {
         assertTrue(Plate.place(listOf(spot(.05, .2, .5, .6, "veg_fried_rice" to .9), bowl))!!.result.parts.any { it.food.food.id == "clam_chowder" })
         assertTrue(Plate.place(listOf(spot(.05, .2, .5, .6, "sambar" to .3, "rasam" to .2), bowl))!!.result.parts.any { it.food.food.id == "clam_chowder" })
     }
-    /** What finder and recogniser both doubt is not put on the list; what one of them is sure of is. */
+    /** Names that nobody is sure of are offered, not listed; what finder and recogniser both doubt is not even offered. */
     @Test fun twoDoubtsAreNoFood() {
         fun at(x: Double, sure: Double, vararg d: Pair<String, Double>) = Plate.Spot(x, .1, x + .2, .3, sure, d.map { FOODS[it.first]!! to it.second })
-        val got = Plate.place(listOf(at(.0, .9, "idli" to .9), at(.3, .35, "olives" to .1, "tomato" to .08), at(.6, .9, "lemon" to .12, "orange" to .1), at(.8, .35, "medu_vada" to .4)))!!.result.parts.map { it.food.food.id }.toSet()
-        assertEquals(setOf("idli", "lemon", "medu_vada"), got)
+        val got = Plate.place(listOf(at(.0, .9, "idli" to .9), at(.3, .35, "olives" to .1, "tomato" to .08), at(.6, .9, "lemon" to .12, "orange" to .1), at(.8, .35, "medu_vada" to .4)))!!
+        assertEquals(setOf("idli", "medu_vada"), got.result.parts.map { it.food.food.id }.toSet()); assertEquals(listOf("lemon"), got.maybe.map { it.food.food.id })
     }
+    /** What the recogniser really said about a plate of orange rice, ring fryums and cut eggs, on which 1.2.0 listed paella, jam and sausage. */
+    @Test fun aPlateOfOrangeRiceFryumsAndEggs() {
+        fun at(x: Double, y: Double, w: Double, h: Double, sure: Double, colour: Double, vararg d: Pair<String, Double>) = Plate.Spot(x, y, x + w, y + h, sure, d.map { FOODS[it.first]!! to it.second }, colour)
+        val r = Plate.place(listOf(at(.15, .05, .8, .95, .8, .97, "rice_cooked" to .3, "paella" to .2, "tamarind_rice" to .07, "beef_biryani" to .06, "mutton_biryani" to .05, "egg_biryani" to .05), at(.0, .2, .3, .35, .7, .6, "vadam" to .9, "onion" to .04), at(.0, .55, .25, .35, .7, .6, "vadam" to .8, "jalebi" to .05),
+            at(.25, .02, .15, .2, .9, .5, "egg_boiled" to .99), at(.4, .0, .12, .15, .9, .4, "egg_boiled" to .98), at(.82, .8, .17, .2, .5, .5, "mushroom" to .2, "sausage" to .15)), FOODS)!!
+        assertEquals(setOf("kuska", "vadam", "egg_boiled"), r.result.parts.map { it.food.food.id }.toSet()); assertEquals(2.0, r.result.parts.single { it.food.food.id == "egg_boiled" }.food.amount, .01); assertTrue(r.maybe.all { it.food.food.id == "mushroom" })
+        assertTrue(r.result.parts.single { it.food.food.id == "kuska" }.food.sure < .7) }
+    @Test fun whiteRiceStaysRice() { val r = Plate.place(listOf(spot(.1, .1, .5, .5, "rice_cooked" to .3, "curd_rice" to .2, "lemon_rice" to .1)))!!.result; assertEquals("rice_cooked", r.parts.single().food.food.id) }
+    @Test fun oneGuessAloneIsAsked() { val r = Plate.place(listOf(spot(.1, .1, .5, .5, "olives" to .2, "tomato" to .1)))!!; assertEquals(1, r.result.parts.size); assertTrue(r.result.parts[0].food.sure < .7) }
 }

@@ -14,10 +14,10 @@ class Plates(private val sight: Sight, private val foods: StateFlow<Foods>) {
     /** [found]: the names so far, while the app is still looking. Null: there is no food in it. */
     suspend fun look(b: Bitmap, found: (List<String>) -> Unit = {}): Look? {
         val t = sight.table(b) { l -> found(l.mapNotNull { it.dishes.firstOrNull()?.first?.title() }.distinct()) }
-        val spots = t.places.map { p -> Plate.Spot(p.spot.left.toDouble(), p.spot.top.toDouble(), p.spot.right.toDouble(), p.spot.bottom.toDouble(), p.spot.sure.toDouble(), p.seen.dishes.take(12)) }
-        val r = Plate.place(spots)
+        val spots = t.places.map { p -> Plate.Spot(p.spot.left.toDouble(), p.spot.top.toDouble(), p.spot.right.toDouble(), p.spot.bottom.toDouble(), p.spot.sure.toDouble(), p.seen.dishes.take(12), p.colour) }
+        val r = Plate.place(spots, foods.value)
         if (r != null) { val l = r.result.parts.map { it.food.item() to it.others.map { o -> o.id } }
-            return Look(l.map { it.first }, l.associate { (i, o) -> i.id to o }, emptyList(), l.mapIndexed { k, (i, _) -> i.id to t.places[r.spots[k]].seen }.toMap()) }
+            return Look(l.map { it.first }, l.associate { (i, o) -> i.id to o }, emptyList(), l.mapIndexed { k, (i, _) -> i.id to t.places[r.spots[k]].seen }.toMap(), r.maybe.map { it.food.item() }) }
         // No single food stands out: the photo as a whole, if it looks like a dish at all.
         val best = t.whole.dishes.firstOrNull()?.takeIf { it.second >= WHOLE } ?: return null
         val i = Parser(foods.value).make(best.first, null, null, if (best.second >= Seen.SURE) .8 else .5)?.item() ?: return null

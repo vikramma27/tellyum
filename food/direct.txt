@@ -275,8 +275,8 @@ dark_chocolate|170274|Dark chocolate|டார்க் சாக்லேட்
 hard_candy|167990|Hard candy (mittai)|மிட்டாய்|mittai;candy;toffee;lollipop;mutai;sweets candy|sweet|ready|boiled sugar|sweet_ball|vegan||piece 5|piece 1||
 kadalai_mittai|169585|Kadalai mittai (peanut chikki)|கடலை மிட்டாய்|kadalai mittai;kadala mittai;peanut chikki;chikki;kadalai urundai;peanut candy;கடலை உருண்டை|sweet|ready|set|sweet_square|vegan|peanut|piece 20,small 10|piece 1||USDA entry is a peanut bar made with sugar.
 ellu_mittai|169588|Ellu mittai (sesame chikki)|எள் மிட்டாய்|ellu mittai;ellu urundai;til chikki;sesame candy;எள் உருண்டை|sweet|ready|set|sweet_square|vegan|sesame|piece 15|piece 1||USDA entry is sesame crunch candy.
-ice_cream|167575|Ice cream, vanilla|ஐஸ்கிரீம்|ice cream;icecream;vanilla ice cream|sweet|ready|frozen|sweet_ball|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
-ice_cream_chocolate|168809|Ice cream, chocolate|சாக்லேட் ஐஸ்கிரீம்|chocolate ice cream;chocolate icecream;chocobar|sweet|ready|frozen|sweet_ball|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
+ice_cream|167575|Ice cream, vanilla|ஐஸ்கிரீம்|ice cream;icecream;vanilla ice cream|sweet|ready|frozen|curd|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
+ice_cream_chocolate|168809|Ice cream, chocolate|சாக்லேட் ஐஸ்கிரீம்|chocolate ice cream;chocolate icecream;chocobar|sweet|ready|frozen|halwa|veg|milk,egg,soy|cup 90,piece 66,small 66,large 130|cup 1||
 pizza_cheese|172040|Pizza with cheese|பீட்சா|pizza;cheese pizza;veg pizza;pizzaa;piza;dominos pizza;margherita pizza|western|cooked|baked|pizza|veg|gluten,milk,soy|slice 96,medium 768|slice 2||
 pizza_chicken|173281|Pizza, meat topping|நான்வெஜ் பீட்சா|non veg pizza;pepperoni pizza;chicken pizza;supreme pizza|western|cooked|baked|pizza|meat|gluten,milk,soy|slice 120|slice 2||USDA entry is a supreme pizza with mixed meats.
 burger_beef|173317|Beef burger|பீஃப் பர்கர்|hamburger;beef burger;barger|western|cooked|grilled|burger|meat|gluten,egg,milk,soy,sesame,mustard|piece 220|piece 1||
