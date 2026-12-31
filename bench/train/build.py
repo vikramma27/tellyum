@@ -3,7 +3,7 @@
   build.py open <out> <folder of packs> [more folders]                                                   checks and unpacks for finetune.py
 A piece is <name>.tar (flac, mono, 16 kHz) and <name>.jsonl. Pieces of an earlier session are looked for below /kaggle/input. --share 1/3 is the second of three
 notebooks at the same time. --limit: a small sample to prove it. No sentence and no voice of a sealed set is ever made here."""
-import argparse, collections, glob, hashlib, json, os, re, shutil, subprocess as sp, sys, tarfile, time, zlib
+import argparse, collections, glob, hashlib, json, os, re, shutil, subprocess as sp, sys, tarfile, threading, time, zlib
 import numpy as np, soundfile as sf
 from concurrent.futures import ProcessPoolExecutor as Pool
 from scipy.signal import fftconvolve, resample_poly
@@ -48,6 +48,18 @@ def dress(a):
     if places is None: places = noises(folder)
     w, how = world(sf.read(src, dtype='float32')[0], j['id'] + j['voice'], places); sf.write(dst, w, 16000, 'PCM_16'); return {'id': j['id'], 'text': j['write'], 'l': j['l'], 'part': j['part'], 'source': 'zonos', 'voice': j['voice'], 'how': how, 's': round(len(w) / 16000, 2)}
 
+PLACES = ('DKITCHEN', 'DLIVING', 'NFIELD', 'PCAFETER', 'PRESTO', 'TMETRO'); got = lambda: [p for p in PLACES if os.path.exists(f'noise/{p}/ch01.wav')]
+def fetch_noises():
+    """Beside the other work: Zenodo refuses many requests (429), so it is asked in turn for whatever is missing, twice a minute."""
+    no = 0
+    while len(got()) < len(PLACES) and no < 1200:
+        for p in PLACES:
+            if p in got(): continue
+            z = f'noise-{p}.zip'
+            if not sp.run(['curl', '-fsSL', '-o', z, f'https://zenodo.org/records/1227121/files/{p}_16k.zip?download=1'], stderr=sp.DEVNULL).returncode and not sp.run(['unzip', '-qo', z, '*/ch01.wav', '-d', 'noise-new']).returncode: os.makedirs('noise', exist_ok=True); os.replace(f'noise-new/{p}', f'noise/{p}'); say('noise:', p, f'after {no} refusals')
+            else: no += 1; time.sleep(30)
+            if os.path.exists(z): os.remove(z)
+
 # --- Pieces
 def pack(name, folder, rows, out):
     t = f'{out}/{name}.tar'
@@ -65,6 +77,7 @@ def make(a):
         if re.fullmatch(r'(food|people)-[a-z0-9-]+', n) and os.path.exists(f[:-6] + '.tar') and not os.path.exists(f'{out}/{n}.jsonl'): shutil.copy(f[:-6] + '.tar', out); shutil.copy(f, out); say('from an earlier session:', n)
     have = lambda n: os.path.exists(f'{out}/{n}.jsonl')
     say('free on the disk that is kept:', shutil.disk_usage(out).free // 10 ** 9, 'GB')
+    threading.Thread(target=fetch_noises, daemon=True).start()
     # Real people, open to everybody. Only the first of several notebooks fetches them.
     people = [(f'people-fleurs-{a.lang}', f'fleurs-{a.lang}', '0/1')] + ([(f'people-mile-{i:02}', 'mile', f'{i}/{MILE}') for i in range(MILE)] if a.lang == 'ta' else [(f'people-globe-{i:02}', 'globe', f'{i}/10') for i in range(10)])
     if a.limit: people = people[-1:]
@@ -87,7 +100,6 @@ def make(a):
         get('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')
         def fetch(url, to, want=None):
             if not os.path.exists(to):
-                # Zenodo lets only so many people in at a time: wait a minute and ask again, for a quarter of an hour.
                 for i in range(16):
                     if not sp.run(['curl', '-fsSL', '-o', to + '.part', url]).returncode: break
                     say('refused, waiting a minute:', url.split('/')[2]); time.sleep(60)
@@ -96,8 +108,6 @@ def make(a):
             assert want is None or sha(to) == want, to
         if a.lang == 'ta': os.makedirs('ears', exist_ok=True); R = f'{H}/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd'; fetch(f'{R}/model.int8.onnx', 'ears/model.onnx', 'b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48'); fetch(f'{R}/vocab.txt', 'ears/vocab.txt')
         else: get('openai/whisper-small', revision='973afd24965f72e36ca33b3055d56a652f456b4d', local_dir='whisper', ignore_patterns=['*.msgpack', '*.h5', '*.bin'])
-        for p in ('DKITCHEN', 'DLIVING', 'NFIELD', 'PCAFETER', 'PRESTO', 'TMETRO'):
-            if not os.path.exists(f'noise/{p}/ch01.wav'): fetch(f'https://zenodo.org/records/1227121/files/{p}_16k.zip?download=1', 'n.zip'); run(['unzip', '-qo', 'n.zip', '*/ch01.wav', '-d', 'noise']); os.remove('n.zip')
         long = 0
         for n, rows in todo:
             t = time.time()
@@ -106,6 +116,12 @@ def make(a):
             P = [sp.Popen([sys.executable, f'{here}/speak.py', 'zonos', 'jobs.jsonl', 'raw', f'{i}/{a.procs}'], stdout=open(f'speak-{i}.txt', 'w'), stderr=sp.STDOUT, env={**os.environ, 'THREADS': str(max(1, os.cpu_count() // a.procs))}) for i in range(a.procs)]
             if any([p.wait() for p in P]): print(''.join(open(f'speak-{i}.txt').read()[-1500:] for i in range(a.procs))); sys.exit('The voices failed; see above')
             spoken = time.time(); run([sys.executable, f'{here}/sift.py', 'jobs.jsonl', 'raw'], stdout=sp.DEVNULL); heard = {r[0]: float(r[2]) for r in (l.split('\t') for l in open('heard.tsv', encoding='utf-8'))}; keep = [j for j in rows if heard.get(j['id'], 1) <= BAD]
+            for i in range(180):
+                # All six places if at all possible; after an hour and a half four are enough.
+                if len(got()) == len(PLACES) or i > 90 and len(got()) > 3: break
+                if i % 10 == 0: say('waiting for the noises of Zenodo; there are', len(got()))
+                time.sleep(60)
+            else: sys.exit('Zenodo did not give the noises. The same cell goes on later.')
             with Pool(os.cpu_count()) as p: done = list(p.map(dress, [(f"raw/{j['id']}.wav", f"flac/{j['id']}.flac", j, 'noise') for j in keep], chunksize=20))
             for j in done: j['wrong'] = heard[j['id']]
             pack(n, 'flac', done, out); long = time.time() - t; left = len([x for x, _ in todo if not have(x)]); say(f'    {len(rows) - len(keep)} of {len(rows)} thrown away because other ears did not understand them; {spoken - t:.0f} s to speak, {long - (spoken - t):.0f} s for the rest; {left} pieces left, about {left * long / 3600:.1f} h')
