@@ -13,13 +13,16 @@ flowchart TB
     KS[Android Keystore] --- SYNC
   end
   SYNC -- "sealed records only" --> FB[("Firebase Auth + Firestore")]
+  ASSIST --> VO[":voice voices, Tamil speech, photo reader (ONNX Runtime)"]
   RT -- "download, SHA-256 checked" --> HF[(Hugging Face files)]
+  VO -- "download, SHA-256 checked" --> HF
+  VO -- "photo reader" --> GH[(GitHub release files)]
 ```
 
 ## Modules
 - **`:core`**: plain Kotlin, no Android. Everything that must be right is here and is tested in seconds on any computer, including sync and restore against Google's Firebase emulator.
 - **`:runtime`**: Android library with the C++ engines behind two interfaces. No screen knows which model runs.
-- **`:voice`** (plain Kotlin with ONNX Runtime): the natural Tamil and English voices, testable without a phone.
+- **`:voice`** (plain Kotlin with ONNX Runtime): the natural Tamil and English voices, Tamil speech recognition and the two parts of the [photo reader](12-photos.md), testable without a phone.
 - **`:app`**: Room, screens, reminders, camera, downloads. One hand-written container instead of Hilt: about twenty objects, no code generation, faster builds.
 
 The brief's suggested 25-module tree is kept as packages. Separate Gradle modules would add build time without adding a boundary the compiler does not already enforce through these three.

@@ -32,7 +32,7 @@ Touch a meal on Today or in the diary: change foods and amounts, add one, move i
 - A new plan does not delete the older ones.
 
 ## Recipes
-Kitchen › new recipe: just tell it. "For the sambar I took a cup of toor dal, two drumsticks, tamarind the size of a lemon, one onion." The app repeats each step, asks for what is missing, and reads it all back before it saves. The form is one touch away. Then "a cup of my sambar" counts with your values.
+Kitchen › *Tell a recipe*, and just talk. "For the sambar I took a cup of toor dal, two drumsticks, tamarind the size of a lemon, one onion." The app repeats each step, asks for what is missing, and reads it all back before it saves. The form is one touch away. Then "a cup of my sambar" counts with your values.
 
 ## Medicines
 "Metformin 500 twice a day after food" makes the reminder. Tick it from the message itself. There is a weekly box and a look back at four weeks. On a locked phone the message shows no name unless you allow it. The app reminds; it does not advise on medicines.

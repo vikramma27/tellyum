@@ -50,7 +50,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "native-${{ matrix.abi }}", path: runtime/build/outputs/aar/*.aar, retention-days: 5 }
   voice:
-    runs-on: ubuntu-24.04
+    # Phones have ARM processors, and the engine does its sums differently there.
+    strategy: { fail-fast: false, matrix: { on: [ubuntu-24.04, ubuntu-24.04-arm] } }
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,11 +66,12 @@ jobs:
       - name: The voices themselves
         if: steps.files.outputs.cache-hit != 'true'
         run: jq -r 'to_entries[]|.value as $l|$l.files[]|[$l.folder,.path,.url,.sha256]|@tsv' voice/models.json | while IFS=$'\t' read -r d p u s; do mkdir -p "speech/$d/$(dirname "$p")"; curl -fsSL --retry 5 -o "speech/$d/$p" "$u"; echo "$s  speech/$d/$p" | sha256sum -c; done
-      - run: gradle :voice:test
+      # The ARM machines come without the Android tools. The voices need none, but Gradle asks where they are.
+      - run: mkdir -p "${ANDROID_HOME:=$PWD/no-sdk}"; export ANDROID_HOME; gradle :voice:test --configure-on-demand
         env: { VOICE_MODELS: "${{ github.workspace }}/speech" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: voice-samples, path: voice/build/samples, retention-days: 7 }
+        with: { name: "voice-samples-${{ matrix.on }}", path: voice/build/samples, retention-days: 7 }
   app:
     runs-on: ubuntu-24.04
     timeout-minutes: 45

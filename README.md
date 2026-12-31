@@ -4,7 +4,12 @@ Tell it what you ate, and the leaf fills. A food diary for Android with South In
 
 **[Download](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** · [Website](https://vikramma27.github.io/tellyum/) · [Guide](docs/guide.md) · [All documents](docs/README.md) · [What changed](docs/devlog.md)
 
-@@PICTURES@@
+<table>
+<tr><td align="center"><img src="docs/pictures/today.webp" width="200" alt="What you ate, on a leaf"><br><sub>What you ate, on a leaf</sub></td><td align="center"><img src="docs/pictures/say.webp" width="200" alt="Say it"><br><sub>Say it</sub></td><td align="center"><img src="docs/pictures/photo.webp" width="200" alt="Or photograph it"><br><sub>Or photograph it</sub></td><td align="center"><img src="docs/pictures/plate.webp" width="200" alt="Plan and plate"><br><sub>Plan and plate</sub></td></tr>
+<tr><td align="center"><img src="docs/pictures/week.webp" width="200" alt="The week ahead"><br><sub>The week ahead</sub></td><td align="center"><img src="docs/pictures/recipe.webp" width="200" alt="Tell a recipe"><br><sub>Tell a recipe</sub></td><td align="center"><img src="docs/pictures/steps.webp" width="200" alt="Steps"><br><sub>Steps</sub></td><td align="center"><img src="docs/pictures/medicines.webp" width="200" alt="Medicines"><br><sub>Medicines</sub></td></tr>
+</table>
+
+Pictures from the app's own tests with an invented person. All of it is [in Tamil too](docs/pictures/tamil.webp).
 
 ## What it does
 
@@ -38,9 +43,10 @@ Measured on things the app had never seen. Method, all numbers and the limits: [
 |---|---|
 | Foods in everyday sentences (English, Tamil, mixed) | 96 % |
 | Food names known or offered, sealed list by somebody else | 97 % |
-@@PHOTOS@@
+| Foods on photos of whole plates, sealed exam: named at once | 83 % |
+| The same, right name at once or one touch away | 95 % |
 
-It knows @@FOODS@@ dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
+It knows 2,244 dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
 
 ## How it is built
 

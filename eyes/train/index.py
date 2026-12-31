@@ -4,17 +4,22 @@ from PIL import Image
 from dishmap import *
 from hashes import fp
 SP='work/'
+for _ in range(90):   # the photos named by eye may still be coming
+    if os.path.exists('hand.ready'): break
+    time.sleep(10)
 SKIP={'cluster','desibox','foodbdbox','india20box','indiaveg','trays','traysb','worldc','pakistan','archana','wild-old','flick','foodseg','uec256box','junkbox','portugal'}
 WEB={'archana'}
 SPL=json.load(open('split.json')); TW=set(SPL['who']); import re
 who=lambda s:re.sub(r'\W+','',s or '').lower()
 BYE=set()
-if os.path.exists('packs/wild2.jsonl'):
-    for l in open('packs/wild2.jsonl',encoding='utf8'):
+for w in ('wild2','wild3','wild4'):
+    if not os.path.exists(f'packs/{w}.jsonl'): continue
+    for l in open(f'packs/{w}.jsonl',encoding='utf8'):
         try: q=json.loads(l)
         except Exception: continue
-        if who(q[3]) in TW: BYE.add(q[0])
+        if who(q[3]) in TW: BYE.add((w,q[0]))
 print(len(BYE),'web photos by test photographers left out')
+OK=set(map(tuple,json.load(open('agree.json'))))   # searched photos whose name the recogniser finds plausible (agree.py)
 H=[];P=[];N=[];L=[]
 A=json.load(open('archana.json'))
 for f in sorted(glob.glob('hash/*.npz')):
@@ -24,7 +29,10 @@ for f in sorted(glob.glob('hash/*.npz')):
     for h,a in zip(d['h'],d['names']):
         if not h.any(): continue
         if b=='archana': l=A['food'].get(str(a),[])
-        elif b=='wild2' and str(a) in BYE: continue
+        elif (b,str(a)) in BYE: continue
+        elif b in ('wild2','wild3','wild4') and (b,str(a)) not in OK: continue
+        elif b=='hand': l=[str(a).split('/')[0]]
+        elif b.startswith('crops_'): l=[x for x in str(a).split('/')[0].replace('egg_fried','egg_fried+omelette' if b=='crops_bd' else 'egg_fried').split('+')]
         elif b=='sweets': l=foods(re.sub(r'[\d()_ -]+$','',re.sub(r'^[0-9a-f]{8}-','',str(a).split('/')[-1].rsplit('.',1)[0])))
         else: l=foods(str(a).split('/')[-2])
         if not l and not (b=='archana' and str(a) in A['name']): continue
@@ -54,13 +62,13 @@ for k in range(8):
             x,y=root(x),root(y)
             if x!=y: par[max(x,y)]=min(x,y)
 G=np.array([root(i) for i in range(len(X))]); g=G[len(T):]; test=g<len(T); print('also in a test set:',int(test.sum()),flush=True)
-D=collections.defaultdict(list)
+D=collections.defaultdict(list); HELD=set(map(tuple,json.load(open('held.json')))) if os.path.exists('held.json') else set()
 for i,r in enumerate(g):
     if not test[i]: D[r].append(i)
 out=[]; clash=0
 for r,I in D.items():
     sets=[set(L[i]) for i in I if L[i]]; c=set.intersection(*sets) if sets else set()
     if sets and not c: clash+=1; continue
-    out.append((P[I[0]],N[I[0]],sorted(c)))
+    r=next((i for i in I if (P[i],N[i]) in HELD),I[0]); out.append((P[r],N[r],sorted(c)))
 print(len(out),'different photos;',clash,'dropped for two names'); json.dump(out,open('index.json','w'))
 c=collections.Counter(o[0] for o in out); print(c); u=collections.Counter(x for o in out for x in o[2]); print(len(u),'foods with photos;',sum(v>=30 for v in u.values()),'with 30 or more')

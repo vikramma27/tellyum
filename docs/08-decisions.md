@@ -70,3 +70,9 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 **Several phones: the one that counted most speaks for the day.** *Against adding up:* phones carried together would count each step twice. *Limit:* whoever changes phones in the middle of a day gets too few. → **Too few now and then rather than twice**
 
 **Walking adds room only beyond what the goal already holds.** The energy goal is resting need times an activity level, and that level already means some walking. → **2,500, 5,000, 7,500 or 10,000 steps by level are taken as included; a switch turns the rest off**
+
+**A photo is read by two small models, not by one large one.** *For the large one* (MiniCPM-V, 1.6 GB): one question, many foods, tried first and kept as the mark to beat. *Against:* the download, the memory and the wait. *For two:* a finder that only knows "here is one food" and a recogniser whose list has a row for every food of the app; each can be taught and measured by itself. → **Finder and recogniser**; the numbers of both ways stand in document 12
+
+**Photos for teaching include sets for non-commercial use only.** *For:* they hold many of the Indian dishes that free sets lack, and the app is free and not sold. *Against:* the recogniser may not be sold. → **Used and credited in NOTICES; it must be taught again without them before Tellyum is ever sold**
+
+**The test photos stay out of teaching.** Pictures of the test photographers, the test plates and a sealed exam are compared by content, not only by file name, with everything that is learnt from. → **Measured on what the models never saw**

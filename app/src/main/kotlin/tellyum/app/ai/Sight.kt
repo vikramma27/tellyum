@@ -58,7 +58,7 @@ class Sight(private val c: Context, private val models: Models, private val stor
         val usual = usual(); val known = known()
         try { return withContext(Dispatchers.Default) { one.withLock { val job = currentCoroutineContext()[Job]; work({ job?.isActive == false }, usual, known) } }
         } catch (e: CancellationException) { throw e } catch (e: AssistantError) { throw e
-        } catch (e: Exception) { withContext(NonCancellable) { one.withLock { drop() } }; throw AssistantError(Trouble.FAILED)
+        } catch (e: Exception) { android.util.Log.e("Sight", "the photo reader stopped", e); withContext(NonCancellable) { one.withLock { drop() } }; throw AssistantError(Trouble.FAILED)
         } finally { rest = scope.launch { delay(30_000); unload() } }
     }
 

@@ -11,7 +11,6 @@ import androidx.core.location.LocationManagerCompat
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import tellyum.core.*
 import java.io.File
 import java.time.ZonedDateTime
@@ -26,10 +25,10 @@ object Places {
     /** Null until it was read. */ val state: StateFlow<Track?> = now
     private fun file(c: Context) = android.util.AtomicFile(File(c.noBackupFilesDir, "places.json"))
     private fun read(c: Context) = runCatching { json.decodeFromString(Track.serializer(), file(c).readFully().decodeToString()) }.getOrDefault(Track())
-    suspend fun track(c: Context): Track = now.value ?: one.withLock { now.value ?: withContext(Dispatchers.IO) { read(c) }.also { now.value = it } }
-    suspend fun change(c: Context, f: (Track) -> Track): Track { track(c); return one.withLock { val old = now.value ?: Track(); val x = f(old); if (x != old) { withContext(Dispatchers.IO) { val a = file(c); val o = a.startWrite(); try { o.write(json.encodeToString(Track.serializer(), x).toByteArray()); a.finishWrite(o) } catch (e: java.io.IOException) { a.failWrite(o) } }; now.value = x }; x } }
+    suspend fun track(c: Context): Track = now.value ?: one.alone { now.value ?: withContext(Dispatchers.IO) { read(c) }.also { now.value = it } }
+    suspend fun change(c: Context, f: (Track) -> Track): Track { track(c); return one.alone { val old = now.value ?: Track(); val x = f(old); if (x != old) { withContext(Dispatchers.IO) { val a = file(c); val o = a.startWrite(); try { o.write(json.encodeToString(Track.serializer(), x).toByteArray()); a.finishWrite(o) } catch (e: java.io.IOException) { a.failWrite(o) } }; now.value = x }; x } }
     /** Nothing is left of it. */
-    suspend fun wipe(c: Context) { one.withLock { withContext(Dispatchers.IO) { file(c).delete() }; now.value = Track() }; plan(c) }
+    suspend fun wipe(c: Context) { one.alone { withContext(Dispatchers.IO) { file(c).delete() }; now.value = Track() }; plan(c) }
 
     private fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     fun allowed(c: Context) = has(c, Manifest.permission.ACCESS_COARSE_LOCATION) || has(c, Manifest.permission.ACCESS_FINE_LOCATION)

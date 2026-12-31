@@ -32,7 +32,14 @@ def wait(w, part=False, s=30, scroll=False, last=False):
     shot('missing'); sys.exit(f'never saw "{w}". On screen: ' + ' | '.join(x for n in tree() for x in words(n) if x))
 def tap(n): a = box(n); sh(f'input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}'); time.sleep(1.2)
 def touch(w, **q): tap(wait(w, **q)); print('touched', w, flush=True)
-def write(t): e = [n for n in tree() if n.get('class', '').endswith('EditText')]; tap(e[0]); sh("input text '" + t.replace(' ', '%s') + "'"); time.sleep(.8)
+def write(t, s=30):
+    end = time.time() + s
+    while True:   # the page may still be turning
+        dead(); e = [n for n in tree() if n.get('class', '').endswith('EditText')]
+        if e: break
+        if time.time() > end: shot('missing'); sys.exit('nowhere to write. On screen: ' + ' | '.join(x for n in tree() for x in words(n) if x))
+        time.sleep(.6)
+    tap(e[0]); sh("input text '" + t.replace(' ', '%s') + "'"); time.sleep(.8)
 def back(): sh('input keyevent 4'); time.sleep(1)
 def fetch(name, s=420):
     """Touches the button on the card with this name and waits until the card says Ready."""

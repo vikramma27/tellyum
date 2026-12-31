@@ -16,7 +16,7 @@ import java.io.File
 /** A recipe is told like to a friend, corrected, read back and saved; and typed in the form. */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class RecipeTest {
-    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
+    @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>
     private fun fresh(ta: Boolean = false) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") }; app.store.put(Prefs(tamil = ta), PREFS) }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = ta; app.recipeDraft.talk = null; app.recipeDraft.key = "" }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Recipe", "first error", e); runCatching { shot("99-failed-" + System.currentTimeMillis() % 100000) }; throw e }

@@ -28,7 +28,7 @@ class StepsTest {
         override fun hold(): Flow<Counted> = bundles
         /** So many steps in so many minutes, which have just gone by. */
         fun walk(n: Int, minutes: Int) { start += minutes * 60_000L; made.value += n } }
-    @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
+    @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App; private lateinit var a: ActivityScenario<Main>; private val chip = Chip()
     private fun fresh(ta: Boolean = false, screen: Boolean = true, before: suspend () -> Unit = {}) { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.steps.source = chip; app.steps.end(); app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1"); app.store.set("steps/no", null) }; before() }; InstrumentationRegistry.getInstrumentation().runOnMainSync { tamil = ta; app.companion.cards.value = emptyList() }; if (screen) a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Journey", "first error", e); runCatching { shot("steps-error") }; throw e }
@@ -63,6 +63,10 @@ class StepsTest {
         chip.allows = false; touch("You"); touch("Steps"); wait("Android no longer allows counting", true); shot("steps-23-taken-back"); chip.allows = true; runBlocking { app.steps.look(true) }; chip.walk(100, 1); runBlocking { app.steps.look(true) }; assertEquals(1150, steps().sumOf { it.count })
         runBlocking { app.steps.end(); app.steps.begin(); chip.walk(100, 1); app.steps.look(true) }; assertEquals("stopped and begun again on the same day", 1250, steps().sumOf { it.count })
         runBlocking { app.store.clear() }; r.waitUntil(8000) { !app.steps.on }; runBlocking { app.steps.look(true) }; assertTrue("deleted is deleted", steps().isEmpty()) }
+
+    /** The chip reports in the very moment in which everything is deleted. */
+    @Test fun e_deletedWhileWalking() { byDay(); fresh(); repeat(40) { k -> runBlocking(Dispatchers.Default) { app.steps.begin(); chip.walk(100, 1); app.steps.look(true); val walks = launch { while (isActive) { chip.walk(10, 1); app.steps.look(true) } }; delay((k % 8) * 7L); app.store.clear(); delay(60); walks.cancelAndJoin() }
+        r.waitUntil(8000) { !app.steps.on }; assertTrue("round $k: deleted is deleted", steps().isEmpty()); assertNull(app.store.get("steps")) } }
 
     @Test fun f_noChip() { chip.on = false; fresh(); wait("What was the first thing you ate?"); r.onNodeWithText("Shall I count your steps, too?").assertDoesNotExist(); touch("You"); touch("Steps"); wait("This phone has no step counter", true); shot("steps-24-no-chip") }
 

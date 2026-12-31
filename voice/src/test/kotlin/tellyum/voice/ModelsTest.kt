@@ -67,9 +67,21 @@ class ModelsTest {
         val start = System.nanoTime()
         val seen = checkNotNull(eyes.see(listOf(picture)))
         println("seen in ${(System.nanoTime() - start) / 1_000_000} ms")
-        val should = floatArrayOf(-0.002f, -0.013f, 0.0027f, -0.017f, -0.0319f, -0.0312f, -0.0144f, -0.0005f, -0.0478f, 0.0154f, -0.0076f, -0.01f, 0.0284f, -0.0091f, 0.0074f, -0.0191f)
+        val should = floatArrayOf(0.0393f, 0.0166f, -0.0167f, 0.0265f, -0.0431f, -0.0017f, -0.0065f, 0.0229f, -0.0258f, 0.0520f, 0.0296f, 0.0051f, 0.0131f, -0.0250f, -0.0125f, -0.0329f)
         assertArrayEquals(should, FloatArray(16) { seen[it * 48] }, 0.004f)
         assertEquals(null, eyes.see(listOf(picture)) { true })
+    }
+
+    /** The finder of food opens with the engine of the app, and sees in a drawn plate what Python sees in it. */
+    @Test fun finderMatchesTheOriginal() = Finder(File(models("eyes"), "finder.onnx"), 2).use { finder ->
+        val square = IntArray(640 * 640) { i -> val x = i % 640; val y = i / 640; val d = (x - 200) * (x - 200) + (y - 320) * (y - 320); val e = (x - 450) * (x - 450) + (y - 320) * (y - 320)
+            if (d < 10_000) 0xF0EBDC else if (e < 8_100) 0xB4641E else (110 + x % 7 shl 16) or (90 + y % 5 shl 8) or 70 }
+        val seen = checkNotNull(finder.find(square, 640, 640))
+        val should = floatArrayOf(0.6985f, 0.1620f, 0.3475f, 0.4661f, 0.6477f, 0.5737f, 0.5679f, 0.3628f, 0.8411f, 0.6389f, 0.4913f, 0.1609f, 0.3475f, 0.8401f, 0.6551f)
+        println("found $seen")
+        assertEquals(should.size / 5, seen.size)
+        assertArrayEquals(should, seen.flatMap { listOf(it.sure, it.left, it.top, it.right, it.bottom) }.toFloatArray(), 0.01f)
+        assertEquals(null, finder.find(square, 640, 640) { true })
     }
 
     @Test fun englishMatchesTheOriginal() = EnglishVoice(models("en"), 2).use { voice ->

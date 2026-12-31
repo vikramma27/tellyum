@@ -2,6 +2,7 @@ name: Tamil hearing
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
     paths: ["bench/tamil.py", ".github/workflows/tamil.yml"]
 permissions: { contents: read }
 concurrency: { group: "tamil-${{ github.ref }}", cancel-in-progress: true }

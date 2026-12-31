@@ -6,9 +6,50 @@ on:
       class: { description: "Test classes, separated by commas; empty: build only", default: "" }
       font: { description: "Size of letters, such as 2.0", default: "" }
       small: { description: "A small old phone", type: boolean, default: false }
-permissions: { contents: read }
-concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}", cancel-in-progress: true }
+      voice: { description: "Also the voices, the listener and the photo reader, on both kinds of processor", type: boolean, default: false }
+      update: { description: "The number of a release build: installs the published version and then this one over it", default: "" }
+permissions: { contents: read, actions: read }
+concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}", cancel-in-progress: true }
 jobs:
+  update:
+    if: inputs.update != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.update }}" }
+        run: |
+          mkdir -p shots; curl -fsSL --retry 5 -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/tellyum.apk"; gh run download "$RUN" -n tellyum-release -D new; mv new/tellyum.apk new.apk; sha256sum old.apk new.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, heap-size: 256M, disk-size: 8G, disable-animations: false, emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim, script: "adb shell settings put global hide_error_dialogs 1; adb shell svc power stayon true; adb shell am force-stop com.google.android.apps.nexuslauncher; adb logcat -c; sleep 15; python3 .github/update.py" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: shots-update, path: shots, retention-days: 7 }
+  voice:
+    if: inputs.voice
+    # Phones have ARM processors, and the engine does its sums differently there.
+    strategy: { fail-fast: false, matrix: { on: [ubuntu-24.04, ubuntu-24.04-arm] } }
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: files
+        with: { path: speech, key: "speech-${{ hashFiles('voice/models.json') }}" }
+      - name: The voices themselves
+        if: steps.files.outputs.cache-hit != 'true'
+        run: jq -r 'to_entries[]|.value as $l|$l.files[]|[$l.folder,.path,.url,.sha256]|@tsv' voice/models.json | while IFS=$'\t' read -r d p u s; do mkdir -p "speech/$d/$(dirname "$p")"; curl -fsSL --retry 5 -o "speech/$d/$p" "$u"; echo "$s  speech/$d/$p" | sha256sum -c; done
+      # The ARM machines come without the Android tools. The voices need none, but Gradle asks where they are.
+      - run: mkdir -p "${ANDROID_HOME:=$PWD/no-sdk}"; export ANDROID_HOME; gradle :voice:test --configure-on-demand
+        env: { VOICE_MODELS: "${{ github.workspace }}/speech" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "voice-samples-${{ matrix.on }}", path: voice/build/samples, retention-days: 7 }
   core:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
