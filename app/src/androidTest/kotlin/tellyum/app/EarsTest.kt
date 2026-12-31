@@ -29,7 +29,7 @@ class EarsTest {
     @get:Rule val stuck = Stuck(); @get:Rule val r = createEmptyComposeRule(); private val p = EarsProof()
     @Before fun begin() { p.begin() }
 
-    @Test fun a_english() { p.fetch(Pack.Kind.EARS_EN); assertEquals(Ear.TINY_ENGLISH, p.listener(false)!!.ear); p.meals(false, "en1", "en2") }
+    @Test fun a_english() { p.fetch(Pack.Kind.EARS_EN); assertEquals(Ear.TINY_ENGLISH, p.listener(false)!!.ear); p.meals(false, "en1", "en2", "en3", "en4") }
     @Test fun b_mixedAloneHearsTamilToo() { val m = p.app.models; m.of(Pack.Kind.EARS_TA)!!.let { m.remove(it); p.until { m.listeners(Pack.Kind.EARS_TA).isEmpty() } }; p.fetch(Pack.Kind.EARS_MIX); assertEquals(Ear.TINY_TAMIL, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
     @Test fun c_tamilThenASecondOpinion() { p.fetch(Pack.Kind.EARS_TA); p.fetch(Pack.Kind.EARS_MIX); assertEquals(Ear.CONFORMER, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
 
@@ -48,7 +48,9 @@ class EarsTest {
         File(root, "tiny-en-half").apply { mkdirs() }.let { File(it, "ear.tzf").writeText("half") }; File(root, "something").mkdirs()
         val s = "b007200ac2a7973ac25c509f8346815076b9d9f33758cb0bfe4de99e2f58f851"; val u = "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/8e89ae2a718ee4bb893c67d67657e520e6112faf/vocab.json"; val g = good.parts[0]
         fun pack(id: String, x: Part) = Pack("tiny-en-$id", Pack.Kind.EARS_EN, id, "", listOf(x), 0, Ear.TINY_ENGLISH)
-        fun trial(pack: Pack): Pair<Models, Ears> { val m = Models(app, app.store, app.scope, "ears-trial", listOf(pack)); runBlocking { m.start() }; return m to Ears(app, m) { app.foods.value } }
+        // In the app there is one of these; a new one stands for a new start, so the one before it has to end.
+        var life: Job? = null
+        fun trial(pack: Pack): Pair<Models, Ears> { runBlocking { life?.cancelAndJoin() }; val job = SupervisorJob(); life = job; val m = Models(app, app.store, CoroutineScope(job + Dispatchers.Default), "ears-trial", listOf(pack)); runBlocking { m.start() }; return m to Ears(app, m) { app.foods.value } }
         fun hears(m: Models, e: Ears): String { val l = m.listeners(Pack.Kind.EARS_EN).first(); return runBlocking { e.hear(m.file(l, l.ear!!.main), null, p.sound("en1"), "en", "") }.also { p.right("en1", it) } }
         for ((id, x) in listOf("wrong" to Part("ear.tzf", u, 1324, "0".repeat(64)), "cut" to Part("ear.tzf", u, 2000, s), "notpacked" to Part("ear.tzf", u, 1324, s, Opened(5000, s)), "wronginside" to Part("ear.tzf", g.url, g.size, g.sha256, Opened(g.opens!!.size, "0".repeat(64))), "toobig" to Part("ear.tzf", g.url, g.size, g.sha256, Opened(1000, g.opens!!.sha256)), "nowhere" to Part("ear.tzf", "https://huggingface.co/KittenML/no-such-file-here", 1324, s))) {
             val new = pack(id, x); val (m, e) = trial(new); assertEquals("tiny-en-old", m.old(Pack.Kind.EARS_EN)?.id); assertFalse(File(root, "something").exists()); assertFalse(File(root, "tiny-en-half").exists())
@@ -58,7 +60,7 @@ class EarsTest {
         // Stopped by hand, then in the middle the app starts again.
         val new = pack("new", g); trial(new).let { (m, e) -> m.fetch(new, true); p.until { m.state.value[new.id]?.got == Got.COMING }; m.cancel(new); p.until { m.state.value[new.id]?.got == Got.NO }; hears(m, e); m.fetch(new, true); p.until { m.state.value[new.id]?.got == Got.COMING }; hears(m, e); runBlocking { e.unload() } }
         trial(new).let { (m, e) -> p.until(240) { m.state.value[new.id]?.got == Got.YES }; assertTrue("not before it has understood somebody", old.exists()); runBlocking { m.start() }; assertTrue(old.exists()); hears(m, e); p.until { !old.exists() }; assertEquals(listOf(new.id), m.listeners(Pack.Kind.EARS_EN).map { it.id }); hears(m, e); runBlocking { e.unload() } }
-        root.deleteRecursively() }
+        life?.cancel(); root.deleteRecursively() }
 
     /** Without a listener there is a plain answer and no crash. */
     @Test fun g_nothingThere() { val m = p.app.models; val e = m.of(Pack.Kind.EARS_EN)!!; m.remove(e); p.until { m.listeners(Pack.Kind.EARS_EN).isEmpty() }; try { runBlocking { p.app.ears.hear(m.file(e, e.ear!!.main), null, FloatArray(32_000), "en", "") }; fail() } catch (x: AssistantError) { assertEquals(Trouble.NO_MODEL, x.why) } }
@@ -85,7 +87,7 @@ class EarsUpdateTest {
 /** What both need. What was heard goes into a file of the test and never into the log. */
 class EarsProof {
     val ui = InstrumentationRegistry.getInstrumentation(); val app get() = ui.targetContext.applicationContext as App
-    private val wanted = mapOf(/* TinyASR as it comes writes "I'd leaves" for the idlis of this voice; noted, and for the teaching to mend. */ "en1" to mapOf("sambar" to 1.0), "en2" to mapOf("chapati" to 2.0, "buttermilk" to 1.0), "ta1" to mapOf("idli" to 3.0, "sambar" to null), "ta2" to mapOf("curd_rice" to null), "mix1" to mapOf("dosa" to 2.0, "coconut_chutney" to null), "mix2" to mapOf("chicken_biryani" to 1.0))
+    private val wanted = mapOf(/* TinyASR as it comes writes "I'd leaves" for the idlis of this voice; noted, and for the teaching to mend. */ "en1" to mapOf("sambar" to 1.0), "en2" to mapOf("chapati" to 2.0, "buttermilk" to 1.0), "en3" to mapOf("dosa" to 2.0, "coconut_chutney" to null), "en4" to mapOf("curd_rice" to 1.0, "banana" to 1.0), "ta1" to mapOf("idli" to 3.0, "sambar" to null), "ta2" to mapOf("curd_rice" to null), "mix1" to mapOf("dosa" to 2.0, "coconut_chutney" to null), "mix2" to mapOf("chicken_biryani" to 1.0))
     private val book by lazy { File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }.let { File(it, "ears.txt") } }
     fun note(s: String) { book.appendText(s + "\n") }
     fun main(f: () -> Unit) = ui.runOnMainSync(f)
