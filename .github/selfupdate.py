@@ -58,7 +58,7 @@ mode.update(offer='b', how='damaged'); look(); wait('Version 9.1.0 is here'); sh
 # Its text is another one, so the app has to look again first: a restart after a day does that, here the page is left and the clock of the last look is old.
 def fresh_look():
     """A found version hides the button to look; the app looks by itself when it comes up and the last look is long ago."""
-    f = f'/data/data/{PKG}/shared_prefs/updates.xml'; sh(f'am force-stop {PKG}'); cmd = "sed -i 's/name=.looked. value=.[0-9]*./name=QlookedQ value=Q1000Q/;s/Q/\\x22/g' " + f; sh(cmd); assert 'name="looked" value="1000"' in sh(f'cat {f}'), (cmd, sh(f'cat {f}')); start(); wait('kcal so far', part=True, s=60)
+    f = f'/data/data/{PKG}/shared_prefs/updates.xml'; sh(f'am force-stop {PKG}'); cmd = '''sed -i 's/name="looked" value="[0-9]*"/name="looked" value="1000"/' ''' + f; sh(cmd); assert 'name="looked" value="1000"' in sh(f'cat {f}'), (cmd, sh(f'cat {f}')); start(); wait('kcal so far', part=True, s=60)
 mode.update(offer='alien', how='good'); fresh_look(); until('the app looked by itself', lambda: asked[-1][0].endswith('update.json')); time.sleep(3); page(); load(); wait('does not come from the makers', part=True, s=120); shot('alien'); assert version() == '9.0.0'
 # The line breaks off in the middle: it goes on from there.
 mode.update(offer='b', how='cut'); fresh_look(); time.sleep(4); wait('Version 9.1.0 is here', scroll=True); shot('card'); touch('See it'); wait('Update now', scroll=True); asked.clear(); load()
