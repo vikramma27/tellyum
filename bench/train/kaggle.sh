@@ -16,10 +16,13 @@ say "The guide and the weights (0.3 GB)"; cd $T
 python - <<'P'
 from huggingface_hub import snapshot_download as d; d('TelegramMessenger/TinyASR', revision='0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239', local_dir='guide', allow_patterns=['LICENSE', 'train/support/**'])
 P
-say "The loss: fast against plain, fp16 against float32"; python $R/bench/train/check_loss.py $T/guide/train/support 2>&1 | tee $O/loss.txt
-say "Real people for the test (FLEURS, Tamil, 2 GB)"; [ -e people/rows.jsonl.done ] || { python $R/bench/train/people.py fleurs-ta 0/1 people; touch people/rows.jsonl.done; }
+# The parts below do not need each other: they run side by side, and a fault in one does not hide the others.
+set +e; bad=""
+( set -e; [ -e people/rows.jsonl.done ] || { python $R/bench/train/people.py fleurs-ta 0/1 people; touch people/rows.jsonl.done; } ) > $O/people.txt 2>&1 & people=$!
+say "The loss: fast against plain, fp16 against float32"; python -W ignore $R/bench/train/check_loss.py $T/guide/train/support 2>&1 | tee $O/loss.txt; [ ${PIPESTATUS[0]} = 0 ] || bad="$bad loss"
 say "Voices on this card: 48 sentences, only to time them"
-( python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/443; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt || echo "The voices do not run here; training is tried without them."
+( set -e; python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/443; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt; [ ${PIPESTATUS[0]} = 0 ] || { bad="$bad voices"; echo "The voices do not run here; training is tried without them."; }
+say "Real people for the test (FLEURS, Tamil, 2 GB)"; wait $people || bad="$bad people"; tail -4 $O/people.txt
 python - <<'P'
 import json, os
 r = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; w = lambda n, x: open(n, 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in x)); end = lambda t: t.rstrip('.,; ') + '."'
@@ -28,5 +31,5 @@ f = [{'id': j['id'], 'audio': f"wav/{j['id']}.wav", 'text': end(j['write'])} for
 if len(f) > 8: w('food-ta-train.jsonl', f)
 print(len(p('train')), 'clips of people,', len(f), 'of food talk')
 P
-say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure
-say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; cat $O/loss.txt $O/voices.txt $O/measured.txt
+say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure || bad="$bad measuring"
+say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; cat $O/loss.txt $O/voices.txt $O/measured.txt; echo "FAILED PARTS:${bad:- none}"; [ -z "$bad" ]
