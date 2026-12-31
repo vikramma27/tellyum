@@ -38,6 +38,7 @@ if not os.path.exists(f'{W}/fetched'):
     assert h.hexdigest() == P['sha'], 'The weights are not the ones expected'
     # Look at the validation set more often than every 3,000 steps: this training is short.
     for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 500'); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
+    t = f'{G}/train/support/export_tzf.py'; x = open(t).read(); open(t, 'w').write(x.replace('\nimport struct\n', '\nimport os\nimport struct\n', 1))  # forgotten there too
     # The exporter of the guide asks model_io.py for a function that is not in it: weights by name, without the wrapping of the rounded training.
     open(f'{G}/train/model_io.py', 'a').write('''
 
@@ -158,7 +159,7 @@ def export(src, name):
     if a.lang == 'ta': run([sys.executable, f'{G}/train/export_tzf_zapformer.py', src, f'{C}/tokenizer', out, '--int4', 1, '--int8', 0], env=e)
     else:
         # The little head that knows when somebody has finished is not trained again.
-        torch.save(load_file(f'{C}/eou_head.dequantized.safetensors'), f'{W}/head.pt'); run([sys.executable, f'{G}/train/support/export_tzf2.py', src, f'{C}/tokenizer', out, 'all=4g64,join=8,dec=8,embed=8'], env={**e, 'HEAD': f'{W}/head.pt'})
+        torch.save(load_file(f'{C}/eou_head.dequantized.safetensors'), f'{W}/head.pt'); run([sys.executable, f'{G}/train/support/export_tzf2.py', src, f'{C}/tokenizer', out, 'all=4g64,join=8,dec=8,embed=8', 16], env={**e, 'HEAD': f'{W}/head.pt'})
     print(out, os.path.getsize(out), hashlib.sha256(open(out, 'rb').read()).hexdigest())
 last = f'{Q}/checkpoint-{end + a.qat_steps}.pt'
 # The older exporter also reads the measures of the model out of a checkpoint; the shipped weights have none, so they borrow them.
