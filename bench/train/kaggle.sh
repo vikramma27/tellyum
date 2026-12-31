@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # On Kaggle.
+# kaggle.sh train: the real thing, see below.
 # kaggle.sh first: installs, checks the loss, times the voices, then a few steps in fp16 and float32. No login, no keys.
 set -euo pipefail
 R=$(cd "$(dirname "$0")/../.." && pwd); T=/kaggle/temp/tellyum; O=/kaggle/working/tellyum-first; mkdir -p $T $O; say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
-[ "${1:-}" = first ] || { echo "kaggle.sh first"; exit 1; }
+if [ "${1:-}" = train ]; then
+  # kaggle.sh train <ta|en> [more for finetune.py]. The output of the data notebook(s) is attached as input, and so is the output of an earlier training session.
+  l=$2; shift 2; export PIP_ROOT_USER_ACTION=ignore; say Installing; bash $R/bench/train/setup.sh kaggle
+  say "Unpacking and checking the training sets"; python -u $R/bench/train/build.py open $T/data /kaggle/input; df -h /kaggle/working $T | cat
+  say Training; exec python -u $R/bench/train/finetune.py $l --data $T/data --work $T/work --keep /kaggle/working/tellyum-$l --minutes 660 "$@"
+fi
+[ "${1:-}" = first ] || { echo "kaggle.sh first | train <ta|en>"; exit 1; }
 say Installing; bash $R/bench/train/setup.sh kaggle; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; df -h /kaggle/working $T | cat
 say "The guide and the weights (0.3 GB)"; cd $T
 python - <<'P'
