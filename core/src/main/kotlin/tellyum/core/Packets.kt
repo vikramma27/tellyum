@@ -35,7 +35,7 @@ object Packets {
         val s = t("serving_size"); val (sg, sn) = weigh(s); val serving = (d("serving_quantity") ?: sg)?.takeIf { it in 1.0..2000.0 && (grams == null || it <= grams * 1.05) }
         val piece = if (sn != null && sg != null && sn > 0) sg / sn else null; val pieces = q.second?.takeIf { it in 2..200 } ?: if (piece != null && grams != null) (grams / piece).roundToInt().takeIf { it in 2..200 } else null
         Found(code, name.ifEmpty { brand }, if (name.isEmpty()) "" else brand, t("image_front_url").takeIf { it.startsWith("https://images.openfoodfacts.org/") }, values(p["nutriments"] as? JsonObject), grams, pieces, piece ?: if (pieces != null && grams != null) grams / pieces else null, serving,
-            DRINKS.containsMatchIn(cats), LOOKS.firstOrNull { it.first.containsMatchIn(cats) }?.second ?: "biscuit", tags("allergens_tags").mapNotNull { ALLERGENS[it.removePrefix("en:")] }.distinct()) }.getOrNull()
+            /* Coffee powder is sold in grams and is no glass. */ DRINKS.containsMatchIn(cats) && !Regex("\\d\\s*(kg|g|gms?|grams?)\\b").containsMatchIn(t("quantity").lowercase()), LOOKS.firstOrNull { it.first.containsMatchIn(cats) }?.second ?: "biscuit", tags("allergens_tags").mapNotNull { ALLERGENS[it.removePrefix("en:")] }.distinct()) }.getOrNull()
 
     /** Energy is written down in two units and follows from the rest: of two that contradict each other, the one that fits counts, and one that fits nothing is left out. */
     private fun values(o: JsonObject?): Values { fun v(k: String) = (o?.get(k + "_100g") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
