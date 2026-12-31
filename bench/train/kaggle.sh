@@ -12,7 +12,7 @@ P
 say "The loss: fast against plain, fp16 against float32"; python $R/bench/train/check_loss.py $T/guide/train/support 2>&1 | tee $O/loss.txt
 say "Real people for the test (FLEURS, Tamil, 2 GB)"; [ -e people/rows.jsonl.done ] || { python $R/bench/train/people.py fleurs-ta 0/1 people; touch people/rows.jsonl.done; }
 say "Voices on this card: 48 sentences, only to time them"
-( python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/266; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt || echo "The voices do not run here; training is tried without them."
+( python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/443; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt || echo "The voices do not run here; training is tried without them."
 python - <<'P'
 import json, os
 r = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; w = lambda n, x: open(n, 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in x)); end = lambda t: t.rstrip('.,; ') + '."'

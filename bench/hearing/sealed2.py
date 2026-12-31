@@ -1,5 +1,5 @@
 """The sounds of the second sealed set. sealed2.py jobs <iitm|zonos> > jobs.jsonl | sealed2.py wrap <jobs.jsonl> <raw wav folder> <noise folder>
-Voices nobody trains or chooses with: IIT Madras (AI4Bharat Indic-TTS) and two voices of ZONOS3-Mini that jobs.py leaves out. Each sentence once, clean and with
+Voices nobody trains or chooses with: IIT Madras (AI4Bharat Indic-TTS) and two voices of ZONOS3-Mini that jobs.py leaves out. Wyatt speaks only English: his Tamil cannot be understood. Each sentence once, clean and with
 noise at 10 dB from the last fifth of DEMAND's kitchen, living room and cafeteria, which the training sets never use. Nobody reads or tunes towards these."""
 import sys, os, json, zlib
 here = os.path.dirname(os.path.abspath(__file__)); V = {'iitm': ['male', 'female'], 'zonos': ['Leonor', 'Wyatt']}
@@ -9,7 +9,7 @@ if sys.argv[1] == 'jobs':
     # Two of three sentences by the voices of Madras, one by the held-out ones.
     for x in said:
         k = 'zonos' if x['i'] % 3 == 2 else 'iitm'
-        if k == sys.argv[2]: print(json.dumps({'id': f"{x['l']}_{x['i']:03}", 'say': x.get('say', x['s']) if k == 'zonos' else x['s'], 'write': x['s'], 'voice': V[k][x['i'] // 3 % 2 if k == 'zonos' else (x['i'] + x['i'] // 3) % 2], 'l': x['l'], 'seed': 5000 + x['i']}, ensure_ascii=False))
+        if k == sys.argv[2]: print(json.dumps({'id': f"{x['l']}_{x['i']:03}", 'say': x.get('say', x['s']) if k == 'zonos' else x['s'], 'write': x['s'], 'voice': V[k][(x['i'] // 3 % 2 if x['l'] == 'en' else 0) if k == 'zonos' else (x['i'] + x['i'] // 3) % 2], 'l': x['l'], 'seed': 5000 + x['i']}, ensure_ascii=False))
 else:
     import numpy as np, soundfile as sf
     by = {f"{x['l']}_{x['i']:03}": x for x in said}; os.makedirs('wav', exist_ok=True); items = []; places = {}
