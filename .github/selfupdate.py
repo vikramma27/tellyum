@@ -43,13 +43,13 @@ def load():
 def diary(*foods):
     start(); wait('Meena', part=True, s=60); touch('Diary')
     for f in foods: wait(f, part=True, scroll=True)
-    touch('Today')
+    touch('Today', last=True)
 def eat(s): touch('Tell what you ate'); wait('What did you eat?'); write(s); touch('Send'); wait('Log it'); touch('Log it'); time.sleep(3); back() if on('What did you eat?') else None
 
 r = subprocess.run(['adb', 'install', 'apks/a.apk'], capture_output=True, text=True); print(r.stdout, r.stderr); assert version() == '9.0.0'
 if API >= 33: sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')   # without it Android shows no message, and the page alone says to open the app again
 start(); touch('Begin', s=90); write('Meena'); back(); touch('Next'); touch('Vegetarian'); touch('Next', scroll=True); touch('Start with a bare leaf', scroll=True); wait('Tell what you ate'); assert not on('Tellyum is now', True), 'news on a new phone'
-eat('2 idli and 1 cup sambar'); touch('Today'); wait('kcal so far', part=True)
+eat('2 idli and 1 cup sambar'); touch('Today', last=True); wait('kcal so far', part=True)
 
 # Nothing there, then nothing new.
 page(); look(); wait('I could not look just now', part=True); shot('no-answer')
