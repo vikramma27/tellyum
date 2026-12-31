@@ -1,0 +1,47 @@
+{
+ "ta": {
+  "wins": {
+   "food in the search, Tamil and mixed together": "food-tam-s1.0-e4.5+pick1.0"
+  },
+  "settings": [
+   [
+    "food-tam-s1.0-e4.5",
+    12,
+    "tam",
+    "0.5:4.5:3.0:0.5",
+    "-",
+    0
+   ]
+  ]
+ },
+ "mix": {
+  "wins": {
+   "food in the search, Tamil and mixed together": "food-tam-s1.0-e4.5+pick1.0"
+  },
+  "settings": [
+   [
+    "food-tam-s1.0-e4.5",
+    12,
+    "tam",
+    "0.5:4.5:3.0:0.5",
+    "-",
+    0
+   ]
+  ]
+ },
+ "en": {
+  "wins": {
+   "food in the search": "both-en-s1.0-e4.5-p1.0+first"
+  },
+  "settings": [
+   [
+    "both-en-s1.0-e4.5-p1.0",
+    12,
+    "en",
+    "0.5:4.5:3.0:0.5",
+    "words/en-all.txt",
+    1.0
+   ]
+  ]
+ }
+}

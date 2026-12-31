@@ -21,8 +21,6 @@ jobs:
         with: { name: sealed2-sounds, run-id: "${{ env.SOUNDS }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: build, run-id: "${{ env.FOOD }}", github-token: "${{ github.token }}" }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: "food-*", path: chosen, run-id: "${{ env.FOOD }}", github-token: "${{ github.token }}" }
       - name: The present listeners
         run: |
           chmod +x tiny judge/bin/hearing; mkdir -p models/ta heard; H=https://huggingface.co; get() { curl -fsSL --retry 5 -o "models/$1" "$2"; echo "$3  models/$1" | sha256sum -c; }
@@ -42,7 +40,7 @@ jobs:
         run: |
           for l in ta mix en; do case $l in en) m=en-ru-uk; k=en;; *) m=ta-te-kn-ml; k=ta;; esac
             python3 -c "import json; o=[x for x in json.load(open('items-$k.json')) if x['l']=='$l']; json.dump(o,open('items.json','w')); open('sealed2.txt','w').write('\n'.join(x['file'] for x in o))"
-            rm -rf sealed2; WINS=chosen/food-$l/wins.json SET=sealed2 python3 bench/hearing/food/search.py $l $m $k > /dev/null; cat food.md >> hearing.md; mv sealed2 heard-food-$l; done
+            rm -rf sealed2; python3 -c "import json; json.dump(json.load(open('bench/hearing/food/chosen.json'))['$l'],open('wins-now.json','w'))"; WINS=wins-now.json SET=sealed2 python3 bench/hearing/food/search.py $l $m $k > /dev/null; cat food.md >> hearing.md; mv sealed2 heard-food-$l; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: judged, path: "hearing.md\nmeals.tsv\nheard\nheard-food-*", retention-days: 90 }
