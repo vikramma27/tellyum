@@ -90,7 +90,7 @@ These were measured before the file was made smaller for the phone. Doing that c
 
 The owner photographed orange rice with ring fryums and cut eggs. Of these the 1.2.0 app got the eggs right and listed paella, jam, sausage and ice cream beside them. The files on the phone were the ones described here; the fault had two causes. Fryums had never been taught at all, and the app put every first answer on the list, however unsure.
 
-- **Fryums** have a row of their own now, learnt from five free photos and checked against 440 cut-outs of other food: none was taken for fryums. On 90 photos of other dishes it was wrong twice. All other rows are unchanged ([row_teach.py](../eyes/train/row_teach.py)).
+- **Fryums** have a row of their own now, learnt from five free photos and checked against 440 cut-outs of other food: none was taken for fryums. On 250 photos of other dishes, fries and squid rings among them, it was wrong twice. All other rows are unchanged ([row_teach.py](../eyes/train/row_teach.py)).
 - **Only names with a share of 35 % or more are listed.** When several rices share the chance, the kind counts. The rest is offered under "Also on the plate?".
 - **Strongly coloured rice is not plain rice.** The middle of the picture decides.
 
