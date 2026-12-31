@@ -23,10 +23,10 @@ def hear(part, folder, settings):
         r = f'{folder}/readings-{t if t != "-" else "plain"}'; os.makedirs(r, exist_ok=True)
         for s in ss: open(f'{r}/{s[0]}.tsv', 'w', encoding='utf-8').write(''.join(open(f'{folder}/part{i}/{s[0]}.tsv', encoding='utf-8').read() for i in range(4)))
         # Searches without food words are weighed afterwards, with the same knowledge.
-        sp.run(['app/bin/hearing', 'choose', k, f'texts/{talk[t if t != "-" else base]}.txt', r, f'{folder}/heard'], check=True)
+        sp.run(['judge/bin/hearing', 'choose', k, f'texts/{talk[t if t != "-" else base]}.txt', r, f'{folder}/heard'], check=True)
     return score(folder)
 def score(folder):
-    sp.run(['app/bin/hearing', 'meals', 'items.json', f'{folder}/heard', f'{folder}/meals.tsv'], check=True); m = collections.defaultdict(lambda: [0] * 9)
+    sp.run(['judge/bin/hearing', 'meals', 'items.json', f'{folder}/heard', f'{folder}/meals.tsv'], check=True); m = collections.defaultdict(lambda: [0] * 9)
     for r in (x.rstrip('\n').split('\t') for x in open(f'{folder}/meals.tsv', encoding='utf-8')):
         t = m[r[0], items[r[1]]['how']]
         for i, v in enumerate((1, r[2], r[3], r[4], r[8])): t[i] += int(v)

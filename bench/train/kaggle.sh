@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# On Kaggle. kaggle.sh first: installs, checks the loss, times the voices, then a few steps in fp16 and float32. No login, no keys.
+# On Kaggle.
+# kaggle.sh first: installs, checks the loss, times the voices, then a few steps in fp16 and float32. No login, no keys.
 set -euo pipefail
 R=$(cd "$(dirname "$0")/../.." && pwd); T=/kaggle/temp/tellyum; O=/kaggle/working/tellyum-first; mkdir -p $T $O; say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
 [ "${1:-}" = first ] || { echo "kaggle.sh first"; exit 1; }

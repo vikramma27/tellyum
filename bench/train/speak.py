@@ -23,6 +23,8 @@ if kind == 'zonos':
         return o.waveform.float().cpu().numpy(), o.sampling_rate
 else:
     from TTS.utils.synthesizer import Synthesizer
+    # Its settings look for the files where its makers had them.
+    os.makedirs('models', exist_ok=True); os.path.lexists('models/v1') or os.symlink(os.path.abspath('iitm'), 'models/v1')
     known = {}
     def say(j):
         l = 'en' if j['l'] == 'en' else 'ta'; d = f'iitm/{l}'

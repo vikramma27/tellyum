@@ -25,14 +25,14 @@ jobs:
         with: { pattern: "food-*", path: chosen, run-id: "${{ env.FOOD }}", github-token: "${{ github.token }}" }
       - name: The present listeners
         run: |
-          chmod +x tiny app/bin/hearing; mkdir -p models/ta heard; H=https://huggingface.co; get() { curl -fsSL --retry 5 -o "models/$1" "$2"; echo "$3  models/$1" | sha256sum -c; }
+          chmod +x tiny judge/bin/hearing; mkdir -p models/ta heard; H=https://huggingface.co; get() { curl -fsSL --retry 5 -o "models/$1" "$2"; echo "$3  models/$1" | sha256sum -c; }
           get base.bin $H/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin 422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898
           get vad.bin $H/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin 2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987
           R=$H/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd; get ta/model.int8.onnx $R/model.int8.onnx b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48; curl -fsSL --retry 5 -o models/ta/vocab.txt $R/vocab.txt
           curl -fsSL -o w.tgz https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.6.tar.gz && echo "7ab15dc88022d2425ad94dcffd8abbf1b6d7018089b4e48d6b40780738e0b445  w.tgz" | sha256sum -c && mkdir w && tar xzf w.tgz -C w --strip-components 1
           cmake -S w -B w/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF > /dev/null; cmake --build w/build -j4 > build.log || { tail -30 build.log; exit 1; }
           g++ -O2 -std=c++17 -Iw/include -Iw/ggml/include bench/hearing/ear.cpp $(find w/build -name libwhisper.a) $(find w/build -name libggml.a) $(find w/build -name libggml-cpu.a) $(find w/build -name libggml-base.a) -lpthread -ldl -o ear
-          for l in ta en; do python3 -c "import json; print('\n'.join(o['file'] for o in json.load(open('items-$l.json'))))" > $l.txt; done; A=app/bin/hearing; V=models/silero_vad.onnx
+          for l in ta en; do python3 -c "import json; print('\n'.join(o['file'] for o in json.load(open('items-$l.json'))))" > $l.txt; done; A=judge/bin/hearing; V=models/silero_vad.onnx
           $A hear models/ta 4 ta.txt heard/conformer-food.tsv 1; $A hear models/ta 4 ta.txt heard/conformer-alone.tsv 0; $A hear models/ta 4 ta.txt heard/conformer-food-new-talk.tsv 1 texts/talk-tam.txt; ./ear models/base.bin models/vad.bin en 4 en.txt heard/whisper-base.tsv
           ./tiny hear models/ta-te-kn-ml.tzf $V ta 4 ta.txt heard/tiny-ta.tsv 1 4; ./tiny hear models/ta-te-kn-ml.tzf $V ta 4 ta.txt heard/tiny-ta-words.tsv 1 4 words/ta-all.txt 1.3; ./tiny hear models/en-ru-uk.tzf $V en 4 en.txt heard/tiny-en.tsv 1 4; ./tiny hear models/en-ru-uk.tzf $V en 4 en.txt heard/tiny-en-words.tsv 1 4 words/en-all.txt 1.3
           python3 -c "import json; json.dump([o for l in ('ta','en') for o in json.load(open(f'items-{l}.json'))], open('all.json','w'))"

@@ -30,6 +30,8 @@ if not os.path.exists(f'{W}/fetched'):
     snapshot_download('TelegramMessenger/TinyASR', revision=TINY, local_dir=G, allow_patterns=['LICENSE', 'train/**', f'checkpoints/float32/{P["pack"]}/**'])
     assert 'Apache License' in open(f'{G}/LICENSE').read()
     if not os.path.exists(I): run(['git', 'init', '-q', I]); run(['git', '-C', I, 'fetch', '-q', '--depth', '1', 'https://github.com/k2-fsa/icefall', ICEFALL]); run(['git', '-C', I, 'checkout', '-q', 'FETCH_HEAD'])
+    # Lhotse 2 cannot save where a mixture of sets stands, and the trainer never reads it for one: leave it out of the checkpoints.
+    t = f'{I}/icefall/checkpoint.py'; x = open(t).read(); y = '"sampler": sampler.state_dict() if sampler is not None else None'; assert y in x; open(t, 'w').write(x.replace(y, '"sampler": None'))
     h = hashlib.sha256()
     with open(f'{C}/model.safetensors', 'rb') as f:
         while b := f.read(1 << 24): h.update(b)
