@@ -47,8 +47,8 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   press() { spot "$1"; set -- $P; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; }
   front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity|ResumedActivity"; }
   adb shell am start -W -n $PKG/tellyum.app.Main; press "No, thanks"; spot "My messages are switched off"; adb exec-out screencap -p > shots/closed-bell-off.png; press "Allow messages"; adb exec-out screencap -p > shots/closed-bell-ask.png; front
-  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then front | grep -qi "permission" || fail "Android does not ask"; press "Don[^"]*t allow"; front | grep -q "$PKG" || fail "a no opens the settings"; spot "My messages are switched off"
-    press "Allow messages"; press "Don[^"]*t allow"; front | grep -q "$PKG" || fail "a second no opens the settings"; press "Allow messages"; adb exec-out screencap -p > shots/closed-bell-settings.png; fi
+  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then front | grep -qi "permission" || fail "Android does not ask"; press "Don[^>]*t allow"; front | grep -q "$PKG" || fail "a no opens the settings"; spot "My messages are switched off"
+    press "Allow messages"; press "Don[^>]*t allow"; front | grep -q "$PKG" || fail "a second no opens the settings"; press "Allow messages"; adb exec-out screencap -p > shots/closed-bell-settings.png; fi
   front | grep -qi "settings" || fail "the way to the settings is missing"; adb shell input keyevent 3
   messages on; step allowed
 else run "$CLASS"; fi
