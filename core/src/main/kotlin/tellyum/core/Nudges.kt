@@ -147,7 +147,7 @@ object Nudges {
         // Whoever does not write water down is asked once a day, not seven times.
         val lazy = "water" in w.auto && (1..3).all { k -> w.log.sent.keys.any { it.startsWith("water/${day - k}/") } && day - k !in w.drank } && had == 0
         val key = "water/$day/$n"; val part = { m: Int -> Part.Drink(day, n, open.size, goal - had, had < goal * .5 * (m - start) / (end - start)) }
-        val wish = w.log.later.entries.firstOrNull { it.key.startsWith("water/$day/") && open.isNotEmpty() }
+        val wish = w.log.later.entries.firstOrNull { it.key.startsWith("water/$day/") && open.isNotEmpty() && it.value > w.now.toInstant().toEpochMilli() - 80 * 60_000L }
         if (wish != null) { val m = minute(wish.value) ?: return null; return if (quiet(w.reminders, m)) null else Want("${wish.key}@${wish.value}", at(w, day, m), at(w, day, minOf(m + 90, end + 45)), part(m), late = true) }
         if (n >= (if (lazy) 1 else GLASSES) || open.size >= patience.size) return null
         val other = w.log.sent.entries.filter { (k, _) -> !k.startsWith("water/") && !k.startsWith("hush/") }.mapNotNull { minute(it.value) }.maxOrNull()

@@ -25,10 +25,12 @@ object Packets {
 
     /** Null: the list does not know this number, or says nothing useful about it. Everybody can write in that list, so nothing in it is taken on trust. */
     fun read(raw: String, code: String): Found? = runCatching {
-        val o = json.parseToJsonElement(raw).jsonObject; val p = o["product"] as? JsonObject ?: return null; fun t(k: String) = (p[k] as? JsonPrimitive)?.contentOrNull?.filter { !it.isISOControl() }?.trim().orEmpty(); fun d(k: String) = (p[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
+        val o = json.parseToJsonElement(raw).jsonObject; val p = o["product"] as? JsonObject ?: return null; fun t(k: String) = (p[k] as? JsonPrimitive)?.contentOrNull?.filter { !it.isISOControl() }?.trim().orEmpty()
+        fun d(k: String) = (p[k] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 }
         if (!same(t("code").ifEmpty { (o["code"] as? JsonPrimitive)?.contentOrNull }, code)) return null
         val name = t("product_name").ifEmpty { t("product_name_en") }.take(80); val brand = t("brands").substringBefore(',').trim().take(60); if (name.isEmpty() && brand.isEmpty()) return null
-        fun tags(k: String) = (p[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(); val cats = tags("categories_tags").joinToString(" ")
+        fun tags(k: String) = (p[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+        val cats = tags("categories_tags").joinToString(" ")
         val q = weigh(t("quantity")); val unit = t("product_quantity_unit").lowercase(); val grams = (d("product_quantity")?.takeIf { unit == "g" || unit == "ml" || unit.isEmpty() && q.first != null } ?: q.first)?.takeIf { it in 1.0..20_000.0 }
         val s = t("serving_size"); val (sg, sn) = weigh(s); val serving = (d("serving_quantity") ?: sg)?.takeIf { it in 1.0..2000.0 && (grams == null || it <= grams * 1.05) }
         val piece = if (sn != null && sg != null && sn > 0) sg / sn else null; val pieces = q.second?.takeIf { it in 2..200 } ?: if (piece != null && grams != null) (grams / piece).roundToInt().takeIf { it in 2..200 } else null
@@ -37,7 +39,8 @@ object Packets {
 
     /** Energy is written down in two units and follows from the rest: of two that contradict each other, the one that fits counts, and one that fits nothing is left out. */
     private fun values(o: JsonObject?): Values { fun v(k: String) = (o?.get(k + "_100g") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
-        fun g(k: String) = v(k)?.takeIf { it <= 100 }; val p = g("proteins"); val c = g("carbohydrates"); val f = g("fat"); val fibre = g("fiber"); val sum = if (p != null && c != null && f != null) p * 4 + c * 4 + f * 9 + (fibre ?: 0.0) * 2 else null
+        fun g(k: String) = v(k)?.takeIf { it <= 100 }
+        val p = g("proteins"); val c = g("carbohydrates"); val f = g("fat"); val fibre = g("fiber"); val sum = if (p != null && c != null && f != null) p * 4 + c * 4 + f * 9 + (fibre ?: 0.0) * 2 else null
         val said = listOfNotNull(v("energy-kcal"), v("energy-kj")?.div(4.184), v("energy")?.div(4.184)).filter { it <= 902 }; val k = if (sum == null) said.firstOrNull() else said.minByOrNull { abs(it - sum) }?.takeIf { abs(it - sum) <= maxOf(30.0, sum * .25) }
         val all = listOf(k, p, c, f, fibre, g("sugars")?.takeIf { c == null || it <= c + 1 }, g("saturated-fat")?.takeIf { f == null || it <= f + 1 }, v("sodium")?.times(1000)?.takeIf { it <= 40_000 }); return if (Nutrition.plausible(all)) all else List(8) { null } }
 
