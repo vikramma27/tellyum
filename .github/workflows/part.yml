@@ -11,7 +11,7 @@ on:
       apks: { description: "Updating: take the test builds of this earlier run", default: "" }
       update: { description: "The number of a release build: installs the published version and then this one over it", default: "" }
 permissions: { contents: read, actions: read }
-concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}-${{ inputs.updating }}", cancel-in-progress: true }
+concurrency: { group: "part-${{ github.ref }}-${{ inputs.class }}-${{ inputs.small }}-${{ inputs.voice }}-${{ inputs.update }}-${{ inputs.updating }}-${{ inputs.apks }}", cancel-in-progress: true }
 jobs:
   updating:
     if: inputs.updating

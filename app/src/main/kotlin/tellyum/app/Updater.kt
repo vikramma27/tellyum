@@ -101,7 +101,8 @@ class Updater(private val a: App) {
             if (n > r.size) { p.delete(); throw Trouble(tr("The file arrived damaged and was thrown away. Please try again.", "கோப்பு சேதமடைந்து வந்ததால் நீக்கப்பட்டது. மீண்டும் முயலவும்.")) }; if (n < r.size) throw IOException("broke off") } finally { c.disconnect() } }
     private fun sum(f: File): String { val d = MessageDigest.getInstance("SHA-256"); f.inputStream().use { s -> val b = ByteArray(1 shl 18); while (true) { val n = s.read(b); if (n < 0) break; d.update(b, 0, n) } }; return d.digest().joinToString("") { "%02x".format(it) } }
     /** The same app, the version it says it is, and signed with the key this one is signed with. Android checks the key again. */
-    @Suppress("DEPRECATION") private fun ours(f: File, r: Release): Boolean { val pm = a.packageManager; val k = PackageManager.GET_SIGNING_CERTIFICATES; val x = pm.getPackageArchiveInfo(f.path, k) ?: return false; fun keys(i: android.content.pm.PackageInfo) = i.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet().orEmpty()
+    @Suppress("DEPRECATION") private fun ours(f: File, r: Release): Boolean { val pm = a.packageManager; /* Up to Android 10 the signer of a file is only told to those who ask in the old way, too. */ val k = PackageManager.GET_SIGNING_CERTIFICATES or if (Build.VERSION.SDK_INT < 30) PackageManager.GET_SIGNATURES else 0; val x = pm.getPackageArchiveInfo(f.path, k) ?: return false
+        fun keys(i: android.content.pm.PackageInfo) = (i.signingInfo?.apkContentsSigners?.takeIf { it.isNotEmpty() } ?: i.signatures)?.map { it.toCharsString() }?.toSet().orEmpty()
         val mine = keys(pm.getPackageInfo(a.packageName, k)); return x.packageName == a.packageName && x.longVersionCode == r.code.toLong() && mine.isNotEmpty() && keys(x) == mine }
 
     // ---------- installing
