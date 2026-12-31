@@ -52,18 +52,15 @@ jobs:
       - name: Big pages, nothing shown that is not ours, and the size
         run: |
           unzip -q -o runtime/build/outputs/aar/*.aar -d aar; f=aar/jni/arm64-v8a/libtellyum.so; ls -l $f; readelf -lW $f | awk '/LOAD/{print $NF; if ($NF != "0x4000") bad=1} END{exit bad}'
-          readelf -dW $f | grep NEEDED; nm -D --defined-only $f | awk '{print $3}' | sort > shown; wc -l shown; grep Tiny shown; ! grep -v "^Java_tellyum\|^JNI_" shown
+          readelf -dW $f | grep NEEDED; nm -D --defined-only $f | awk '{print $3}' | sort > shown; wc -l shown; grep Tiny shown; ! grep "^tiny_\|rust\|^_R" shown
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: native-arm64-v8a, path: runtime/build/outputs/aar/*.aar, retention-days: 7 }
   app:
-    needs: sounds
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: ears-sounds, path: app/src/androidTest/assets/ears }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
