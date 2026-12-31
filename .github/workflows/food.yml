@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     paths: [".github/workflows/food.yml", "bench/hearing/food/**"]
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency: { group: "food-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   build:
@@ -43,8 +43,8 @@ jobs:
         with: { name: build }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 21 }
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: { path: "wav\nitems-*.json", key: "sounds-${{ hashFiles('bench/hearing/sounds.py', 'bench/hearing/practice.json', 'bench/hearing/sealed.json') }}", restore-keys: "sounds-", fail-on-cache-miss: true }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: sounds, run-id: 52983582779, github-token: "${{ github.token }}" } # the sounds of the first hearing test
       - run: |
           chmod +x tiny app/bin/hearing; l=${{ matrix.l }}; case $l in en) m=en-ru-uk; k=en; s=en; w=en;; *) m=ta-te-kn-ml; k=ta; s=ta; w=ta;; esac
           python3 -c "import json; o=[x for x in json.load(open('items-$k.json')) if x['l']=='$l' and x['set'] in ('practice','sealed')]; json.dump(o,open('items.json','w')); [open(s+'.txt','w').write('\n'.join(x['file'] for x in o if x['set']==s)) for s in ('practice','sealed')]"

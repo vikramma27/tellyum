@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     paths: [".github/workflows/train-smoke.yml", "bench/train/finetune.py", "bench/train/setup.sh"]
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency: { group: "smoke-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   smoke:
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with: { path: "wav\nitems-*.json", key: "sounds-${{ hashFiles('bench/hearing/sounds.py', 'bench/hearing/practice.json', 'bench/hearing/sealed.json') }}", restore-keys: "sounds-", fail-on-cache-miss: true }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: sounds, run-id: 52983582779, github-token: "${{ github.token }}" } # the sounds of the first hearing test
       - run: bash bench/train/setup.sh cpu
       - name: A handful of practice sentences as training sets
         run: |
