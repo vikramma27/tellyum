@@ -33,7 +33,7 @@ Pictures from the app's own tests with an invented person. All of it is [in Tami
 
 ## Get it
 
-**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** for Android 9 or newer, 64-bit. The phone asks once whether this installation is allowed, because it does not come from the Play Store. Updates install over the old version and keep everything. The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
+**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** for Android 9 or newer, 64-bit. The phone asks once whether this installation is allowed, because it does not come from the Play Store. After that, [new versions come inside the app](docs/13-updates.md), by themselves if you like, and keep everything. The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
 
 ## How well it works
 

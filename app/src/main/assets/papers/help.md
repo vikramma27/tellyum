@@ -43,3 +43,9 @@ To have answers read aloud, switch on Speak answers in Settings. Under Choose a 
 ## New phone
 
 With an account: install, sign in, type your twelve words. Without one: open your backup file under You, Backup.
+
+## New versions
+
+They come inside the app. Under You, About, Updates you see whether there is one, and one touch installs it. The first time, Android asks whether Tellyum may do that. With Install by itself, new versions come while you are not using the app. Your diary stays.
+
+If something is not right, the same page can install this version again. If you ever remove the app and want to keep the diary, choose to keep its data when Android asks, or make a backup first.

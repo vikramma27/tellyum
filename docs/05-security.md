@@ -37,6 +37,7 @@ The words are shown once when sync is turned on, in plain language: "These words
 | A damaged database file | Android would delete it; the app keeps it, says so, and offers the way back through sync or a backup file | Entries that were never backed up may need an expert |
 | Android cloud backup leaking the database | Turned off; our own sealed backup replaces it | n/a |
 | A PDF made to do harm, shared to the app | Only content addresses, 40 MB, 80 pages and a limit on what a page may paint; read without running scripts or opening links; nothing kept before a yes | A flaw in the PDF library itself |
+| Somebody slips a false update to the phones | Fixed address, size and SHA-256, the signer of the running version, checked by the app and again by Android ([13 Updates](13-updates.md)) | Whoever has the signing key and its password can publish; both are kept outside the repository |
 
 Deletion: an account deletion removes records, wrapped keys, devices and the account itself. Without the keys any copy left in the host's own backups is unreadable. Flash storage cannot promise physical erasure; destroying the key is the practical equivalent.
 

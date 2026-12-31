@@ -55,6 +55,8 @@ Tamil and Indian English, both natural and without internet after one download. 
 ## When something does not work
 | | |
 |---|---|
+| How do I get new versions? | They come inside the app. Under You, About, Updates you can look, install, and choose "Install by itself" |
+| Android does not let Tellyum install its update | Turn on "Allow from this source" for Tellyum once. On a Samsung, also look for "Auto Blocker" in the settings |
 | The phone refuses the installation | Allow "install unknown apps" for the browser you used, once. An update installs over the old version; do not delete it first |
 | Reminders come late | Some phones stop apps to save battery. Allow exact alarms and take Tellyum out of battery saving in Android's settings |
 | Photos or the voice helper are slow or stop | The phone is short of memory. Close other apps; the diary works without them |

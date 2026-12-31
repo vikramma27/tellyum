@@ -15,6 +15,7 @@ New here? Read in this order: what it does, how it is built, how well it works, 
 | | [10 Diet plans](10-diet-plans.md) | From the PDF to the day, changes, week ahead, plan against plate |
 | | [11 Steps](11-steps.md) | Counting, formulas, body shapes |
 | | [12 Photos](12-photos.md) | Finder, recogniser, training, accuracy, limits |
+| | [13 Updates](13-updates.md) | How new versions reach the phone, and what keeps the diary safe |
 | | [Recipes](recipes.md) | Recipes told in your own words |
 | | [The food list](../food/README.md) | Where names and values come from |
 | **Trust** | [5 Security](05-security.md) | Keys, encryption, threat model |
