@@ -38,6 +38,23 @@ if not os.path.exists(f'{W}/fetched'):
     assert h.hexdigest() == P['sha'], 'The weights are not the ones expected'
     # Look at the validation set more often than every 3,000 steps: this training is short.
     for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 500'); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
+    # The exporter of the guide asks model_io.py for a function that is not in it: weights by name, without the wrapping of the rounded training.
+    open(f'{G}/train/model_io.py', 'a').write('''
+
+def load_model_state(path):
+    import torch
+    if str(path).endswith('.safetensors'):
+        from safetensors.torch import load_file
+        return load_file(str(path))
+    c = torch.load(path, map_location='cpu', weights_only=False); out = {}
+    for k, v in c.get('model', c).items():
+        k = k.removeprefix('module.')
+        if '.parametrizations.' in k:
+            if not k.endswith('.parametrizations.weight.original'): continue
+            k = k.replace('.parametrizations.weight.original', '.weight')
+        out[k] = v
+    return out
+''')
     open(f'{W}/fetched', 'w').close()
 
 # 2. The sets as the guide wants them. Tamil and mixed talk are both "ta": one tongue, one script.
@@ -126,7 +143,10 @@ if not os.path.exists(soup): teach(F, f'{C}/model.safetensors', START, end, a.co
 # 4. The last few checkpoints averaged, then a while with rounded weights, as they will be on the phone.
 tail = [s for s in sorted(map(number, glob.glob(f'{F}/checkpoint-*.pt'))) if s > end - a.cooldown][-4:]
 if not os.path.exists(soup):
-    run([sys.executable, f'{G}/train/checkpoint.py', *(f'{F}/checkpoint-{s}.pt' for s in tail), '--output', soup, '--step', end])
+    # The guide's tool takes files of nothing but weights.
+    thin = [f'{W}/thin-{s}.pt' for s in tail]
+    for s, f in zip(tail, thin): torch.save({'model': torch.load(f'{F}/checkpoint-{s}.pt', map_location='cpu', weights_only=False)['model']}, f)
+    run([sys.executable, f'{G}/train/checkpoint.py', *thin, '--output', f'{W}/average.pt', '--step', end]); shutil.move(f'{W}/average.pt', soup); [os.remove(f) for f in thin]
     # Room for the next part: Kaggle keeps 20 GB.
     [os.remove(f) for f in glob.glob(f'{F}/checkpoint-*.pt')]
 teach(Q, soup, end, end + a.qat_steps, a.qat_steps, ['--qat'], .105)
@@ -138,8 +158,11 @@ def export(src, name):
     if a.lang == 'ta': run([sys.executable, f'{G}/train/export_tzf_zapformer.py', src, f'{C}/tokenizer', out, '--int4', 1, '--int8', 0], env=e)
     else:
         # The little head that knows when somebody has finished is not trained again.
-        from safetensors.torch import load_file
         torch.save(load_file(f'{C}/eou_head.dequantized.safetensors'), f'{W}/head.pt'); run([sys.executable, f'{G}/train/support/export_tzf2.py', src, f'{C}/tokenizer', out, 'all=4g64,join=8,dec=8,embed=8'], env={**e, 'HEAD': f'{W}/head.pt'})
     print(out, os.path.getsize(out), hashlib.sha256(open(out, 'rb').read()).hexdigest())
-export(f'{C}/model.safetensors', f'{a.lang}-untouched'); export(f'{Q}/checkpoint-{end + a.qat_steps}.pt', f'{a.lang}-food')
+last = f'{Q}/checkpoint-{end + a.qat_steps}.pt'
+# The older exporter also reads the measures of the model out of a checkpoint; the shipped weights have none, so they borrow them.
+from safetensors.torch import load_file
+c = torch.load(last, map_location='cpu', weights_only=False); torch.save({**{k: v for k, v in c.items() if k not in ('model', 'model_avg', 'optimizer', 'scheduler', 'grad_scaler', 'sampler')}, 'model': load_file(f'{C}/model.safetensors')}, f'{W}/untouched.pt')
+export(f'{W}/untouched.pt', f'{a.lang}-untouched'); export(last, f'{a.lang}-food')
 print('Done. Judge it with .github/workflows/hearing.yml before believing in it.')
