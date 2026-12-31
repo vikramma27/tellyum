@@ -7,7 +7,7 @@ from scipy.signal import resample_poly
 kind, jobs, out = sys.argv[1:4]; part, parts = map(int, (sys.argv[4] if len(sys.argv) > 4 else '0/1').split('/')); until = time.time() + 60 * float(sys.argv[5] if len(sys.argv) > 5 else 1e6)
 os.makedirs(out, exist_ok=True); jobs = [json.loads(l) for l in open(jobs, encoding='utf-8')][part::parts]
 import torch
-torch.set_num_threads(os.cpu_count()); where = 'cuda' if torch.cuda.is_available() else 'cpu'
+torch.set_num_threads(int(os.environ.get('THREADS', os.cpu_count()))); where = 'cuda' if torch.cuda.is_available() else 'cpu'
 if kind == 'zonos':
     from transformers import AutoModel
     m = AutoModel.from_pretrained('zonos', trust_remote_code=True, dtype=torch.float32).eval().to(where); known = {}

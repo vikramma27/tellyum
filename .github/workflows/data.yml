@@ -1,56 +1,31 @@
-name: Training sets
-# Food talk by synthetic voices and open speech of real people, as TinyASR's guide wants them. They stay artifacts, never a release. docs/06-ai.md
+name: Training sets, a small sample
+# Proves bench/train/build.py, which builds the training sets on Kaggle: makes a few pieces, is stopped, goes on, is unpacked. Keeps nothing. docs/06-ai.md
 on:
   push:
     branches: ["**"]
-    paths: ["bench/train/data-again"]
+    paths: [".github/workflows/data.yml", "bench/train/build.py", "bench/train/kaggle-data.sh"]
 permissions: { contents: read }
-concurrency: { group: "data-${{ github.ref }}", cancel-in-progress: false }
-env: { HF_HUB_DISABLE_TELEMETRY: "1" }
+concurrency: { group: "data-${{ github.ref }}", cancel-in-progress: true }
 defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
-  food:
+  sample:
     runs-on: ubuntu-24.04
-    timeout-minutes: 340
-    strategy: { fail-fast: false, max-parallel: 8, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } }
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { l: [ta, en], procs: [1, 2] } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.12" }
+        with: { python-version: "3.13" }
       - run: |
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q numpy scipy soundfile huggingface_hub onnxruntime==1.28.0 "transformers>=4.57" librosa
-          python bench/train/texts.py texts 4000; python bench/train/jobs.py texts jobs.jsonl ${{ matrix.part }}/16
-          hf download Zyphra/ZONOS3-Mini-hf --revision e39d30df560125d9c434acd5cb0e83e4c2d64e0d --local-dir zonos > /dev/null; python bench/train/speak.py zonos jobs.jsonl wav 0/1 270
-      - name: Other ears
-        run: |
-          R=https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd; mkdir ears; curl -fsSL --retry 5 -o ears/model.onnx $R/model.int8.onnx; curl -fsSL --retry 5 -o ears/vocab.txt $R/vocab.txt; echo "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48  ears/model.onnx" | sha256sum -c
-          hf download openai/whisper-small --revision 973afd24965f72e36ca33b3055d56a652f456b4d --local-dir whisper --exclude "*.msgpack" --exclude "*.h5" --exclude "*.bin" > /dev/null; python bench/train/sift.py jobs.jsonl wav | tee -a $GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "food-${{ matrix.part }}", path: "wav\njobs.jsonl\nheard.tsv", retention-days: 90 }
-  people:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    strategy: { fail-fast: false, max-parallel: 4, matrix: { what: [fleurs-ta 0/1, fleurs-en 0/1, mile 0/3, mile 1/3, mile 2/3, globe 0/3, globe 1/3, globe 2/3] } }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          pip install -q --break-system-packages numpy scipy soundfile pyarrow; set -- ${{ matrix.what }}; python3 bench/train/people.py $1 $2 out | tail -3 | tee -a $GITHUB_STEP_SUMMARY; echo "N=people-$1-${2%/*}" >> $GITHUB_ENV
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "${{ env.N }}", path: out, retention-days: 90 }
-  join:
-    needs: [food, people]
-    if: "!cancelled()"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { path: parts }
-      - run: |
-          pip install -q --break-system-packages numpy scipy soundfile; mkdir noise; for p in DKITCHEN DLIVING NFIELD PCAFETER PRESTO TMETRO; do curl -fsSL --retry 5 -o n.zip "https://zenodo.org/records/1227121/files/${p}_16k.zip?download=1"; unzip -q n.zip "*/ch01.wav" -d noise; done; ls noise
-          for l in ta:ta_in en:en_us; do curl -fsSL --retry 5 -o parts/fleurs-test-${l%:*}.tsv https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/${l#*:}/test.tsv; done
-          python3 bench/train/texts.py texts 4000; python3 bench/train/join.py parts texts noise data; cp texts/overlap.txt data/; cat data/SOURCES.md >> $GITHUB_STEP_SUMMARY; du -sh data
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: training-sets, path: data, retention-days: 90, compression-level: 0 }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: sources, path: "data/SOURCES.md\ndata/overlap.txt", retention-days: 90 }
+          pip install -q torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu; sed -i 's/, SIZE, MILE = .22, 400, 13/, SIZE, MILE = .22, 60, 13/' bench/train/build.py; grep -q "22, 60, 13" bench/train/build.py
+          export OUT=$PWD/out TEMP_DIR=$PWD/temp; go() { bash bench/train/kaggle-data.sh ${{ matrix.l }} 0/1 --limit 120 --procs ${{ matrix.procs }}; }
+          (go > one.txt 2>&1 & echo $! > pid; for i in $(seq 400); do sleep 3; ls out/food-*-000.jsonl > /dev/null 2>&1 && break; kill -0 $(cat pid) 2>/dev/null || break; done; sleep 8; pkill -9 -f build.py; pkill -9 -f speak.py; true); tail -8 one.txt; ls out; test ! -e out/SOURCES.md
+          go 2>&1 | tee two.txt; grep -q "1 to make here" two.txt; grep -q "ALL PIECES" two.txt; grep "to speak" one.txt two.txt >> $GITHUB_STEP_SUMMARY
+          python bench/train/build.py open open out > three.txt; tail -3 three.txt; for f in open/*.jsonl; do echo "$f $(wc -l < $f) $(head -1 $f)"; done; python - <<'P'
+          import json,glob,os,soundfile as sf
+          n=0
+          for f in glob.glob('open/*.jsonl'):
+              for j in map(json.loads,open(f)): i=sf.info('open/'+j['audio']); assert i.samplerate==16000 and i.channels==1 and i.duration>.5,j; n+=1
+          print(n,'clips can be read')
+          P
+          cat out/SOURCES.md >> $GITHUB_STEP_SUMMARY; free -g | head -2
