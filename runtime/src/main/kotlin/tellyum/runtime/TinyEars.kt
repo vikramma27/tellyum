@@ -24,7 +24,7 @@ class TinyEars(private val c: Context, private val idleMs: Long = 30_000) {
         if (h == 0L || have != model.path) { free(); h = fuse.watch { Native.openTiny(model.path.toByteArray(), language.toByteArray(), Phone.threads) }; have = model.path; if (h == 0L) throw AssistantError(Trouble.BROKEN_MODEL) }
         if (learnt !== lesson) { learnt = null; if (!fuse.watch { Native.teachTiny(h, lesson.table.toByteArray(), floatArrayOf(lesson.word, lesson.each, lesson.strange, lesson.long), lesson.words.joinToString("\n").toByteArray(), lesson.push) }) throw AssistantError(Trouble.FAILED); learnt = lesson }
         val x = h; Native.stopTiny(x, false); val off = coroutineContext[Job]!!.invokeOnCompletion(onCancelling = true) { if (it != null) Native.stopTiny(x, true) }
-        try { val r = fuse.watch { Native.hearTiny(x, pcm, BEAM) }; ensureActive(); String(r ?: throw AssistantError(Trouble.FAILED), Charsets.UTF_8).lines().filter { '\t' in it }.map { l -> Reading(l.substringAfter('\t').trimEnd('"').trim(), l.substringBefore('\t').toDouble()) }.filter { it.text.isNotEmpty() } } finally { off.dispose() }
+        try { val r = fuse.watch { Native.hearTiny(x, pcm, BEAM) }; ensureActive(); String(r ?: throw AssistantError(Trouble.FAILED), Charsets.UTF_8).lines().filter { '\t' in it }.map { l -> Reading(l.substringAfter('\t').trim().trimEnd('"', '\'').trim(), l.substringBefore('\t').toDouble()) }.filter { it.text.isNotEmpty() } } finally { off.dispose() }
     } } } finally { idle = scope.launch { delay(idleMs); one.withLock { free() } } } }
     private fun free() { if (h != 0L) Native.closeTiny(h); h = 0; have = null; learnt = null }
     suspend fun unload() { one.withLock { withContext(NonCancellable + lane) { free() } } }

@@ -1,7 +1,7 @@
 # Build, test, release
 
 ## Build
-JDK 21, Gradle 9.9.4, Android SDK 37.1 with NDK 28.2.13676358 and CMake 3.31.6. Open the folder in Android Studio, or:
+JDK 21, Gradle 9.9.4, Android SDK 37.1 with NDK 28.2.13676358 and CMake 3.31.6, git, and Rust through rustup (it fetches the version in `runtime/src/main/rust/rust-toolchain.toml` by itself; TinyASR, the small listener, is written in it). Open the folder in Android Studio, or:
 
 ```
 gradle :core:test                                   # nutrition, sentences, plans, encryption, sync

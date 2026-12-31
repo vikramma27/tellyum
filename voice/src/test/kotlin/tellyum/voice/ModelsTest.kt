@@ -125,7 +125,7 @@ class ModelsTest {
     @Test fun writesSoundsForPhones() {
         val folder = File("build/samples/ears").apply { mkdirs() }
         fun put(voice: Voice, name: String, who: String, text: String) { val x = Sound.concat(Speech.sentences(text).map { voice.speak(it, who) }); wav(File(folder, "$name.wav"), FloatArray((x.size.toLong() * 16_000 / voice.rate).toInt()) { i -> val at = i.toDouble() * voice.rate / 16_000; val k = at.toInt(); val a = x[k]; a + (x.getOrElse(k + 1) { a } - a) * (at - k).toFloat() }, 16_000) }
-        IndianVoice(models("in"), 2).use { put(it, "en1", "female", "I had three idlis and a cup of sambar for breakfast."); put(it, "en2", "male", "Two chapatis and a glass of buttermilk for lunch.") }
+        IndianVoice(models("in"), 2).use { put(it, "en1", "female", "I had three idlis and a cup of sambar for breakfast."); put(it, "en2", "male", "Two chapatis and a glass of buttermilk for lunch."); put(it, "en3", "female", "I ate two dosas with coconut chutney this morning."); put(it, "en4", "male", "One cup of curd rice and a banana.") }
         TamilVoice(models("ta"), 2).use { put(it, "ta1", "female", "காலையில மூணு இட்லி சாம்பார் சாப்பிட்டேன்."); put(it, "ta2", "male", "மதியம் தயிர் சாதம் சாப்பிட்டேன்."); put(it, "mix1", "female", "breakfast-க்கு ரெண்டு தோசை, coconut chutney சாப்பிட்டேன்."); put(it, "mix2", "male", "lunch-க்கு ஒரு plate chicken biryani சாப்பிட்டேன்.") }
     }
 
