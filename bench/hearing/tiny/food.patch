@@ -1,0 +1,257 @@
+diff --git a/src/context.rs b/src/context.rs
+index b207410..8cc4dc3 100644
+--- a/src/context.rs
++++ b/src/context.rs
+@@ -18,5 +18,5 @@ pub const DEFAULT_CONTEXT_SCORE: f32 = 1.3;
+ 
+ /// Maximum number of extracted phrases kept in a context graph.
+-const MAX_PHRASES: usize = 32;
++const MAX_PHRASES: usize = 2000;
+ 
+ #[derive(Clone, Debug)]
+diff --git a/src/file.rs b/src/file.rs
+index d761668..afc45f3 100644
+--- a/src/file.rs
++++ b/src/file.rs
+@@ -45,5 +45,5 @@ pub struct Transcription<'m> {
+     para: crate::tinypar::ParaState,
+     pending: alloc::collections::VecDeque<Vec<Word>>, // multi-piece lookahead (~4 pieces) when tinypar is bound
+-    ctx_graph: Option<crate::context::ContextGraph>, // context biasing
++    pub ctx_graph: Option<crate::context::ContextGraph>, // context biasing
+     eof: bool,
+ }
+diff --git a/src/food.rs b/src/food.rs
+new file mode 100644
+index 0000000..8fe179b
+--- /dev/null
++++ b/src/food.rs
+@@ -0,0 +1,66 @@
++//! Not part of TinyASR: added by Tellyum's hearing test (bench/hearing/tiny/food.patch).
++//! Which words a person may say about food and which follow which, weighed while the beam search runs. The table comes from
++//! core/Talk.kt; the sums are the same as there: gain() for a finished word, hope() for a word still open.
++use alloc::collections::BTreeMap;
++use alloc::string::{String, ToString};
++
++#[derive(Clone, Default)]
++pub struct State { last: String, word: String, won: f32, ahead: f32 }
++
++#[derive(Clone, Copy)]
++pub struct Weights { pub word: f32, pub each: f32, pub strange: f32, pub long: f32 }
++
++pub struct Food {
++    /// Share of all words.
++    words: BTreeMap<String, f32>,
++    /// How often any word followed this one, and how many different ones did.
++    follows: BTreeMap<String, (f32, f32)>,
++    pairs: BTreeMap<String, BTreeMap<String, f32>>,
++    /// The best share of any word that begins so.
++    starts: BTreeMap<String, f32>,
++    pub w: Weights,
++}
++
++impl Food {
++    /// Lines "w word share", "f word follows different", "p word next times", tab separated.
++    pub fn read(text: &str, w: Weights) -> Food {
++        let mut f = Food { words: BTreeMap::new(), follows: BTreeMap::new(), pairs: BTreeMap::new(), starts: BTreeMap::new(), w };
++        for l in text.lines() {
++            let a: alloc::vec::Vec<&str> = l.split('\t').collect();
++            match a[0] {
++                "w" => {
++                    let u: f32 = a[2].parse().unwrap();
++                    f.words.insert(a[1].to_string(), u);
++                    for (i, c) in a[1].char_indices() { let s = f.starts.entry(a[1][..i + c.len_utf8()].to_string()).or_insert(0.0); if u > *s { *s = u } }
++                }
++                "f" => { f.follows.insert(a[1].to_string(), (a[2].parse().unwrap(), a[3].parse().unwrap())); }
++                "p" => { f.pairs.entry(a[1].to_string()).or_default().insert(a[2].to_string(), a[3].parse().unwrap()); }
++                _ => {}
++            }
++        }
++        f
++    }
++    fn strange(&self, word: &str) -> f32 { self.w.strange + self.w.long * word.chars().count() as f32 }
++    pub fn gain(&self, last: &str, word: &str) -> f32 {
++        let Some(&u) = self.words.get(word) else { return -self.strange(word) };
++        let last = if last.is_empty() { "\u{2}" } else { last };
++        let p = match self.follows.get(last) { None => u, Some(&(n, d)) => (self.pairs.get(last).and_then(|m| m.get(word)).copied().unwrap_or(0.0) + d * u) / (n + d) };
++        self.w.word * p.max(1e-12).ln() + self.w.each
++    }
++    fn hope(&self, open: &str) -> f32 { if open.is_empty() { 0.0 } else { self.starts.get(open).map_or_else(|| -self.strange(open), |u| self.w.word * u.ln() + self.w.each) } }
++    fn close(&self, s: &mut State) { if !s.word.is_empty() { s.won += self.gain(&s.last, &s.word); s.last = core::mem::take(&mut s.word) } }
++    /// The state after one more piece, and what that is worth.
++    pub fn step(&self, s: &State, piece: &str) -> (State, f32) {
++        let mut n = s.clone();
++        for c in piece.chars() {
++            // Vowel signs of Tamil are not all letters for Rust.
++            if c.is_alphanumeric() || ('\u{b80}'..='\u{bff}').contains(&c) { n.word.extend(c.to_lowercase()) } else { self.close(&mut n) }
++        }
++        n.ahead = self.hope(&n.word);
++        let d = n.won + n.ahead - s.won - s.ahead;
++        (n, d)
++    }
++    /// The last word is over: what the guess about it was off by.
++    pub fn end(&self, s: &State) -> f32 { let mut n = s.clone(); self.close(&mut n); n.won - s.won - s.ahead }
++    pub fn won(&self, s: &State) -> f32 { let mut n = s.clone(); self.close(&mut n); n.won }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 1928d30..7e12ddb 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -45,4 +45,5 @@ extern crate alloc;
+ mod compat;
+ mod context;
++pub mod food;
+ mod fbank;
+ mod kernels;
+@@ -147,5 +148,5 @@ pub struct Files<'a> {
+ /// The loaded models; read-only, so one instance can serve several sessions.
+ pub struct Models {
+-    asr: model::Model,
++    pub(crate) asr: model::Model,
+     vad: Vad,
+     pub(crate) para: Option<tinypar::TinyPar>,
+@@ -155,4 +156,17 @@ pub struct Models {
+ 
+ impl Models {
++    /// For Tellyum's test. A stretch of sound, understood once so that it can be searched in several ways.
++    pub fn understand(&self, audio: &[f32], lang: &str) -> Option<(Vec<f32>, usize)> {
++        self.asr.encode_audio(audio, self.asr.langs.iter().position(|x| x.code == lang).expect("language"))
++    }
++    /// For Tellyum's test. All readings left, best first: text, score of the sound alone, and what the food words won.
++    pub fn readings(&self, heard: &Option<(Vec<f32>, usize)>, lang: &str, beam: usize, ctx: Option<&context::ContextGraph>, food: Option<&food::Food>) -> Vec<(String, f32, f32)> {
++        let l = self.asr.langs.iter().position(|x| x.code == lang).expect("language");
++        let Some((enc, te)) = heard else { return Vec::new() };
++        self.asr.readings(enc, *te, l, beam, ctx, food).into_iter().map(|(t, a, w)| {
++            let s: String = t.iter().filter(|t| t.id != 12).map(|t| self.asr.pieces[t.id as usize].replace('\u{2581}', " ")).collect();
++            (s.trim().into(), a, w)
++        }).collect()
++    }
+     pub fn load(f: Files) -> Result<Models, &'static str> {
+         Ok(Models {
+diff --git a/src/model.rs b/src/model.rs
+index d9b2588..1d737d5 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -1304,4 +1304,18 @@ impl IhCache {
+ const TDT_MAX_SYM: usize = 5;
+ 
++/// The 16 likeliest of a row, best first, whatever is not hopeless.
++fn likely(row: &[f32]) -> Vec<usize> {
++    let mut top: Vec<usize> = Vec::with_capacity(17);
++    for (k, &v) in row.iter().enumerate() {
++        if top.len() == 16 && v <= row[top[15]] { continue }
++        let at = top.iter().position(|&t| row[t] < v).unwrap_or(top.len());
++        top.insert(at, k);
++        top.truncate(16);
++    }
++    let best = row[top[0]];
++    top.retain(|&k| row[k] > best - 12.0);
++    top
++}
++
+ /// One beam-search hypothesis: decoder state, total log-probability, tokens, context graph state.
+ #[derive(Clone)]
+@@ -1312,4 +1326,5 @@ pub struct Hyp {
+     pending: bool, // TDT beam: the last token is not yet in `dec` (advanced only if the hypothesis survives pruning)
+     ctx: u16,      // Aho-Corasick context biasing state (0 when unused)
++    food: crate::food::State,
+ }
+ 
+@@ -2146,4 +2161,5 @@ impl Model {
+         beam: usize,
+         ctx: Option<&crate::context::ContextGraph>,
++        food: Option<&crate::food::Food>,
+     ) {
+         for h in hyps.iter_mut() {
+@@ -2165,6 +2181,13 @@ impl Model {
+                 let m = logit.iter().cloned().fold(f32::MIN, f32::max);
+                 let lse = crate::kernels::log_sum_exp(logit, m);
+-                for (k, &v) in logit.iter().enumerate() {
++                // With food words only the likeliest pieces are weighed.
++                let few: Vec<usize> = if food.is_some() { likely(logit) } else { Vec::new() };
++                for i in 0..if food.is_some() { few.len() } else { logit.len() } {
++                    let k = if food.is_some() { few[i] } else { i };
++                    let v = logit[k];
+                     let mut score = hy.logp + v - lse;
++                    if let Some(f) = food && ids[k] != 0 {
++                        score += f.step(&hy.food, &self.pieces[ids[k] as usize]).1;
++                    }
+                     if let Some(cg) = ctx {
+                         let id = ids[k];
+@@ -2192,4 +2215,5 @@ impl Model {
+                         hy.ctx = cg.step(hy.ctx, id).0;
+                     }
++                    if let Some(f) = food { hy.food = f.step(&hy.food, &self.pieces[id as usize]).0 }
+                     hy.toks.push(Token { id, frame: frame0 + i as u32, logp: lp });
+                     hy.pending = true;
+@@ -2218,5 +2242,6 @@ impl Model {
+         beam: usize,
+         ctx: Option<&crate::context::ContextGraph>,
+-    ) -> Vec<Token> {
++        food: Option<&crate::food::Food>,
++    ) -> Vec<Hyp> {
+         let ep = self.joiner.enc.apply(enc, t);
+         let mut ihc = IhCache::default();
+@@ -2241,5 +2266,5 @@ impl Model {
+         let mut done: Vec<Hyp> = Vec::new();
+         if t == 0 {
+-            return Vec::new();
++            return self.start_beam(lang);
+         }
+         let mut lt: Vec<f32> = Vec::new();
+@@ -2284,5 +2309,8 @@ impl Model {
+                     let kk = beam.min(lt.len());
+                     top.clear();
+-                    for (idx, &val) in lt.iter().enumerate() {
++                    let few: Vec<usize> = if food.is_some() { likely(&lt) } else { Vec::new() };
++                    for i in 0..if food.is_some() { few.len() } else { lt.len() } {
++                        let idx = if food.is_some() { few[i] } else { i };
++                        let val = lt[idx] + if let Some(f) = food && ids[idx] != 0 { f.step(&hy.food, &self.pieces[ids[idx] as usize]).1 } else { 0.0 };
+                         let biased = if let Some(cg) = ctx {
+                             let id = ids[idx];
+@@ -2323,4 +2351,5 @@ impl Model {
+                                 nh.ctx = cg.step(nh.ctx, id).0;
+                             }
++                            if let Some(f) = food { nh.food = f.step(&nh.food, &self.pieces[id as usize]).0 }
+                             nh.toks.push(Token { id, frame: i as u32, logp: lt[k] });
+                             nh.pending = true;
+@@ -2351,9 +2380,9 @@ impl Model {
+             }
+         }
+-        Model::best(&done)
++        done
+     }
+ 
+     fn start_beam(&self, lang: usize) -> Vec<Hyp> {
+-        vec![Hyp { dec: Decoding::new(self, lang), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0 }]
++        vec![Hyp { dec: Decoding::new(self, lang), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0, food: Default::default() }]
+     }
+ 
+@@ -2430,8 +2459,8 @@ impl Model {
+             if beam > 1 {
+                 if let Some(dur) = &self.dur {
+-                    return self.beam_tdt(dur, enc, te, lang, beam, ctx);
++                    return Model::best(&self.beam_tdt(dur, enc, te, lang, beam, ctx, None));
+                 }
+                 let mut hyps = self.start_beam(lang);
+-                self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
++                self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx, None);
+                 if let Some(cg) = ctx {
+                     for h in &mut hyps {
+@@ -2447,4 +2476,17 @@ impl Model {
+     }
+ 
++    /// Every reading left at the end of the beam, best first: pieces, score of the sound alone, and what the food words won.
++    pub fn readings(&self, enc: &[f32], te: usize, lang: usize, beam: usize, ctx: Option<&crate::context::ContextGraph>, food: Option<&crate::food::Food>) -> Vec<(Vec<Token>, f32, f32)> {
++        let mut hyps = if let Some(dur) = &self.dur { self.beam_tdt(dur, enc, te, lang, beam, ctx, food) } else {
++            let mut h = self.start_beam(lang);
++            self.beam_rnnt(enc, te, lang, &mut h, 0, beam, ctx, food);
++            if let Some(cg) = ctx { for x in &mut h { x.logp += cg.finalize(x.ctx) } }
++            h
++        };
++        if let Some(f) = food { for h in &mut hyps { h.logp += f.end(&h.food) } }
++        hyps.sort_by(|a, b| b.logp.total_cmp(&a.logp));
++        hyps.into_iter().map(|h| { let w = food.map_or(0.0, |f| f.won(&h.food)); (h.toks, h.logp - w, w) }).collect()
++    }
++
+     /// Second pass + P(the speaker has finished) from the end-of-turn head (None if the file has no head): the last
+     /// HEAD_K encoder frames and the decoder output after the last text tokens (<eou>, id 12, skipped).

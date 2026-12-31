@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["**"]
-    paths: ["bench/hearing/**", ".github/workflows/hearing.yml"]
+    paths: ["bench/hearing/again"]
 permissions: { contents: read }
 concurrency: { group: "hearing-${{ github.ref }}", cancel-in-progress: true }
 jobs:

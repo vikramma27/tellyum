@@ -1,8 +1,9 @@
 //! tiny hear <model.tzf> <vad> <language> <threads> <list> <out> <pause: 0|1> <beam> [<words> <push>]
+//! tiny food <tzf> <vad> <lang> <threads> <list> <out folder> <settings>: readings weighed by what people say about food
 //! tiny tell <tinylid.bin> <vad> <threads> <list> <out>
 //! The list has one file name a line (wav/<name>.wav). Each line of the output: name, milliseconds, what was heard.
 use std::{env, fmt::Write as _, fs, time::Instant};
-use tinyasr::{Files, Models, Transcription, lid};
+use tinyasr::{Files, Models, Transcription, food::{Food, Weights}, lid};
 
 fn sound(name: &str) -> Vec<f32> {
     let b = fs::read(format!("wav/{name}.wav")).unwrap();
@@ -58,6 +59,42 @@ fn main() {
             writeln!(out, "\t{}", if at("ta") >= at("en") { "ta" } else { "en" }).unwrap();
         }
         fs::write(&a[6], &out).unwrap();
+    } else if a[1] == "food" {
+        // Settings, one a line, tab separated: name, beam, table or "-", word:each:strange:long, words to expect or "-", push. A sound is
+        // understood once and searched with every setting. A line of the output: name, ms of the search, then text, sound, food for each reading.
+        let mut m = Models::load_file(&a[2], &a[3]).unwrap();
+        m.set_threads(a[5].parse().unwrap());
+        loaded = t.elapsed().as_secs_f64();
+        let settings = fs::read_to_string(&a[8]).unwrap();
+        let mut all: Vec<_> = settings.lines().map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            let w: Vec<f32> = f[3].split(':').map(|x| x.parse().unwrap()).collect();
+            let food = (f[2] != "-").then(|| Food::read(&fs::read_to_string(f[2]).unwrap(), Weights { word: w[0], each: w[1], strange: w[2], long: w[3] }));
+            let graph = (f[4] != "-").then(|| {
+                let words = fs::read_to_string(f[4]).unwrap();
+                let mut s = Transcription::new(&m, &a[4], 4).unwrap();
+                s.set_context_phrases(&words.lines().collect::<Vec<_>>(), f[5].parse().unwrap());
+                s.ctx_graph.clone().unwrap()
+            });
+            (f[0].to_string(), f[1].parse::<usize>().unwrap(), food, graph, String::new(), 0.0)
+        }).collect();
+        for name in fs::read_to_string(&a[6]).unwrap().lines() {
+            let x = pause(&sound(name));
+            let t = Instant::now();
+            let heard = m.understand(&x, &a[4]);
+            spent += t.elapsed().as_secs_f64() * 1e3;
+            for (_, beam, food, graph, out, ms) in &mut all {
+                let t = Instant::now();
+                let r = m.readings(&heard, &a[4], *beam, graph.as_ref(), food.as_ref());
+                let took = t.elapsed().as_secs_f64() * 1e3;
+                *ms += took;
+                write!(out, "{name}\t{took:.1}").unwrap();
+                for (text, sound, words) in r.iter().take(12) { write!(out, "\t{}\t{sound:.3}\t{words:.3}", text.replace(['\t', '\n'], " ")).unwrap() }
+                out.push('\n');
+            }
+            out.push('\n');
+        }
+        for (name, _, _, _, text, ms) in &all { fs::write(format!("{}/{name}.tsv", a[7]), text).unwrap(); println!("{name} search_ms={:.0}", ms / text.lines().count() as f64) }
     } else {
         let mut m = Models::load_file(&a[2], &a[3]).unwrap();
         m.set_threads(a[5].parse().unwrap());

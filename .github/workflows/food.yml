@@ -1,0 +1,54 @@
+name: Food-aware search
+# TinyASR's readings weighed by what people say about food. Practice sentences choose, sealed ones only judge. Nothing here goes into the app. docs/06-ai.md
+on:
+  push:
+    branches: ["**"]
+    paths: [".github/workflows/food.yml", "bench/hearing/food/**"]
+permissions: { contents: read }
+concurrency: { group: "food-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env: { TINY: 0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239, TINY_CODE: c2e03f26442ab2e4b9e14c3919a85eede2f86d84 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: |
+          T=https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/models; mkdir models; cd models; get() { curl -fsSL --retry 5 -o $1 $T/$1; echo "$2  $1" | sha256sum -c; }
+          get en-ru-uk.tzf.gz 5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53; get ta-te-kn-ml.tzf.gz 650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853; get silero_vad.onnx.gz 4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13; gunzip *.gz; cd ..
+          git clone -q https://github.com/dkaraush/tinyasr bench/hearing/tiny/tinyasr; (cd bench/hearing/tiny/tinyasr; git checkout -q $TINY_CODE; grep -q "Apache License" LICENSE; git apply --stat --apply ../food.patch)
+          (cd bench/hearing/tiny; cargo build --release -q); cp bench/hearing/tiny/target/release/tiny tiny; gradle -q -p bench/hearing/app installDist; cp -r bench/hearing/app/build/install/hearing app
+          python3 bench/train/texts.py texts; A=app/bin/hearing; mkdir tables words; $A words words
+          # Choosing on the practice sentences needs a Talk that has never seen them; texts.py leaves them out.
+          cat texts/talk-ta.txt texts/talk-mix.txt > texts/talk-tam.txt
+          python3 - <<'P'
+          import json,re; n=lambda s:re.sub(r'[^\w\u0b80-\u0bff]+',' ',s.lower()).split(); t={tuple(n(o['s'])) for o in json.load(open('bench/hearing/practice.json'))}; a=open('core/src/main/resources/talk-ta.txt').read().splitlines(); b=[l for l in a if tuple(n(l)) not in t]; open('texts/talk-app.txt','w').write('\n'.join(b)); print(len(a),'->',len(b))
+          P
+          cp core/src/main/resources/talk-ta.txt texts/talk-full.txt
+          $A table ta texts/talk-app.txt tables/app.txt; $A table ta texts/talk-full.txt tables/full.txt; $A table ta texts/talk-tam.txt tables/tam.txt; $A table en texts/talk-en.txt tables/en.txt; ls -l tables
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: build, path: "tiny\napp\nmodels\ntexts\ntables\nwords", retention-days: 7 }
+  search:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { l: [ta, mix, en] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: build }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "wav\nitems-*.json", key: "sounds-${{ hashFiles('bench/hearing/sounds.py', 'bench/hearing/practice.json', 'bench/hearing/sealed.json') }}", restore-keys: "sounds-", fail-on-cache-miss: true }
+      - run: |
+          chmod +x tiny app/bin/hearing; l=${{ matrix.l }}; case $l in en) m=en-ru-uk; k=en; s=en; w=en;; *) m=ta-te-kn-ml; k=ta; s=ta; w=ta;; esac
+          python3 -c "import json; o=[x for x in json.load(open('items-$k.json')) if x['l']=='$l' and x['set'] in ('practice','sealed')]; json.dump(o,open('items.json','w')); [open(s+'.txt','w').write('\n'.join(x['file'] for x in o if x['set']==s)) for s in ('practice','sealed')]"
+          python3 bench/hearing/food/search.py $l $m $w
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "food-${{ matrix.l }}", path: "practice\nsealed\n*.json\n*.md\n*.txt", retention-days: 30 }

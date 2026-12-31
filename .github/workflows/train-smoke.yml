@@ -1,0 +1,48 @@
+name: Training, smoke run
+# Not training: a few steps on the processor, to prove that weights load, steps run, a stop is survived and TinyASR reads the file. docs/06-ai.md
+on:
+  push:
+    branches: ["**"]
+    paths: [".github/workflows/train-smoke.yml", "bench/train/finetune.py", "bench/train/setup.sh"]
+permissions: { contents: read }
+concurrency: { group: "smoke-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { l: [ta, en] } }
+    env: { TINY: 0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239, TINY_CODE: c2e03f26442ab2e4b9e14c3919a85eede2f86d84 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: "wav\nitems-*.json", key: "sounds-${{ hashFiles('bench/hearing/sounds.py', 'bench/hearing/practice.json', 'bench/hearing/sealed.json') }}", restore-keys: "sounds-", fail-on-cache-miss: true }
+      - run: bash bench/train/setup.sh cpu
+      - name: A handful of practice sentences as training sets
+        run: |
+          python - <<'P'
+          import json
+          l='${{ matrix.l }}'; o=[x for x in json.load(open(f'items-{l}.json')) if x['set']=='practice' and x['how']=='clean' and x['l']==l]
+          for name,r in ((f'food-{l}-train',o[:40]),(f'people-{l}-train',o[40:80]),(f'food-{l}-valid',o[80:88])): open(name+'.jsonl','w').write(''.join(json.dumps({'id':x['file'],'audio':'wav/'+x['file']+'.wav','text':x['ref']+'."'},ensure_ascii=False)+'\n' for x in r))
+          P
+      - name: Start, stop it in the middle, go on
+        run: |
+          l=${{ matrix.l }}; python bench/train/finetune.py $l --data . --work work --smoke & P=$!
+          for i in $(seq 600); do sleep 2; [ -e work/float/checkpoint-1002.pt ] && break; kill -0 $P 2>/dev/null || break; done; sleep 3; pkill -9 -f finetune.py || true; pkill -9 -f train.py || true; sleep 2; ls -l work/float/*.pt
+          test ! -e work/float/checkpoint-1006.pt; python bench/train/finetune.py $l --data . --work work --smoke 2>&1 | tee smoke.txt; grep -q "going on from step" smoke.txt
+      - name: TinyASR reads the files
+        run: |
+          l=${{ matrix.l }}; case $l in ta) m=ta-te-kn-ml;; en) m=en-ru-uk;; esac; T=https://huggingface.co/TelegramMessenger/TinyASR/resolve/$TINY/models; curl -fsSL --retry 5 $T/$m.tzf.gz | gunzip > shipped.tzf; curl -fsSL --retry 5 $T/silero_vad.onnx.gz | gunzip > vad.onnx
+          git clone -q https://github.com/dkaraush/tinyasr bench/hearing/tiny/tinyasr; (cd bench/hearing/tiny/tinyasr; git checkout -q $TINY_CODE; git apply ../food.patch); (cd bench/hearing/tiny; cargo build --release -q)
+          python -c "import json; open('list','w').write('\n'.join(x['file'] for x in json.load(open('items-$l.json')) if x['set']=='practice' and x['how']=='clean' and x['l']=='$l'))"
+          for f in shipped work/out/$l-untouched work/out/$l-food; do bench/hearing/tiny/target/release/tiny hear $f.tzf vad.onnx $l 4 list $(basename $f).tsv 0 4; done; ls -l shipped.tzf work/out
+          python - <<'P' | tee -a $GITHUB_STEP_SUMMARY
+          import json,sys; sys.path.insert(0,'bench/train'); from ears import norm, dist
+          l='${{ matrix.l }}'; o={x['file']:x for x in json.load(open(f'items-{l}.json'))}; print('Smoke run, no result: only to see that the files are read.\n')
+          for f in ('shipped',l+'-untouched',l+'-food'):
+              r=[x.rstrip('\n').split('\t') for x in open(f+'.tsv')]; e=sum(dist(norm(o[a]['ref']).split(),norm(t).split()) for a,_,t in r); n=sum(len(norm(o[a]['ref']).split()) for a,_,t in r); print(f'- {f}: {100*e/n:.1f} % wrong words of {n}, for example: {r[3][2]}')
+          P
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "smoke-${{ matrix.l }}", path: "smoke.txt\n*.tsv\nwork/float/log\nwork/qat/log\nwork/float/launch.json", retention-days: 14 }
