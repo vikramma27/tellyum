@@ -29,7 +29,7 @@ What a virtual phone cannot show (a real camera, a real microphone, battery over
 ## Release
 **A new version on `main` publishes itself.**
 
-1. In `app/build.gradle.kts` raise both parts of `val version = 3 to "1.2.0"`: the counter always by one, the name as you like.
+1. In `app/build.gradle.kts` raise both parts of `val version = 4 to "1.3.0"`: the counter always by one, the name as you like.
 2. Write `releases/<name>/notes.md` (the text on GitHub) and `releases/<name>/news.json` (a few short lines for the app, the same number in English and Tamil).
 3. Write the log and push to `main`.
 

@@ -43,4 +43,6 @@
 
 **2026-12-31, a photo that went wrong** The owner's plate of orange rice, ring fryums and cut eggs came back as paella, jam and sausage. The right models were on the phone; they had never seen fryums, and the app stated guesses as facts. Now guesses are offered beside the list, fryums are known, and no food is shown as an empty plate. The buttons for the amount had been there, but behind a touch, and from a half they led to one and a half, never to two. They stand on every food now. The only water reminder was one a day, off, and without a button. It now follows the day and logs a glass from the message. Barcodes find their packet in a public list.
 
+**2027-01-01, release 1.3.0** Published by a green Check on `main`. Just before it, the owner asked what becomes of somebody who declines messages without meaning to. The card had vanished for good, and a no in Android's own window opened the phone's settings. Now the first page says what is missing and leads back; a script touches the real buttons on Android 10 and 14.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.
