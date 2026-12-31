@@ -9,7 +9,7 @@ Tellyum 1.3.0 for Android 9 and newer, 64-bit. If you have 1.2.0, it comes insid
 
 ## Good to know
 
-- Android has to allow messages. The first page asks once.
+- Android has to allow messages. The first page asks. If you said no without meaning to, it shows you the way back: "Allow messages".
 - You switch each reminder off under You, Reminders.
 - For a new packet the app sends the number of the barcode, and nothing else, to openfoodfacts.org. Everybody can write in that list, so compare the values with your packet.
 - The photo reader still makes mistakes, above all with dry chicken dishes that look alike. Please check what it lists.

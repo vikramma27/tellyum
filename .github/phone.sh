@@ -41,7 +41,16 @@ elif [ "$CLASS" = tellyum.app.ClosedTest ]; then # nothing of the app is running
   # Exact alarms are taken away: Android drops them and closes the app, the calm one has to stay.
   adb shell am start -W -n $PKG/tellyum.app.Main; sleep 10; adb shell appops set $PKG SCHEDULE_EXACT_ALARM deny; sleep 4; adb shell dumpsys alarm | grep -A2 "$PKG" | grep -q ":guard" || fail "no alarm is left"
   for p in POST_NOTIFICATIONS ACCESS_BACKGROUND_LOCATION ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $PKG android.permission.$p; done; messages off
-  step refused; messages on; step allowed
+  step refused
+  # Said no, perhaps without meaning to: the first page says what is missing, and Android's own question or its settings are one touch away.
+  spot() { for i in $(seq 12); do adb shell uiautomator dump /sdcard/w.xml > /dev/null; P=$(adb shell cat /sdcard/w.xml | grep -o '<node[^>]*text="'"$1"'"[^>]*>' | grep -o 'bounds="[^"]*"' | head -1 | tr -c '0-9\n' ' '); [ -n "$P" ] && return 0; sleep 2; done; fail "not on the screen: $1"; }
+  press() { spot "$1"; set -- $P; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; }
+  front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity|ResumedActivity"; }
+  adb shell am start -W -n $PKG/tellyum.app.Main; press "No, thanks"; spot "My messages are switched off"; adb exec-out screencap -p > shots/closed-bell-off.png; press "Allow messages"; adb exec-out screencap -p > shots/closed-bell-ask.png; front
+  if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then front | grep -qi "permission" || fail "Android does not ask"; press "Don[^"]*t allow"; front | grep -q "$PKG" || fail "a no opens the settings"; spot "My messages are switched off"
+    press "Allow messages"; press "Don[^"]*t allow"; front | grep -q "$PKG" || fail "a second no opens the settings"; press "Allow messages"; adb exec-out screencap -p > shots/closed-bell-settings.png; fi
+  front | grep -qi "settings" || fail "the way to the settings is missing"; adb shell input keyevent 3
+  messages on; step allowed
 else run "$CLASS"; fi
 adb pull /sdcard/Android/data/$PKG/files/shots . || true; adb logcat -d -v brief '*:E' AndroidRuntime:E > shots/errors.txt; grep "E/Journey" shots/errors.txt | head -260; grep -A30 "FATAL EXCEPTION" shots/errors.txt | head -80
 grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^OK|FAILURES|shortMsg" result.txt | sort | uniq -c | head -40
