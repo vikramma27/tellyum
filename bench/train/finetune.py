@@ -80,7 +80,7 @@ def settings(kind):
     if not card: recipe['args'].pop('tdt-prune-range', None); recipe['args']['num-buckets'] = 2
     json.dump(recipe, open(f, 'w'), indent=1); return f
 kind = a.precision if a.precision != 'auto' else 'float32' if not card else 'bf16' if torch.cuda.is_bf16_supported(including_emulation=False) else 'fp16'
-base = {**os.environ, 'V9_SPEED': '0.9,1.1:0.5', 'ICEFALL_ROOT': I, 'PYTHONUNBUFFERED': '1'}; number = lambda f: int(re.search(r'-(\d+)\.pt', f)[1])
+base = {**os.environ, 'V9_SPEED': '0.9,1.1:0.5', 'ICEFALL_ROOT': I, 'PYTHONUNBUFFERED': '1', 'PYTORCH_ALLOC_CONF': 'expandable_segments:True', 'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True'}; number = lambda f: int(re.search(r'-(\d+)\.pt', f)[1])
 def good(d):
     """The newest checkpoint that can be read; a broken one (stopped while writing) is put aside."""
     for f in sorted(glob.glob(f'{d}/checkpoint-*.pt'), key=lambda f: -number(f)):
@@ -96,7 +96,7 @@ def start(c, e, here, log):
         for x in p.stdout:
             o.write(x); o.flush(); tail.append(x)
             if m := re.search(r'batch (\d+), loss\[loss=([\d.]+).*?tot_loss\[loss=([\d.]+).*?lr: (\S+?),(?: grad_scale: (\S+))?', x): print(f'{(time.time() - began) / 60:6.1f} min, {m[1]} steps in this part, loss {m[2]}, lately {m[3]}, rate {m[4]}, fp16 scale {m[5] or "-"}', flush=True)
-            elif re.search(r'validation: |Maximum memory|Grad scale is small|Using dtype|rror|lang_mix', x): print('   ', x.strip()[-300:], flush=True)
+            elif re.search(r'validation: |Maximum memory|Grad scale is small|Using dtype|rror|lang_mix|Tried to allocate', x): print('   ', x.strip()[-300:], flush=True)
             if 'Saving checkpoint to' in x:
                 saves.append(time.time()); print('    checkpoint', x.strip().split('/')[-1], flush=True)
                 if time.time() + 1.15 * (saves[-1] - saves[-2]) > began + 60 * a.minutes: print('No time for another one: stopping.', flush=True); threading.Thread(target=stop, args=[90], daemon=True).start()
@@ -124,7 +124,7 @@ def teach(d, init, first, last, cool, extra=(), scale=a.lr_scale):
 os.makedirs(K, exist_ok=True)
 if a.measure:
     a.save_every = 60; told = []
-    for k, gpu, size in (('fp16', gpus, 200), ('float32', gpus, 200), ('fp16', gpus, 400), ('fp16', gpus, 600), ('float32', gpus, 400)):
+    for k, gpu, size in (('fp16', gpus, 100), ('fp16', gpus, 150), ('fp16', gpus, 200), ('float32', gpus, 100)):
         d = f'{W}/measure'; shutil.rmtree(d, ignore_errors=True); log = f'{K}/measure-{k}-{size}.txt'; most = [0]; done = threading.Event()
         def watch():
             while not done.wait(1): most[0] = max([most[0], *map(int, sp.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split())])

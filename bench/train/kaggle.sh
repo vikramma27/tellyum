@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# kaggle.sh measure: only speed and memory of the training, without the voices.
 # On Kaggle.
 # kaggle.sh train: the real thing, see below.
 # kaggle.sh first: installs, checks the loss, times the voices, then a few steps in fp16 and float32. No login, no keys.
@@ -10,7 +11,7 @@ if [ "${1:-}" = train ]; then
   say "Unpacking and checking the training sets"; python -u $R/bench/train/build.py open $T/data /kaggle/input; df -h /kaggle/working $T | cat
   say Training; exec python -u $R/bench/train/finetune.py $l --data $T/data --work $T/work --keep /kaggle/working/tellyum-$l --minutes 660 "$@"
 fi
-[ "${1:-}" = first ] || { echo "kaggle.sh first | train <ta|en>"; exit 1; }
+[ "${1:-}" = first ] || [ "${1:-}" = measure ] || { echo "kaggle.sh first | train <ta|en>"; exit 1; }
 say Installing; bash $R/bench/train/setup.sh kaggle; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; df -h /kaggle/working $T | cat
 say "The guide and the weights (0.3 GB)"; cd $T
 python - <<'P'
@@ -20,8 +21,8 @@ P
 set +e; bad=""
 ( set -e; [ -e people/rows.jsonl.done ] || { python $R/bench/train/people.py fleurs-ta 0/1 people; touch people/rows.jsonl.done; } ) > $O/people.txt 2>&1 & people=$!
 say "The loss: fast against plain, fp16 against float32"; python -W ignore $R/bench/train/check_loss.py $T/guide/train/support 2>&1 | tee $O/loss.txt; [ ${PIPESTATUS[0]} = 0 ] || bad="$bad loss"
-say "Voices on this card: 48 sentences, only to time them"
-( set -e; python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/443; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt; [ ${PIPESTATUS[0]} = 0 ] || { bad="$bad voices"; echo "The voices do not run here; training is tried without them."; }
+[ $1 = measure ] || say "Voices on this card: 48 sentences, only to time them"
+[ $1 = measure ] || ( set -e; python $R/bench/train/texts.py texts 4000 > /dev/null; python $R/bench/train/jobs.py texts jobs.jsonl 0/443; python -c "from huggingface_hub import snapshot_download as d; d('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')"; time python $R/bench/train/speak.py zonos jobs.jsonl wav ) 2>&1 | tail -25 | tee $O/voices.txt; [ ${PIPESTATUS[0]} = 0 ] || { bad="$bad voices"; echo "The voices do not run here; training is tried without them."; }
 say "Real people for the test (FLEURS, Tamil, 2 GB)"; wait $people || bad="$bad people"; tail -4 $O/people.txt
 python - <<'P'
 import json, os
@@ -32,4 +33,4 @@ if len(f) > 8: w('food-ta-train.jsonl', f)
 print(len(p('train')), 'clips of people,', len(f), 'of food talk')
 P
 say "60 steps for each setting"; python $R/bench/train/finetune.py ta --data $T --work $T/work --keep $O --measure || bad="$bad measuring"
-say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; cat $O/loss.txt $O/voices.txt $O/measured.txt; echo "FAILED PARTS:${bad:- none}"; [ -z "$bad" ]
+say "Done. Please send back $O/measured.txt, loss.txt and voices.txt"; for f in loss voices measured; do [ ! -e $O/$f.txt ] || cat $O/$f.txt; done; echo "FAILED PARTS:${bad:- none}"; [ -z "$bad" ]
