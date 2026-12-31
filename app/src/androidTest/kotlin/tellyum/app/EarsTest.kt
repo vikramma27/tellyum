@@ -12,6 +12,7 @@ import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.runners.MethodSorters
 import tellyum.app.ai.*
+import tellyum.app.ai.Part
 import tellyum.app.ui.Hearing
 import tellyum.core.*
 import tellyum.runtime.AssistantError
