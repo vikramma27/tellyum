@@ -30,7 +30,7 @@ The app only repeats the plan. Questions about your health belong to the person 
 
 ## Water and forgotten meals
 
-The app watches the clock and your glasses, and speaks up when water falls behind, at most seven times a day and never at night. "Drank a glass" in the message logs it. If you do not answer, it asks less often, and after some days only once a day. It also asks about a meal that is not written down yet; "Same as yesterday" logs it with one touch. You switch each of these off under You, Reminders.
+The app watches the clock and your glasses, and speaks up when water falls behind, at most seven times a day and never at night. "Drank a glass" in the message logs it. If you do not answer, it asks less often, and after some days only once a day. In your quiet hours it says nothing. It also asks about a meal that is not written down yet; "Same as yesterday" logs it with one touch. You switch each of these off under You, Reminders.
 
 ## Medicines
 

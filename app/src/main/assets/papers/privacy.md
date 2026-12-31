@@ -30,7 +30,7 @@ If you choose to download the AI or a voice, your phone fetches the files from h
 
 ## Packets with a barcode
 
-When you scan or type the barcode of a packet the phone does not know yet, the app asks Open Food Facts (openfoodfacts.org), a public list, for that number and loads the name, the values and the picture of the packet. Open Food Facts then sees the number and your internet address, as any website does. Nothing about you, what you ate or how much is sent. The packet is kept on your phone, so the next time nobody is asked. If a photo you take of your food shows a barcode, it is looked up in the same way; the photo itself is not sent.
+When you scan or type the barcode of a packet the phone does not know yet, the app asks Open Food Facts (openfoodfacts.org), a public list, for that number and loads the name, the values and the picture of the packet. Open Food Facts then sees the number and your internet address, as any website does. Nothing about you, what you ate or how much is sent. The packet is kept on your phone, so the next time nobody is asked. If a photo of your food shows a barcode, the app offers to look it up; when it recognises nothing else clearly, it looks it up at once. The photo itself is not sent.
 
 ## New versions
 

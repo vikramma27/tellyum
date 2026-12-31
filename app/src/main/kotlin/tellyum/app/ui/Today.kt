@@ -81,7 +81,7 @@ private val DRINKS = setOf("coffee", "tea", "milk", "buttermilk", "juice", "wate
         Box { LeafScene(meals) { n.go(Page.MealInfo(it)) }; Column(Modifier.graphicsLayer { alpha = (1f - sc.value / 18.dp.toPx()).coerceIn(0f, 1f) }.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) { val h = hour(); val hi = when (h) { in 4..11 -> tr("Good morning", "காலை வணக்கம்"); in 12..16 -> tr("Good afternoon", "மதிய வணக்கம்"); else -> tr("Good evening", "மாலை வணக்கம்") }; Text(if (profile.name.isBlank()) hi else "$hi, ${profile.name}", Modifier.semantics { heading() }, color = Color.White, style = Type.heading) } }
         Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp).padding(top = 18.dp, bottom = 28.dp), Arrangement.spacedBy(22.dp)) {
             UpdateCard()
-            if (list != null) { PlanNow(day); CompareCard(day); WeekCard(day); PillCard(day); BellCard(); StepCard(day) }
+            if (list != null) { BellCard(); PlanNow(day); CompareCard(day); WeekCard(day); PillCard(day); StepCard(day) }
             if (list != null && meals.isEmpty() && !planned) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Heading(tr("What was the first thing you ate?", "முதலில் என்ன சாப்பிட்டீர்கள்?")); Quiet(tr("Say it the way you would tell a friend, like “3 idlis with sambar”.", "நண்பரிடம் சொல்வது போலச் சொல்லுங்கள்: “3 இட்லி, சாம்பார்”.")); Main(tr("Tell", "சொல்லுங்கள்")) { n.tell = true } }
             else Energy(total, goal, rememberFoot(day)?.room ?: 0)
             if (goal == null && list != null) Entry(tr("Set your goals", "இலக்குகளை அமைக்கவும்"), tr("Takes a minute. You can also go without.", "ஒரு நிமிடம் போதும். இல்லாமலும் பயன்படுத்தலாம்."), Icon.GOAL) { n.go(Page.Goals) }

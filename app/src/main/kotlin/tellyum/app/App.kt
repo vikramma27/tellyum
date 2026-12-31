@@ -19,7 +19,7 @@ class App : Application() {
     val steps by lazy { StepCounter(this) }; val updates by lazy { Updater(this) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
     /** A picture on its way to the page that looks at it. */ var shot: android.net.Uri? = null
-    /** How each item of the last photo looked; what the person logs for it is learnt. */ var toLearn: Map<String, Seen> = emptyMap()
+    /** A barcode that was on the last photo of food. */ @Volatile var packetSeen: String? = null; /** How each item of the last photo looked; what the person logs for it is learnt. */ var toLearn: Map<String, Seen> = emptyMap()
     /** The recipe being written. */ val recipeDraft = tellyum.app.ui.RecipeDraft()
     /** The diet plan that was read and waits for a yes. */ var planDraft by androidx.compose.runtime.mutableStateOf<DietPlan?>(null); /** Which of several whole days was taken, and when. */ var dietOption by androidx.compose.runtime.mutableStateOf(0 to 0)
     /** The leaf unrolls once a day. */ var leafSeen = 0

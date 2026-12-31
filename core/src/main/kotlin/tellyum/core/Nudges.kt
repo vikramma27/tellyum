@@ -67,7 +67,7 @@ object Nudges {
     /** Water: how long after a glass or a question the next question may come at the earliest, and when it is enough for the day. */
     const val PLENTY = 2000; private const val SIP = 75; private val patience = listOf(75, 100, 160); private const val GLASSES = 7
     /** What speaks up although nobody asked for it, until it is switched off. The times are late enough that most people have written the meal down by then. */
-    val usualOnes = listOf(Reminder("water", 0), Reminder("breakfast", 9 * 60 + 45), Reminder("lunch", 14 * 60 + 15), Reminder("dinner", 21 * 60 + 15))
+    val usualOnes = listOf(Reminder("water", 0), Reminder("breakfast", 9 * 60 + 45, asks = true), Reminder("lunch", 14 * 60 + 15, asks = true), Reminder("dinner", 21 * 60 + 15, asks = true))
     /** The reminders of a person together with those that are on by themselves, and which those are. */
     fun complete(l: List<Reminder>): Pair<List<Reminder>, Set<String>> { val more = usualOnes.filter { u -> l.none { it.kind == u.kind } }; return l + more to more.map { it.kind }.toSet() }
 
@@ -86,7 +86,7 @@ object Nudges {
     fun minute(p: Planned) = p.meal?.takeIf { it.slot == p.slot }?.start ?: p.slot.minute
     /** When a medicine is due: around the meal of that day, or at its own time. */
     fun minute(t: PillTime, menu: List<Planned>, reminders: List<Reminder>): Int { t.minute?.let { return it }; if (t.meal == MealType.OTHER) return usual.getValue(t.meal)
-        val meal = menu.firstOrNull { it.open && it.slot.meal == t.meal }?.let(::minute) ?: /* When a forgotten meal is asked for by itself is not when it is eaten: a tablet never waits for that. */ reminders.firstOrNull { r -> r.kind == kinds[t.meal] && usualOnes.none { it.kind == r.kind && it.minute == r.minute } }?.minute ?: usual.getValue(t.meal); return if (t.before) maxOf(0, meal - 20) else minOf(1439, meal + 30) }
+        val meal = menu.firstOrNull { it.open && it.slot.meal == t.meal }?.let(::minute) ?: /* When a forgotten meal is asked for by itself is not when it is eaten: a tablet never waits for that. */ reminders.firstOrNull { r -> r.kind == kinds[t.meal] && !r.asks }?.minute ?: usual.getValue(t.meal); return if (t.before) maxOf(0, meal - 20) else minOf(1439, meal + 30) }
 
     fun runs(p: Pill, day: Int) = p.on && p.days and bit(day) != 0 && (p.from == null || day >= p.from) && (p.to == null || day <= p.to)
     fun answer(doses: List<Dose>, id: String, day: Int, key: String) = doses.filter { it.pill == id && it.day == day && it.at == key }.maxByOrNull { it.time }
@@ -130,7 +130,7 @@ object Nudges {
         // At the table.
         val table = menu.filter { it.open && (it.meal != null || it.own != null) }
         if (say("diet")) for (p in table) { val m = minute(p); if (!eaten(p, meals) && !quiet(r, m)) { val k = "eat/$day/${p.mark}"; /* Moved to later after it was announced: once more at its new time. */ val moved = w.log.sent[k]?.let { at(w, day, m).toInstant().toEpochMilli() - it > (NEAR + 5) * 60_000L } == true; out += Want(if (moved) "$k@$m" else k, at(w, day, m), at(w, day, m + 60), Part.Eat(day, p)) } }
-        for ((type, k) in kinds) { val x = r.firstOrNull { it.kind == k } ?: continue; if (k in w.auto && ignored(w, k, day) || !say(k) || meals.any { it.type == type } || menu.any { it.slot.meal == type && (say("diet") || !it.open) }) continue; out += Want("$k/$day", at(w, day, x.minute), at(w, day, x.minute + 120), Part.Note(k)) }
+        for ((type, k) in kinds) { val x = r.firstOrNull { it.kind == k } ?: continue; if (k in w.auto && (ignored(w, k, day) || quiet(r, x.minute)) || !say(k) || meals.any { it.type == type } || menu.any { it.slot.meal == type && (say("diet") || !it.open) }) continue; /* What nobody asked for never rings into the night, not even when the phone was off until then. */ val late = night(r).first; out += Want("$k/$day", at(w, day, x.minute), at(w, day, (x.minute + 120).let { if (k in w.auto && late > x.minute) minOf(it, late) else it }), Part.Note(k)) }
         if (say("water")) drink(w, day)?.let { out += it }
         r.firstOrNull { it.kind == "weight" }?.takeIf { say("weight") }?.let { x -> if (!(here && w.weighed)) out += Want("weight/$day", at(w, day, x.minute), at(w, day, x.minute + 240), Part.Note("weight")) }
         return out
@@ -154,7 +154,10 @@ object Nudges {
         val pace = start + (end - start) * had / goal; val from = maxOf(pace, last?.plus(SIP) ?: 0, open.mapNotNull(::minute).maxOrNull()?.plus(patience[open.size.coerceIn(1, 3) - 1]) ?: 0, /* Not on the heels of another message. */ other?.plus(25) ?: 0)
         // Every half hour is a chance, each day at other minutes. What has passed since the last look is not made up for.
         val seen = w.log.last?.let(::minute)?.takeIf { here } ?: if (here && w.log.last != null && Instant.ofEpochMilli(w.log.last).atZone(w.now.zone).toLocalDate().toEpochDay() < day) -1 else if (here) w.now.hour * 60 + w.now.minute - 1 else -1; val shift = Math.floorMod(day * 11, 30)
-        val m = generateSequence(start - start % 30 + shift) { it + 30 }.first { it >= from && it > seen }; return if (m > end) null else Want(key, at(w, day, m), at(w, day, minOf(m + 60, end + 30)), part(m), early = 0) }
+        val m = generateSequence(start - start % 30 + shift) { it + 30 }.first { it >= from && it > seen && (it > end || !quiet(w.reminders, it)) }; return if (m > end) null else Want(key, at(w, day, m), at(w, day, minOf(m + 60, end + 30)), part(m), early = 0) }
+
+    /** The same, while messages about medicines cannot be heard: they hold nothing else back and take nothing with them. */
+    fun without(w: World) = World(w.now, w.menu, emptyList(), w.doses, w.meals, w.waterMl, w.waterGoal, w.lastWater, w.weighed, w.reminders, w.log, w.ways, w.glassMl, w.drank, w.auto)
 
     fun look(w: World): Answer {
         val now = w.now; val ms = now.toInstant().toEpochMilli(); val last = w.log.last?.takeIf { it <= ms }

@@ -60,8 +60,10 @@ object Packets {
 
     fun weight(f: Food) = f.units.firstOrNull { it.name == "packet" }?.value
     fun pieces(f: Food): Int? { val w = weight(f) ?: return null; val one = f.units.firstOrNull { it.name == "piece" }?.value ?: return null; return (w / one).roundToInt().coerceAtLeast(1) }
+    /** The person corrects it. An emptied count means that it is not counted at all. */
+    fun correct(f: Food, grams: Double?, pieces: Int?) = shape(if (pieces == null && pieces(f) != null) f.copy(units = f.units.filter { it.name != "piece" }) else f, grams, pieces)
     /** Says how much a packet holds and in how many pieces. What is logged first is one piece, else a serving, else a small helping: never the packet. */
-    fun shape(f: Food, grams: Double?, pieces: Int?): Food { val had = f.units.associate { it.name to it.value }; val one = if (grams != null && pieces != null && pieces > 0) grams / pieces else had["piece"].takeIf { pieces == null }
+    fun shape(f: Food, grams: Double?, pieces: Int?): Food { val had = f.units.associate { it.name to it.value }; val one = if (grams != null && pieces != null && pieces > 0) grams / pieces else had["piece"]
         val serving = had["serving"]?.takeIf { grams == null || it < grams * .6 }; val drink = f.cat == "drink"
         val units = listOfNotNull(one?.let { Portion("piece", it) }, serving?.let { Portion("serving", it) }, if (drink) Portion("glass", 250.0) else null, grams?.let { Portion("packet", it) })
         return f.copy(units = units, def = when { one != null -> Portion("piece", 1.0); /* A "serving" of half a hundred grams in a packet of unknown weight is mostly the packet. */ serving != null && (grams != null || serving <= 45 || drink) -> Portion("serving", 1.0); drink -> Portion("ml", if (grams != null) minOf(200.0, grams) else 200.0); grams != null -> Portion("g", (minOf(30.0, grams / 2) / 5).roundToInt().coerceAtLeast(1) * 5.0); else -> Portion("g", 30.0) }) }

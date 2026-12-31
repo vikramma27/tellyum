@@ -30,7 +30,8 @@ fun unitName(u: String, n: Double = 1.0): String { val many = n > 1; return when
     "tbsp" -> tr("tbsp", "மேசைக்கரண்டி"); "tsp" -> tr("tsp", "தேக்கரண்டி"); "glass" -> tr(if (many) "glasses" else "glass", "கிளாஸ்"); "tumbler" -> tr(if (many) "tumblers" else "tumbler", "டம்ளர்"); "slice" -> tr(if (many) "slices" else "slice", "துண்டு"); "handful" -> tr(if (many) "handfuls" else "handful", "கைப்பிடி"); "small" -> tr("small", "சிறியது"); "medium" -> tr("medium", "நடுத்தரம்"); "large" -> tr("large", "பெரியது"); "serving" -> tr(if (many) "servings" else "serving", "பரிமாறல்")
     "pinch" -> tr(if (many) "pinches" else "pinch", "சிட்டிகை"); "leaf" -> tr(if (many) "leaves" else "leaf", "இலை"); "stick" -> tr(if (many) "sticks" else "stick", "குச்சி"); "clove" -> tr(if (many) "cloves" else "clove", "பல்"); "inch" -> tr(if (many) "inches" else "inch", "அங்குலம்"); "sprig" -> tr(if (many) "sprigs" else "sprig", "கொத்து"); "bunch" -> tr(if (many) "bunches" else "bunch", "கட்டு"); "packet" -> tr(if (many) "packets" else "packet", "பாக்கெட்"); "bottle" -> tr(if (many) "bottles" else "bottle", "பாட்டில்"); "can" -> tr(if (many) "cans" else "can", "கேன்"); else -> u } }
 /** Where the name of the food does not stand beside it. */
-fun measure(a: Double, u: String) = "${amount(a)} ${unitName(u, a)}"
+/** In Tamil a counted thing needs no word for "piece". */
+fun measure(a: Double, u: String) = if (tamil && u == "piece") amount(a) else "${amount(a)} ${unitName(u, a)}"
 fun portion(a: Double, u: String) = if (u == "piece") amount(a) else "${amount(a)} ${unitName(u, a)}"
 
 fun mealName(m: MealType) = when (m) { MealType.BREAKFAST -> tr("Breakfast", "காலை உணவு"); MealType.MORNING_SNACK -> tr("Morning snack", "முற்பகல் சிற்றுண்டி"); MealType.LUNCH -> tr("Lunch", "மதிய உணவு"); MealType.EVENING_SNACK -> tr("Evening snack", "மாலை சிற்றுண்டி"); MealType.DINNER -> tr("Dinner", "இரவு உணவு"); MealType.OTHER -> tr("Something else", "மற்றவை") }
