@@ -16,7 +16,7 @@ for p in sorted(glob.glob(sys.argv[3] + '/*.tsv')):
         o = items[r[0]]; a, b = norm(o['ref']), norm(r[2]); t = T[o['set'], o['l'], o['how'], name]; t[0] += dist(a.split(), b.split()); t[1] += len(a.split()); t[2] += dist(a, b); t[3] += len(a); t[4] += float(r[1]); t[5] += 1; t[13] += o['s']
         for i, v in enumerate(meals.get((name, r[0]), [])): t[6 + i] += v
 out = ''; pc = lambda a, b: f'{100 * a / b:.1f} %' if b else '-'
-for s in ('practice', 'sealed', 'people'):
+for s in ('practice', 'sealed', 'sealed2', 'people'):
     out += f'\n### {s}\n| Language | Sound | Heard by | Wrong words | Wrong letters | Foods found | Extra foods | Amounts right | Foods all right | Meal fully right | ms a sentence | sentences | s of sound |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n'
     for (k, l, h, n), t in sorted(T.items(), key=lambda x: (x[0][1], x[0][2], x[1][0] / max(1, x[1][1]))):
         if k == s: out += f'| {l} | {h} | {n} | {pc(t[0], t[1])} | {pc(t[2], t[3])} | {pc(t[7], t[6])} | {t[8]} | {pc(t[10], t[9])} | {pc(t[11], t[5]) if s != "people" else "-"} | {pc(t[12], t[5]) if s != "people" else "-"} | {t[4] / t[5]:.0f} | {t[5]} | {t[13] / t[5]:.1f} |\n'

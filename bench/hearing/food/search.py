@@ -42,6 +42,11 @@ def table(m, only=None):
         if only is None or n in only: a, b = m[n, 'clean'], m[n, 'noise']; t += f'| {n} | {p(a[5], a[6])} | {p(b[5], b[6])} | {p(a[2], a[1])} | {p(b[2], b[1])} | {a[3]} | {b[3]} | {p(a[4], a[0])} | {p(b[4], b[0])} | {(a[7] + b[7]) / (a[0] + b[0]):.0f} |\n'
     return t
 W = lambda s, e=3.0: f'{.5 * s}:{e * s}:{3 * s}:{.5 * s}'; bases = {'ta': ['app', 'tam'], 'mix': ['app', 'tam'], 'en': ['en']}[l]; base = bases[-1]; words = f'words/{k}-all.txt'
+if os.environ.get('WINS'):
+    # Another set, with what was chosen before: search.py ... with WINS=<wins.json> SET=<name>.
+    o = json.load(open(os.environ['WINS'])); q = os.environ['SET']; z = hear(q, q, o['settings']); r = f"## {l}, {q}\n{json.dumps(o['wins'])}\n\n" + table(z, set(o['wins'].values()) | {'full-' + w for w in o['wins'].values()}); print(r); open('food.md', 'w', encoding='utf-8').write(r)
+    if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8').write(r)
+    sys.exit()
 first = [(f'plain-b{b}', b, '-', W(1), '-', 0) for b in (4, 12)] + [('words-b4', 4, '-', W(1), words, 1.3), ('words-b12', 12, '-', W(1), words, 1.3)]
 first += [(f'food-{t}-s{s}-e{e}', 12, t, W(s, e), '-', 0) for t in bases for s in (.25, .5, .75, 1.0, 1.5) for e in (3.0, 4.5)]
 m = hear('practice', 'practice', first); best = max({n for n, _ in m if n.startswith('food-')}, key=lambda n: worth(m, n)); print(best); t, s, e = re.match(r'food-(\w+)-s([\d.]+)-e([\d.]+)\+', best).groups(); s, e = float(s), float(e)
