@@ -24,7 +24,7 @@ jobs:
       - name: Other ears
         run: |
           R=https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd; mkdir ears; curl -fsSL --retry 5 -o ears/model.onnx $R/model.int8.onnx; curl -fsSL --retry 5 -o ears/vocab.txt $R/vocab.txt; echo "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48  ears/model.onnx" | sha256sum -c
-          hf download openai/whisper-small --revision 973afd24965f72e36ca33b3055d56a652f456b4d --local-dir whisper --exclude "*.msgpack" "*.h5" "*.bin" > /dev/null; python bench/train/sift.py jobs.jsonl wav | tee -a $GITHUB_STEP_SUMMARY
+          hf download openai/whisper-small --revision 973afd24965f72e36ca33b3055d56a652f456b4d --local-dir whisper --exclude "*.msgpack" --exclude "*.h5" --exclude "*.bin" > /dev/null; python bench/train/sift.py jobs.jsonl wav | tee -a $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "food-${{ matrix.part }}", path: "wav\njobs.jsonl\nheard.tsv", retention-days: 90 }
   people:

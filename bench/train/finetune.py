@@ -35,7 +35,7 @@ if not os.path.exists(f'{W}/fetched'):
         while b := f.read(1 << 24): h.update(b)
     assert h.hexdigest() == P['sha'], 'The weights are not the ones expected'
     # Look at the validation set more often than every 3,000 steps: this training is short.
-    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; open(t, 'w').write(x.replace('"valid_interval": 3000', '"valid_interval": 500'))
+    for t in glob.glob(f'{G}/train/z*/train.py'): x = open(t).read(); assert x.count('"valid_interval": 3000') == 1; x = x.replace('"valid_interval": 3000', '"valid_interval": 500'); open(t, 'w').write(x if re.search(r'^import os$', x, re.M) else x.replace('\nimport argparse\n', '\nimport argparse\nimport os\n', 1))  # the older trainer forgets to import os
     open(f'{W}/fetched', 'w').close()
 
 # 2. The sets as the guide wants them. Tamil and mixed talk are both "ta": one tongue, one script.

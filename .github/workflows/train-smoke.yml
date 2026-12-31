@@ -25,7 +25,7 @@ jobs:
           python - <<'P'
           import json
           l='${{ matrix.l }}'; o=[x for x in json.load(open(f'items-{l}.json')) if x['set']=='practice' and x['how']=='clean' and x['l']==l]
-          for name,r in ((f'food-{l}-train',o[:40]),(f'people-{l}-train',o[40:80]),(f'food-{l}-valid',o[80:88])): open(name+'.jsonl','w').write(''.join(json.dumps({'id':x['file'],'audio':'wav/'+x['file']+'.wav','text':x['ref']+'."'},ensure_ascii=False)+'\n' for x in r))
+          for name,r in ((f'food-{l}-train',o[:40]),(f'people-{l}-train',o[40:80]),(f'food-{l}-valid',o[80:130])): open(name+'.jsonl','w').write(''.join(json.dumps({'id':x['file'],'audio':'wav/'+x['file']+'.wav','text':x['ref']+'."'},ensure_ascii=False)+'\n' for x in r))
           P
       - name: Start, stop it in the middle, go on
         run: |
