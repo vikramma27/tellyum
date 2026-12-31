@@ -1,0 +1,43 @@
+name: Hearing test, counted again
+on: { push: { branches: ["claude/inspiring-goldberg-acf980"], paths: [".github/workflows/recount.yml"] } }
+permissions: { contents: read, actions: read }
+jobs:
+  count:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: heard, run-id: 52983582779, github-token: "${{ github.token }}" }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: |
+          gradle -q -p bench/hearing/app installDist
+          python3 - <<'P'
+          import json, os, re
+          os.makedirs('texts'); items = {o['file']: o for o in json.load(open('items.json'))}; said = {}
+          for k in ('practice', 'sealed'):
+              for l in ('ta', 'en', 'mix'):
+                  for i, x in enumerate(x for x in json.load(open(f'bench/hearing/{k}.json')) if x['l'] == l):
+                      for h in ('clean', 'noise'): said[f'{k}_{l}_{h}_{i:03}'] = x['s']
+          open('texts/as-typed.tsv', 'w').write(''.join(f'{f}\t0\t{s}\n' for f, s in said.items()))
+          for n in os.listdir('heard'):
+              if n == 'tinylid.tsv': continue
+              L = [l.rstrip('\n').split('\t') for l in open('heard/' + n)]; open('texts/' + n, 'w').write(''.join('\t'.join(r) + '\n' for r in L))
+              if n.startswith('tiny'):
+                  open('texts/' + n[:-4] + '-tidy.tsv', 'w').write(''.join(f"{r[0]}\t{r[1]}\t{r[2].rstrip(chr(39) + chr(34) + ' ')}\n" for r in L)); open('texts/' + n[:-4] + '-bare.tsv', 'w').write(''.join(f"{r[0]}\t{r[1]}\t{' '.join(re.sub('[.,?!;:' + chr(39) + chr(34) + ']+', ' ', r[2]).split())}\n" for r in L))
+          P
+          bench/hearing/app/build/install/hearing/bin/hearing meals items.json texts again.tsv
+          pip install -q --break-system-packages onnxruntime==1.28.0 numpy; curl -fsSL -o m.onnx https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx/resolve/10e43940d12106763c3aebe1922b70d37fc0c6fd/model.int8.onnx; echo "b96af48383b0bd4b31014cddf3810e253c89865776264562a88926bfec339b48  m.onnx" | sha256sum -c
+          python3 - <<'P'
+          # Memory of IndicConformer without the Java machine around it.
+          import numpy as np, onnxruntime as ort
+          mem = lambda k: int(next(l for l in open('/proc/self/status') if l.startswith(k)).split()[1]) / 1024
+          b = mem('VmRSS'); o = ort.SessionOptions(); o.intra_op_num_threads = 4; s = ort.InferenceSession('m.onnx', o, providers=['CPUExecutionProvider']); print('loaded', mem('VmHWM') - b, [(i.name, i.shape) for i in s.get_inputs()])
+          for sec in (5, 13):
+              n = sec * 100; s.run(None, {'audio_signal': np.random.randn(1, 80, n).astype('f'), 'length': np.array([n], np.int64)}); print('conformer', sec, 's of sound: peak MB', mem('VmHWM') - b, 'now', mem('VmRSS') - b)
+          P
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: again, path: again.tsv }
