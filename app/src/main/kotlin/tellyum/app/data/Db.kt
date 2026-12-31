@@ -23,7 +23,7 @@ class Row(@PrimaryKey val id: String, val type: String, val day: Int?, val delet
     @Query("SELECT COUNT(*) FROM records WHERE deleted = 0 AND type NOT IN ('prefs', 'message')") suspend fun count(): Int
     @Query("SELECT COUNT(DISTINCT day) FROM records WHERE deleted = 0 AND type = 'meal'") fun daysWritten(): Flow<Int>
     @Query("SELECT MIN(day) FROM records WHERE deleted = 0 AND type = 'meal'") suspend fun firstDay(): Int?
-    @Query("SELECT body FROM records WHERE type = 'meal' AND (deleted = 0 OR updated > :since) UNION ALL SELECT body FROM lost") fun photos(since: Long): List<String>
+    @Query("SELECT body FROM records WHERE type IN ('meal', 'food') AND (deleted = 0 OR updated > :since) UNION ALL SELECT body FROM lost") fun photos(since: Long): List<String>
     @Query("SELECT * FROM records WHERE deleted = 1 AND updated < :before") fun removed(before: Long): List<Row>
     @Query("DELETE FROM lost WHERE recordId = :id") fun dropLost(id: String)
     @Upsert fun put(r: Row); @Upsert fun put(l: List<Row>)
