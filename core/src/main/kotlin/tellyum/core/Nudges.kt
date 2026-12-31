@@ -165,7 +165,7 @@ object Nudges {
         val all = (wants(w, w.today - 1, false) + (w.today..w.today + 7).flatMap { wants(w, it, true) }).filter { it.key !in w.log.sent && now < it.until }.sortedBy { it.due }
         val used = w.log.sent.entries.filter { (k, t) -> !k.startsWith("pill/") && !k.startsWith("hush/") && !k.startsWith("leave/") && !k.startsWith("water/") && Instant.ofEpochMilli(t).atZone(now.zone).toLocalDate() == now.toLocalDate() }.map { it.value }.distinct().size
         fun may(x: Want) = x.medicine || x.part is Part.Drink || used < LIMIT
-        val due = all.filter { it.due <= now && (it.late || last == null || it.due.toInstant().toEpochMilli() > last) && may(it) }
+        val due = all.filter { it.due <= now && (it.late || last == null || it.due.toInstant().toEpochMilli() > last) && may(it) && /* Asked just before the quiet hours, and the phone slept until they had begun. */ !(it.part is Part.Drink && quiet(w.reminders, now.hour * 60 + now.minute)) }
         // Water waits when there is something else to say; it has its own buttons.
         val ready = due.filter { it.part !is Part.Drink }.ifEmpty { due }
         val rest = all.filter { it.due > now }
