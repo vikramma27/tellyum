@@ -9,7 +9,8 @@
 | 5 | Recipes, plan, grocery, barcode, reminders | Journeys pass |
 | 6 | Two design reviews, bug hunt, security, licences, signed release | Acceptance list walked through on the release build |
 | 7 | Version 1.1.0: whole plates from one photo, plans that bend, told recipes, medicines, places, steps, a larger food list | All tests green on every phone size; photos measured on unseen plates |
+| 8 | Version 1.2.0: new versions come inside the app, and publish themselves from `main` | The finished app replaces itself on Android 10, 14 and 16 and loses nothing |
 
 All compiling and phone tests run on GitHub Actions, never on the owner's laptop.
 
-**State on 31 December 2026:** version 1.0.0 is released, 1.1.0 follows it. What is still open stands at the end of [the log](devlog.md).
+**State on 31 December 2026:** versions 1.0.0, 1.1.0 and 1.2.0 are released. What is still open stands at the end of [the log](devlog.md).

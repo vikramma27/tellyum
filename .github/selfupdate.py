@@ -41,10 +41,12 @@ def load():
     touch('Update now', scroll=True); m = find('Use mobile data')
     if m is not None: tap(m)
 def diary(*foods):
-    time.sleep(10)   # the number changes a moment before Android is done and lets the app start
-    for _ in range(4):
-        start(); time.sleep(6)
-        if sh(f'pidof {PKG}').strip(): break
+    # Android stops the app twice: when it lays the new version down, and seconds later when it clears the old one away. Opened in between, it closes once more.
+    time.sleep(10)
+    for i in range(6):
+        start(); time.sleep(8)
+        if any(PKG in l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l): break
+        print('Android closed it once more, opened again', flush=True)
     wait('Meena', part=True, s=60); touch('Diary')
     for f in foods: wait(f, part=True, scroll=True)
     touch('Today', last=True)
