@@ -5,7 +5,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Steps of an amount under two buttons: a half, one, two, three. Whoever had half an egg on the list and ate two gets there with two touches. */
-object Step {
+object Stepper {
     fun up(a: Double, unit: String): Double = if (unit in WEIGHED) (Math.floor(a / 10 + 1e-6) + 1) * 10 else when { a < .25 - EPS -> .25; a < .5 - EPS -> .5; a < 1 - EPS -> 1.0; unit in SHARED && a < 3 - EPS -> (Math.floor(a * 2 + EPS) + 1) / 2; else -> Math.floor(a + EPS) + 1 }
     /** Never down to nothing; for that there is the bin. */
     fun down(a: Double, unit: String): Double = if (unit in WEIGHED) maxOf(minOf(a, 5.0), (Math.ceil(a / 10 - 1e-6) - 1) * 10) else when { a <= .25 + EPS -> a; a <= .5 + EPS -> .25; a <= 1 + EPS -> .5; unit in SHARED && a <= 3 + EPS -> (Math.ceil(a * 2 - EPS) - 1) / 2; else -> Math.ceil(a - EPS) - 1 }

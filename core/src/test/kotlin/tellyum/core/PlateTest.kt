@@ -65,7 +65,10 @@ class PlateTest {
     /** The white bowl beside biryani is raita; alone on the table it may well be what it looks like. */
     @Test fun thePlateHasCompany() {
         val bowl = spot(.7, .1, .2, .2, "clam_chowder" to .5, "raita" to .3, "curd" to .1)
-        val meal = Plate.place(listOf(spot(.05, .2, .5, .6, "chicken_biryani" to .8, "mutton_biryani" to .1), bowl))!!.result.parts
+        val biryani = spot(.05, .2, .5, .6, "chicken_biryani" to .8, "mutton_biryani" to .1)
+        // With three chances in ten it is offered, and the chowder is not listed. With a little more it is on the list.
+        val unsure = Plate.place(listOf(biryani, bowl))!!; assertEquals(listOf("chicken_biryani"), unsure.result.parts.map { it.food.food.id }); assertEquals("raita", unsure.maybe.single().food.food.id)
+        val meal = Plate.place(listOf(biryani, spot(.7, .1, .2, .2, "clam_chowder" to .45, "raita" to .4, "curd" to .1)))!!.result.parts
         assertEquals(setOf("chicken_biryani", "raita"), meal.map { it.food.food.id }.toSet()); assertTrue(meal.single { it.food.food.id == "raita" }.others.any { it.id == "clam_chowder" })
         assertEquals("clam_chowder", Plate.place(listOf(bowl))!!.result.parts.single().food.food.id)
         // Fried rice is eaten everywhere, and a doubtful curry decides nothing.
