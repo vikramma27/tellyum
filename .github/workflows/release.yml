@@ -25,7 +25,7 @@ jobs:
           BUILD=true; W=true; PUBLISH=false
           if [ "$EVENT" = workflow_run ]; then BUILD=$NEW; W=$NEW; PUBLISH=$NEW; elif [ "$WALK" = true ]; then BUILD=false; elif [ "$ASKED" = true ]; then PUBLISH=$NEW; [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::Only main is published"; exit 1; }; fi
           if [ $BUILD = true ]; then for f in notes.md news.json; do [ -s "releases/$NAME/$f" ] || { echo "::error::releases/$NAME/$f is missing"; exit 1; }; done
-            jq -e '(.en|length>0) and (.ta|length==(input|.n))' "releases/$NAME/news.json" <(jq '{n:(.en|length)}' "releases/$NAME/news.json") > /dev/null || { echo "::error::the news need the same number of lines in English and Tamil"; exit 1; }; fi
+            jq -e '(.en|length) as $n | $n > 0 and (.ta|length) == $n' "releases/$NAME/news.json" > /dev/null || { echo "::error::the news need the same number of lines in English and Tamil"; exit 1; }; fi
           if [ $PUBLISH = true ] && curl -fsSL -o last.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json"; then [ "$CODE" -gt "$(jq .code last.json)" ] || { echo "::error::versionCode $CODE is not above the published one"; exit 1; }; fi
           { echo "sha=$(git rev-parse HEAD)"; echo "code=$CODE"; echo "name=$NAME"; echo "build=$BUILD"; echo "walk=$W"; echo "publish=$PUBLISH"; } | tee -a "$GITHUB_OUTPUT"
   release:

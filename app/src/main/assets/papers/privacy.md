@@ -1,6 +1,6 @@
 # Privacy policy
 
-Tellyum is a food diary that works on your phone. This text says what happens to your data. It applies from 30 December 2026.
+Tellyum is a food diary that works on your phone. This text says what happens to your data. It applies from 31 December 2026.
 
 ## What stays on the phone
 
@@ -26,7 +26,13 @@ An account is optional. It needs a mail address and a password, which are handle
 
 ## Downloads
 
-If you choose to download the AI or a voice, your phone fetches the files from huggingface.co, which then sees your internet address, as any website does.
+If you choose to download the AI or a voice, your phone fetches the files from huggingface.co and github.com, which then see your internet address, as any website does.
+
+## New versions
+
+Once a day the app asks github.com whether there is a new version, and loads it from there when you want it. GitHub then sees your internet address, as any website does. Nothing about you, your diary or your phone is sent. You can switch this off under You, About, Updates.
+
+Before an update the app puts a copy of your diary beside it, on this phone only. The copy is deleted after a week, and at once when you delete everything. If you remove the app, Android may offer to keep its data; what is kept can only be read by Tellyum when you install it again.
 
 ## Your control
 
