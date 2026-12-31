@@ -8,4 +8,4 @@ else
   pip install "k2==1.24.4.dev20261124+cuda13.0.torch$T" --no-deps -f https://k2-fsa.github.io/k2/cuda.html; pip install "numba-cuda[cu13]==0.30.4"
 fi
 pip install safetensors sentencepiece soundfile lhotse==2.0.1 tensorboard huggingface_hub kaldialign==0.12.0 pypinyin packaging graphviz num2words
-python -c "import torch, k2, lhotse, numpy; print('python ok, torch', torch.__version__, 'k2', k2.__version__, 'lhotse', lhotse.__version__, 'numpy', numpy.__version__, 'cards', torch.cuda.device_count())"
+python -c "import torch, k2, lhotse, numpy; print('python ok, torch', torch.__version__, 'k2', k2.__dev_version__, 'lhotse', lhotse.__version__, 'numpy', numpy.__version__, 'cards', torch.cuda.device_count())"
