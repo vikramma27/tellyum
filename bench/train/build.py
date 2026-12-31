@@ -70,14 +70,19 @@ def make(a):
     if a.limit: people = people[-1:]
     for n, kind, p in people if mine == 0 else []:
         if have(n) or time.time() > end - 600: continue
-        shutil.rmtree('people', ignore_errors=True); run([sys.executable, f'{here}/people.py', kind, p, 'people'], stdout=sp.DEVNULL); rows = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; pack(n, 'people/flac', rows[:a.limit or None], out)
+        for t in range(3):
+            shutil.rmtree('people', ignore_errors=True)
+            if not sp.run([sys.executable, f'{here}/people.py', kind, p, 'people'], stdout=sp.DEVNULL).returncode: break
+            say(n, 'could not be fetched, try', t + 1); time.sleep(60)
+        else: continue
+        rows = [json.loads(l) for l in open('people/rows.jsonl', encoding='utf-8')]; pack(n, 'people/flac', rows[:a.limit or None], out)
     shutil.rmtree('people', ignore_errors=True)
     # Food talk.
     run([sys.executable, f'{here}/texts.py', 'texts', 4000], stdout=sp.DEVNULL); shutil.copy('texts/overlap.txt', out); run([sys.executable, f'{here}/jobs.py', 'texts', 'all.jsonl', '0/1']); jobs = [j for j in map(json.loads, open('all.jsonl', encoding='utf-8')) if (j['l'] == 'en') == (a.lang == 'en')]
     # Mixed well, so that a part of it is already a fair set.
     jobs.sort(key=lambda j: zlib.crc32(j['id'].encode())); jobs = jobs[:a.limit or None]; packs = [(f'food-{a.lang}-{i // SIZE:03}', jobs[i:i + SIZE]) for i in range(0, len(jobs), SIZE)]; todo = [x for i, x in enumerate(packs) if i % of == mine and not have(x[0])]
     say(f'{len(packs)} pieces of food talk, {len(todo)} to make here')
-    if todo:
+    def food():
         from huggingface_hub import snapshot_download as get
         get('Zyphra/ZONOS3-Mini-hf', revision='e39d30df560125d9c434acd5cb0e83e4c2d64e0d', local_dir='zonos')
         def fetch(url, to, want=None):
@@ -93,17 +98,21 @@ def make(a):
         else: get('openai/whisper-small', revision='973afd24965f72e36ca33b3055d56a652f456b4d', local_dir='whisper', ignore_patterns=['*.msgpack', '*.h5', '*.bin'])
         for p in ('DKITCHEN', 'DLIVING', 'NFIELD', 'PCAFETER', 'PRESTO', 'TMETRO'):
             if not os.path.exists(f'noise/{p}/ch01.wav'): fetch(f'https://zenodo.org/records/1227121/files/{p}_16k.zip?download=1', 'n.zip'); run(['unzip', '-qo', 'n.zip', '*/ch01.wav', '-d', 'noise']); os.remove('n.zip')
-    long = 0
-    for n, rows in todo:
-        t = time.time()
-        if t + 1.1 * long > end: say('no time for another piece'); break
-        shutil.rmtree('raw', ignore_errors=True); shutil.rmtree('flac', ignore_errors=True); os.makedirs('flac'); open('jobs.jsonl', 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in rows))
-        P = [sp.Popen([sys.executable, f'{here}/speak.py', 'zonos', 'jobs.jsonl', 'raw', f'{i}/{a.procs}'], stdout=open(f'speak-{i}.txt', 'w'), stderr=sp.STDOUT, env={**os.environ, 'THREADS': str(max(1, os.cpu_count() // a.procs))}) for i in range(a.procs)]
-        if any([p.wait() for p in P]): print(''.join(open(f'speak-{i}.txt').read()[-1500:] for i in range(a.procs))); sys.exit('The voices failed; see above')
-        spoken = time.time(); run([sys.executable, f'{here}/sift.py', 'jobs.jsonl', 'raw'], stdout=sp.DEVNULL); heard = {r[0]: float(r[2]) for r in (l.split('\t') for l in open('heard.tsv', encoding='utf-8'))}; keep = [j for j in rows if heard.get(j['id'], 1) <= BAD]
-        with Pool(os.cpu_count()) as p: done = list(p.map(dress, [(f"raw/{j['id']}.wav", f"flac/{j['id']}.flac", j, 'noise') for j in keep], chunksize=20))
-        for j in done: j['wrong'] = heard[j['id']]
-        pack(n, 'flac', done, out); long = time.time() - t; left = len([x for x, _ in todo if not have(x)]); say(f'    {len(rows) - len(keep)} of {len(rows)} thrown away because other ears did not understand them; {spoken - t:.0f} s to speak, {long - (spoken - t):.0f} s for the rest; {left} pieces left, about {left * long / 3600:.1f} h')
+        long = 0
+        for n, rows in todo:
+            t = time.time()
+            if t + 1.1 * long > end: say('no time for another piece'); break
+            shutil.rmtree('raw', ignore_errors=True); shutil.rmtree('flac', ignore_errors=True); os.makedirs('flac'); open('jobs.jsonl', 'w', encoding='utf-8').write(''.join(json.dumps(j, ensure_ascii=False) + '\n' for j in rows))
+            P = [sp.Popen([sys.executable, f'{here}/speak.py', 'zonos', 'jobs.jsonl', 'raw', f'{i}/{a.procs}'], stdout=open(f'speak-{i}.txt', 'w'), stderr=sp.STDOUT, env={**os.environ, 'THREADS': str(max(1, os.cpu_count() // a.procs))}) for i in range(a.procs)]
+            if any([p.wait() for p in P]): print(''.join(open(f'speak-{i}.txt').read()[-1500:] for i in range(a.procs))); sys.exit('The voices failed; see above')
+            spoken = time.time(); run([sys.executable, f'{here}/sift.py', 'jobs.jsonl', 'raw'], stdout=sp.DEVNULL); heard = {r[0]: float(r[2]) for r in (l.split('\t') for l in open('heard.tsv', encoding='utf-8'))}; keep = [j for j in rows if heard.get(j['id'], 1) <= BAD]
+            with Pool(os.cpu_count()) as p: done = list(p.map(dress, [(f"raw/{j['id']}.wav", f"flac/{j['id']}.flac", j, 'noise') for j in keep], chunksize=20))
+            for j in done: j['wrong'] = heard[j['id']]
+            pack(n, 'flac', done, out); long = time.time() - t; left = len([x for x, _ in todo if not have(x)]); say(f'    {len(rows) - len(keep)} of {len(rows)} thrown away because other ears did not understand them; {spoken - t:.0f} s to speak, {long - (spoken - t):.0f} s for the rest; {left} pieces left, about {left * long / 3600:.1f} h')
+    # A notebook that ends with an error may lose its output, so every fault is told and the finished pieces are kept.
+    try:
+        if todo: food()
+    except (Exception, SystemExit) as e: say('STOPPED BY A FAULT:', type(e).__name__, str(e)[:500])
     miss = [n for n, _, _ in people if mine == 0 and not have(n)] + [n for i, (n, _) in enumerate(packs) if i % of == mine and not have(n)]
     index([out], out, ''); say('ALL PIECES OF THIS NOTEBOOK ARE THERE' if not miss else f'NOT FINISHED: {len(miss)} pieces are missing. Save this output, attach it to the next session and run the same cell.')
 def index(folders, out, prefix):
