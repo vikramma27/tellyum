@@ -23,6 +23,14 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     /** Puts the unreadable file aside and begins with an empty one; a backup or the online copy can then be brought in. */
     fun setAside() { runCatching { db.close() }; val t = clock(); listOf("", "-wal", "-shm").forEach { s -> val f = c.getDatabasePath("$name$s"); if (f.exists()) f.renameTo(c.getDatabasePath("old-$t-$name$s")) } }
 
+    private fun copy(end: String = "") = c.getDatabasePath("kept-$name$end")
+    /** The diary as it is now, put beside it before a new version comes. The write lock keeps the file and its journal together while they are copied. */
+    fun keepCopy() { if (broken.value) return; val f = c.getDatabasePath(name); if (f.parentFile!!.usableSpace < f.length() * 3 + 50_000_000) return; dropCopy(0); try { db.runInTransaction { for (e in listOf("-wal", "")) c.getDatabasePath(name + e).takeIf { it.exists() }?.copyTo(copy(e), true) } } catch (e: Exception) { dropCopy(0); throw e } }
+    /** When the copy was made, or null. */ fun copied(): Long? = copy().takeIf { it.exists() }?.lastModified()
+    fun dropCopy(after: Long = 7 * 86_400_000L) { val t = copied(); if (after <= 0L || (t != null && clock() - t > after)) listOf("", "-wal", "-shm").forEach { copy(it).delete() } }
+    /** The damaged file goes aside and the copy takes its place. The app has to start again. */
+    fun bringCopyBack(): Boolean { if (copied() == null) return false; setAside(); return listOf("-wal", "").all { e -> !copy(e).exists() || copy(e).renameTo(c.getDatabasePath(name + e)) } }
+
     // ---------- writing: the record and its place in the queue are one step
     private fun type(b: Body) = when (b) { is Meal -> "meal"; is Water -> "water"; is Weight -> "weight"; is Activity -> "activity"; is Profile -> "profile"; is Target -> "target"; is OwnFood -> "food"; is Recipe -> "recipe"; is Plan -> "plan"; is Grocery -> "grocery"; is Memory -> "memory"; is Message -> "message"; is Prefs -> "prefs"; is DietPlan -> "diet"; is PlanFate -> "fate"; is Pill -> "pill"; is Dose -> "dose"; is Steps -> "steps" }
     private fun row(r: Record, version: Long, dirty: Boolean) = Row(r.id, type(r.body), r.body.day, r.deleted, r.updated, version, dirty, json.encodeToString(Record.serializer(), r))
@@ -79,6 +87,6 @@ class Store(private val c: Context, private val scope: CoroutineScope, private v
     suspend fun bring(l: List<Record>): Int = withContext(Dispatchers.IO) { var n = 0; db.runInTransaction { n = Backup.merge(l, clock(), { dao.find(it)?.let(::record) }) { r -> dao.put(row(r, dao.find(r.id)?.version ?: 0, true)) } }; changes.tryEmit(Unit); n }
     /** Photos that still belong to something: to a meal, to one removed less than a day ago, or to the loser of a conflict. */
     fun photoInUse(): (String) -> Boolean { val t = clock() - 86_400_000; val l = dao.photos(t); return { n -> l.any { n in it } } }
-    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null); /** What was learnt from photos. */ set("looks", null); /** A recipe being told. */ set("pot", null); /** What the step counter still had in hand. */ set("steps", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") }?.forEach { it.delete() }; Unit }
+    suspend fun clear() = withContext(Dispatchers.IO) { db.runInTransaction { dao.clear(); dao.clearLost(); set("mark", null); /** What was learnt from photos. */ set("looks", null); /** A recipe being told. */ set("pot", null); /** What the step counter still had in hand. */ set("steps", null) }; c.getDatabasePath(name).parentFile?.listFiles()?.filter { it.name.startsWith("old-") || it.name.startsWith("kept-") }?.forEach { it.delete() }; Unit }
     private companion object { const val UNDO = 60_000L }
 }

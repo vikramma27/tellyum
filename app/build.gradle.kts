@@ -1,18 +1,21 @@
 plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.compose); alias(libs.plugins.kotlin.serialization); alias(libs.plugins.ksp) }
 val key = providers.environmentVariable("SIGNING_FILE").orNull
+val version = 3 to "1.2.0"
+/** Only for the test of updating: where new versions are looked for. */ val updateFrom = providers.gradleProperty("updateFrom").orNull
 android {
     namespace = "tellyum.app"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "io.github.vikramma27.tellyum"; minSdk = 28; targetSdk = 36
-        versionCode = 2; versionName = "1.1.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = providers.gradleProperty("code").orNull?.toInt() ?: version.first; versionName = providers.gradleProperty("name").orNull ?: version.second; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Not secrets: they only name the account service. Empty means the build has none, and the app says so.
         buildConfigField("String", "CLOUD_PROJECT", "\"${providers.gradleProperty("cloudProject").orNull ?: ""}\"")
         buildConfigField("String", "CLOUD_KEY", "\"${providers.gradleProperty("cloudKey").orNull ?: ""}\"")
+        buildConfigField("String", "UPDATE_FROM", "\"${updateFrom ?: "https://github.com/vikramma27/tellyum/releases/"}\""); manifestPlaceholders["network"] = if (updateFrom != null) "@xml/network_test" else "@xml/network"
         ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(',') }
     }
     signingConfigs { if (key != null) create("release") { storeFile = file(key); storeType = "PKCS12"; storePassword = System.getenv("SIGNING_PASSWORD"); keyAlias = System.getenv("SIGNING_ALIAS") ?: "tellyum"; keyPassword = System.getenv("SIGNING_PASSWORD") } }
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro"); if (key != null) signingConfig = signingConfigs.getByName("release") } }
+    buildTypes { /* Has another key, so no published version can go over it. */ debug { buildConfigField("String", "UPDATE_FROM", "\"https://127.0.0.1:1/\"") }; release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro"); if (key != null) signingConfig = signingConfigs.getByName("release") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += listOf("webp", "tfc") }
@@ -30,6 +33,6 @@ dependencies {
 }
 
 // The licence page in the app is the same text as NOTICES.md, and the voices are the ones the voice module was tested with.
-val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("licences/all-texts.txt")) { into("papers") }; from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
+val notices = tasks.register<Copy>("notices") { into(layout.buildDirectory.dir("notices")); from(rootProject.file("NOTICES.md")) { into("papers"); rename { "licences.md" } }; from(rootProject.file("licences/all-texts.txt")) { into("papers") }; from(rootProject.file("releases/${version.second}/news.json")); from(rootProject.file("voice/models.json")) { rename { "voices.json" }; filter { it.replace("\"bytes\"", "\"size\"") } } }
 android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("notices").get().asFile)
 tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets") || name.startsWith("lint") || name.startsWith("generate") && name.contains("Lint")) dependsOn(notices) }
