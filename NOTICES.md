@@ -10,6 +10,8 @@ Tellyum is built with the work of others. Thank you.
 - Single packets, looked up by barcode while the app is used and not part of it: [Open Food Facts](https://world.openfoodfacts.org), data under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), pictures under CC BY-SA 3.0. The app says so beside each such packet.
 - llama.cpp and ggml, Copyright the ggml authors. MIT.
 - whisper.cpp, Copyright the ggml authors. MIT.
+- TinyASR, by dkaraush, github.com/dkaraush/tinyasr. Apache License 2.0. Changed for Tellyum: its search weighs what people say about food, and it is reached through a door of its own (runtime/src/main/rust).
+- The Rust standard library, Copyright the Rust Project contributors. Apache License 2.0 or MIT.
 - ONNX Runtime, Copyright Microsoft Corporation. MIT.
 - Parts of llama.cpp: Wuffs, Copyright the Wuffs authors (Apache License 2.0 or MIT); miniaudio, by David Reid (public domain or MIT No Attribution); JSON for Modern C++, Copyright Niels Lohmann (MIT); SHA-1 by Steve Reid (public domain), SHA-256, xxHash and rotate-bits (see the full texts).
 - Tink, Copyright Google LLC. Apache License 2.0. It brings Gson, Copyright Google LLC (Apache License 2.0), and Protocol Buffers, Copyright Google LLC (BSD-style licence).
@@ -32,6 +34,7 @@ Tellyum is built with the work of others. Thank you.
 - Whisper base, Copyright OpenAI. MIT.
 - IndicConformer for Tamil, Copyright AI4Bharat, huggingface.co/ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large. MIT. ONNX file by OpenVoiceOS.
 - Silero VAD, Copyright Silero Team. MIT.
+- TinyASR models for English and for Tamil, huggingface.co/TelegramMessenger/TinyASR. Apache License 2.0, used unchanged. Trained mainly on [YODAS](https://huggingface.co/datasets/espnet/yodas3) by ESPnet, speech from videos shared under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0).
 - KittenTTS 2 Mini, Copyright KittenML. Apache License 2.0.
 - Indic Tiny TTS: Indian English by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-english. Creative Commons Attribution 4.0, used unchanged. Trained on the LIMMITS 2024 corpus, copyright Indian Institute of Science, Bangalore, SPIRE Lab, SYSPIN project (CC BY 4.0)
 - Indic Tiny TTS: Tamil by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil. Creative Commons Attribution 4.0, used unchanged. Trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024).
@@ -40,6 +43,18 @@ Tellyum is built with the work of others. Thank you.
 ## Pictures
 
 - Dishes, leaf, table and icon were made for this app.
+
+## Speech the next listener is being taught with
+
+Files made with these are not in the app yet. None of the recordings is in the app or in this repository.
+
+| Collection | By | Licence |
+|---|---|---|
+| Sentences about food written for Tellyum, spoken by [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini-hf) | Zyphra | Apache 2.0 |
+| [FLEURS](https://huggingface.co/datasets/google/fleurs), Tamil and English | Google | CC BY 4.0 |
+| [IISc-MILE Tamil ASR Corpus](https://www.openslr.org/127/) | Madhavaraj A., Bharathi Pilar and Ramakrishnan A. G., Indian Institute of Science, Bangalore | CC BY 2.0 |
+| [GLOBE V2](https://huggingface.co/datasets/MushanW/GLOBE_V2) | Wang, Song and Jha, from Mozilla Common Voice | CC0 |
+| [DEMAND](https://zenodo.org/records/1227121), rooms and noise | Thiemann, Ito and Vincent | CC BY 4.0 |
 
 ## Photos the photo reader learnt from
 
