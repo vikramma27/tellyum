@@ -86,7 +86,7 @@ object Nudges {
     fun minute(p: Planned) = p.meal?.takeIf { it.slot == p.slot }?.start ?: p.slot.minute
     /** When a medicine is due: around the meal of that day, or at its own time. */
     fun minute(t: PillTime, menu: List<Planned>, reminders: List<Reminder>): Int { t.minute?.let { return it }; if (t.meal == MealType.OTHER) return usual.getValue(t.meal)
-        val meal = menu.firstOrNull { it.open && it.slot.meal == t.meal }?.let(::minute) ?: reminders.firstOrNull { it.kind == kinds[t.meal] }?.minute ?: usual.getValue(t.meal); return if (t.before) maxOf(0, meal - 20) else minOf(1439, meal + 30) }
+        val meal = menu.firstOrNull { it.open && it.slot.meal == t.meal }?.let(::minute) ?: /* When a forgotten meal is asked for by itself is not when it is eaten: a tablet never waits for that. */ reminders.firstOrNull { r -> r.kind == kinds[t.meal] && usualOnes.none { it.kind == r.kind && it.minute == r.minute } }?.minute ?: usual.getValue(t.meal); return if (t.before) maxOf(0, meal - 20) else minOf(1439, meal + 30) }
 
     fun runs(p: Pill, day: Int) = p.on && p.days and bit(day) != 0 && (p.from == null || day >= p.from) && (p.to == null || day <= p.to)
     fun answer(doses: List<Dose>, id: String, day: Int, key: String) = doses.filter { it.pill == id && it.day == day && it.at == key }.maxByOrNull { it.time }
