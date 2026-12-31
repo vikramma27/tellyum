@@ -6,6 +6,7 @@ on:
     paths: [".github/workflows/train-smoke.yml", "bench/train/finetune.py", "bench/train/setup.sh"]
 permissions: { contents: read, actions: read }
 concurrency: { group: "smoke-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
   smoke:
     runs-on: ubuntu-24.04

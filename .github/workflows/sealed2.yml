@@ -6,6 +6,7 @@ on:
     paths: ["bench/hearing/sealed2-again"]
 permissions: { contents: read }
 concurrency: { group: "sealed2-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
   sounds:
     runs-on: ubuntu-24.04

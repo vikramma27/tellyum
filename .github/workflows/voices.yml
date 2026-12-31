@@ -6,6 +6,7 @@ on:
     paths: [".github/workflows/voices.yml", "bench/train/try.py"]
 permissions: { contents: read }
 concurrency: { group: "voices-iitm-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
   try:
     runs-on: ubuntu-24.04

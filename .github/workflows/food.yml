@@ -6,6 +6,7 @@ on:
     paths: [".github/workflows/food.yml", "bench/hearing/food/**"]
 permissions: { contents: read, actions: read }
 concurrency: { group: "food-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: "bash bench/loud.sh {0}" } }
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
