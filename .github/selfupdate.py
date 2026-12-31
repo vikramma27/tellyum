@@ -41,7 +41,11 @@ def load():
     touch('Update now', scroll=True); m = find('Use mobile data')
     if m is not None: tap(m)
 def diary(*foods):
-    start(); wait('Meena', part=True, s=60); touch('Diary')
+    time.sleep(10)   # the number changes a moment before Android is done and lets the app start
+    for _ in range(4):
+        start(); time.sleep(6)
+        if sh(f'pidof {PKG}').strip(): break
+    wait('Meena', part=True, s=60); touch('Diary')
     for f in foods: wait(f, part=True, scroll=True)
     touch('Today', last=True)
 def eat(s): touch('Tell what you ate'); wait('What did you eat?'); write(s); touch('Send'); wait('Log it'); touch('Log it'); time.sleep(3); back() if on('What did you eat?') else None

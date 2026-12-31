@@ -37,4 +37,6 @@
 
 **2026-12-31, photos of whole plates** A finder and a recogniser of our own, learnt in two rounds from about 330,000 photos, replace the one-dish reader. On a sealed exam of 25 plates, 83 % of the foods were named at once and 95 % at once or one touch away. Late finds: stored in 4 bits a third of the answers changed, so it is 8 bits; and the finder used a sum the engine of the app cannot do, which no test had shown, so now one does, on both kinds of processor. Look-alike dry chicken dishes stay hard. Document 12.
 
+**2026-12-31, updates inside the app** The app brings its own new versions from the releases, and a new version on `main` publishes itself after a green Check. A script lets the finished app replace itself on Android 10, 14 and 16, with a damaged file, a stranger's file and a broken line on the way. It found that Android 10 does not tell the signer of a file when asked in the new way only: every true update would have been refused there. An update also took away unanswered medicine messages; now they come back.
+
 Not proven yet, because it needs real hardware or a person: microphone and loudspeaker, camera, speed and battery, reminders over days on phones that stop apps to save battery, learning home and work from real ways, the first account with a real mail address, and the Tamil texts read by a native reader.
