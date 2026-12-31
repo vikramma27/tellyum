@@ -1,4 +1,4 @@
-# The new rules, with the taught row and the colour of the rice, against the shipped ones. final.py <scratch> <repo>
+# The new rules, with the taught row and the colour of the rice, against those of 1.2.0. rules_new.py <scratch> <repo>
 import rules_old as rules; from rules_old import *
 from PIL import Image,ImageOps
 OLD={k:v for k,v in P.items()}; base=score({},K); r=np.load(SC+'/run/row0.001.npz'); j=ids.index('vadam'); C={}

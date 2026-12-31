@@ -8,19 +8,29 @@ Touch the round button in the middle and tell what you ate: "2 dosas, a small bo
 
 A small bowl is a katori of about 150 ml, a tumbler about 150 ml, a cup 200 ml. Each food shows how many grams a piece or a cup weighs, and you can always type grams.
 
+Every food that is about to be logged has − and + beside its amount, in the conversation, after a photo and after a barcode. Touch the amount itself to type it or to choose another unit.
+
+## Packets
+
+Under Barcode, photograph the bars or type the number. The app finds the packet in a public list, with its picture. Say once how many pieces are in it, and from then on you log one, two or three of them, or a quarter of the packet. It never takes the whole packet for granted. If a packet is not in the list, copy its values from the back once.
+
 ## Not known
 
 Some tables lack a value, such as sugar in some dals. The app then says "not known" or "at least" instead of pretending it is zero.
 
 ## Photos
 
-Take a photo in the app, or share one to Tellyum from your gallery. The app shows the likeliest dishes; touch the right one, or several for a full plate. If it is not sure, it says so, and you can always search instead. It learns from what you choose. A photo cannot show how much there is, or oil and ghee, so check the amounts on the next page.
+Take a photo in the app, or share one to Tellyum from your gallery. The app shows the likeliest dishes; touch the right one, or several for a full plate. If it is not sure, it says so, and what is only a guess stands under "Also on the plate?" and is not counted until you touch it. You can always search instead. It learns from what you choose. A photo cannot show how much there is, or oil and ghee, so check the amounts on the next page.
 
 ## Diet plan
 
 Under Kitchen, Diet plan, choose the PDF from your dietitian, or share it to Tellyum from another app. Check what was read before you start; the pencil corrects a meal. From then on the first page shows what comes next. A new plan takes over on the day you choose, and the old one stays.
 
 The app only repeats the plan. Questions about your health belong to the person who wrote it.
+
+## Water and forgotten meals
+
+The app watches the clock and your glasses, and speaks up when water falls behind, at most seven times a day and never at night. "Drank a glass" in the message logs it. If you do not answer, it asks less often, and after some days only once a day. It also asks about a meal that is not written down yet; "Same as yesterday" logs it with one touch. You switch each of these off under You, Reminders.
 
 ## Medicines
 

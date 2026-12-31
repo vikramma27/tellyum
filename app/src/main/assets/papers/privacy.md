@@ -28,6 +28,10 @@ An account is optional. It needs a mail address and a password, which are handle
 
 If you choose to download the AI or a voice, your phone fetches the files from huggingface.co and github.com, which then see your internet address, as any website does.
 
+## Packets with a barcode
+
+When you scan or type the barcode of a packet the phone does not know yet, the app asks Open Food Facts (openfoodfacts.org), a public list, for that number and loads the name, the values and the picture of the packet. Open Food Facts then sees the number and your internet address, as any website does. Nothing about you, what you ate or how much is sent. The packet is kept on your phone, so the next time nobody is asked. If a photo you take of your food shows a barcode, it is looked up in the same way; the photo itself is not sent.
+
 ## New versions
 
 Once a day the app asks github.com whether there is a new version, and loads it from there when you want it. GitHub then sees your internet address, as any website does. Nothing about you, your diary or your phone is sent. You can switch this off under You, About, Updates.

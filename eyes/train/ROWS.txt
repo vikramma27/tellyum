@@ -1,0 +1,5 @@
+Scripts of 31 December 2026, after a photo on which the reader failed. They need the published eyes.onnx and finder.onnx in <scratch>/ship, the practice plates in <scratch>/pics and free photos of fryums in <scratch>/fry2.
+row_seen.py   what finder and recogniser see on the practice plates, kept in <scratch>/run/seen*.pkl
+rules_old.py  the rules of 1.2.0, and the score
+row_teach.py  teaches the row "vadam" of menu.bin alone
+rules_new.py  the rules of 1.3.0, with the taught row and the colour of the rice, scored on the same plates

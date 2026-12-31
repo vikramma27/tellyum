@@ -38,6 +38,7 @@ Kitchen › *Tell a recipe*, and just talk. "For the sambar I took a cup of toor
 "Metformin 500 twice a day after food" makes the reminder. Tick it from the message itself. There is a weekly box and a look back at four weeks. On a locked phone the message shows no name unless you allow it. The app reminds; it does not advise on medicines.
 
 ## Reminders that fit the day
+Water speaks up by itself when it falls behind the clock, and "Drank a glass" in the message logs it.
 Meals, water, the weigh-in day, tablets, the plan, leaving for work. You choose which, and the quiet hours. With Home and Work switched on, reminders fit where you are, "take your lunch with you" before you leave, for instance. Places stay on this phone and never sync.
 
 ## Steps

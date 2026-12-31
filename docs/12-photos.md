@@ -86,6 +86,24 @@ These were measured before the file was made smaller for the phone. Doing that c
 
 **Against a big general model.** A general picture model of 1.6 GB, which was built in first and then taken out again, asked once per photo, named 64 to 80 % of the foods on the everyday plates and 69 to 77 % on the feasts, often only as "curry" or "rice", which has no nutrition values. Asked twice with both lists joined it reached 90 and 78 % with 75 foods too many. It offered no other names.
 
+## After 1.2.0: a guess is not a fact
+
+The owner photographed orange rice with ring fryums and cut eggs. Of these the 1.2.0 app got the eggs right and listed paella, jam, sausage and ice cream beside them. The files on the phone were the ones described here; the fault had two causes. Fryums had never been taught at all, and the app put every first answer on the list, however unsure.
+
+- **Fryums** have a row of their own now, learnt from five free photos and checked against 440 cut-outs of other food: none was taken for fryums. On 90 photos of other dishes it was wrong twice. All other rows are unchanged ([row_teach.py](../eyes/train/row_teach.py)).
+- **Only names with a share of 35 % or more are listed.** When several rices share the chance, the kind counts. The rest is offered under "Also on the plate?".
+- **Strongly coloured rice is not plain rice.** The middle of the picture decides.
+
+On the 43 practice plates with 180 foods ([rules_new.py](../eyes/train/rules_new.py)):
+
+| | 1.2.0 | Now |
+|---|---|---|
+| Named at once | 80 % | 73 % |
+| Named or one touch away | 93 % | 92 % |
+| Wrong foods on the list | 88 of 249 | 46 of 184 |
+
+These rules were chosen on these same plates and on the owner's photo, so this is not an exam, and the sealed exam was not used again. The trade is deliberate: a missing food costs one touch, an invented one costs trust.
+
 ## Size and memory
 
 | | |
