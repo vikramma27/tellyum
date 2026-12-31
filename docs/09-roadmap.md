@@ -13,4 +13,4 @@
 
 All compiling and phone tests run on GitHub Actions, never on the owner's laptop.
 
-**State on 31 December 2026:** versions 1.0.0, 1.1.0 and 1.2.0 are released. What is still open stands at the end of [the log](devlog.md).
+**State on 1 January 2027:** versions 1.0.0, 1.1.0, 1.2.0 and 1.3.0 are released. What is still open stands at the end of [the log](devlog.md).
