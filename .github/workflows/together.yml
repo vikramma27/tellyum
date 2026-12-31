@@ -17,5 +17,6 @@ jobs:
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -eo pipefail; gh run download 52983582779 -n heard -D first; for l in ta mix; do gh run download 53026278643 -n food-$l -D second-$l; done
-          gradle -q -p bench/hearing/together installDist; w='food-tam-s1.0-e4.5+pick1.0.tsv'; ls first/heard/conformer-food.tsv second-{ta,mix}/{practice,sealed}/heard/$w
-          bench/hearing/together/build/install/together/bin/together first/items.json first/heard/conformer-food.tsv second-{ta,mix}/{practice,sealed}/heard/$w | tee -a $GITHUB_STEP_SUMMARY
+          gradle -q -p bench/hearing/together installDist;
+          # On the first sealed set only the best search of each kind of talk was heard, not yet the one setting for both.
+          w='food-tam-s1.0-e4.5+pick1.0.tsv'; bench/hearing/together/build/install/together/bin/together first/items.json first/heard/conformer-food.tsv second-{ta,mix}/practice/heard/$w second-ta/sealed/heard/food-tam-s0.75-e4.5+pick1.0.tsv second-mix/sealed/heard/food2-tam-s1.0-e5.25-b24+pick1.0.tsv | tee -a $GITHUB_STEP_SUMMARY
