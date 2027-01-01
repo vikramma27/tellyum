@@ -37,7 +37,7 @@ The code of Tellyum is under the Apache License 2.0. The trained photo reader is
 - Whisper base, Copyright OpenAI. MIT.
 - IndicConformer for Tamil, Copyright AI4Bharat, huggingface.co/ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large. MIT. ONNX file by OpenVoiceOS.
 - Silero VAD, Copyright Silero Team. MIT.
-- TinyASR models for English and for Tamil, huggingface.co/TelegramMessenger/TinyASR. Apache License 2.0, used unchanged. Trained mainly on [YODAS](https://huggingface.co/datasets/espnet/yodas3) by ESPnet, speech from videos shared under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0).
+- TinyASR models for English and for Tamil, by dkaraush and TelegramMessenger, huggingface.co/TelegramMessenger/TinyASR. Apache License 2.0. **Changed:** trained further for Tellyum on the speech credited below; the Tamil one was then mixed with the original. First trained mainly on [YODAS](https://huggingface.co/datasets/espnet/yodas3) by ESPnet, speech from videos shared under Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0).
 - KittenTTS 2 Mini, Copyright KittenML. Apache License 2.0.
 - Indic Tiny TTS: Indian English by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-english. Creative Commons Attribution 4.0, used unchanged. Trained on the LIMMITS 2024 corpus, copyright Indian Institute of Science, Bangalore, SPIRE Lab, SYSPIN project (CC BY 4.0)
 - Indic Tiny TTS: Tamil by Sulabh Katiyar, huggingface.co/sulabhkatiyar/indic-tiny-tts-tamil. Creative Commons Attribution 4.0, used unchanged. Trained on the Rasa dataset by AI4Bharat (CC BY 4.0; Varadhan, Sankar, Raju, Khapra, INTERSPEECH 2024).
@@ -47,9 +47,9 @@ The code of Tellyum is under the Apache License 2.0. The trained photo reader is
 
 - Dishes, leaf, table and icon were made for this app.
 
-## Speech the next listener is being taught with
+## Speech the listeners were taught with
 
-Files made with these are not in the app yet. None of the recordings is in the app or in this repository.
+None of the recordings is in the app or in this repository. They were cut, given pauses, rooms, noise and other loudness.
 
 | Collection | By | Licence |
 |---|---|---|
