@@ -18,6 +18,8 @@ import java.security.MessageDigest
 @Serializable class Opened(val size: Long, val sha256: String)
 /** Something that can be fetched. [memory]: how much the phone should have in all. */
 class Pack(val id: String, val kind: Kind, val name: String, val licence: String, val parts: List<Part>, val memory: Long, /** It listens. */ val ear: Ear? = null) { enum class Kind { BRAIN, /** Finds and names every food on a photo. */ EYES, EARS_EN, EARS_TA, /** Tamil with English in between. */ EARS_MIX, VOICE_EN, VOICE_TA, /** More English voices, American ones. */ VOICE_US }; val size = parts.sumOf { it.size }; /** What it takes up on the phone. */ val room = parts.sumOf { it.kept } }
+/** Whether it needs the sums that processors before about 2018 cannot do. */
+fun needsNew(k: Pack.Kind, e: Ear?) = k == Pack.Kind.BRAIN || e != null && e != Ear.CONFORMER
 enum class Got { NO, WAITING, COMING, CHECKING, YES, FAILED }
 class Progress(val got: Got, val share: Float = 0f, val why: String = "")
 
@@ -50,6 +52,8 @@ class Models(private val c: Context, private val store: Store, private val scope
     fun old(k: Pack.Kind): Pack? { return older.firstOrNull { it.kind == k } }
     fun used() = all.filter { state.value[it.id]?.got == Got.YES }.sumOf { it.room } + older.sumOf { p -> folder(p).listFiles().orEmpty().sumOf { it.length() } };
         fun free() = c.filesDir.usableSpace
+    /** Photos, voices and the Tamil listener run on any 64-bit processor. Only the language model and the two other listeners need a newer one. */
+    fun able(p: Pack) = needsNew(p.kind, p.ear).let { !it || tellyum.runtime.Phone.fit }
     fun roomy(p: Pack) = tellyum.runtime.Phone.memory(c).totalMem >= p.memory
     /** The same file, already here for something else: it is copied and not fetched again. */
     private fun twin(p: Pack, x: Part): File? = all.firstNotNullOfOrNull { o -> if (o === p || state.value[o.id]?.got != Got.YES) null else o.parts.firstOrNull { it.sum == x.sum }?.let { file(o, it.path) }?.takeIf { it.length() == x.kept } }

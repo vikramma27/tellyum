@@ -19,6 +19,7 @@ class CoreTest {
         val l = Targets.suggest(man.copy(goal = Goal.LOSE), 75.0, 2026, 0)!!; assertTrue(l.target.kcal < s.target.kcal && l.target.kcal >= l.bmr - 10)
         val e = l.target; assertEquals(e.kcal.toDouble(), e.protein * 4.0 + e.carbs * 4 + e.fat * 9, 30.0)
         assertEquals("nobody underweight is told to eat less", 0, Targets.suggest(man.copy(goal = Goal.LOSE), 52.0, 2026, 0)!!.change)
+        assertTrue("too little for anybody", Targets.low(1100, Profile(), null, 2026)); assertTrue("under the resting need of 1,669", Targets.low(1500, man, 75.0, 2026)); assertFalse(Targets.low(1670, man, 75.0, 2026)); assertFalse(Targets.low(1500, Profile(), null, 2026)); assertFalse("still being typed", Targets.low(200, man, 75.0, 2026))
         assertNull("not for children", Targets.suggest(man.copy(birthYear = 2012), 45.0, 2026, 0)); assertEquals(listOf(Targets.Missing.AGE, Targets.Missing.HEIGHT, Targets.Missing.WEIGHT), Targets.missing(Profile(), null, 2026))
         for (kg in 35..200 step 5) for (cm in 140..200 step 10) for (g in Goal.entries) { val t = Targets.suggest(man.copy(heightCm = cm.toDouble(), goal = g, moves = Moves.LITTLE, sex = Sex.FEMALE), kg.toDouble(), 2026, 0)!!.target; assertTrue(t.kcal >= 1200 && t.carbs > 0) }
     }

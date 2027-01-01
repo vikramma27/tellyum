@@ -30,6 +30,9 @@ object Targets {
         return Suggestion(t, base.roundToInt(), spend.roundToInt(), change, per, pkg, kcal > wanted + 1)
     }
 
+    /** A number somebody typed that nobody should follow without a doctor: under 1,200 kcal, or under what the body needs lying still. */
+    fun low(kcal: Int?, p: Profile, kg: Double?, year: Int): Boolean = kcal != null && kcal >= 800 && (kcal < 1200 || kg != null && p.heightCm != null && p.birthYear != null && kcal < bmr(kg, p.heightCm, year - p.birthYear, p.sex) - 5)
+
     /** Net energy: above what sitting still would have used. MET values follow the 2011 Compendium of Physical Activities, rounded. */
     val METS = mapOf("walk" to listOf(2.8, 3.5, 4.5), "run" to listOf(7.0, 9.0, 11.0), "cycle" to listOf(4.0, 7.0, 10.0), "gym" to listOf(3.5, 5.0, 6.0), "bodyweight" to listOf(2.8, 3.8, 8.0), "yoga" to listOf(2.5, 3.0, 4.0), "sport" to listOf(4.0, 6.0, 8.0), "swim" to listOf(5.0, 6.0, 9.5), "house" to listOf(2.3, 3.3, 4.0), "dance" to listOf(3.0, 5.0, 7.0), "other" to listOf(2.5, 4.0, 6.0))
     fun burn(kind: String, minutes: Int, effort: Int, kg: Double?): Int? = kg?.let { ((METS[kind] ?: METS.getValue("other"))[effort.coerceIn(1, 3) - 1] - 1).times(it * minutes / 60).roundToInt() }
