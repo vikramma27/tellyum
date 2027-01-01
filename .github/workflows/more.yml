@@ -1,0 +1,42 @@
+name: More small models
+# Which model that an ordinary phone can hold reads our plates best? Measuring only, nothing of it is in the app. Same photos as bigeyes.yml.
+on:
+  push: { branches: [big-eyes], paths: [".github/workflows/more.yml"] }
+permissions: { contents: read, actions: read }
+concurrency: { group: "more-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  see:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: visionpsy2-490m, repo: qvac/VisionPsy2-490M-GGUF/resolve/6cf5815fe06c87445e4870523d0d27b4225416c9, text: VisionPsy2-490M-q4_k_m-imat.gguf, eyes: mmproj-VisionPsy2-490M-q8.gguf, from: qvac/VisionPsy2-490M-GGUF/resolve/6cf5815fe06c87445e4870523d0d27b4225416c9 }
+          - { name: visionpsy2-490m-food, repo: EllyannDEV/VisionPsy2-490M-food-GGUF/resolve/7b6fdc904faa518dbc89103e0f0a0fffe4122242, text: VisionPsy2-490M-food-q4_k_m.gguf, eyes: mmproj-VisionPsy2-490M-q8.gguf, from: qvac/VisionPsy2-490M-GGUF/resolve/6cf5815fe06c87445e4870523d0d27b4225416c9 }
+          - { name: foodmini-2b-v2, repo: AKMESSI/FoodMini-2B-v2-GGUF/resolve/3ec14fc5f552fdb25d6f69efeeec608b38a43b5e, text: FoodMini-2B-v2-Q4_K_M.gguf, eyes: FoodMini-2B-v2-mmproj-F16.gguf, from: AKMESSI/FoodMini-2B-v2-GGUF/resolve/3ec14fc5f552fdb25d6f69efeeec608b38a43b5e }
+          - { name: qwen3-vl-2b, repo: Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/52d6c8ffea26cc873ac5ad116f8631268d7eb503, text: Qwen3VL-2B-Instruct-Q4_K_M.gguf, eyes: mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf, from: Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/52d6c8ffea26cc873ac5ad116f8631268d7eb503 }
+          - { name: smolvlm2-2.2b, repo: ggml-org/SmolVLM2-2.2B-Instruct-GGUF/resolve/1bc3c9f74ceafd4c8d4411cc9cf188bba3798f91, text: SmolVLM2-2.2B-Instruct-Q4_K_M.gguf, eyes: mmproj-SmolVLM2-2.2B-Instruct-Q8_0.gguf, from: ggml-org/SmolVLM2-2.2B-Instruct-GGUF/resolve/1bc3c9f74ceafd4c8d4411cc9cf188bba3798f91 }
+          - { name: qwen3.5-0.8b, repo: unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0, text: Qwen3.5-0.8B-Q4_K_M.gguf, eyes: mmproj-F16.gguf, from: unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The same photos, as soon as the other run has them
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 40); do gh run download 53103576712 -R ${{ github.repository }} -n plates -D plates/pics 2>/dev/null && break; sleep 20; done; gh run download 53108860325 -R ${{ github.repository }} -n shots-part -D got; mkdir ours; cp $(find got -name spots.tsv) ours/; ls plates/pics | wc -l; test "$(ls plates/pics | wc -l)" -ge 40
+      - name: Engine and model
+        run: |
+          mkdir engine && curl -fsSL --retry 5 https://github.com/ggml-org/llama.cpp/releases/download/b13880/llama-b13880-bin-ubuntu-x64.tar.gz | tar xz -C engine
+          curl -fsSL --retry 5 -o text.gguf "https://huggingface.co/${{ matrix.repo }}/${{ matrix.text }}" & a=$!; curl -fsSL --retry 5 -o eyes.gguf "https://huggingface.co/${{ matrix.from }}/${{ matrix.eyes }}" & b=$!; wait $a; wait $b; ls -la *.gguf
+      - run: pip install -q pillow
+      - name: Look at every plate
+        run: |
+          S=$(find $PWD/engine -name llama-server | head -1); LD_LIBRARY_PATH=$(dirname $S) nohup $S -m text.gguf --mmproj eyes.gguf -c 8192 -np 1 -t 4 --image-max-tokens 1024 --port 8091 > server.log 2>&1 & echo $! > pid
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8091/health > /dev/null && break; kill -0 $(cat pid) || break; sleep 2; done
+          python3 plates/crops.py 8091 ${{ matrix.name }} ours/spots.tsv || { tail -60 server.log; exit 1; }; cp result.txt crops.txt
+          python3 plates/ask.py 8091 ${{ matrix.name }} || { tail -60 server.log; exit 1; }; head -1 result.txt > both.txt; head -2 crops.txt >> both.txt; cat both.txt
+          m=$(awk '/VmHWM/{printf "%.1f", $2/1048576}' /proc/$(cat pid)/status); { cat both.txt; echo; echo "Most memory: $m GB"; } | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "more-${{ matrix.name }}", path: "both.txt\ncrops.txt\nresult.txt\nserver.log", retention-days: 30 }
