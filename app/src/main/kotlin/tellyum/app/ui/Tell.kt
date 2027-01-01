@@ -121,9 +121,16 @@ class Hearing(private val app: App) { enum class At { REST, LISTENING, WRITING }
 val ALLERGENS = listOf("milk", "gluten", "egg", "peanut", "nuts", "fish", "shellfish", "soy", "sesame", "mustard")
 fun allergen(a: String) = when (a) { "milk" -> tr("milk", "பால்"); "gluten" -> tr("gluten", "குளூட்டன்"); "egg" -> tr("egg", "முட்டை"); "peanut" -> tr("peanut", "வேர்க்கடலை"); "nuts" -> tr("nuts", "கொட்டைகள்"); "fish" -> tr("fish", "மீன்"); "shellfish" -> tr("shellfish", "இறால், நண்டு"); "soy" -> tr("soy", "சோயா"); "sesame" -> tr("sesame", "எள்"); "mustard" -> tr("mustard", "கடுகு"); else -> a }
 /** What speaks against a food for this person. Not knowing is said too: silence would read as "safe". */
-fun clash(f: Food?, p: Profile): String? { fun names(l: List<String>) = l.joinToString { allergen(it) }; val a = f?.allergens.orEmpty().filter { it in p.avoid }; val t = f?.traces.orEmpty().filter { it in p.avoid }; return when {
-    a.isNotEmpty() -> tr("Usually contains ${names(a)}", "பொதுவாக இதில் உள்ளது: ${names(a)}"); t.isNotEmpty() -> tr("May contain traces of ${names(t)}", "சிறிதளவு இருக்கலாம்: ${names(t)}")
-    f?.suits(p.diet) == false -> tr("Does not fit your diet", "உங்கள் உணவு முறைக்குப் பொருந்தாது"); p.avoid.isNotEmpty() && f?.unsaid != false -> tr("Allergens not known", "ஒவ்வாமைப் பொருட்கள் தெரியவில்லை"); else -> null } }
+fun clash(f: Food?, p: Profile): String? {
+    val a = f?.allergens.orEmpty().filter { it in p.avoid }.joinToString { allergen(it) }; val t = f?.traces.orEmpty().filter { it in p.avoid }.joinToString { allergen(it) }
+    return when {
+        a.isNotEmpty() -> tr("Usually contains $a", "பொதுவாக இதில் உள்ளது: $a")
+        t.isNotEmpty() -> tr("May contain traces of $t", "சிறிதளவு இருக்கலாம்: $t")
+        f?.suits(p.diet) == false -> tr("Does not fit your diet", "உங்கள் உணவு முறைக்குப் பொருந்தாது")
+        p.avoid.isNotEmpty() && f?.unsaid != false -> tr("Allergens not known", "ஒவ்வாமைப் பொருட்கள் தெரியவில்லை")
+        else -> null
+    }
+}
 
 /** Amount with typed value, steps and unit. */
 @Composable fun Amount(f: Food?, i: MealItem, change: (MealItem) -> Unit) { var s by remember(i.id, i.unit) { mutableStateOf(num(i.amount, 2).replace(",", "")) }; LaunchedEffect(i.amount) { if (s.toDoubleOrNull() != i.amount) s = num(i.amount, 2).replace(",", "") }

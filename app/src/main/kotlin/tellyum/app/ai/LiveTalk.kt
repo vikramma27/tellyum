@@ -5,9 +5,12 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.selects.select
 import tellyum.app.hour
+import tellyum.app.today
 import tellyum.app.tr
 import tellyum.core.*
 import tellyum.runtime.AssistantError
+
+/** Twice eight seconds. */ private const val SILENT = 2
 
 /** What live talk needs of the phone. A test puts its own in their place. */
 interface LiveParts {
@@ -46,5 +49,4 @@ class LiveTalk(private val parts: LiveParts, private val co: Companion, private 
     /** Says it, unless the person does. The result is the beginning of what they said. */
     private suspend fun tell(s: String): ShortArray? { answer.value = s; if (s.isBlank()) return null; at.value = At.SPEAKING; touched = false
         return coroutineScope { val mouth = launch { parts.speak(s) }; val ear = async { parts.overhear() }; try { select { mouth.onJoin { null }; ear.onAwait { x -> if (x == null) mouth.join() else { parts.hush(); mouth.cancelAndJoin() }; x } } } finally { ear.cancel() } } }
-    private companion object { /** Twice eight seconds. */ const val SILENT = 2 }
 }
