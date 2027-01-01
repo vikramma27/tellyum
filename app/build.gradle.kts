@@ -10,7 +10,6 @@ android {
         versionCode = providers.gradleProperty("code").orNull?.toInt() ?: version.first; versionName = providers.gradleProperty("name").orNull ?: version.second; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Not secrets: they only name the account service. Empty means the build has none, and the app says so.
         buildConfigField("String", "CLOUD_PROJECT", "\"${providers.gradleProperty("cloudProject").orNull ?: ""}\"")
-        /** The new listener, for test builds only: app/src/main/kotlin/tellyum/app/ai/Listeners.kt. */ buildConfigField("boolean", "TINY_EARS", "${providers.gradleProperty("tinyEars").orNull == "true"}")
         buildConfigField("String", "CLOUD_KEY", "\"${providers.gradleProperty("cloudKey").orNull ?: ""}\"")
         buildConfigField("String", "UPDATE_FROM", "\"${updateFrom ?: providers.gradleProperty("releasesAt").orNull ?: "https://github.com/vikramma27/tellyum/releases/"}\""); manifestPlaceholders["network"] = if (updateFrom != null) "@xml/network_test" else "@xml/network"
         ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(',') }

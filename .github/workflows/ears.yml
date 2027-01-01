@@ -1,7 +1,7 @@
 name: New listener
-# TinyASR in the app, switched on: sound in, meal out, on old and new phones; broken downloads; and the way from version 1.3.0. docs/06-ai.md
+# TinyASR in the app: sound in, meal out, on old and new phones; broken downloads; and the way from version 1.3.0. docs/06-ai.md
 on:
-  push: { branches: [tinyasr-app], paths: [".github/workflows/ears.yml", ".github/ears.py", "voice/**", "runtime/**", "app/**", "core/src/main/**"] }
+  push: { branches: [launch], paths: [".github/workflows/ears.yml", ".github/ears.py", "voice/**", "runtime/**", "app/**", "core/src/main/**"] }
   workflow_dispatch:
 permissions: { contents: read, actions: read }
 concurrency: { group: "ears-${{ github.ref }}", cancel-in-progress: true }
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: ~/.ccache, key: "cc-x86_64-${{ github.run_id }}", restore-keys: "cc-x86_64-" }
       - name: The new one, with TinyASR on
-        run: gradle :app:assembleDebug :app:assembleDebugAndroidTest -Pabis=x86_64 -PcloudProject=demo-tellyum -PtinyEars=true
+        run: gradle :app:assembleDebug :app:assembleDebugAndroidTest -Pabis=x86_64 -PcloudProject=demo-tellyum
         env: { CCACHE_DIR: /home/runner/.ccache }
       - name: Version 1.3.0 as a test build, with the same key
         run: |

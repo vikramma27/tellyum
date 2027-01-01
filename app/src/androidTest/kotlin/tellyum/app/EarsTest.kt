@@ -9,7 +9,6 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.*
 import org.junit.Assert.*
-import org.junit.Assume.assumeTrue
 import org.junit.runners.MethodSorters
 import tellyum.app.ai.*
 import tellyum.app.ai.Part
@@ -22,7 +21,7 @@ import java.io.File
 /**
  * Real sound goes in, the right meal comes out; and whatever happens to a download, somebody still listens. The sentences were spoken by the
  * app's own voices (ModelsTest.writesSoundsForPhones), so this proves the way and not how well people are understood: that is bench/hearing.
- * For builds with -PtinyEars=true; [EarsUpdateTest] comes over a phone with version 1.3.0 on it (.github/ears.py).
+ * [EarsUpdateTest] comes over a phone with version 1.3.0 on it (.github/ears.py).
  */
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class EarsTest {
@@ -30,8 +29,7 @@ class EarsTest {
     @Before fun begin() { p.begin() }
 
     @Test fun a_english() { p.fetch(Pack.Kind.EARS_EN); assertEquals(Ear.TINY_ENGLISH, p.listener(false)!!.ear); p.meals(false, "en1", "en2", "en3", "en4") }
-    @Test fun b_mixedAloneHearsTamilToo() { val m = p.app.models; m.of(Pack.Kind.EARS_TA)!!.let { m.remove(it); p.until { m.listeners(Pack.Kind.EARS_TA).isEmpty() } }; p.fetch(Pack.Kind.EARS_MIX); assertEquals(Ear.TINY_TAMIL, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
-    @Test fun c_tamilThenASecondOpinion() { p.fetch(Pack.Kind.EARS_TA); p.fetch(Pack.Kind.EARS_MIX); assertEquals(Ear.CONFORMER, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
+    @Test fun b_tamilAlsoWithEnglishInBetween() { p.fetch(Pack.Kind.EARS_TA); assertEquals(Ear.TINY_TAMIL, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
 
     /** Nobody spoke, noise, a moment, half a minute, and somebody who changes their mind. */
     @Test fun d_oddSounds() { p.fetch(Pack.Kind.EARS_EN); val x = java.util.Random(1)
@@ -66,7 +64,7 @@ class EarsTest {
     @Test fun g_nothingThere() { val m = p.app.models; val e = m.of(Pack.Kind.EARS_EN)!!; m.remove(e); p.until { m.listeners(Pack.Kind.EARS_EN).isEmpty() }; try { runBlocking { p.app.ears.hear(m.file(e, e.ear!!.main), null, FloatArray(32_000), "en", "") }; fail() } catch (x: AssistantError) { assertEquals(Trouble.NO_MODEL, x.why) } }
 
     @Test fun h_thePage() { ActivityScenario.launch(Main::class.java).use { p.main { tamil = false }; r.waitForIdle(); fun touch(t: String) { r.waitUntil(20_000) { r.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
-        touch("You"); touch("AI and voice"); r.waitUntil(20_000) { r.onAllNodesWithText("Understands Tamil with English in between").fetchSemanticsNodes().isNotEmpty() }; r.onNodeWithText("Understands Tamil with English in between").performScrollTo(); p.shot("60-ears-page"); p.main { tamil = true }; r.waitForIdle(); p.shot("61-ears-page-tamil"); p.main { tamil = false } } }
+        touch("You"); touch("AI and voice"); r.waitUntil(20_000) { r.onAllNodesWithText("Understands spoken Tamil").fetchSemanticsNodes().isNotEmpty() }; r.onNodeWithText("Understands spoken Tamil").performScrollTo(); p.shot("60-ears-page"); p.main { tamil = true }; r.waitForIdle(); p.shot("61-ears-page-tamil"); p.main { tamil = false } } }
 }
 
 /** The new version over 1.3.0, whose listener for English is there and whose diary has a meal. */
@@ -80,8 +78,10 @@ class EarsUpdateTest {
         m.fetch(new, true); p.until { m.state.value[new.id]?.got == Got.COMING }; m.cancel(new); p.until { m.state.value[new.id]?.got == Got.NO }; assertEquals(Ear.WHISPER, p.listener(false)!!.ear); p.meals(false, "en1")
         p.fetch(Pack.Kind.EARS_EN); assertTrue("not before the new one has understood somebody", old.exists()); assertEquals(Ear.TINY_ENGLISH, p.listener(false)!!.ear); p.meals(false, "en1", "en2"); p.until { !old.exists() }; p.meals(false, "en1"); assertNull(m.old(Pack.Kind.EARS_EN)) }
     @Test fun b_afterAnotherStart() { p.ready(); assertFalse(File(p.app.filesDir, "models/ears-en").exists()); assertEquals(Ear.TINY_ENGLISH, p.listener(false)!!.ear); p.meals(false, "en1", "en2") }
-    @Test fun c_onlyTamil() { p.ready(); p.fetch(Pack.Kind.EARS_TA); p.meals(true, "ta1", "ta2") }
-    @Test fun d_onlyMixed() { p.ready(); val m = p.app.models; m.remove(m.of(Pack.Kind.EARS_TA)!!); p.until { m.listeners(Pack.Kind.EARS_TA).isEmpty() }; p.fetch(Pack.Kind.EARS_MIX); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
+    /** 1.3.0 left IndicConformer for Tamil: it hears until the new one has understood somebody. */
+    @Test fun c_theOldTamilOneToo() { p.ready(); val old = File(p.app.filesDir, "models/ears-ta"); assertTrue(File(old, "model.int8.onnx").exists()); assertEquals(Ear.CONFORMER, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2")
+        p.fetch(Pack.Kind.EARS_TA); assertTrue(old.exists()); assertEquals(Ear.TINY_TAMIL, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2"); p.until { !old.exists() } }
+    @Test fun d_tamilAfterAnotherStart() { p.ready(); assertEquals(Ear.TINY_TAMIL, p.listener(true)!!.ear); p.meals(true, "ta1", "ta2", "mix1", "mix2") }
 }
 
 /** What both need. What was heard goes into a file of the test and never into the log. */
@@ -92,7 +92,7 @@ class EarsProof {
     fun note(s: String) { book.appendText(s + "\n") }
     fun main(f: () -> Unit) = ui.runOnMainSync(f)
     fun ready() { runBlocking { withTimeout(60_000) { app.started.first { it } }; withTimeout(60_000) { app.models.state.first { it.isNotEmpty() } } } }
-    fun begin() { assumeTrue("needs -PtinyEars=true", BuildConfig.TINY_EARS); ready(); runBlocking { app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } } }
+    fun begin() { ready(); runBlocking { app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } } }
     fun until(seconds: Int = 60, f: () -> Boolean) { val end = System.currentTimeMillis() + seconds * 1000L; while (!f()) { if (System.currentTimeMillis() > end) fail("waited $seconds s in vain; ${app.models.state.value.map { "${it.key} ${it.value.got} ${it.value.why}" }}"); Thread.sleep(200) } }
     fun fetch(k: Pack.Kind) { val m = app.models; val x = m.of(k)!!; if (m.state.value[x.id]?.got != Got.YES) { m.fetch(x, true); until(420) { m.state.value[x.id]?.got == Got.YES } } }
     fun listener(ta: Boolean): Pack? = Hearing(app).pack(ta)

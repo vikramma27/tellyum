@@ -51,11 +51,10 @@ class Ears(private val c: Context, private val models: Models, private val foods
 
     private suspend fun known(e: Ear): Known = learning.withLock { val f = foods(); known[e]?.takeIf { it.foods === f } ?: withContext(Dispatchers.Default) { val name = when (e) { Ear.CONFORMER -> "/talk-ta.txt"; Ear.TINY_TAMIL -> "/talk-mixed.txt"; else -> "/talk-en.txt" }
         Known(f, Talk(Talk::class.java.getResourceAsStream(name)!!.use { it.readBytes().decodeToString() }, f, english = e.language == "en", whole = e != Ear.CONFORMER)) }.also { known[e] = it } }
-    /** All numbers were chosen on the practice sentences: docs/06-ai.md. */
-    private suspend fun lesson(e: Ear, k: Known): Lesson = learning.withLock { k.lesson[e] ?: withContext(Dispatchers.Default) { val en = e.language == "en"
-        Lesson(k.talk.table(), .5f, 4.5f, 3f, .5f, if (en) k.foods.all.flatMap { it.en.lowercase().split(SPACE) }.filter { it.length > 2 }.distinct() else emptyList(), if (en) 1f else 0f) }.also { k.lesson[e] = it } }
+    /** All numbers were chosen on the practice sentences, for these very files: docs/06-ai.md. */
+    private suspend fun lesson(e: Ear, k: Known): Lesson = learning.withLock { k.lesson[e] ?: withContext(Dispatchers.Default) { Lesson(k.talk.table(), .25f, 1.5f, 1.5f, .25f) }.also { k.lesson[e] = it } }
 
     private fun drop() { tamil?.close(); tamil = null }
     override suspend fun unload() { whisper.unload(); tiny.unload(); one.withLock { withContext(NonCancellable) { drop() } }; learning.withLock { known.clear() } }
-    private companion object { val SPACE = Regex("[^\\p{L}\\p{M}]+"); /** Then another listener may still do it. */ val BROKEN = setOf(Trouble.BROKEN_MODEL, Trouble.FAILED, Trouble.RESTING, Trouble.NO_ENGINE, Trouble.NO_MODEL) }
+    private companion object { /** Then another listener may still do it. */ val BROKEN = setOf(Trouble.BROKEN_MODEL, Trouble.FAILED, Trouble.RESTING, Trouble.NO_ENGINE, Trouble.NO_MODEL) }
 }
