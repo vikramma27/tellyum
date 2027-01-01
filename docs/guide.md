@@ -24,7 +24,6 @@ Choose what to be warned about (You › Profile › Warn me about). Every card w
 2. The app lists each food with its amount and asks: *Is this right?*
 3. Yes, or put it right in your own words: "not chicken 65, it is pepper chicken", "two vadas", "remove the pickle". Touching a food shows what else it could be.
 4. What you put right is remembered for your next photo.
-5. *Looks closer* is an extra download under AI and voice. With it, foods the reader is unsure about are looked at once more. More of them come out right, and a photo takes longer.
 
 It needs one download (You › AI and voice). How it works, how often it is right, and what a photo cannot show: [12 Photos](12-photos.md).
 

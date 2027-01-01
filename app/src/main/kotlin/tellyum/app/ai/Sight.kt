@@ -29,7 +29,7 @@ class Seen(val picture: FloatArray, val dishes: List<Pair<Food, Double>>) {
 }
 
 /** Recognises dishes in photos, on the phone. It knows what this person often eats, what the diet plan has for today, and which dishes they named on earlier photos. */
-class Sight(private val c: Context, private val models: Models, private val store: Store, private val foods: StateFlow<Foods>, private val scope: CoroutineScope, private val closer: Closer? = null) {
+class Sight(private val c: Context, private val models: Models, private val store: Store, private val foods: StateFlow<Foods>, private val scope: CoroutineScope) {
     @Serializable private class Known(val food: String, val picture: String)
     private val one = Mutex(); private var eyes: Eyes? = null; private var finder: Finder? = null; private var menu: Menu? = null; private var rest: Job? = null; private val fuse = Fuse(c, "eyes")
     val on get() = models.has(Pack.Kind.EYES)
@@ -42,22 +42,14 @@ class Sight(private val c: Context, private val models: Models, private val stor
     suspend fun look(b: Bitmap): Seen = open { stop, usual, known -> name(b, usual, known, stop) }
 
     /** First where there is food, then for each place what it is. [found]: after each place, everything named so far. */
-    suspend fun table(b: Bitmap, /** How many milliseconds the second look may take in all. */ patience: Long = PATIENCE, found: (List<Seen>) -> Unit = {}): Table = open { stop, usual, known ->
+    suspend fun table(b: Bitmap, found: (List<Seen>) -> Unit = {}): Table = open { stop, usual, known ->
         val pack = models.of(Pack.Kind.EYES)!!; val f = min(Finder.SIDE / b.width.toFloat(), Finder.SIDE / b.height.toFloat()); val w = (b.width * f).roundToInt().coerceIn(1, Finder.SIDE); val h = (b.height * f).roundToInt().coerceIn(1, Finder.SIDE)
         val square = IntArray(Finder.SIDE * Finder.SIDE) { Finder.GREY }; small(b, w, h).getPixels(square, (Finder.SIDE - h) / 2 * Finder.SIDE + (Finder.SIDE - w) / 2, Finder.SIDE, 0, 0, w, h)
         val spots = fuse.watch { val e = finder ?: Finder(models.file(pack, "finder.onnx"), Phone.threads).also { finder = it }; e.find(square, w, h, stop) } ?: throw CancellationException()
         val out = ArrayList<Place>(); for (s in spots) { val mx = (s.right - s.left) * RIM; val my = (s.bottom - s.top) * RIM; val x = ((s.left - mx) * b.width).toInt().coerceIn(0, b.width - 1); val y = ((s.top - my) * b.height).toInt().coerceIn(0, b.height - 1)
             val cw = ((s.right + mx) * b.width).toInt().coerceIn(x + 1, b.width) - x; val ch = ((s.bottom + my) * b.height).toInt().coerceIn(y + 1, b.height) - y; if (cw < 12 || ch < 12) continue
             val part = Bitmap.createBitmap(b, x, y, cw, ch); out += Place(s, name(part, usual, known, stop), colour(part)); found(out.map { it.seen }) }
-        val whole = name(b, usual, known, stop); if (closer?.on == true) again(b, out, closer, patience, found)
-        Table(out, whole) }
-
-    /** The most doubtful places first, as long as patience lasts. */
-    private suspend fun again(b: Bitmap, out: MutableList<Place>, closer: Closer, patience: Long, found: (List<Seen>) -> Unit) { val end = System.nanoTime() + patience * 1_000_000
-        for (i in out.indices.filter { SecondLook.doubtful(out[it].seen.dishes) }.sortedBy { out[it].seen.dishes[0].second }) { if (System.nanoTime() > end) return; val p = out[i]; val s = p.spot; val mx = (s.right - s.left) * WIDE; val my = (s.bottom - s.top) * WIDE
-            val x = ((s.left - mx) * b.width).toInt().coerceIn(0, b.width - 1); val y = ((s.top - my) * b.height).toInt().coerceIn(0, b.height - 1); val w = ((s.right + mx) * b.width).toInt().coerceIn(x + 1, b.width) - x; val h = ((s.bottom + my) * b.height).toInt().coerceIn(y + 1, b.height) - y
-            val f = Closer.SIDE / maxOf(w, h).toFloat(); val d = closer.look(small(Bitmap.createBitmap(b, x, y, w, h), (w * f).roundToInt().coerceAtLeast(28), (h * f).roundToInt().coerceAtLeast(28)), p.seen.dishes) ?: return
-            out[i] = Place(s, Seen(p.seen.picture, d), p.colour); found(out.map { it.seen }) } }
+        Table(out, name(b, usual, known, stop)) }
 
     /** Loads what is needed, and lets go of it after a while. */
     private suspend fun <T> open(work: suspend (() -> Boolean, Map<String, Double>, List<Pair<String, FloatArray>>) -> T): T {
@@ -97,5 +89,5 @@ class Sight(private val c: Context, private val models: Models, private val stor
     private fun drop() { eyes?.close(); eyes = null; finder?.close(); finder = null; menu = null }
     suspend fun unload() = one.withLock { drop() }
 
-    private companion object { const val KEY = "looks"; const val MEMORY = 300; const val HABIT = 0.35; const val PLANNED = 0.7; const val MOST = 1.2; const val LEARNT = 4.0; const val ALIKE = 0.8; /** A little of what lies around each food helps to name it. */ const val RIM = 0.06f; /** The second look sees more of it. */ const val WIDE = 0.15f; const val PATIENCE = 25_000L }
+    private companion object { const val KEY = "looks"; const val MEMORY = 300; const val HABIT = 0.35; const val PLANNED = 0.7; const val MOST = 1.2; const val LEARNT = 4.0; const val ALIKE = 0.8; /** A little of what lies around each food helps to name it. */ const val RIM = 0.06f }
 }

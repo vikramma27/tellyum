@@ -46,10 +46,10 @@ object Phone {
 }
 
 @OptIn(InternalCoroutinesApi::class)
-class LlamaAssistant(private val c: Context, private val idleMs: Long = 60_000, name: String = "assistant") : MultimodalAssistant {
+class LlamaAssistant(private val c: Context, private val idleMs: Long = 60_000) : MultimodalAssistant {
     private val lane = Executors.newSingleThreadExecutor { Thread(null, it, "assistant", 8L shl 20) }.asCoroutineDispatcher(); private val scope = CoroutineScope(SupervisorJob() + lane); private val one = Mutex()
     @Volatile private var h = 0L; private var have: String? = null; private var idle: Job? = null; private var loadMs = 0.0; private var last: ModelFiles? = null
-    /** See [Fuse]. */ val fuse = Fuse(c, name); override fun wake() = fuse.reset()
+    /** See [Fuse]. */ val fuse = Fuse(c, "assistant"); override fun wake() = fuse.reset()
     override val status = MutableStateFlow(Status.OFF); override var speed: Speed? = null; private set
 
     override suspend fun load(m: ModelFiles) { last = m; one.withLock { withContext(lane) { ready(m) } }; rest() }
@@ -76,13 +76,6 @@ class LlamaAssistant(private val c: Context, private val idleMs: Long = 60_000, 
             } finally { off.dispose(); status.value = Status.READY }
         } } } finally { rest() }
     }
-
-    /** Questions about one picture that are answered with a letter. For each of them: how likely each of the first [letters] letters is, as logarithms. The form is the one LFM2.5-VL was trained with. */
-    suspend fun weigh(m: ModelFiles, picture: Bitmap, asks: List<String>, letters: Int): List<FloatArray> { last = m; idle?.cancel()
-        try { return one.withLock { withContext(lane) { ready(m); status.value = Status.THINKING; val off = coroutineContext[Job]!!.invokeOnCompletion(onCancelling = true) { if (it != null) halt() }
-            try { val form = asks.map { "<|im_start|>user\n${String(Native.marker())}${it.replace("<|", "< |").replace("<__", "< __")}<|im_end|>\n<|im_start|>assistant\n".toByteArray() }.toTypedArray()
-                val r = fuse.watch { Native.weigh(h, form, pixels(picture), picture.width, picture.height, letters) }; ensureActive(); if (r == null || r.size != asks.size * letters) throw AssistantError(Trouble.FAILED); r.toList().chunked(letters).map { it.toFloatArray() }
-            } finally { off.dispose(); status.value = Status.READY } } } } finally { rest() } }
 
     /** The form Qwen was trained with. The empty thought switches its long thinking off. A person's text cannot open a new role. */
     private fun prompt(system: String, turns: List<Turn>, picture: Boolean) = buildString {

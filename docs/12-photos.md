@@ -110,7 +110,7 @@ Where the recogniser is unsure, could a small model that sees and reads help? Ei
 
 **Alone, asked what is on the whole plate:** the strongest, MiniCPM-V 4.7, named 82 %, but 87 of its 281 words were not on the plate. The smaller ones named 21 to 69 %, and for some about half of what they said was not there. Our own reader named 64 % and 85 % with one touch. So no small model can replace it.
 
-**As a second opinion:** each place the finder found was cut out, and the model had to choose among the recogniser's own eight best names, by one letter. It was asked twice, the second time in the reverse order, because small models like the first of a list. Its answer and the recogniser's share are joined. On 295 places:
+**As a second opinion:** each place the finder was fairly sure of was cut out, and the model had to choose among the recogniser's own eight best names, by one letter. It was asked twice, the second time in the reverse order, because small models like the first of a list. Its answer and the recogniser's share are joined. On 295 places:
 
 | Second opinion | Download | Right name first |
 |---|---|---|
@@ -122,9 +122,17 @@ Where the recogniser is unsure, could a small model that sees and reads help? Ei
 | SigLIP 2 SO400M, the same | 441 MB | 66.1 % |
 | SigLIP 2 L, the same | 326 MB | 62.0 % |
 
-LFM2.5-VL put 40 places right and 18 wrong. It is asked only where the first name has a share below 80 %, and its word counts 70 %; both numbers were always chosen on the other plates, never on the plate that was counted. Below 15 % it is not asked at all: shown a black picture, it named a dish and sounded sure. That limit came later, and with it 198 places instead of 202 are right (67 %). It can only choose among names the recogniser gave, so it cannot invent a food.
+LFM2.5-VL put 40 places right and 18 wrong. So it was built into the app, as a download of its own, and the whole app was measured on the 47 plates with it.
 
-In the app it is a download of its own, "Looks closer". Without it, or when it fails, runs out of time or the phone is short of memory, the first look stands. The rule is [SecondLook.kt](../core/src/main/kotlin/tellyum/core/SecondLook.kt).
+**On whole plates little of that was left.** The app's own rules already mend many doubtful names: pieces of the same kind stand for each other, a weak guess is offered and not listed. And the finder draws frames around shadows and rims; about those the small model sounds sure, too. It also takes papad for poori, and a black picture for a potato dish.
+
+| 47 plates, 196 foods | Named at once | At once or one touch away | Wrong on the list |
+|---|---|---|---|
+| Without | 126 | 167 | 63 |
+| With it, as first built, in the app | 124 | 166 | 51 |
+| With it, the best of 73 ways, each time chosen on the other plates | 132 | 167 | 64 |
+
+Six more foods of 196 are not worth 322 MB and a longer wait. **It is not in the app.** The work lies on the branch `second-look`; the replay is on `ours-plates`. What would help more: teaching our own recogniser the small bowls and breads it mixes up, with photos of them.
 
 These are practice plates. The sealed exam was not used again.
 
@@ -135,7 +143,6 @@ These are practice plates. The sealed exam was not used again.
 | Finder | 15 MB |
 | Recogniser | 109 MB |
 | List of foods | 1.5 MB, inside the app |
-| "Looks closer", optional | 322 MB |
 
 Both together needed about 230 MB of working memory on a PC with the engine of the app. They are let go half a minute after the last photo. How long a plate takes on a real phone is not measured yet, so no speed is promised.
 

@@ -11,7 +11,6 @@ import tellyum.core.*
 import tellyum.runtime.AssistantError
 
 /** Twice eight seconds. */ private const val SILENT = 2
-/** In a talk nobody waits long for a second look. */ private const val SOON = 6_000L
 
 /** What live talk needs of the phone. A test puts its own in their place. */
 interface LiveParts {
@@ -44,7 +43,7 @@ class LiveTalk(private val parts: LiveParts, private val co: Companion, private 
         } catch (e: AssistantError) { note.value = co.trouble(e.why) } finally { parts.hush(); at.value = At.REST } }
 
     private suspend fun look(b: Bitmap?): String { if (!plates.on) return tr("To see your plate I need the photo reader. You find it under You, AI and voice.", "தட்டைப் பார்க்க, படம் படிக்கும் பகுதி தேவை. நீங்கள், AI மற்றும் குரல் பக்கத்தில் உள்ளது."); if (b == null) return tr("My eyes are closed. Touch the camera first.", "கேமரா நிறுத்தப்பட்டுள்ளது. முதலில் அதைத் தொடவும்.")
-        at.value = At.LOOKING; val l = plates.look(b, SOON) ?: return tr("I see no food there. Hold the phone above the plate, a little closer.", "உணவு தெரியவில்லை. தட்டுக்கு மேலே, சற்று அருகில் பிடிக்கவும்.")
+        at.value = At.LOOKING; val l = plates.look(b) ?: return tr("I see no food there. Hold the phone above the plate, a little closer.", "உணவு தெரியவில்லை. தட்டுக்கு மேலே, சற்று அருகில் பிடிக்கவும்.")
         val d = co.fill(Draft(l.items, MealType.at(hour()), today(), Origin.PHOTO, l.unknown, photo = photos.keep(b), others = l.others, also = l.also)); co.cards.value = listOf(Card.MealCard(d)); return tr("I see: ", "நான் பார்ப்பது: ") + co.propose(d) }
 
     /** Says it, unless the person does. The result is the beginning of what they said. */

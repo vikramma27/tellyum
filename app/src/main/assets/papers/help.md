@@ -24,7 +24,7 @@ Some tables lack a value, such as sugar in some dals. The app then says "not kno
 
 ## Photos
 
-Take a photo in the app, or share one to Tellyum from your gallery. The app shows the likeliest dishes; touch the right one, or several for a full plate. If it is not sure, it says so, and what is only a guess stands under "Also on the plate?" and is not counted until you touch it. You can always search instead. It learns from what you choose. A photo cannot show how much there is, or oil and ghee, so check the amounts on the next page. Under AI and voice there is an extra download, "Looks closer": it looks once more at foods the photo reader is unsure about. More come out right, and a photo takes longer.
+Take a photo in the app, or share one to Tellyum from your gallery. The app shows the likeliest dishes; touch the right one, or several for a full plate. If it is not sure, it says so, and what is only a guess stands under "Also on the plate?" and is not counted until you touch it. You can always search instead. It learns from what you choose. A photo cannot show how much there is, or oil and ghee, so check the amounts on the next page.
 
 ## Diet plan
 

@@ -55,12 +55,6 @@ class PhotoTest {
     private fun reader() { runBlocking { withTimeout(30_000) { app.started.first { it } }; app.store.clear(); withContext(Dispatchers.IO) { app.store.set("welcomed", "1") } }; ui.runOnMainSync { tamil = false }
         val pack = app.models.of(Pack.Kind.EYES)!!; if (!app.models.has(pack.kind)) app.models.fetch(pack, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[pack.id]?.got == Got.YES } } } }
 
-    /** The second look is fetched, answers for every name it is given, leaves nothing out, and its absence changes nothing. */
-    @Test fun theSecondLook() { reader(); val b = drawn("idli"); val d = listOf("idli", "puttu", "samosa", "jalebi").map { app.foods.value[it]!! to .25 }; val p = app.models.of(Pack.Kind.CLOSER)!!; app.models.remove(p); runBlocking { withTimeout(20_000) { app.models.state.first { it[p.id]?.got == Got.NO } }; assertNull(app.closer.look(b, d)) }
-        app.models.fetch(p, true); runBlocking { withTimeout(420_000) { app.models.state.first { it[p.id]?.got == Got.YES } } }; val t = System.nanoTime(); val r = runBlocking { app.closer.look(b, d) }!!; android.util.Log.i("Photo", "second look in ${(System.nanoTime() - t) / 1_000_000} ms: ${r.map { "${it.first.id} ${it.second}" }}")
-        assertEquals(d.map { it.first.id }.toSet(), r.map { it.first.id }.toSet()); assertEquals(1.0, r.sumOf { it.second }, .001); assertTrue("it has an opinion", r[0].second > .3); val again = runBlocking { app.closer.look(b, d) }!!; assertEquals("the same answer twice", r[0].first.id, again[0].first.id); assertEquals(r[0].second, again[0].second, .02)
-        val n = runBlocking { app.plates.look(b) }; assertNotNull(n); app.models.remove(p); runBlocking { app.closer.unload(); withTimeout(20_000) { app.models.state.first { it[p.id]?.got == Got.NO } } } }
-
     /** Odd pictures: nothing on them, very small, very long, almost black. None may end in an error or an invented meal. */
     @Test fun oddPictures() { reader(); fun plain(w: Int, h: Int, k: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(k) }
         for ((n, b) in listOf("white" to plain(800, 600, Color.WHITE), "black" to plain(800, 600, Color.BLACK), "one dot" to plain(1, 1, Color.GRAY), "a strip" to plain(2000, 12, Color.GRAY))) { val l = runBlocking { app.plates.look(b) }; android.util.Log.i("Photo", "$n: ${l?.items?.map { it.name }}"); assertTrue("$n: ${l?.items?.map { it.name }}", l == null || l.items.all { (it.sure ?: 1.0) < .7 }) }
