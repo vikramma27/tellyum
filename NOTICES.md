@@ -32,6 +32,7 @@ The code of Tellyum is under the Apache License 2.0. The trained photo reader is
 
 - Qwen3.5 0.8B, Copyright Alibaba Cloud. Apache License 2.0. GGUF files by Unsloth and ggml-org.
 - Photo reader, recogniser: SigLIP 2 base, Copyright Google LLC. Apache License 2.0. Its last layers were trained further for Tellyum, and the app adds its own list of dishes.
+- Second look at a photo, optional: LFM2.5-VL 450M, Copyright Liquid AI, Inc. LFM Open License v1.0, which allows commercial use only to those with less than 10 million US dollars of yearly revenue. Unchanged, fetched from huggingface.co/LiquidAI/LFM2.5-VL-450M-GGUF.
 - Photo reader, finder: D-FINE nano, by Yansong Peng, Hebei Li, Peixi Wu, Yueyi Zhang, Xiaoyan Sun and Feng Wu. Apache License 2.0. Trained further for Tellyum to find any food. The photos both were trained with are credited below; none of them is in the app or in this repository.
 - Whisper base, Copyright OpenAI. MIT.
 - IndicConformer for Tamil, Copyright AI4Bharat, huggingface.co/ai4bharat/indicconformer_stt_ta_hybrid_ctc_rnnt_large. MIT. ONNX file by OpenVoiceOS.

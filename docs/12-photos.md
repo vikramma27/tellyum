@@ -104,6 +104,30 @@ On the 43 practice plates with 180 foods ([rules_new.py](../eyes/train/rules_new
 
 These rules were chosen on these same plates and on the owner's photo, so this is not an exam, and the sealed exam was not used again. The trade is deliberate: a missing food costs one touch, an invented one costs trust.
 
+## A second look by a small model, 1 January 2027
+
+Where the recogniser is unsure, could a small model that sees and reads help? Eighteen models were tried on 47 plates with 196 foods. None of them was taught anything for this.
+
+**Alone, asked what is on the whole plate:** the strongest, MiniCPM-V 4.7, named 82 %, but 87 of its 281 words were not on the plate. The smaller ones named 21 to 69 %, and for some about half of what they said was not there. Our own reader named 64 % and 85 % with one touch. So no small model can replace it.
+
+**As a second opinion:** each place the finder found was cut out, and the model had to choose among the recogniser's own eight best names, by one letter. It was asked twice, the second time in the reverse order, because small models like the first of a list. Its answer and the recogniser's share are joined. On 295 places:
+
+| Second opinion | Download | Right name first |
+|---|---|---|
+| none | | 61.0 % |
+| **LFM2.5-VL 450M** | 322 MB | **68.5 %** |
+| LFM3-VL 2B | 1.3 GB | 62.7 % |
+| Qwen3.5 0.8B | 0.7 GB | 62.4 % |
+| PE-Core L, compares pictures with words | 327 MB | 66.4 % |
+| SigLIP 2 SO400M, the same | 441 MB | 66.1 % |
+| SigLIP 2 L, the same | 326 MB | 62.0 % |
+
+LFM2.5-VL put 40 places right and 18 wrong. It is asked only where the first name has a share below 80 %, and its word counts 70 %; both numbers were always chosen on the other plates, never on the plate that was counted. It can only choose among names the recogniser gave, so it cannot invent a food.
+
+In the app it is a download of its own, "Looks closer". Without it, or when it fails, runs out of time or the phone is short of memory, the first look stands. The rule is [SecondLook.kt](../core/src/main/kotlin/tellyum/core/SecondLook.kt).
+
+These are practice plates. The sealed exam was not used again.
+
 ## Size and memory
 
 | | |
@@ -111,6 +135,7 @@ These rules were chosen on these same plates and on the owner's photo, so this i
 | Finder | 15 MB |
 | Recogniser | 109 MB |
 | List of foods | 1.5 MB, inside the app |
+| "Looks closer", optional | 322 MB |
 
 Both together needed about 230 MB of working memory on a PC with the engine of the app. They are let go half a minute after the last photo. How long a plate takes on a real phone is not measured yet, so no speed is promised.
 
