@@ -1,6 +1,6 @@
 plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.compose); alias(libs.plugins.kotlin.serialization); alias(libs.plugins.ksp) }
 val key = providers.environmentVariable("SIGNING_FILE").orNull
-val version = 4 to "1.3.0"
+val version = 5 to "1.4.0"
 /** Only for the test of updating: where new versions are looked for. */ val updateFrom = providers.gradleProperty("updateFrom").orNull
 android {
     namespace = "tellyum.app"

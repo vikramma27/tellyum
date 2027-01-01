@@ -130,7 +130,7 @@ LFM2.5-VL put 40 places right and 18 wrong. So it was built into the app, as a d
 |---|---|---|---|
 | Without | 126 | 167 | 63 |
 | With it, as first built, in the app | 124 | 166 | 51 |
-| With it, the best of 73 ways, each time chosen on the other plates | 132 | 167 | 64 |
+| With it, the best of 72 ways, each time chosen on the other plates | 132 | 167 | 64 |
 
 Six more foods of 196 are not worth 322 MB and a longer wait. **It is not in the app.** The work lies on the branch `second-look`; the replay is on `ours-plates`. What would help more: teaching our own recogniser the small bowls and breads it mixes up, with photos of them.
 
