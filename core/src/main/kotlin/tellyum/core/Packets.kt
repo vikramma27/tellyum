@@ -15,9 +15,9 @@ object Stepper {
 /** Food in packets: what the public list Open Food Facts says about a number, checked, and turned into something one can eat three pieces of. */
 object Packets {
     /** [n]: per 100 g. [grams]: the whole packet. [pieces]: how many are in it. [piece], [serving]: grams. Whatever the list does not say is null. */
-    data class Found(val code: String, val name: String, val brand: String, val photo: String?, val n: Values, val grams: Double?, val pieces: Int?, val piece: Double?, val serving: Double?, val drink: Boolean, val look: String, val allergens: List<String>)
+    data class Found(val code: String, val name: String, val brand: String, val photo: String?, val n: Values, val grams: Double?, val pieces: Int?, val piece: Double?, val serving: Double?, val drink: Boolean, val look: String, val allergens: List<String>, val traces: List<String> = emptyList())
 
-    const val FIELDS = "code,product_name,product_name_en,brands,quantity,product_quantity,product_quantity_unit,serving_size,serving_quantity,nutriments,image_front_url,categories_tags,allergens_tags"
+    const val FIELDS = "code,product_name,product_name_en,brands,quantity,product_quantity,product_quantity_unit,serving_size,serving_quantity,nutriments,image_front_url,categories_tags,allergens_tags,traces_tags"
     /** The last figure of a barcode proves the others. */
     fun valid(code: String): Boolean = code.length in setOf(8, 12, 13, 14) && code.all { it in '0'..'9' } && code.any { it != '0' } && code.reversed().mapIndexed { i, c -> (c - '0') * if (i % 2 == 0) 1 else 3 }.sum() % 10 == 0
     /** A twelve-figure number is the same number with a nought before it. */
@@ -35,7 +35,7 @@ object Packets {
         val s = t("serving_size"); val (sg, sn) = weigh(s); val serving = (d("serving_quantity") ?: sg)?.takeIf { it in 1.0..2000.0 && (grams == null || it <= grams * 1.05) }
         val piece = if (sn != null && sg != null && sn > 0) sg / sn else null; val pieces = q.second?.takeIf { it in 2..200 } ?: if (piece != null && grams != null) (grams / piece).roundToInt().takeIf { it in 2..200 } else null
         Found(code, name.ifEmpty { brand }, if (name.isEmpty()) "" else brand, t("image_front_url").takeIf { it.startsWith("https://images.openfoodfacts.org/") }, values(p["nutriments"] as? JsonObject), grams, pieces, piece ?: if (pieces != null && grams != null) grams / pieces else null, serving,
-            /* Coffee powder is sold in grams and is no glass. */ DRINKS.containsMatchIn(cats) && !Regex("\\d\\s*(kg|g|gms?|grams?)\\b").containsMatchIn(t("quantity").lowercase()), LOOKS.firstOrNull { it.first.containsMatchIn(cats) }?.second ?: "biscuit", tags("allergens_tags").mapNotNull { ALLERGENS[it.removePrefix("en:")] }.distinct()) }.getOrNull()
+            /* Coffee powder is sold in grams and is no glass. */ DRINKS.containsMatchIn(cats) && !Regex("\\d\\s*(kg|g|gms?|grams?)\\b").containsMatchIn(t("quantity").lowercase()), LOOKS.firstOrNull { it.first.containsMatchIn(cats) }?.second ?: "biscuit", tags("allergens_tags").mapNotNull { ALLERGENS[it.removePrefix("en:")] }.distinct(), tags("traces_tags").mapNotNull { ALLERGENS[it.removePrefix("en:")] }.distinct()) }.getOrNull()
 
     /** Energy is written down in two units and follows from the rest: of two that contradict each other, the one that fits counts, and one that fits nothing is left out. */
     private fun values(o: JsonObject?): Values { fun v(k: String) = (o?.get(k + "_100g") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
@@ -56,7 +56,7 @@ object Packets {
     private val LOOKS = listOf(Regex("noodles|pasta") to "noodles", Regex("biscuits|cookies|crackers|cakes|rusks") to "biscuit", Regex("chips|crisps|namkeen|salty-snacks|puffed") to "snack_fried", Regex("chocolate|cand|sweets|confectioner") to "sweet_square", Regex("breads") to "bread", Regex("cheese|butters") to "cheese", Regex("yogurt|curds") to "curd", Regex("milks") to "milk", Regex("juices|fruit-based-bev") to "juice", Regex("sodas|carbonated|en:beverages") to "soda", Regex("nuts") to "nuts")
     private val ALLERGENS = mapOf("milk" to "milk", "gluten" to "gluten", "eggs" to "egg", "peanuts" to "peanut", "nuts" to "nuts", "fish" to "fish", "crustaceans" to "shellfish", "molluscs" to "shellfish", "soybeans" to "soy", "sesame-seeds" to "sesame", "mustard" to "mustard")
 
-    fun food(id: String, f: Found, look: String?): Food = shape(Food(id, f.name, cat = if (f.drink) "drink" else "own", look = look ?: f.look, allergens = f.allergens, n = f.n, units = listOfNotNull(f.serving?.let { Portion("serving", it) }, f.piece?.let { Portion("piece", it) }), src = "off"), f.grams, f.pieces)
+    fun food(id: String, f: Found, look: String?): Food = shape(Food(id, f.name, cat = if (f.drink) "drink" else "own", look = look ?: f.look, allergens = f.allergens, traces = f.traces - f.allergens.toSet(), n = f.n, units = listOfNotNull(f.serving?.let { Portion("serving", it) }, f.piece?.let { Portion("piece", it) }), src = "off"), f.grams, f.pieces)
 
     fun weight(f: Food) = f.units.firstOrNull { it.name == "packet" }?.value
     fun pieces(f: Food): Int? { val w = weight(f) ?: return null; val one = f.units.firstOrNull { it.name == "piece" }?.value ?: return null; return (w / one).roundToInt().coerceAtLeast(1) }

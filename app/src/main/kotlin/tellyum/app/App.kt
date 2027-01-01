@@ -28,14 +28,12 @@ class App : Application() {
         if (!store.open()) return
         val list = withContext(Dispatchers.IO) { Foods.read(Foods::class.java.getResourceAsStream("/foods.json")!!.use { it.readBytes().decodeToString() }).with(lazy { shelf() }) }; foods.value = list
         val p = withContext(Dispatchers.IO) { store.one(PREFS)?.body as? Prefs }; tamil = p?.tamil ?: withContext(Dispatchers.IO) { (store.get("lang") ?: resources.configuration.locales[0].language.also { store.set("lang", it) }) == "ta" }; store.warm()
-        scope.launch { combine(store.ownFoods, store.recipes, store.memories) { o, r, m -> (o.map { it.second.food } + r.map { (id, x) -> asFood(id, x) }) to m.map { it.second }.filter { it.kind == MemoryKind.CORRECTION && it.foodId == null && it.toFoodId != null }.associate { it.text to it.toFoodId!! } }.distinctUntilChanged().collect { (own, called) -> foods.value = withContext(Dispatchers.IO) { list.with(own, called) } } }
+        scope.launch { combine(store.ownFoods, store.recipes, store.memories) { o, r, m -> val mine = o.map { it.second.food }; val known = list.with(mine); val all = r.toMap(); (mine + r.map { (id, x) -> Kitchen.asFood(id, x, known, all) }) to m.map { it.second }.filter { it.kind == MemoryKind.CORRECTION && it.foodId == null && it.toFoodId != null }.associate { it.text to it.toFoodId!! } }.distinctUntilChanged().collect { (own, called) -> foods.value = withContext(Dispatchers.IO) { list.with(own, called) } } }
         scope.launch { store.prefs.drop(1).collect { tamil = it.tamil } }
         startParts(this); models.start(); online.start(); online.follow(); started.value = true
         scope.launch(Dispatchers.IO) { store.dropCopy(); store.scrub(); val used = store.photoInUse(); photos.tidy(used); desk.tidy(store.diets.value.mapNotNull { it.second.file }.toSet()) }
     }
     /** The big list stays in the package and is read in place. Without it the app still knows its own foods. */
     private fun shelf(): Catalogue? = runCatching { assets.openFd("catalogue.tfc").let { Catalogue(java.io.FileInputStream(it.fileDescriptor).channel, it.startOffset, it) } }.getOrNull()
-    /** A recipe can be found and logged like any food. */
-    private fun asFood(id: String, r: Recipe): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); return Food("recipe:$id", r.name, look = r.look, n = Kitchen.per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload(); speaker.unload(); sight.unload() } }
 }

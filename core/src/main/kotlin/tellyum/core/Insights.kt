@@ -63,6 +63,16 @@ object Kitchen {
         return (a + b).filter { it.have >= 1 && it.need > 0 && it.have * 2 >= it.need }.sortedWith(compareBy<Idea> { it.missing.size }.thenByDescending { it.have }).take(limit)
     }
 
+    /** A recipe as a food that can be found and logged. What its ingredients can do to somebody, it can do too; one ingredient nobody knows makes the whole pot unknown. */
+    fun asFood(id: String, r: Recipe, foods: Foods, recipes: Map<String, Recipe>): Food { val g = (r.yieldGrams ?: r.items.sumOf { it.grams }) / r.servings.coerceAtLeast(0.1); val w = within(r, foods, recipes, setOf(id))
+        return Food("recipe:$id", r.name, look = r.look, allergens = w.has.toList(), traces = (w.traces - w.has).toList(), told = w.known, n = per100(r), units = listOf(Portion("serving", g)), def = Portion("serving", 1.0), src = "recipe", conf = "calculated") }
+    private class Within(val has: Set<String>, val traces: Set<String>, val known: Boolean)
+    private fun within(r: Recipe, foods: Foods, recipes: Map<String, Recipe>, seen: Set<String>): Within { val has = LinkedHashSet<String>(); val traces = LinkedHashSet<String>(); var known = true
+        for (i in r.items) { val k = i.foodId?.takeIf { it.startsWith("recipe:") }?.removePrefix("recipe:")
+            if (k != null) { val x = recipes[k]; if (x == null || k in seen || seen.size > 6) known = false else within(x, foods, recipes, seen + k).let { has += it.has; traces += it.traces; known = known && it.known } }
+            else { val f = foods[i.foodId]; if (f == null) known = false else { has += f.allergens; traces += f.traces; if (f.unsaid) known = false } } }
+        return Within(has, traces, known) }
+
     /** One line per thing to buy: the same ingredient of several dishes becomes one amount. */
     fun shopping(plans: List<Plan>, foods: Foods, recipes: Map<String, Recipe>): List<Grocery> {
         val sum = LinkedHashMap<String, Double>(); val odd = LinkedHashMap<String, Double>()

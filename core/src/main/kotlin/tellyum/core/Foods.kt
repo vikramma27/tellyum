@@ -28,9 +28,12 @@ object PortionSerializer : KSerializer<Portion> {
     val src: String = "you", val conf: String = "yours", val note: String? = null, val recipe: Made? = null,
     /** An ingredient. */ val cook: Boolean = false, /** Names in other languages. They count only when written exactly so. */ val other: List<String> = emptyList(),
     /** Words that can mean this food in a kitchen, and how likely: 0 before 1. */ val said: Map<String, Int> = emptyMap(),
+    /** "May contain traces of", as the packet says. */ val traces: List<String> = emptyList(), /** Whether somebody looked what is in it: true even when nothing was found. Null: never asked. */ val told: Boolean? = null,
 ) {
     init { require(n.size == 8) { "$id: eight values" } }
     fun name(tamil: Boolean) = if (tamil && ta.isNotEmpty()) ta else en
+    /** Silence would read as "safe": nobody has said what is in this food. */
+    val unsaid: Boolean get() = told?.not() ?: (id.startsWith("own:") && allergens.isEmpty())
     fun gramsOf(unit: String) = units.firstOrNull { it.name == unit }?.value ?: if (unit == "g") 1.0 else null
     /** Unknown is not the same as safe: null when the diet of an own food was not given. */
     fun suits(diet: Diet): Boolean? = if (diet == Diet.ANY) true else if (this.diet.isEmpty()) null else when (diet) { Diet.VEGAN -> this.diet == "vegan"; Diet.VEG -> this.diet in setOf("vegan", "veg"); Diet.EGG -> this.diet in setOf("vegan", "veg", "egg"); Diet.FISH -> this.diet != "meat"; Diet.ANY -> true }
