@@ -27,3 +27,6 @@ Written on 1 January 2027, before anybody or anything has heard or scored the se
 ## Opened
 (date, commit, candidate with the first 16 digits of its checksum, way, result)
 
+
+## Which of three gentler Tamil candidates is the final one (1 January 2027, before opening)
+Three mixtures of the taught and the shipped model qualified on practice: `ears-candidate-ta-2` (7 parts of 10 taught), `-3` (5) and `-4` (3). Only one may be opened, or the set would only pick the luckiest. Chosen: **`-4`, alone**, because it has the most meals fully right over the four practice measures: 323 of 480, against 312 and 305; today's listener has 287. `-2` and `-3` are not opened, whatever comes out.
