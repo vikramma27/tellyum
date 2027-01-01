@@ -22,9 +22,13 @@ class Companion(private val store: Store, private val models: Models, private va
     fun parser() = Parser(foods.value, Memories.usual(store.memories.value), store.prefs.value.glassMl, store.prefs.value.pounds)
 
     /** While one sentence is worked on, its answers are gathered here and given together. */ private var lines: ArrayList<String>? = null; private val fresh = ArrayList<Card>()
-    private suspend fun say(text: String, by: String = "rules", mine: Boolean = false, ids: List<String> = emptyList(), photo: String? = null) { val l = lines; if (l != null && !mine) { l += text; return }; store.put(Message(chat, System.currentTimeMillis(), mine, text, by, ids, photo)); if (!mine) said.tryEmit(text) }
+    private suspend fun say(text: String, by: String = "rules", mine: Boolean = false, ids: List<String> = emptyList(), photo: String? = null) { val l = lines; if (l != null && !mine) { l += text; return }; store.put(Message(chat, System.currentTimeMillis(), mine, text, by, ids, photo)); if (!mine) { said.tryEmit(text); live?.append(if (live!!.isEmpty()) "" else " ")?.append(text) } }
     fun stop() { job?.cancel() }
     fun ask(text: String, origin: Origin = Origin.TEXT) { val t = text.trim(); if (t.isEmpty()) return; job?.cancel(); job = scope.launch { busy.value = true; try { say(t, mine = true); answer(t, origin) } finally { busy.value = false; writing.value = null } } }
+
+    /** Gathers the answers for somebody who waits for them: see [talk]. */ @Volatile private var live: StringBuilder? = null
+    /** Like [ask], for a talk that goes on: comes back with the answer. */
+    suspend fun talk(text: String): String { val b = StringBuilder(); live = b; try { ask(text, Origin.VOICE); job?.join() } catch (e: CancellationException) { stop(); throw e } finally { live = null }; return b.toString() }
 
     /** Questions about the diet plan are answered from the plan, word for word. False: there is none, or it was not about it. */
     private fun plan(text: String): Pair<String, Draft?>? { val w = PlanWish.of(text) ?: return null; val t = today(); val f = foods.value; val ahead = (w as? PlanWish.Say)?.ahead ?: 0; val (id, p) = Plans.on(store.diets.value, t + ahead)?.takeIf { (_, p) -> p.to == null || t + ahead <= p.to!! } ?: return null; val l = p.on(t + ahead).firstOrNull()?.meals.orEmpty().sortedBy { it.start }; val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }; fun name(m: PlanMeal) = tellyum.app.ui.slotName(m.slot);

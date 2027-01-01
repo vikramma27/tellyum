@@ -4,6 +4,10 @@
 
 Touch the round button in the middle and tell what you ate: "2 dosas, a small bowl of sambar and coffee". The app shows what it understood. Nothing is saved before you say yes.
 
+## Live talk
+
+In the conversation, touch the microphone at the top. You talk, the app answers aloud and listens again, without a button for every sentence. Say yes or no when it asks whether to log something, and "bye" when you are done. Touch "Show my plate" and ask "what is this?" to let it look. Touch the lamp to interrupt it; on many phones it is enough to start talking.
+
 ## Amounts
 
 A small bowl is a katori of about 150 ml, a tumbler about 150 ml, a cup 200 ml. Each food shows how many grams a piece or a cup weighs, and you can always type grams.

@@ -6,6 +6,8 @@ Tellyum is a food diary that works on your phone. This text says what happens to
 
 Everything you write, say or photograph is kept or handled on your phone. Voice is turned into text on the phone and is not stored. Answers are read aloud by a voice you downloaded or, without one, by the speech engine of your phone, and only with voices that work without internet. Photos have their place and time details removed and are never sent anywhere. When you confirm which dish a photo shows, the app may remember a row of numbers describing its look, so it knows your plate better next time; that stays on this phone, too. There are no ads, no trackers and no usage statistics.
 
+In live talk the microphone stays open between your sentences, and only while that page is on the screen. It closes when you leave the page, when the screen goes off, and after about a quarter of a minute of silence. The camera opens only when you touch "Show my plate". Nothing is filmed; when you ask what something is, one picture is read on the phone and kept with the meal, like any photo of your food.
+
 A diet plan you add is read on the phone. The original PDF stays there and is not part of the backup or the sync; what was read from it belongs to your diary like a meal does.
 
 Medicines you enter, and your ticks for them, belong to your diary like a meal does. On a locked phone the message only says that there is a reminder, if your phone is set to hide private messages. You can also keep the names out of the messages altogether.
