@@ -1,7 +1,8 @@
 package tellyum.core
 
 import kotlin.math.ln
-import kotlin.test.*
+import org.junit.Assert.*
+import org.junit.Test
 
 class SecondLookTest {
     private fun d(vararg x: Pair<String, Double>) = x.map { (id, p) -> FOODS[id]!! to p }
