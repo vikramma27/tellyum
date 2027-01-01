@@ -1,0 +1,35 @@
+name: MiniCPM-o 5.5 in Tarkh
+# The first try crashed after looking at a photo. Four ways of starting it, one plate each; the first that answers reads all plates.
+on:
+  push: { branches: [big-eyes], paths: [".github/workflows/tarkh.yml"] }
+permissions: { contents: read, actions: read }
+concurrency: { group: "tarkh-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  see:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh run download 53103576712 -R ${{ github.repository }} -n plates -D plates/pics; lscpu | grep -i "model name\|flags" | cut -c1-900
+      - name: Model and both engines
+        run: |
+          H=https://huggingface.co/RTorney/MiniCPM-o-5_5-Tarkh-Mobile-v2/resolve/268fd1b4c2566a94a814ae55898ae2de412346ca
+          get() { curl -fsSL --retry 5 -C - -o "$1" "$H/$1" && echo "$2  $1" | sha256sum -c; }
+          get MiniCPM-o-5_5-Tarkh-v2-S.tarkh 7516b79b9ac61fe7821a8ea6d93c7420160aad170580787388e335264f2e527a & a=$!; get MiniCPM-o-5_5-vision-Q8_0-Pad32.gguf a52606094499010f5db9fd721740d76ef1f204d9effc9aedfd33249cf572b958 & b=$!
+          curl -fsSL --retry 5 -o theirs https://github.com/RubenTorney/tarkh/releases/download/v2.5.0/quanta_core-linux-x86_64; sha256sum theirs
+          git init -q tarkh; git -C tarkh fetch -q --depth 1 https://github.com/RubenTorney/tarkh dc55b2b7a4437cf8c669626d162629dc193a9f3c; git -C tarkh checkout -q FETCH_HEAD
+          g++ -std=c++20 -O3 -march=x86-64-v3 -fno-math-errno -pthread -Itarkh/quanta_core tarkh/quanta_core/main.cpp -ldl -o ours; chmod +x theirs ours; wait $a; wait $b
+      - name: Look
+        run: |
+          base="--serve --host 127.0.0.1 --port 8091 --model MiniCPM-o-5_5-Tarkh-v2-S.tarkh --moe-layer-k 6,6,6 --mmproj MiniCPM-o-5_5-vision-Q8_0-Pad32.gguf -t 4 -c 8192"; kv="--kv-k4v4 --kv-binkv-adaptive --kv-cache-dir kv"; mkdir -p kv
+          sed 's/,"response_format":.*}}}$/}/' plates/ask.py > plates/free.py; ! grep -q response_format plates/free.py; python3 -m py_compile plates/free.py
+          start() { env -i PATH=/usr/bin:/bin HOME=$PWD "$@" > server.log 2>&1 & p=$!; for i in $(seq 90); do curl -sf http://127.0.0.1:8091/health > /dev/null && return; kill -0 $p || return 0; sleep 1; done; }
+          for way in "ours ask $base $kv" "ours free $base $kv" "theirs free $base $kv" "theirs ask $base"; do set -- $way; e=$1; q=$2; shift 2; echo "=== $e, $q, $*"; start ./$e "$@"
+            if timeout 600 python3 plates/$q.py 8091 try plates/pics/2.jpg; then good=1; break; fi; tail -5 server.log; kill $p 2>/dev/null; wait $p && r=0 || r=$?; echo "ended with $r"; done; test -n "$good"
+          (while sleep 5; do grep -h VmRSS /proc/$p/status; done > rss.txt 2>/dev/null) &
+          python3 plates/$q.py 8091 minicpm-o-5.5-tarkh-S-$e-$q; awk '{if($2>m)m=$2}END{printf "Most memory: %.1f GB\n", m/1048576}' rss.txt; head -1 result.txt; grep -q "^.*: 4[0-9] plates" result.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: big-tarkh, path: "result.txt\nserver.log", retention-days: 30 }
