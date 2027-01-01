@@ -122,7 +122,7 @@ Where the recogniser is unsure, could a small model that sees and reads help? Ei
 | SigLIP 2 SO400M, the same | 441 MB | 66.1 % |
 | SigLIP 2 L, the same | 326 MB | 62.0 % |
 
-LFM2.5-VL put 40 places right and 18 wrong. It is asked only where the first name has a share below 80 %, and its word counts 70 %; both numbers were always chosen on the other plates, never on the plate that was counted. It can only choose among names the recogniser gave, so it cannot invent a food.
+LFM2.5-VL put 40 places right and 18 wrong. It is asked only where the first name has a share below 80 %, and its word counts 70 %; both numbers were always chosen on the other plates, never on the plate that was counted. Below 15 % it is not asked at all: shown a black picture, it named a dish and sounded sure. That limit came later, and with it 198 places instead of 202 are right (67 %). It can only choose among names the recogniser gave, so it cannot invent a food.
 
 In the app it is a download of its own, "Looks closer". Without it, or when it fails, runs out of time or the phone is short of memory, the first look stands. The rule is [SecondLook.kt](../core/src/main/kotlin/tellyum/core/SecondLook.kt).
 
