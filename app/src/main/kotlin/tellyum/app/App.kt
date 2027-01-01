@@ -15,7 +15,7 @@ class App : Application() {
     /** Something could not be written, most likely because the phone is full. The screens say so. */ val unsaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e -> if (e is android.database.sqlite.SQLiteException) unsaved.tryEmit(Unit) else Thread.currentThread().let { t -> (t.uncaughtExceptionHandler ?: Thread.getDefaultUncaughtExceptionHandler())?.uncaughtException(t, e) } })
     val store by lazy { Store(this, scope) }; val models by lazy { Models(this, store, scope) }; val brain: MultimodalAssistant by lazy { LlamaAssistant(this) }; val ears: SpeechToText by lazy { Ears(this, models) { foods.value } }
-    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val shelf by lazy { PacketList(this) }; val sight by lazy { Sight(this, models, store, foods, scope) }; val plates by lazy { Plates(sight, foods) }; val desk by lazy { PlanDesk(this, foods, scope) }; val bend by lazy { Bending(this) }
+    val online by lazy { Online(this, store, scope) }; val foods = MutableStateFlow(Foods(emptyList())); val companion by lazy { Companion(store, models, brain, foods, scope) }; val speaker by lazy { Speaker(this, models, store, scope) }; val photos by lazy { Photos(this) }; val shelf by lazy { PacketList(this) }; val closer by lazy { Closer(models, LlamaAssistant(this, 20_000, "closer")) }; val sight by lazy { Sight(this, models, store, foods, scope, closer) }; val plates by lazy { Plates(sight, foods) }; val desk by lazy { PlanDesk(this, foods, scope) }; val bend by lazy { Bending(this) }
     val steps by lazy { StepCounter(this) }; val updates by lazy { Updater(this) }
     /** True once the database is open and the food list is read. */ val started = MutableStateFlow(false)
     /** A picture on its way to the page that looks at it. */ var shot: android.net.Uri? = null
@@ -36,5 +36,5 @@ class App : Application() {
     }
     /** The big list stays in the package and is read in place. Without it the app still knows its own foods. */
     private fun shelf(): Catalogue? = runCatching { assets.openFd("catalogue.tfc").let { Catalogue(java.io.FileInputStream(it.fileDescriptor).channel, it.startOffset, it) } }.getOrNull()
-    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload(); speaker.unload(); sight.unload() } }
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) scope.launch { brain.unload(); ears.unload(); speaker.unload(); sight.unload(); closer.unload() } }
 }

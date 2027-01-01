@@ -12,8 +12,8 @@ class Plates(private val sight: Sight, private val foods: StateFlow<Foods>) {
     val on get() = sight.on
 
     /** [found]: the names so far, while the app is still looking. Null: there is no food in it. */
-    suspend fun look(b: Bitmap, found: (List<String>) -> Unit = {}): Look? {
-        val t = sight.table(b) { l -> found(l.mapNotNull { it.dishes.firstOrNull()?.first?.title() }.distinct()) }
+    suspend fun look(b: Bitmap, patience: Long = 25_000, found: (List<String>) -> Unit = {}): Look? {
+        val t = sight.table(b, patience) { l -> found(l.mapNotNull { it.dishes.firstOrNull()?.first?.title() }.distinct()) }
         val spots = t.places.map { p -> Plate.Spot(p.spot.left.toDouble(), p.spot.top.toDouble(), p.spot.right.toDouble(), p.spot.bottom.toDouble(), p.spot.sure.toDouble(), p.seen.dishes.take(12), p.colour) }
         val r = Plate.place(spots, foods.value)
         if (r != null) { val l = r.result.parts.map { it.food.item() to it.others.map { o -> o.id } }

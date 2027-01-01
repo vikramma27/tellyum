@@ -1,6 +1,8 @@
 // The bridge between the app and the two engines. No text of a person is ever written to the log.
 #include <jni.h>
+#include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <chrono>
 #include <mutex>
@@ -113,6 +115,37 @@ JNIEXPORT jint JNICALL Java_tellyum_runtime_Native_write(JNIEnv * e, jobject, jl
         }
         b->write_ms = now() - t1; llama_sampler_free(s); if (res == 3) b->wipe(); return res;
     } catch (...) { b->wipe(); return 3; }
+}
+// One picture, several questions whose answer is a single letter. For each question: how likely the answer begins with A, B, C and so on, as logarithms. The picture is looked at only once. Null: stopped or failed.
+JNIEXPORT jfloatArray JNICALL Java_tellyum_runtime_Native_weigh(JNIEnv * e, jobject, jlong h, jobjectArray asks, jbyteArray rgb, jint w, jint hgt, jint letters) {
+    auto * b = (Brain *) h; b->stop = false; mtmd_bitmap * bmp = nullptr; mtmd_input_chunks * ch = nullptr; std::vector<float> out; bool good = false;
+    try {
+        if (b->eyes && w >= 8 && hgt >= 8 && e->GetArrayLength(rgb) == w * hgt * 3 && letters >= 2 && letters <= 26) {
+            const llama_vocab * v = llama_model_get_vocab(b->model); const int words = llama_vocab_n_tokens(v), wide = llama_model_n_embd_inp(b->model); const jsize n_asks = e->GetArrayLength(asks);
+            std::vector<std::vector<llama_token>> sign((size_t) letters);
+            for (int i = 0; i < letters; i++) for (const char * before : { "", " " }) { std::string s = std::string(before) + (char) ('A' + i); llama_token t[4]; if (llama_tokenize(v, s.c_str(), (int32_t) s.size(), t, 4, false, false) == 1) sign[(size_t) i].push_back(t[0]); }
+            std::string px = text(e, rgb); bmp = mtmd_bitmap_init((uint32_t) w, (uint32_t) hgt, (const unsigned char *) px.data()); std::vector<std::vector<float>> seen; good = bmp && n_asks > 0;
+            for (jsize q = 0; q < n_asks && good; q++) {
+                auto ja = (jbyteArray) e->GetObjectArrayElement(asks, q); std::string p = text(e, ja); e->DeleteLocalRef(ja); mtmd_input_text it{}; it.text = p.c_str(); it.text_len = p.size(); it.add_special = true; it.parse_special = true; const mtmd_bitmap * l[] = { bmp };
+                ch = mtmd_input_chunks_init(); good = mtmd_tokenize(b->eyes, ch, &it, l, 1) == 0 && mtmd_helper_get_n_tokens(ch) + 8 < llama_n_ctx(b->ctx); b->wipe(); llama_pos np = 0; const size_t n = good ? mtmd_input_chunks_size(ch) : 0; size_t pic = 0;
+                for (size_t i = 0; i < n && good; i++) {
+                    const mtmd_input_chunk * c = mtmd_input_chunks_get(ch, i);
+                    if (mtmd_input_chunk_get_type(c) == MTMD_INPUT_CHUNK_TYPE_TEXT) good = mtmd_helper_eval_chunk_single(b->eyes, b->ctx, c, np, 0, b->batch, i + 1 == n, &np) == 0;
+                    else {
+                        if (pic == seen.size()) { good = !b->stop && mtmd_encode_chunk(b->eyes, c) == 0; if (good) { const float * f = mtmd_get_output_embd(b->eyes); seen.emplace_back(f, f + (size_t) wide * mtmd_input_chunk_get_n_tokens(c)); } }
+                        if (good) good = mtmd_helper_decode_image_chunk(b->eyes, b->ctx, c, seen[pic].data(), np, 0, b->batch, &np, nullptr, nullptr) == 0; pic++;
+                    }
+                    good = good && !b->stop;
+                }
+                const float * x = good ? llama_get_logits_ith(b->ctx, -1) : nullptr; good = x != nullptr;
+                if (good) { const float top = *std::max_element(x, x + words); double sum = 0; for (int i = 0; i < words; i++) sum += std::exp((double) (x[i] - top)); const double all = std::log(sum) + top; for (auto & s : sign) { double best = -30; for (auto t : s) best = std::max(best, (double) x[t] - all); out.push_back((float) best); } }
+                mtmd_input_chunks_free(ch); ch = nullptr;
+            }
+            b->wipe();
+        }
+    } catch (...) { good = false; b->wipe(); }
+    if (ch) mtmd_input_chunks_free(ch); if (bmp) mtmd_bitmap_free(bmp); if (!good) return nullptr;
+    jfloatArray a = e->NewFloatArray((jsize) out.size()); if (a) e->SetFloatArrayRegion(a, 0, (jsize) out.size(), out.data()); return a;
 }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_stop(JNIEnv *, jobject, jlong h) { if (h) ((Brain *) h)->stop = true; }
 JNIEXPORT void JNICALL Java_tellyum_runtime_Native_close(JNIEnv *, jobject, jlong h) { delete (Brain *) h; }
