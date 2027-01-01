@@ -28,6 +28,7 @@ Written on 1 January 2027, before anybody or anything has heard or scored the se
 (date, commit, candidate with the first 16 digits of its checksum, way, result)
 
 - **1 January 2027, Tamil, `ears-candidate-ta-4`, 860b75ad87ca1e80, alone: passed.** Meals fully right, today and candidate: Tamil clean 71 and 90 of 107, Tamil noise 71 and 89; mixed clean 10 and 18 of 86, mixed noise 8 and 19. Run 53130697980. Mixed talk passed but is still right in only one meal of five.
+- **1 January 2027, English, `ears-candidate-en-1`, dc6b72bff4387b9e, alone: passed.** Meals fully right, today and candidate: clean 39 and 64 of 107, noise 30 and 61. Run 53131676673.
 
 
 ## Which of three gentler Tamil candidates is the final one (1 January 2027, before opening)

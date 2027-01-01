@@ -45,8 +45,8 @@ The app is complete without the AI; hearing, voices, the photo reader and the qu
 | The app itself | 62 MB | |
 | Photo reader | 124 MB | 3 GB |
 | Looks closer: a second look where the photo reader is unsure | 322 MB | 4 GB, processor of about 2018 or newer |
-| Hears English | 61 MB | 3 GB, processor of about 2018 or newer |
-| Hears Tamil | 138 MB | 3 GB |
+| Hears English | 33 MB | 3 GB, processor of about 2018 or newer |
+| Hears Tamil, also with some English in between | 39 MB (138 MB on older processors) | 3 GB |
 | Speaks Indian English / Tamil | 91 / 91 MB | 3 GB |
 | Question helper | 533 MB | 4 GB, processor of about 2018 or newer |
 
