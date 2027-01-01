@@ -12,6 +12,13 @@ if [ "${1:-}" = train ]; then
   say "Unpacking and checking the training sets"; python -u $R/bench/train/build.py open $T/data /kaggle/input; df -h /kaggle/working $T | cat
   say Training; exec python -u $R/bench/train/finetune.py $l --data $T/data --work $T/work --keep /kaggle/working/tellyum-$l --minutes 660 "$@"
 fi
+if [ "${1:-}" = blend ]; then
+  # kaggle.sh blend <ta|en> <share> [<share> ...]: points between the shipped model and the taught one. Attached: the data and the output of the training.
+  l=$2; shift 2; export PIP_ROOT_USER_ACTION=ignore; say Installing; bash $R/bench/train/setup.sh kaggle
+  say "Unpacking and checking the training sets"; python -u $R/bench/train/build.py open $T/data /kaggle/input
+  for b in "$@"; do say "Blend $b"; python -u $R/bench/train/finetune.py $l --data $T/data --work $T/work --keep /kaggle/working/tellyum-$l-$b --blend $b --qat-steps 400 --save-every 100 --people .7; rm -f /kaggle/working/tellyum-$l-$b/average.pt /kaggle/working/tellyum-$l-$b/*/checkpoint-*.pt; done
+  sha256sum /kaggle/working/*/out/*.tzf; exit
+fi
 [ "${1:-}" = first ] || [ "${1:-}" = measure ] || [ "${1:-}" = rehearse ] || { echo "kaggle.sh first | train <ta|en>"; exit 1; }
 say Installing; bash $R/bench/train/setup.sh kaggle; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; df -h /kaggle/working $T | cat
 say "The guide and the weights (0.3 GB)"; cd $T

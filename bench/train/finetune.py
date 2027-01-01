@@ -15,7 +15,7 @@ PACKS = {'ta': dict(pack='ta-te-kn-ml', langs='ta,te,kn,ml', recipe='zapformer_c
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('lang', choices=PACKS); p.add_argument('--data', required=True); p.add_argument('--work', required=True); p.add_argument('--keep'); p.add_argument('--gpus', default='all'); p.add_argument('--precision', default='auto', choices=['auto', 'bf16', 'fp16', 'float32']); p.add_argument('--minutes', type=float, default=1e6); p.add_argument('--measure', action='store_true')
 p.add_argument('--steps', type=int, default=4800, help='at most; it ends earlier when the held-out sentences get worse'); p.add_argument('--cooldown', type=int, default=800); p.add_argument('--qat-steps', type=int, default=800); p.add_argument('--save-every', type=int, default=200)
 p.add_argument('--max-duration', type=int, help='seconds of sound on a card at once; halved by itself when the card is full'); p.add_argument('--step-seconds', type=int, default=600, help='seconds of sound for one step of learning, gathered from as many batches as it takes'); p.add_argument('--lr-scale', type=float, default=.3); p.add_argument('--people', type=float, default=.5, help="share of real people's speech")
-p.add_argument('--patience', type=int, default=3, help='so many checks in a row without a better one end the first part'); p.add_argument('--smoke', action='store_true'); a = p.parse_args(); P = PACKS[a.lang]; START = 1000; began = time.time()
+p.add_argument('--blend', type=float, help='no first part: this share of an already taught model, the rest as shipped'); p.add_argument('--taught', help='its average.pt; else searched below /kaggle/input'); p.add_argument('--patience', type=int, default=3, help='so many checks in a row without a better one end the first part'); p.add_argument('--smoke', action='store_true'); a = p.parse_args(); P = PACKS[a.lang]; START = 1000; began = time.time()
 W = os.path.abspath(a.work); os.makedirs(W, exist_ok=True); D = os.path.abspath(a.data); K = os.path.abspath(a.keep or f'{W}/keep')
 if a.smoke: a.steps, a.cooldown, a.qat_steps, a.save_every, a.max_duration, a.step_seconds = 8, 4, 4, 2, 12, 24
 import torch
@@ -223,6 +223,16 @@ if not glob.glob(f'{K}/*/launch.json'):
     old = sorted(glob.glob(f'/kaggle/input/**/{os.path.basename(K)}/float/launch.json', recursive=True), key=os.path.getmtime)
     if old: print('Earlier work found:', old[-1], flush=True); shutil.copytree(os.path.dirname(os.path.dirname(old[-1])), K, dirs_exist_ok=True)
 F, Q = f'{K}/float', f'{K}/qat'; end = START + a.steps; soup = f'{K}/average.pt'
+if a.blend is not None and not os.path.exists(soup):
+    # A point between the shipped model and a taught one: what was learnt comes in part, what was known stays in part. Then only the rounded training follows.
+    from safetensors.torch import load_file
+    old = sorted(glob.glob(f'/kaggle/input/**/tellyum-{a.lang}/average.pt', recursive=True), key=os.path.getmtime) if not a.taught else [a.taught]
+    if not old: sys.exit('No taught model found to blend with: attach the output of the training.')
+    x = torch.load(old[-1], map_location='cpu', weights_only=False); inner = x['model'] if 'model' in x else x; was = load_file(f'{C}/model.safetensors'); both = [k for k in inner if k in was and inner[k].shape == was[k].shape and inner[k].is_floating_point()]
+    alone = [k for k in inner if k not in both]; print(f'Blend: {a.blend} of {old[-1]}, the rest as shipped; {len(both)} tables mixed, {len(alone)} left: {alone[:8]}', flush=True)
+    if len(both) < .8 * len(was): sys.exit('The two models do not fit together.')
+    for k in both: inner[k] = (a.blend * inner[k].double() + (1 - a.blend) * was[k].double()).to(inner[k].dtype)
+    torch.save(x, soup)
 checks = {} if os.path.exists(soup) else teach(F, f'{C}/model.safetensors', START, end, a.cooldown, early=True)
 
 # 4. The best three checkpoints of the last part averaged, then a while with rounded weights, as they will be on the phone.
