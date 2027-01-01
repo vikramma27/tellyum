@@ -6,7 +6,7 @@ body:
     attributes: { value: "This page is public. Please leave out your diary, photos and health." }
   - type: textarea
     id: what
-    attributes: { label: What did you do, and what happened? }
+    attributes: { label: "What did you do, and what happened?" }
     validations: { required: true }
   - type: input
     id: version
