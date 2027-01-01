@@ -13,6 +13,8 @@ The first build compiles llama.cpp and whisper.cpp and takes several minutes. Th
 
 **Accounts in your own build** need a free Firebase project of your own with e-mail sign-in and Firestore. Put the rules from `cloud/firestore.rules` into it and build with `-PcloudProject=… -PcloudKey=…`. Both only name the project; they are not secrets. Without them the app hides accounts and offers the backup file.
 
+**If you publish a version of your own,** give it another `applicationId`, name and key, and tell it where its updates are: `-PreleasesAt=https://github.com/you/yours/releases/`, or `-PreleasesAt=` for none. Otherwise it asks this repository, and Android refuses what it finds because the key differs.
+
 ## Tests
 Everything runs on GitHub Actions; no phone or emulator is needed at home.
 

@@ -12,7 +12,7 @@ android {
         buildConfigField("String", "CLOUD_PROJECT", "\"${providers.gradleProperty("cloudProject").orNull ?: ""}\"")
         /** The new listener, for test builds only: app/src/main/kotlin/tellyum/app/ai/Listeners.kt. */ buildConfigField("boolean", "TINY_EARS", "${providers.gradleProperty("tinyEars").orNull == "true"}")
         buildConfigField("String", "CLOUD_KEY", "\"${providers.gradleProperty("cloudKey").orNull ?: ""}\"")
-        buildConfigField("String", "UPDATE_FROM", "\"${updateFrom ?: "https://github.com/vikramma27/tellyum/releases/"}\""); manifestPlaceholders["network"] = if (updateFrom != null) "@xml/network_test" else "@xml/network"
+        buildConfigField("String", "UPDATE_FROM", "\"${updateFrom ?: providers.gradleProperty("releasesAt").orNull ?: "https://github.com/vikramma27/tellyum/releases/"}\""); manifestPlaceholders["network"] = if (updateFrom != null) "@xml/network_test" else "@xml/network"
         ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(',') }
     }
     signingConfigs { if (key != null) create("release") { storeFile = file(key); storeType = "PKCS12"; storePassword = System.getenv("SIGNING_PASSWORD"); keyAlias = System.getenv("SIGNING_ALIAS") ?: "tellyum"; keyPassword = System.getenv("SIGNING_PASSWORD") } }
