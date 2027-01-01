@@ -1,0 +1,40 @@
+name: Final candidate judged
+# The second sealed set, opened by hand, once for each final candidate. The rules were written before: bench/hearing/RULES.md. Nothing that anybody pushes opens it.
+on:
+  workflow_dispatch:
+    inputs:
+      language: { description: "ta: Tamil and mixed; en: English", type: choice, options: [ta, en], default: ta }
+      practice: { description: "Number of the run of 'Candidate on practice' that chose the weights", required: true }
+      way: { description: "alone, or second: asked when IndicConformer makes no sense (Tamil only)", type: choice, options: [alone, second], default: alone }
+      open: { description: "rehearsal takes the practice sounds and proves nothing", type: choice, options: [rehearsal, "OPEN THE SECOND SEALED SET"], default: rehearsal }
+  # Only so that GitHub knows this workflow; nothing is heard.
+  push: { branches: [tinyasr-app], paths: [".github/workflows/judge-sealed.yml"] }
+permissions: { contents: read, actions: read }
+concurrency: { group: judge-sealed, cancel-in-progress: false }
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs: { tag: "${{ steps.c.outputs.tag }}", file: "${{ steps.c.outputs.file }}", sha256: "${{ steps.c.outputs.sha256 }}", set: "${{ steps.c.outputs.set }}", sounds: "${{ steps.c.outputs.sounds }}", opened: "${{ steps.c.outputs.opened }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: c
+        env: { GH_TOKEN: "${{ github.token }}", L: "${{ inputs.language }}", RUN: "${{ inputs.practice }}", WAY: "${{ inputs.way }}", OPEN: "${{ inputs.open }}" }
+        run: |
+          no() { echo "::error::$1"; exit 1; }; get() { jq -r "$1 // empty" c/chosen.json; }
+          [[ $RUN =~ ^[0-9]+$ ]] || no "practice: the number of a run"; gh run download "$RUN" -n "chosen-$L" -D c || no "Run $RUN chose nothing for $L"; cat c/chosen.json
+          [ -n "$(get ".$WAY.scale")" ] || no "No weights for $L, $WAY"; tag=$(get .tag); file=$(get .file); sum=$(get .sha256)
+          if [ "$OPEN" = rehearsal ]; then
+            set=practice; opened="rehearsal-$L-$WAY-$GITHUB_RUN_ID"; sounds=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=practice-sounds&per_page=100" -q '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "tinyasr-app")] | max_by(.expires_at) | .workflow_run.id')
+          else
+            set=sealed2; sounds=53028526317; [ "$tag" != shipped ] && [ -n "$sum" ] || no "The stand-in is no candidate"; [ "$(get ".$WAY.ready")" = true ] || no "On practice it is no final candidate this way: RULES.md, 6"
+            # One candidate is one file, whatever the way or the weights.
+            opened="sealed2-opened-${sum:0:16}"; [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$opened" -q .total_count)" = 0 ] && ! grep -q "${sum:0:16}" bench/hearing/RULES.md || no "The set was opened for this candidate before"
+          fi
+          for k in tag file set sounds opened; do echo "$k=${!k}" >> $GITHUB_OUTPUT; done; echo "sha256=$sum" >> $GITHUB_OUTPUT
+  judge:
+    needs: gate
+    uses: ./.github/workflows/judging.yml
+    with: { language: "${{ inputs.language }}", tag: "${{ needs.gate.outputs.tag }}", file: "${{ needs.gate.outputs.file }}", sha256: "${{ needs.gate.outputs.sha256 }}", set: "${{ needs.gate.outputs.set }}", sounds: "${{ needs.gate.outputs.sounds }}", way: "${{ inputs.way }}", chosen: "${{ inputs.practice }}", opened: "${{ needs.gate.outputs.opened }}" }

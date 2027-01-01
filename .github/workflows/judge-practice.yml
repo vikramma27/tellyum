@@ -1,0 +1,41 @@
+name: Candidate on practice
+# A taught model against today's listener and the untaught one, on the practice sentences only; finds the weights for it. bench/hearing/RULES.md
+on:
+  workflow_dispatch:
+    inputs:
+      language: { description: "ta: Tamil and mixed; en: English", type: choice, options: [ta, en], default: ta }
+      tag: { description: "Release of this repository that holds the file; shipped: the pack of today, as a stand-in", required: true, default: shipped }
+      file: { description: "Its name, such as ears-ta-1.tzf (.tzf or .tzf.gz)", default: "" }
+      sha256: { description: "Checksum of that file", default: "" }
+  # A change of the judging tries itself with the stand-in.
+  push: { branches: [tinyasr-app], paths: ["bench/hearing/judge/**", ".github/workflows/judging.yml", ".github/workflows/judge-practice.yml"] }
+permissions: { contents: read, actions: read }
+concurrency: { group: "practice-${{ github.event_name }}-${{ inputs.language }}-${{ inputs.sha256 }}", cancel-in-progress: true }
+jobs:
+  sounds:
+    # The sounds of the first hearing test, kept for longer than that run keeps them.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs: { run: "${{ steps.find.outputs.run }}" }
+    steps:
+      - id: find
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          r=$(gh api "repos/$GH_REPO/actions/artifacts?name=practice-sounds&per_page=100" -q '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "tinyasr-app")] | max_by(.expires_at) | .workflow_run.id // empty')
+          if [ -z "$r" ]; then
+            gh run download 52983582779 -n sounds; r=$GITHUB_RUN_ID; echo new=1 >> $GITHUB_OUTPUT
+            python3 -c "
+          import json,os
+          keep=set()
+          for k in ('ta','en'):
+              o=[x for x in json.load(open(f'items-{k}.json')) if x['set']=='practice']; json.dump(o,open(f'items-{k}.json','w')); keep|={x['file']+'.wav' for x in o}
+          [os.remove('wav/'+f) for f in os.listdir('wav') if f not in keep]; print(len(keep),'sounds')"
+          fi; echo "run=$r" | tee -a $GITHUB_OUTPUT
+      - if: steps.find.outputs.new == '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: practice-sounds, path: "wav\nitems-*.json", retention-days: 90 }
+  judge:
+    needs: sounds
+    strategy: { fail-fast: false, matrix: { language: "${{ fromJSON(inputs.language && format('[\"{0}\"]', inputs.language) || '[\"ta\", \"en\"]') }}" } }
+    uses: ./.github/workflows/judging.yml
+    with: { language: "${{ matrix.language }}", tag: "${{ inputs.tag || 'shipped' }}", file: "${{ inputs.file }}", sha256: "${{ inputs.sha256 }}", set: practice, sounds: "${{ needs.sounds.outputs.run }}" }

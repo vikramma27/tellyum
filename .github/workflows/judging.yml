@@ -1,0 +1,94 @@
+name: Judging
+# The common part of judge-practice.yml and judge-sealed.yml: today's listener and a candidate hear the same sounds, through the app's own engine and rules.
+on:
+  workflow_call:
+    inputs:
+      language: { type: string, required: true }
+      tag: { type: string, required: true }
+      file: { type: string, default: "" }
+      sha256: { type: string, default: "" }
+      set: { type: string, required: true } # practice or sealed2
+      sounds: { type: string, required: true } # the run that has the sounds
+      way: { type: string, default: "" } # empty: compare and choose weights
+      chosen: { type: string, default: "" } # the practice run that chose them
+      opened: { type: string, default: "" } # the name of the mark that the sealed set was opened
+permissions: { contents: read, actions: read }
+defaults: { run: { shell: "bash bench/loud.sh {0}" } }
+env: { L: "${{ inputs.language }}", TAG: "${{ inputs.tag }}", FILE: "${{ inputs.file }}", SHA256: "${{ inputs.sha256 }}", SET: "${{ inputs.set }}", WAY: "${{ inputs.way }}" }
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # A wrong file should be known after a minute.
+      - run: bash bench/hearing/judge/fetch.sh $L candidate.tzf
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: 9.9.4 }
+      - run: bash bench/hearing/judge/build.sh $L
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "${{ inputs.set }}-sounds", run-id: "${{ inputs.sounds }}", github-token: "${{ github.token }}" }
+      - if: inputs.way != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "chosen-${{ inputs.language }}", path: weights, run-id: "${{ inputs.chosen }}", github-token: "${{ github.token }}" }
+      - run: |
+          tools/judge/bin/judge prepare $L $SET ${WAY:+weights/chosen.json $WAY}
+          # The model opens, and knows the language.
+          mkdir -p try; head -1 names.txt > one; head -1 settings.txt > first; tools/tiny candidate.tzf $L one first try; test -s try/*.tsv
+          tar cf judge.tar tools calm wav items-$L.json tables words texts names.txt settings.txt $(ls -d weights 2>/dev/null || true)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "judge-${{ inputs.language }}", path: judge.tar, retention-days: 1 }
+  today:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "judge-${{ inputs.language }}" }
+      - run: tar xf judge.tar; bash bench/hearing/judge/today.sh $L $SET
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "heard-${{ inputs.language }}-today", path: heard, retention-days: "${{ inputs.set == 'practice' && 30 || 1 }}" }
+  tiny:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { model: "${{ fromJSON(inputs.way == '' && '[\"shipped\", \"candidate\"]' || '[\"candidate\"]') }}" } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "judge-${{ inputs.language }}" }
+      - env: { M: "${{ matrix.model }}" }
+        run: |
+          tar xf judge.tar; if [ $M = shipped ]; then export TAG=shipped; fi; bash bench/hearing/judge/fetch.sh $L model.tzf; mkdir -p heard/$M
+          split -n r/4 -d names.txt part-; for i in 00 01 02 03; do mkdir said$i; tools/tiny model.tzf $L part-$i settings.txt said$i & w="${w:-} $!"; done; for p in $w; do wait $p; done
+          for f in said00/*.tsv; do cat said0?/${f#*/} > heard/$M/${f#*/}; [ $(wc -l < heard/$M/${f#*/}) = $(ls calm | wc -l) ]; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "heard-${{ inputs.language }}-${{ matrix.model }}", path: heard, retention-days: "${{ inputs.set == 'practice' && 30 || 1 }}" }
+  count:
+    needs: [today, tiny]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "judge-${{ inputs.language }}" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: "heard-${{ inputs.language }}-*", path: heard, merge-multiple: true }
+      - run: tar xf judge.tar; tools/judge/bin/judge count $L $SET ${WAY:+weights/chosen.json $WAY}; cat report.md >> $GITHUB_STEP_SUMMARY
+      - if: inputs.way == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "chosen-${{ inputs.language }}", path: "chosen.json\nreport.md", retention-days: 90 }
+      - if: inputs.way != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "${{ inputs.opened }}", path: report.md, retention-days: 90 }
