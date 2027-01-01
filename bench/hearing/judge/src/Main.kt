@@ -45,7 +45,8 @@ private fun worth(l: List<Sound>, t: Map<String, String>) = l.groupBy { it.l }.v
 /** prepare <ta|en> <practice|sealed2> [<chosen.json> <alone|second>] | conformer <models> <sentences> <out> | count <ta|en> <practice|sealed2> [<chosen.json> <alone|second>] */
 fun main(a: Array<String>) { when (a[0]) { "prepare" -> prepare(a[1], a.getOrNull(3)?.let { chosen(it, a[4]) }); "conformer" -> conformer(a[1], a[2], a[3]); "count" -> if (a.size > 3) decide(a[1], a[2], chosen(a[3], a[4]), a[4]) else compare(a[1]) } }
 
-private fun chosen(f: String, way: String): Way { val o = Json.parseToJsonElement(File(f).readText()).jsonObject[way]!!.jsonObject; fun d(k: String) = o[k]!!.jsonPrimitive.double; return Way(d("scale"), d("each"), d("push")) }
+private fun chosen(f: String, way: String): Way { val o = Json.parseToJsonElement(File(f).readText()).jsonObject[way]!!.jsonObject; fun d(k: String) = o[k]!!.jsonPrimitive.double
+    return Way(d("scale"), d("each"), d("push")) }
 
 private fun prepare(k: String, only: Way?) {
     val all = items(k); for (d in listOf("calm", "tables", "words", "texts")) File(d).mkdirs()
@@ -72,7 +73,8 @@ private fun pc(a: Int, b: Int) = "%.1f %%".format(100.0 * a / b)
 private val TALK = mapOf("ta" to "Tamil", "mix" to "mixed", "en" to "English"); private val WAY = mapOf("alone" to "alone", "second" to "as the second opinion")
 private fun table(l: List<Sound>, rows: List<Pair<String, Map<String, String>>>, today: Map<String, String>) = buildString { for ((g, x) in groups(l)) {
     append("\n**${TALK[g.first]}, ${g.second}: ${x.size} sentences**\n\n| Heard by | Meals fully right | | Against today: won, lost | Foods found | Foods too many | Wrong words |\n|---|---|---|---|---|---|---|\n")
-    for ((n, t) in rows) { val z = sum(x, t); fun r(t: Map<String, String>, s: Sound) = count(s, t.getValue(s.file))[3]; append("| $n | ${z.right} of ${z.n} | ${pc(z.right, z.n)} | ${if (t === today) "" else "${x.count { r(t, it) > r(today, it) }}, ${x.count { r(t, it) < r(today, it) }}"} | ${z.found} of ${z.wanted} | ${z.extra} | ${pc(z.wrong, z.words)} |\n") } } }
+    for ((n, t) in rows) { val z = sum(x, t); fun r(t: Map<String, String>, s: Sound) = count(s, t.getValue(s.file))[3]
+        append("| $n | ${z.right} of ${z.n} | ${pc(z.right, z.n)} | ${if (t === today) "" else "${x.count { r(t, it) > r(today, it) }}, ${x.count { r(t, it) < r(today, it) }}"} | ${z.found} of ${z.wanted} | ${z.extra} | ${pc(z.wrong, z.words)} |\n") } } }
 /** RULES.md: at least as many meals fully right as today, in every kind of talk, clean and with noise, each by itself. */
 private fun passes(l: List<Sound>, t: Map<String, String>, today: Map<String, String>) = groups(l).mapValues { (_, x) -> sum(x, t).right >= sum(x, today).right }
 private fun told(p: Map<Pair<String, String>, Boolean>) = p.entries.joinToString(", ") { (g, ok) -> "${TALK[g.first]} ${g.second} ${if (ok) "yes" else "NO"}" }
