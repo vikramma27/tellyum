@@ -40,6 +40,18 @@ Pictures from the app's own tests with an invented person. All of it is [in Tami
 
 The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
 
+| Download | Size | Recommended memory |
+|---|---|---|
+| The app itself | 62 MB | |
+| Photo reader | 124 MB | 3 GB |
+| Looks closer: a second look where the photo reader is unsure | 322 MB | 4 GB, processor of about 2018 or newer |
+| Hears English | 61 MB | 3 GB, processor of about 2018 or newer |
+| Hears Tamil | 138 MB | 3 GB |
+| Speaks Indian English / Tamil | 91 / 91 MB | 3 GB |
+| Question helper | 533 MB | 4 GB, processor of about 2018 or newer |
+
+How fast they are on real phones is not measured yet, so no speed is promised.
+
 ## How well it works
 
 Measured on things the app had never seen. Method, all numbers and the limits: [AI](docs/06-ai.md), [Photos](docs/12-photos.md).

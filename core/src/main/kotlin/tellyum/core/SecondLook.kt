@@ -8,10 +8,11 @@ import kotlin.math.ln
 object SecondLook {
     /** So many names are put to it. */ const val MOST = 8
     /** From here on the recogniser is sure enough by itself. */ const val ENOUGH = .8
+    /** Below this nothing on the picture looks like a food of the list. Asked to choose, the small model would still name one, and sound sure: on a black picture it did. */ const val LEAST = .15
     /** How much of the say the small model has. */ private const val WORD = .7
     const val LETTERS = "ABCDEFGH"
 
-    fun doubtful(d: List<Pair<Food, Double>>): Boolean { return d.size > 1 && d[0].second < ENOUGH }
+    fun doubtful(d: List<Pair<Food, Double>>): Boolean { return d.size > 1 && d[0].second >= LEAST && d[0].second < ENOUGH }
 
     /** Small models like the first of a list. So the names are mixed, always in the same way for the same names, and asked once more backwards. */
     fun orders(names: List<String>): List<List<Int>> { val a = names.indices.sortedBy { (names[it].hashCode() * -1640531527) ushr 1 }; return listOf(a, a.reversed()) }

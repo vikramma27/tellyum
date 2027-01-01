@@ -77,6 +77,10 @@ Each: options, evidence, for, against, licence, performance, cost, **choice**. L
 
 **A photo is read by two small models, not by one large one.** *For the large one* (MiniCPM-V, 1.6 GB): one question, many foods, tried first and kept as the mark to beat. *Against:* the download, the memory and the wait. *For two:* a finder that only knows "here is one food" and a recogniser whose list has a row for every food of the app; each can be taught and measured by itself. → **Finder and recogniser**; the numbers of both ways stand in document 12
 
+**An unsure name gets a second look by a small model.** *For a larger model instead of our reader:* one thing to keep. *Against:* what fits a phone names fewer foods and invents more. *For a second look:* 7 more places of 100 right, and it can only choose among the recogniser's own names. *Against:* 322 MB and more waiting. → **LFM2.5-VL 450M as a separate, optional download** (document 12). Its licence is free below 10 million dollars of yearly revenue
+
+**Live talk is several small models in a row, not one that hears, sees and speaks.** *For one model* (MiniCPM-o and its small relatives): one download, quicker turns. *Against:* the small ones that were measured on plates know food less well than our reader, how well they hear and speak Tamil was not measured, and the strong one needs more memory than many phones have. → **Listen, think, look and speak by the parts that are there already**; any of them can be replaced alone
+
 **Photos for teaching include sets for non-commercial use only.** *For:* they hold many of the Indian dishes that free sets lack, and the app is free and not sold. *Against:* the recogniser may not be sold. → **Used and credited in NOTICES; it must be taught again without them before Tellyum is ever sold**
 
 **The test photos stay out of teaching.** Pictures of the test photographers, the test plates and a sealed exam are compared by content, not only by file name, with everything that is learnt from. → **Measured on what the models never saw**
