@@ -1,0 +1,30 @@
+name: A second eye
+# Which model that an ordinary phone can hold reads our plates best? Measuring only, nothing of it is in the app. Same photos as bigeyes.yml.
+on:
+  push: { branches: [big-eyes], paths: [".github/workflows/second.yml"] }
+permissions: { contents: read, actions: read }
+concurrency: { group: "second-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  see:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: ViT-B-16-SigLIP2-384, weights: webli }
+          - { arch: ViT-L-16-SigLIP2-384, weights: webli }
+          - { arch: ViT-SO400M-14-SigLIP2-378, weights: webli }
+          - { arch: PE-Core-B-16, weights: meta }
+          - { arch: PE-Core-L-14-336, weights: meta }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The same photos, as soon as the other run has them
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 40); do gh run download 53103576712 -R ${{ github.repository }} -n plates -D plates/pics 2>/dev/null && break; sleep 20; done; gh run download 53108860325 -R ${{ github.repository }} -n shots-part -D got; mkdir ours; cp $(find got -name spots.tsv) ours/; ls plates/pics | wc -l; test "$(ls plates/pics | wc -l)" -ge 40
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q open_clip_torch transformers sentencepiece protobuf pillow
+      - run: python3 plates/second.py ${{ matrix.arch }} ${{ matrix.weights }} ours/spots.tsv; cat result.txt | head -3 >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "second-${{ matrix.arch }}", path: result.txt, retention-days: 30 }
