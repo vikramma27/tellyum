@@ -16,7 +16,10 @@ data class Way(val scale: Double, val each: Double, val push: Double) { val name
     fun line(k: String) = listOf(name, "tables/$k.txt", .5 * scale, each * scale, 3 * scale, .5 * scale, if (push > 0) "words/$k.txt" else "-", push).joinToString("\t") }
 class Sum { var n = 0; var wanted = 0; var found = 0; var extra = 0; var right = 0; var wrong = 0; var words = 0 }
 
-private val foods = Foods.read(res("/foods.json")); private val parser = Parser(foods); private val sense = Talk("", foods)
+/** The food list remembers what it was asked, so every thread has its own. */
+private class Mind { val foods = Foods.read(res("/foods.json")); val parser = Parser(foods); val sense = Talk("", foods) }
+private val minds = ThreadLocal.withInitial { Mind() }; private val foods get() = minds.get().foods; private val parser get() = minds.get().parser; private val sense get() = minds.get().sense
+private fun <A, B> List<A>.each(f: (A) -> B): List<B> = parallelStream().map { java.util.Optional.ofNullable(f(it)) }.toList().map { it.orElseThrow() }
 private fun res(n: String) = Sound::class.java.getResource(n)!!.readText()
 private fun norm(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).lowercase().replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
 private fun items(k: String) = Json.parseToJsonElement(File("items-$k.json").readText()).jsonArray.map { Sound(it.jsonObject) }
@@ -36,8 +39,8 @@ private fun meal(o: JsonObject, s: String): List<Int> {
     val alt = o["alt"]?.let(::lists); val key = if (alt != null && alt.size == ids.size && hits(alt) == alt.size && hits(f) < f.size) alt else f; var found = 0; var asked = 0; var right = 0
     for (w in key) { val g = got.firstOrNull { it.food.id in w } ?: continue; got -= g; found++; n[w[0]]?.let { q -> asked++; if (abs(g.amount - q) < .01 || g.grams == q) right++ } }
     return listOf(key.size, found, got.size, if (found == key.size && got.isEmpty() && asked == right) 1 else 0) }
-private val counted = HashMap<Pair<String, String>, List<Int>>()
-private fun count(x: Sound, s: String) = counted.getOrPut(x.file to s) { val r = norm(x.ref).split(' '); meal(x.o, s) + editions(r, norm(s).split(' ').filter { it.isNotEmpty() }) + r.size }
+private val counted = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, List<Int>>()
+private fun count(x: Sound, s: String) = counted.computeIfAbsent(x.file to s) { val r = norm(x.ref).split(' '); meal(x.o, s) + editions(r, norm(s).split(' ').filter { it.isNotEmpty() }) + r.size }
 private fun sum(l: List<Sound>, t: Map<String, String>) = Sum().also { z -> for (x in l) { val c = count(x, t.getValue(x.file)); z.n++; z.wanted += c[0]; z.found += c[1]; z.extra += c[2]; z.right += c[3]; z.wrong += c[4]; z.words += c[5] } }
 /** What counts is the diary: meals fully right, then foods, then words. Tamil and mixed talk weigh the same, for one model hears both. */
 private fun worth(l: List<Sound>, t: Map<String, String>) = l.groupBy { it.l }.values.sumOf { val z = sum(it, t); z.right / z.n.toDouble() + (z.found - .5 * z.extra) / z.wanted - .5 * z.wrong / z.words }
@@ -81,10 +84,10 @@ private fun told(p: Map<Pair<String, String>, Boolean>) = p.entries.joinToString
 
 private fun compare(k: String) {
     val all = items(k); val today = plain(if (k == "en") "heard/whisper.tsv" else "heard/conformer-unseen.tsv"); val grid = grid(k); val name = if (k == "en") "Whisper" else "IndicConformer"
-    val rows = mutableListOf("**Today: $name**" to today); val out = LinkedHashMap<String, JsonElement>(); val verdict = StringBuilder(); val weights = StringBuilder()
+    val rows = mutableListOf("**Today: $name**" to today); val out = LinkedHashMap<String, JsonElement>(); val heard = listOf("shipped", "candidate").flatMap { m -> grid.map { m to it } }.let { l -> l.zip(l.each { (m, w) -> tiny(k, m, w) }).toMap() }; val verdict = StringBuilder(); val weights = StringBuilder()
     if (k == "ta") rows += "the same, as shipped: knows these sentences" to plain("heard/conformer-full.tsv")
     for (way in if (k == "en") listOf("alone") else listOf("alone", "second")) for (m in listOf("shipped", "candidate")) {
-        val said = grid.associateWith { w -> tiny(k, m, w).let { if (way == "second") both(today, it) else it } }
+        val said = grid.zip(grid.each { w -> heard.getValue(m to w).let { if (way == "second") both(today, it) else it } }).toMap(); grid.each { w -> sum(all, said.getValue(w)) }
         fun best(l: List<Sound>) = grid.maxBy { worth(l, said.getValue(it)) }
         val halves = (0..1).map { h -> best(all.filter { it.half != h }) }; val fair = all.associate { it.file to said.getValue(halves[it.half]).getValue(it.file) }; val b = best(all)
         val n = "${if (m == "shipped") "Shipped TinyASR" else "Candidate"}, ${WAY[way]}"

@@ -8,6 +8,17 @@ Everything can be said or typed in English, Tamil, or Tamil in English letters, 
 - **Another time:** "I had 2 vadas yesterday evening". **Again:** "the same breakfast as yesterday".
 - **A word it does not know** is asked about once, with the closest foods to touch. After that it knows it.
 
+## Live talk
+1. In the conversation, touch the microphone at the top. You talk, the app answers aloud and listens again, without a button for every sentence.
+2. Say *yes* or *no* when it asks whether to log something, and *bye* when you are done. Nothing is saved without your yes.
+3. Touch *Show my plate* and ask "what is this?". The camera opens only then.
+4. To get a word in, just talk. On a phone that cannot tell its own voice from yours, touch the screen instead.
+
+It stops by itself when you are silent for about a quarter of a minute, when you leave the page, and when the screen goes off. Everything stays on the phone. It needs the downloads for hearing and for a voice; the plate needs the photo reader as well.
+
+## Allergies
+Choose what to be warned about (You › Profile › Warn me about). Every card with a meal then warns, aloud too in live talk. When nobody knows what is in a food, the card says that instead of staying silent. Traces named on a packet count. **A warning can be missing:** the app does not know how a dish was cooked. Ask whoever cooked it, and read the packet.
+
 ## Photograph it
 1. Take a photo from above, with light, the whole plate in it. Or choose one, or share one to Tellyum from another app.
 2. The app lists each food with its amount and asks: *Is this right?*
