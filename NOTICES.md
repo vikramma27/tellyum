@@ -2,6 +2,8 @@
 
 Tellyum is built with the work of others. Thank you.
 
+The code of Tellyum is under the Apache License 2.0. The trained photo reader is not: it is for non-commercial use only, under the terms at github.com/vikramma27/tellyum/blob/main/PHOTO-READER-LICENSE.md. What others made keeps its own licence, as listed here.
+
 ## In the app
 
 - Food values: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, SR Legacy (April 2018). Public domain (CC0). Recipes were calculated from these values for this app.

@@ -107,4 +107,8 @@ flowchart LR
 
 To build, test or release it yourself: [docs/build-and-release.md](docs/build-and-release.md). To help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Tellyum gives general information and is no medical advice. Third-party work is listed in [NOTICES.md](NOTICES.md).
+Tellyum gives general information and is no medical advice.
+
+## Licence
+
+The code is under the [Apache License 2.0](LICENSE): use it, change it, share it, also commercially, and keep the notices. The trained photo reader is **not** part of that. It learnt from photos that are partly for non-commercial use only, so it has [its own, non-commercial terms](PHOTO-READER-LICENSE.md). Food tables, voices, fonts and libraries by others keep their licences: [NOTICES.md](NOTICES.md).
