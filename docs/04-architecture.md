@@ -63,6 +63,9 @@ A logged item stores a **snapshot** of its nutrients per 100 g and its source. I
 
 Clock trouble: a record dated more than 10 minutes ahead of the server's time is treated as written at the server's time.
 
+## Live talk
+One loop (`LiveTalk.kt`): listen, turn sound into words, answer, speak, listen again. It uses the same conversation (`Companion`) as typing does, so the same rules, checks and the same yes apply. What it needs of the phone sits behind `LiveParts`; a test puts recorded words in its place. While the app speaks, a second ear waits for the person, with Android's echo canceller. Where a phone has none, it says so and a touch does the same. The eye is a CameraX preview; asked "what is this?", the current picture goes to the photo reader. It is not one large model that hears, sees and speaks at once: see [decisions](08-decisions.md).
+
 ## Failure rules
 - A saved meal is never lost silently: the database is written before the screen says "saved".
 - A failed database migration keeps the old file, and offers export and restore.

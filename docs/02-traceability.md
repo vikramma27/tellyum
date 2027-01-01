@@ -26,6 +26,8 @@ Status: **built** (the code exists, no automatic check has shown it yet), **prov
 | Q Barcode, label entry | app/ui/Tell.kt | CoreTest `labels` | built; camera reading was not tried on a real phone |
 | R Analytics | core/Insights.kt, app/ui/Diary.kt | CoreTest `insights`; journey d | proven |
 | S Voice, choice of voices | runtime, voice, app/ai/Sound.kt, Voices.kt, app/ui/You.kt (Voices) | voice tests with the real models; journey e (choice); benchmark (speech) | built; microphone and loudspeaker were not tried on a real phone |
+| Owner: live talk, with a look at the plate | app/ai/LiveTalk.kt, app/ui/Live.kt, core/LiveWords.kt | LiveWordsTest; LiveTest, also on a small phone with large letters | built; talking over the app, echo, camera and speed were not tried on a real phone |
+| Allergy warnings on every meal | core, app/ui/Tell.kt | core tests, PacketTest | proven on virtual phones |
 | T Reminders | core/Nudges.kt, app/Reminders.kt | NudgesTest, NudgeWordsTest, NudgeTest | built |
 | Owner: medicines, taken or missed, firmer on the third day | core/PillTalk.kt, app/PillChat.kt, app/ui/Pills.kt | PillTalkTest, NudgesTest, NudgeTest | built |
 | Owner: before leaving home and work | core/Rhythm.kt, app/Places.kt, app/ui/Places.kt | RhythmTest, NudgeTest `d_beforeLeavingHome`, `e_homeAndWork` | built; learning on a real phone not proven |
