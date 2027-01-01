@@ -16,6 +16,7 @@ Pictures from the app's own tests with an invented person. All of it is [in Tami
 | | |
 |---|---|
 | **Say it** | "3 idlis with sambar", "rendu dosai", "அரை தட்டு பிரியாணி". English, Tamil and the mix, typed or spoken |
+| **Talk with it** | Live talk: it listens, answers aloud and listens again, without a button for every sentence. Interrupt it, or show it your plate |
 | **Photograph it** | One photo of a full plate becomes a list, each food by itself, counted, then *Is this right?* |
 | **Change it** | Every entry stays editable. "No, two vadas" is enough |
 | **Follow a plan** | The PDF from your dietitian becomes your day. Meals can be swapped, halved, moved, skipped. See the week ahead, and plan beside plate |
@@ -56,7 +57,24 @@ The spoken sentences came from computer voices, not from people in a kitchen. Si
 
 It knows 2,244 dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
 
+## What it asks for, and why
+
+Nothing is asked at the start. Each permission is asked for when you first use the thing that needs it, and the app goes on without it.
+
+| Permission | For |
+|---|---|
+| Microphone | Speaking instead of typing. The sound is turned into words on the phone and forgotten |
+| Camera | Photographing a plate, and showing it in live talk |
+| Notifications, exact alarms | Reminders |
+| Location, also in the background | Only if you want to be reminded what to take along when you leave home. It stays on the phone |
+| Physical activity | Counting steps |
+| Installing apps | Its own updates, each checked for size, checksum and signature |
+| Internet | Downloads you choose, packets with a barcode, updates, and the optional sealed sync. Never photos, never speech |
+
 ## How it is built
+
+Made by one person together with Claude, an AI by Anthropic, which wrote most of the code. The tests, the measurements and the decisions are all here, so that nobody has to take our word for it.
+
 
 ```mermaid
 flowchart LR
