@@ -2,7 +2,7 @@
 import sys,json,hashlib,os,shutil,re,numpy as np,onnxruntime as ort
 R,tag=sys.argv[1:3]; U=f'https://github.com/<owner>/<repo>/releases/download/{tag}/'
 p=R+'/voice/models.json'; s=json.load(open(p,encoding='utf8')); F=[]
-for f,l,a in (('eyes.onnx','Apache-2.0','SigLIP 2 base by Google (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use'),('finder.onnx','Apache-2.0','D-FINE nano by Peng and others (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use')):
+for f,l,a in (('eyes.onnx','CC BY-NC-SA 4.0','SigLIP 2 base by Google (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use'),('finder.onnx','CC BY-NC-SA 4.0','D-FINE nano by Peng and others (Apache-2.0), further trained for Tellyum on the photo collections named in the notices, some of which allow only non-commercial use')):
     b=open('ship/'+f,'rb').read(); F.append({'path':f,'url':U+f,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'licence':l,'attribution':a})
 s['eyes']={'folder':'eyes','bytes':sum(x['bytes'] for x in F),'files':F}; json.dump(s,open(p,'w',encoding='utf8',newline='\n'),indent=2,ensure_ascii=False); open(p,'a',newline='\n').write('\n')
 shutil.copy('ship/menu.bin',R+'/app/src/main/assets/menu.bin')
