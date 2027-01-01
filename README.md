@@ -33,7 +33,11 @@ Pictures from the app's own tests with an invented person. All of it is [in Tami
 
 ## Get it
 
-**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** for Android 9 or newer, 64-bit. The phone asks once whether this installation is allowed, because it does not come from the Play Store. After that, [new versions come inside the app](docs/13-updates.md), by themselves if you like, and keep everything. The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
+**[Download the newest version](https://github.com/vikramma27/tellyum/releases/latest/download/tellyum.apk)** for Android 9 or newer, 64-bit. The phone asks once whether this installation is allowed, because it does not come from the Play Store. After that, [new versions come inside the app](docs/13-updates.md), by themselves if you like, and keep everything. **To check the file yourself:** `apksigner verify --print-certs tellyum.apk` has to show this SHA-256 of the certificate:
+
+`830a8339068cc7d5b700a337e89b3d0b476ad78129fa671ed5c507d510b9d8e2`
+
+The app is complete without the AI; hearing, voices, the photo reader and the question helper are optional downloads inside it.
 
 ## How well it works
 
@@ -41,10 +45,14 @@ Measured on things the app had never seen. Method, all numbers and the limits: [
 
 | | Right |
 |---|---|
-| Foods in everyday sentences (English, Tamil, mixed) | 96 % |
+| Foods in everyday sentences, typed (English, Tamil, mixed) | 96 % |
+| Foods in spoken Tamil sentences, quiet / with kitchen noise | 93 / 91 % |
+| Foods in spoken English sentences, quiet / with kitchen noise | 70 / 71 % |
 | Food names known or offered, sealed list by somebody else | 97 % |
-| Foods on photos of whole plates, sealed exam: named at once | 83 % |
+| Foods on photos of whole plates, sealed exam, version 1.2.0: named at once | 83 % |
 | The same, right name at once or one touch away | 95 % |
+
+The spoken sentences came from computer voices, not from people in a kitchen. Since 1.3.0 the photo reader lists fewer foods that are not there and, in return, names fewer at once: on our practice plates 73 % instead of 80 %, with 46 wrong foods instead of 88. The exam has not been repeated since. No photo shows how much oil is in a curry, so the app always asks before it saves.
 
 It knows 2,244 dishes and ingredients by hand, in English and Tamil, with values and household portions, and 180,000 plain foods and packets behind them.
 
@@ -79,6 +87,6 @@ flowchart LR
 | `cloud` | Access rules of the online database |
 | `docs` | [Guide, design, measurements, security, decisions](docs/README.md) |
 
-To build, test or release it yourself: [docs/build-and-release.md](docs/build-and-release.md).
+To build, test or release it yourself: [docs/build-and-release.md](docs/build-and-release.md). To help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Tellyum gives general information and is no medical advice. Third-party work is listed in [NOTICES.md](NOTICES.md).

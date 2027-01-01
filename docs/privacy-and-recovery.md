@@ -11,6 +11,8 @@ Photos, your voice, what you type, what the app learnt about how your food looks
 | Account and sync | The diary, sealed on the phone | Only somebody with your twelve words. The host sees your mail address, and the number, size and times of the sealed records |
 | Backup file | One sealed file, where you save it | Only somebody with its passphrase |
 | CSV export | A plain table | Anybody who gets the file |
+| Scanning a packet | The number under the bars | Open Food Facts sees the number and your internet address |
+| Looking for a new version, once a day. On at first; off under You, About, Updates | A plain request | GitHub sees your internet address |
 | Downloading a voice, hearing or the photo reader | A plain request for a file | The host of the file sees your internet address, as with any website |
 
 ## The twelve words

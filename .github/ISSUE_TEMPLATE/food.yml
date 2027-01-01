@@ -1,0 +1,12 @@
+name: A food is missing or wrong
+description: A dish, a name, a portion or a number.
+labels: [food]
+body:
+  - type: input
+    id: name
+    attributes: { label: Name, description: "As you say it at home. Any spelling, any language." }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What is missing or wrong?", description: "For a dish: what goes in. For a number: where the right one is written." }
+    validations: { required: true }

@@ -44,7 +44,7 @@ You can export everything as a table or as an encrypted file. You can delete sin
 
 ## Health information
 
-What you eat and weigh is sensitive. The app never shares it. A table you export is readable by anyone who gets the file, so choose where you keep it.
+What you eat, weigh and take as medicine is sensitive. The app never shares it. A table you export is readable by anyone who gets the file, so choose where you keep it.
 
 ## Contact
 

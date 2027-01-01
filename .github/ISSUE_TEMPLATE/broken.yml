@@ -1,0 +1,17 @@
+name: Something is broken
+description: The app did something it should not.
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "This page is public. Please leave out your diary, photos and health." }
+  - type: textarea
+    id: what
+    attributes: { label: What did you do, and what happened? }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version of Tellyum, description: "You, About" }
+    validations: { required: true }
+  - type: input
+    id: phone
+    attributes: { label: Android version and memory of the phone }
