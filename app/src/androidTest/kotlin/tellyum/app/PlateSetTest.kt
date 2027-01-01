@@ -21,6 +21,6 @@ class PlateSetTest {
         for (f in all) { val b = ui.context.assets.open("plates/$f").use { BitmapFactory.decodeStream(it) }; if (b == null) { ui.sendStatus(0, Bundle().apply { putString("unread", f) }); continue }; val t = System.nanoTime(); val l = runBlocking { app.plates.look(b, 120_000) }; val ms = (System.nanoTime() - t) / 1_000_000
             fun name(id: String) = app.foods.value[id]?.title() ?: id
             val listed = l?.items.orEmpty().joinToString("|") { "${it.name}~${it.amount}" }; val more = (l?.others?.values?.flatten().orEmpty().map { name(it) } + l?.also.orEmpty().map { it.name }).distinct().joinToString("|")
-            val places = runBlocking { app.sight.table(b, 120_000) }.places; spots.appendText(places.joinToString("") { p -> "${f.removeSuffix(".jpg")}\t${p.spot.left},${p.spot.top},${p.spot.right},${p.spot.bottom}\t${p.spot.sure}\t${p.seen.dishes.take(8).joinToString("|") { "${it.first.title()}~${it.second}" }}\n" })
+            val places = runBlocking { app.sight.table(b, 0) }.places; spots.appendText(places.joinToString("") { p -> "${f.removeSuffix(".jpg")}\t${p.spot.left},${p.spot.top},${p.spot.right},${p.spot.bottom}\t${p.spot.sure}\t${p.seen.dishes.take(8).joinToString("|") { "${it.first.title()}~${it.second}" }}\n" })
             out.appendText("${f.removeSuffix(".jpg")}\t$ms\t$listed\t$more\n"); ui.sendStatus(0, Bundle().apply { putString("plate", f) }) } }
 }
