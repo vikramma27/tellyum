@@ -59,8 +59,10 @@ Measured on things the app had never seen. Method, all numbers and the limits: [
 | | Right |
 |---|---|
 | Foods in everyday sentences, typed (English, Tamil, mixed) | 96 % |
-| Foods in spoken Tamil sentences, quiet / with kitchen noise | 93 / 91 % |
-| Foods in spoken English sentences, quiet / with kitchen noise | 70 / 71 % |
+| Foods in spoken Tamil sentences, quiet / with kitchen noise | 94 / 94 % |
+| Foods in spoken English sentences, quiet / with kitchen noise | 85 / 83 % |
+| Foods in spoken Tamil with English in between, quiet / with noise | 54 / 52 % |
+| Whole spoken meals with nothing wrong: Tamil / English / mixed, quiet | 84 / 60 / 21 % |
 | Food names known or offered, sealed list by somebody else | 97 % |
 | Foods on photos of whole plates, sealed exam, version 1.2.0: named at once | 83 % |
 | The same, right name at once or one touch away | 95 % |
