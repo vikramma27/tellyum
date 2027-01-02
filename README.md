@@ -42,7 +42,7 @@ The app is complete without the AI; hearing, voices, the photo reader and the qu
 
 | Download | Size | Recommended memory |
 |---|---|---|
-| The app itself | 62 MB | |
+| The app itself | 64 MB | |
 | Photo reader | 124 MB | 3 GB |
 | Hears English | 33 MB | 3 GB, processor of about 2018 or newer |
 | Hears Tamil, also with some English in between | 39 MB (138 MB on older processors) | 3 GB |
