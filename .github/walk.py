@@ -74,5 +74,5 @@ while time.time() < end:
     if done in l: said = l[l.index(done) - 1]; break
     time.sleep(5)
 else: shot('missing'); sys.exit('the language model never finished')
-shot('answer'); print('it said:', said, flush=True); assert len(said) > 40 and 'ibre' in said and 'so far' not in said, 'no answer'
+shot('answer'); print('it said:', said, flush=True); assert len(said) > 40 and re.search('fib(re|er)', said, re.I) and 'so far' not in said, 'no answer'
 print('the finished app walked the whole way')
