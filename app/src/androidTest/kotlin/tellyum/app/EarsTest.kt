@@ -63,7 +63,7 @@ class EarsTest {
     /** Without a listener there is a plain answer and no crash. */
     @Test fun g_nothingThere() { val m = p.app.models; val e = m.of(Pack.Kind.EARS_EN)!!; m.remove(e); p.until { m.listeners(Pack.Kind.EARS_EN).isEmpty() }; try { runBlocking { p.app.ears.hear(m.file(e, e.ear!!.main), null, FloatArray(32_000), "en", "") }; fail() } catch (x: AssistantError) { assertEquals(Trouble.NO_MODEL, x.why) } }
 
-    @Test fun h_thePage() { ActivityScenario.launch(Main::class.java).use { p.main { tamil = false }; r.waitForIdle(); fun touch(t: String) { r.waitUntil(20_000) { r.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    @Test fun h_thePage() { ActivityScenario.launch(Main::class.java).use { p.main { tamil = false }; r.waitForIdle(); fun touch(t: String) { r.waitUntil(20_000) { r.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithText(t).filter(hasClickAction() or hasAnyAncestor(hasClickAction())).onFirst(); n.tap(); r.waitForIdle() }
         touch("You"); touch("AI and voice"); r.waitUntil(20_000) { r.onAllNodesWithText("Understands spoken Tamil").fetchSemanticsNodes().isNotEmpty() }; r.onNodeWithText("Understands spoken Tamil").performScrollTo(); p.shot("60-ears-page"); p.main { tamil = true }; r.waitForIdle(); p.shot("61-ears-page-tamil"); p.main { tamil = false } } }
 }
 

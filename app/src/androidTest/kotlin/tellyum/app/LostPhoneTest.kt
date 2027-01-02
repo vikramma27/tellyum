@@ -24,7 +24,7 @@ class LostPhoneTest {
     @After fun close() { if (::a.isInitialized) a.close() }
     private fun shell(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.uiAutomation.executeShellCommand(c)).use { it.readBytes().decodeToString() }
     private fun wait(t: String, part: Boolean = false, ms: Long = 40_000) { r.waitUntil(ms) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
-    private fun touch(t: String) { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); runCatching { n.performScrollTo() }; n.performClick(); r.waitForIdle() }
+    private fun touch(t: String) { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); n.tap(); r.waitForIdle() }
     private fun field(d: String) = r.onNode(hasSetTextAction() and hasContentDescription(d))
     private fun open() { runBlocking { withTimeout(30_000) { app.started.first { it } } }; a = ActivityScenario.launch(Main::class.java); r.waitForIdle() }
     private fun diary() = runBlocking { app.store.everything(false).filter { !it.deleted }.sortedBy { it.id }.joinToString("\n") { it.id + " " + json.encodeToString(Body.serializer(), it.body) } }

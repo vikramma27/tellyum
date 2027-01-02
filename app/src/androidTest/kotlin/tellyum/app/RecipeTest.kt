@@ -22,8 +22,8 @@ class RecipeTest {
     private fun <T> see(f: () -> T): T = try { f() } catch (e: Throwable) { android.util.Log.e("Recipe", "first error", e); runCatching { shot("99-failed-" + System.currentTimeMillis() % 100000) }; throw e }
     private fun shot(n: String) { r.waitForIdle(); Thread.sleep(400); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return; val d = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }; File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     private fun wait(t: String, part: Boolean = false) = see { r.waitUntil(40_000) { r.onAllNodesWithText(t, substring = part).fetchSemanticsNodes().isNotEmpty() } }
-    private fun touch(t: String) = see { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); runCatching { n.performScrollTo() }; n.rest().performClick(); r.waitForIdle() }
-    private fun icon(d: String) = see { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); runCatching { n.performScrollTo() }; n.rest().performClick(); r.waitForIdle() }
+    private fun touch(t: String) = see { wait(t); val n = r.onAllNodesWithText(t).filterToOne(hasClickAction() or hasAnyAncestor(hasClickAction())); n.tap(); r.waitForIdle() }
+    private fun icon(d: String) = see { r.waitUntil(15_000) { r.onAllNodesWithContentDescription(d).fetchSemanticsNodes().isNotEmpty() }; val n = r.onAllNodesWithContentDescription(d).onFirst(); n.tap(); r.waitForIdle() }
     private fun field(d: String) = r.onNode(hasSetTextAction() and hasContentDescription(d))
     private fun say(s: String, box: String = "Your recipe", send: String = "Send") { see { field(box).performTextInput(s) }; icon(send) }
     private fun recipes() = app.store.recipes.value.map { it.second }
